@@ -88,6 +88,22 @@ describe('isolated privileged session MFA policy', () => {
     expect(await policy.evaluate(USER_ID)).toEqual({ decision: 'ENROLLMENT_REQUIRED' });
   });
 
+  it('passes the identical account-lock transaction to authorization and factor reads', async () => {
+    const { policy, repository, factorRepository } = fixture();
+    const tx = { user: { findUnique: vi.fn() }, mfaTotpCredential: { findUnique: vi.fn() } };
+    expect(await policy.evaluate(USER_ID, tx)).toEqual({ decision: 'MFA_REQUIRED' });
+    expect(repository.findAuthorizationContextByUserId).toHaveBeenCalledWith(USER_ID, tx);
+    expect(factorRepository.findEnabledFactor).toHaveBeenCalledWith(USER_ID, tx);
+  });
+
+  it('keeps ordinary-user authorization on the supplied transaction without factor reads', async () => {
+    const { policy, repository, factorRepository } = fixture({ roles: [ROLES.USER] });
+    const tx = { user: { findUnique: vi.fn() } };
+    expect(await policy.evaluate(USER_ID, tx)).toEqual({ decision: 'PASSWORD_ONLY' });
+    expect(repository.findAuthorizationContextByUserId).toHaveBeenCalledWith(USER_ID, tx);
+    expect(factorRepository.findEnabledFactor).not.toHaveBeenCalled();
+  });
+
   it('fails closed if authorization or factor persistence is unavailable', async () => {
     const { repository, factorRepository, policy } = fixture();
     repository.findAuthorizationContextByUserId.mockRejectedValueOnce(new Error('db unavailable'));
