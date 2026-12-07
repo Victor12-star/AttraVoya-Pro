@@ -57,7 +57,13 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
       return { challengeToken: token, expiresAt: expiresAt.toISOString() };
     },
 
-    async complete({ userId, challengeToken, code, now = Date.now(), tx = /** @type {any} */ (undefined) }) {
+    async complete({
+      userId,
+      challengeToken,
+      code,
+      now = Date.now(),
+      tx = /** @type {any} */ (undefined),
+    }) {
       if (
         !validUserId(userId) ||
         typeof challengeToken !== 'string' ||
