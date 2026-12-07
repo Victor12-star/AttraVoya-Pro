@@ -184,6 +184,14 @@ describe('inactive MFA session issuance boundary', () => {
     expect(issueSession).not.toHaveBeenCalled();
   });
 
+  it('rejects a lock callback without a database transaction', async () => {
+    const { boundary, input, withAccountLock, sessionPolicy, issueSession } = fixture();
+    withAccountLock.mockImplementationOnce(async (_userId, action) => action());
+    await expect(boundary.issue(input)).rejects.toThrow('lock-held database transaction');
+    expect(sessionPolicy.evaluate).not.toHaveBeenCalled();
+    expect(issueSession).not.toHaveBeenCalled();
+  });
+
   it('fails closed on password, lock, proof, and policy persistence errors', async () => {
     const {
       boundary,
