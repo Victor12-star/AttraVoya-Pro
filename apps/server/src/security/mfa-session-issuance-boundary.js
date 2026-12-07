@@ -23,11 +23,11 @@ const DENY = Object.freeze({ decision: 'DENY' });
  *   enabled?: boolean,
  *   authenticatePassword: (credentials: any) => Promise<{userId: string} | null>,
  *   sessionPolicy: {evaluate: (userId: string) => Promise<{decision: string}>},
- *   withAccountLock: (userId: string, action: () => Promise<any>) => Promise<any>,
+ *   withAccountLock: (userId: string, action: (tx: any) => Promise<any>) => Promise<any>,
  *   completeMfaChallenge: (input: {
- *     userId: string, challengeToken: string, code: string
+ *     userId: string, challengeToken: string, code: string, tx: any
  *   }) => Promise<boolean>,
- *   issueSession: (input: {userId: string, assurance: string}) => Promise<any>
+ *   issueSession: (input: {userId: string, assurance: string, tx: any}) => Promise<any>
  * }} dependencies
  */
 export function createMfaSessionIssuanceBoundary({
@@ -59,10 +59,10 @@ export function createMfaSessionIssuanceBoundary({
       const userId = authenticated?.userId;
       if (typeof userId !== 'string' || !ID_PATTERN.test(userId)) return DENY;
 
-      return withAccountLock(userId, async () => {
+      return withAccountLock(userId, async (tx) => {
         const policy = await sessionPolicy.evaluate(userId);
         if (policy?.decision === 'PASSWORD_ONLY') {
-          return issueSession({ userId, assurance: 'PASSWORD_ONLY' });
+          return issueSession({ userId, assurance: 'PASSWORD_ONLY', tx });
         }
         if (policy?.decision !== 'MFA_REQUIRED') return DENY;
 
@@ -74,14 +74,14 @@ export function createMfaSessionIssuanceBoundary({
         ) {
           return DENY;
         }
-        const consumed = await completeMfaChallenge({ userId, challengeToken, code });
+        const consumed = await completeMfaChallenge({ userId, challengeToken, code, tx });
         if (consumed !== true) return DENY;
 
         // A privilege or factor change during challenge consumption must not
         // produce credentials, even when the proof was already consumed.
         const currentPolicy = await sessionPolicy.evaluate(userId);
         if (currentPolicy?.decision !== 'MFA_REQUIRED') return DENY;
-        return issueSession({ userId, assurance: 'MFA_VERIFIED' });
+        return issueSession({ userId, assurance: 'MFA_VERIFIED', tx });
       });
     },
   });
