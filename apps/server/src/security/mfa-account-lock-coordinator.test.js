@@ -82,7 +82,7 @@ describe('inactive MFA account transaction lock coordinator', () => {
 
   it('rejects invalid issuance callbacks before starting a transaction', async () => {
     const { coordinator, transaction } = fixture();
-    await expect(coordinator.withAccountLock(USER_ID, null)).rejects.toThrow(
+    await expect(coordinator.withAccountLock(USER_ID, /** @type {any} */ (null))).rejects.toThrow(
       'transaction callback',
     );
     await expect(coordinator.withAccountLock('../wrong', async () => true)).rejects.toThrow(
