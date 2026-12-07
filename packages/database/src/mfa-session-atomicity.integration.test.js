@@ -33,8 +33,7 @@ async function withFixture(action) {
   const challenge = { userId: user.id, challengeHash, purpose: 'ADMIN_LOGIN', expiresAt };
   try {
     await repository.createChallenge(challenge);
-    const consume = (tx) =>
-      repository.consumeChallenge({ ...challenge, now, maxAttempts: 5 }, tx);
+    const consume = (tx) => repository.consumeChallenge({ ...challenge, now, maxAttempts: 5 }, tx);
     const persist = (tx, refreshTokenHash = hash()) =>
       persistence.persist({
         userId: user.id,
