@@ -26,6 +26,8 @@ function challengeDigest(token) {
  * - consumeChallenge atomically marks a matching, active, unconsumed,
  *   unexpired challenge consumed, with attempts below MAX_ATTEMPTS.
  * All repository operations MUST fail closed on unavailable persistence.
+ * Completion callers supplying tx must keep factor verification and challenge
+ * persistence inside that same transaction; this helper does not commit it.
  *
  * @param {{repository: any, verifyFactor: (input: {userId: string, code: string, now: number, tx?: any}) => Promise<boolean>}} dependencies
  */
