@@ -61,7 +61,8 @@ export function createMfaPreSessionLoginCoordinator({
       // credentials and checking current privileged account requirements.
       const challenge = await challengeService.issue({ userId });
       const now = Date.now();
-      const expiry = typeof challenge?.expiresAt === 'string' ? Date.parse(challenge.expiresAt) : NaN;
+      const expiry =
+        typeof challenge?.expiresAt === 'string' ? Date.parse(challenge.expiresAt) : NaN;
       if (
         typeof challenge?.challengeToken !== 'string' ||
         !/^[A-Za-z0-9_-]{43}$/.test(challenge.challengeToken) ||
