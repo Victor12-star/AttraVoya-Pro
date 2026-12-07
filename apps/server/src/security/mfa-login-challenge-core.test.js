@@ -155,7 +155,12 @@ describe('isolated privileged MFA login challenge core', () => {
     expect(repository.recordFailedAttempt).toHaveBeenCalledWith(expect.any(Object), tx);
     expect(await service.complete(input)).toBe(true);
     expect(repository.findChallenge).toHaveBeenCalledWith(expect.any(String), tx);
-    expect(verifyFactor).toHaveBeenCalledWith({ userId: 'admin-one', code: '123456', now: NOW, tx });
+    expect(verifyFactor).toHaveBeenCalledWith({
+      userId: 'admin-one',
+      code: '123456',
+      now: NOW,
+      tx,
+    });
     expect(repository.consumeChallenge).toHaveBeenCalledWith(expect.any(Object), tx);
   });
 });
