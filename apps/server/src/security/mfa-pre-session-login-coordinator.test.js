@@ -84,6 +84,38 @@ describe('route-free pre-session MFA login coordinator', () => {
     }
   });
 
+  it('rechecks privileged authorization after writing the challenge', async () => {
+    const { coordinator, sessionPolicy, challengeService } = fixture();
+    expect(await coordinator.authenticate({})).toEqual({
+      decision: 'MFA_CHALLENGE',
+      challengeToken: TOKEN,
+      expiresAt: EXPIRY,
+    });
+    expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(2);
+    expect(challengeService.issue).toHaveBeenCalledTimes(1);
+  });
+
+  it('denies a challenge if privilege, enrollment or account status changes during issue', async () => {
+    for (const changedDecision of ['PASSWORD_ONLY', 'ENROLLMENT_REQUIRED', 'DENY', 'UNKNOWN']) {
+      const { coordinator, sessionPolicy, challengeService } = fixture();
+      sessionPolicy.evaluate
+        .mockResolvedValueOnce({ decision: 'MFA_REQUIRED' })
+        .mockResolvedValueOnce({ decision: changedDecision });
+      expect(await coordinator.authenticate({})).toEqual({ decision: 'DENY' });
+      expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(2);
+      expect(challengeService.issue).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('fails closed when the post-issue authorization recheck is unavailable', async () => {
+    const { coordinator, sessionPolicy, challengeService } = fixture();
+    sessionPolicy.evaluate
+      .mockResolvedValueOnce({ decision: 'MFA_REQUIRED' })
+      .mockRejectedValueOnce(new Error('authorization unavailable'));
+    await expect(coordinator.authenticate({})).rejects.toThrow('authorization unavailable');
+    expect(challengeService.issue).toHaveBeenCalledTimes(1);
+  });
+
   it('fails closed if the challenge repository returns malformed data', async () => {
     const { coordinator, challengeService } = fixture();
     challengeService.issue.mockResolvedValueOnce({ challengeToken: 'weak', expiresAt: EXPIRY });
