@@ -35,7 +35,10 @@ export function createMfaFactorVerificationRepository({ prismaClient }) {
       return factor?.enabledAt instanceof Date ? factor : null;
     },
 
-    async consumeTotpCounter({ userId, expectedEnvelope, counter }, tx = undefined) {
+    async consumeTotpCounter(
+      { userId, expectedEnvelope, counter },
+      tx = /** @type {any} */ (undefined),
+    ) {
       if (
         typeof userId !== 'string' ||
         !/^[A-Za-z0-9_-]{1,128}$/.test(userId) ||
