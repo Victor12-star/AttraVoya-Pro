@@ -4,7 +4,7 @@ import { createMfaPreSessionLoginCoordinator } from './mfa-pre-session-login-coo
 
 const USER_ID = 'admin-one';
 const TOKEN = 'a'.repeat(43);
-const EXPIRY = '2026-11-05T23:00:00.000Z';
+const EXPIRY = new Date(Date.now() + 2 * 60 * 1000).toISOString();
 
 function fixture({ decision = 'MFA_REQUIRED' } = {}) {
   const authenticatePassword = vi.fn(async () => {
@@ -157,6 +157,26 @@ describe('route-free pre-session MFA login coordinator', () => {
     const { coordinator, challengeService } = fixture();
     challengeService.issue.mockResolvedValueOnce({ challengeToken: 'weak', expiresAt: EXPIRY });
     await expect(coordinator.authenticate({})).rejects.toThrow('invalid challenge');
+  });
+
+  it('rejects challenges that are already expired without returning their token', async () => {
+    const { coordinator, challengeService, sessionPolicy } = fixture();
+    challengeService.issue.mockResolvedValueOnce({
+      challengeToken: TOKEN,
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+    });
+    await expect(coordinator.authenticate({})).rejects.toThrow('invalid challenge');
+    expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects challenges with an expiry beyond the five-minute lifetime', async () => {
+    const { coordinator, challengeService, sessionPolicy } = fixture();
+    challengeService.issue.mockResolvedValueOnce({
+      challengeToken: TOKEN,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await expect(coordinator.authenticate({})).rejects.toThrow('invalid challenge');
+    expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(1);
   });
 
   it('propagates authentication, authorization and persistence errors', async () => {
