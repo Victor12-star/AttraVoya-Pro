@@ -44,20 +44,18 @@ A successful conditional refresh update is not enough on its own: a later role r
 
 ## Gate 5: staged acceptance matrix
 
-| Scenario | Required outcome |
-| --- | --- |
-| Ordinary traveler: web login, mobile login, refresh, reset | Existing experience remains usable without unintended MFA prompts |
-| Privileged password-only login, including mobile endpoint | Challenge or enrollment required; no admin-usable access/refresh tokens |
-| Valid challenge and current privilege | One session only after atomic single-use verification and final authorization |
-| Invalid, expired, future-dated, overlong, or replayed challenge | Denied; no tokens or cookies |
-| Simultaneous completion attempts | At most one successful consumption and session |
-| Account suspension, role removal, factor disablement during challenge | Denied at final issuance |
-| Password-only session promoted to privileged | Cannot inherit privileged access through refresh or existing token |
-| MFA-assured refresh with wrong or revoked session/proof | Denied, even under concurrent refresh and logout |
-| Password change, recovery, and all-device logout | Do not remove MFA; revoke privileged access under the documented policy |
-| Database, encryption key, or audit dependency unavailable | Privileged issuance fails closed |
-| Existing owner before enrollment rollout | No surprise lockout; recovery path explicitly tested and approved |
-| Administration UI and direct backend APIs | Same server-side authorization boundary, not just cookie/UI controls |
+- **Ordinary traveler login, mobile login, refresh, and reset:** Existing experience remains usable without unintended MFA prompts.
+- **Privileged password-only login, including mobile:** Require a challenge or enrollment; never issue administrator-usable access or refresh tokens.
+- **Valid challenge with current privilege:** Create at most one session after atomic single-use verification and final authorization.
+- **Invalid, expired, future-dated, overlong, or replayed challenge:** Deny without issuing tokens or cookies.
+- **Simultaneous completion attempts:** Allow at most one successful consumption and session.
+- **Suspension, role removal, or factor disablement during challenge:** Deny at final issuance.
+- **Password-only session promoted to privileged:** Do not inherit privileged access through refresh or an existing token.
+- **MFA-assured refresh with wrong or revoked session or proof:** Deny even during concurrent refresh and logout.
+- **Password change, recovery, and all-device logout:** Retain MFA requirements and revoke privileged access under the approved policy.
+- **Database, encryption key, or audit dependency unavailable:** Fail closed for privileged issuance.
+- **Existing owner before enrollment rollout:** Prevent unexpected lockout; test and approve the recovery path.
+- **Administration UI and direct backend APIs:** Enforce the same server-side boundary rather than relying on cookies or UI controls.
 
 ## Release and approval gates
 
