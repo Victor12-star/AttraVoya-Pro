@@ -70,6 +70,43 @@ describe('route-free pre-session MFA login coordinator', () => {
     expect(challengeService.issue).not.toHaveBeenCalled();
   });
 
+  it('rechecks password-only eligibility before returning the non-token result', async () => {
+    const { coordinator, sessionPolicy, challengeService } = fixture({
+      decision: 'PASSWORD_ONLY',
+    });
+    expect(await coordinator.authenticate({})).toEqual({
+      decision: 'PASSWORD_VERIFIED',
+      userId: USER_ID,
+    });
+    expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(2);
+    expect(challengeService.issue).not.toHaveBeenCalled();
+  });
+
+  it('denies password-only results after privilege promotion or account changes', async () => {
+    for (const changedDecision of ['MFA_REQUIRED', 'ENROLLMENT_REQUIRED', 'DENY', 'UNKNOWN']) {
+      const { coordinator, sessionPolicy, challengeService } = fixture({
+        decision: 'PASSWORD_ONLY',
+      });
+      sessionPolicy.evaluate
+        .mockResolvedValueOnce({ decision: 'PASSWORD_ONLY' })
+        .mockResolvedValueOnce({ decision: changedDecision });
+      expect(await coordinator.authenticate({})).toEqual({ decision: 'DENY' });
+      expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(2);
+      expect(challengeService.issue).not.toHaveBeenCalled();
+    }
+  });
+
+  it('fails closed if the password-only authorization recheck is unavailable', async () => {
+    const { coordinator, sessionPolicy, challengeService } = fixture({
+      decision: 'PASSWORD_ONLY',
+    });
+    sessionPolicy.evaluate
+      .mockResolvedValueOnce({ decision: 'PASSWORD_ONLY' })
+      .mockRejectedValueOnce(new Error('authorization unavailable'));
+    await expect(coordinator.authenticate({})).rejects.toThrow('authorization unavailable');
+    expect(challengeService.issue).not.toHaveBeenCalled();
+  });
+
   it('does not issue sessions for privileged users without enrolled MFA', async () => {
     const { coordinator, challengeService } = fixture({ decision: 'ENROLLMENT_REQUIRED' });
     expect(await coordinator.authenticate({})).toEqual({ decision: 'ENROLLMENT_REQUIRED' });
