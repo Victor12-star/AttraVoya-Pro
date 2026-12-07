@@ -18,7 +18,7 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
   }
 
   return Object.freeze({
-    async verify({ userId, code, now = Date.now() }) {
+    async verify({ userId, code, now = Date.now(), tx = undefined }) {
       if (
         typeof userId !== 'string' ||
         !/^[A-Za-z0-9_-]{1,128}$/.test(userId) ||
@@ -30,7 +30,7 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
       if (!Number.isSafeInteger(now) || now < 0) {
         throw new RangeError('Invalid MFA verification time.');
       }
-      const factor = await repository.findEnabledFactor(userId);
+      const factor = await repository.findEnabledFactor(userId, ...(tx === undefined ? [] : [tx]));
       if (
         !factor ||
         !(factor.enabledAt instanceof Date) ||
@@ -66,7 +66,7 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
           userId,
           expectedEnvelope: factor.secretEnvelope,
           counter,
-        })) === true
+        }, ...(tx === undefined ? [] : [tx]))) === true
       );
     },
   });
