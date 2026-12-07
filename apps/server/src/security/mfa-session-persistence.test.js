@@ -26,8 +26,9 @@ function fixture() {
   const lock = createMfaAccountLockCoordinator({
     prismaClient: { $transaction: (action) => action(tx) },
   });
-  const persist = (value = input) =>
-    lock.withAccountLock(input.userId, () => persistence.persist(value));
+  const persist = (value = input) => {
+    return lock.withAccountLock(input.userId, () => persistence.persist(value));
+  };
   return { session, tx, input, persistence, persist };
 }
 
