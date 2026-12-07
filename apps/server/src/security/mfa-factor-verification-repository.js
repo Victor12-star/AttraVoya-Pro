@@ -35,7 +35,10 @@ export function createMfaFactorVerificationRepository({ prismaClient }) {
       return factor?.enabledAt instanceof Date ? factor : null;
     },
 
-    async consumeTotpCounter({ userId, expectedEnvelope, counter }) {
+    async consumeTotpCounter(
+      { userId, expectedEnvelope, counter },
+      tx = /** @type {any} */ (undefined),
+    ) {
       if (
         typeof userId !== 'string' ||
         !/^[A-Za-z0-9_-]{1,128}$/.test(userId) ||
@@ -50,7 +53,11 @@ export function createMfaFactorVerificationRepository({ prismaClient }) {
 
       // Single database compare-and-swap: concurrent requests with the same
       // counter can never both update the same enabled, unchanged factor.
-      const updated = await prismaClient.mfaTotpCredential.updateMany({
+      if (tx !== undefined && typeof tx?.mfaTotpCredential?.updateMany !== 'function') {
+        throw new TypeError('MFA counter requires a valid database transaction.');
+      }
+      const client = tx === undefined ? prismaClient : tx;
+      const updated = await client.mfaTotpCredential.updateMany({
         where: {
           userId,
           secretEnvelope: expectedEnvelope,

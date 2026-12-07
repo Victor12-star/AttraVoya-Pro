@@ -36,6 +36,14 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
     throw new TypeError('MFA challenge Prisma repository is required.');
   }
 
+  function clientFor(tx, method) {
+    if (tx === undefined) return prismaClient;
+    if (typeof tx?.mfaChallenge?.[method] !== 'function') {
+      throw new TypeError('MFA challenge requires a valid database transaction.');
+    }
+    return tx;
+  }
+
   return Object.freeze({
     async createChallenge({ userId, challengeHash, purpose, expiresAt }) {
       assertIdentity({ userId, challengeHash, purpose });
@@ -45,11 +53,11 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
       });
     },
 
-    async findChallenge(challengeHash) {
+    async findChallenge(challengeHash, tx = /** @type {any} */ (undefined)) {
       if (typeof challengeHash !== 'string' || !HASH_PATTERN.test(challengeHash)) {
         throw new TypeError('Invalid MFA challenge hash.');
       }
-      return prismaClient.mfaChallenge.findUnique({
+      return clientFor(tx, 'findUnique').mfaChallenge.findUnique({
         where: { challengeHash },
         select: {
           userId: true,
@@ -61,12 +69,15 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
       });
     },
 
-    async recordFailedAttempt({ userId, challengeHash, purpose, now, maxAttempts }) {
+    async recordFailedAttempt(
+      { userId, challengeHash, purpose, now, maxAttempts },
+      tx = /** @type {any} */ (undefined),
+    ) {
       assertIdentity({ userId, challengeHash, purpose });
       if (!validDate(now) || !Number.isSafeInteger(maxAttempts) || maxAttempts !== 5) {
         throw new TypeError('Invalid MFA challenge attempt bounds.');
       }
-      const result = await prismaClient.mfaChallenge.updateMany({
+      const result = await clientFor(tx, 'updateMany').mfaChallenge.updateMany({
         where: {
           userId,
           challengeHash,
@@ -80,12 +91,15 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
       return result.count === 1;
     },
 
-    async consumeChallenge({ userId, challengeHash, purpose, now, maxAttempts }) {
+    async consumeChallenge(
+      { userId, challengeHash, purpose, now, maxAttempts },
+      tx = /** @type {any} */ (undefined),
+    ) {
       assertIdentity({ userId, challengeHash, purpose });
       if (!validDate(now) || !Number.isSafeInteger(maxAttempts) || maxAttempts !== 5) {
         throw new TypeError('Invalid MFA challenge consumption bounds.');
       }
-      const result = await prismaClient.mfaChallenge.updateMany({
+      const result = await clientFor(tx, 'updateMany').mfaChallenge.updateMany({
         where: {
           userId,
           challengeHash,

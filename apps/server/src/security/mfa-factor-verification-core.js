@@ -18,7 +18,7 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
   }
 
   return Object.freeze({
-    async verify({ userId, code, now = Date.now() }) {
+    async verify({ userId, code, now = Date.now(), tx = /** @type {any} */ (undefined) }) {
       if (
         typeof userId !== 'string' ||
         !/^[A-Za-z0-9_-]{1,128}$/.test(userId) ||
@@ -30,7 +30,7 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
       if (!Number.isSafeInteger(now) || now < 0) {
         throw new RangeError('Invalid MFA verification time.');
       }
-      const factor = await repository.findEnabledFactor(userId);
+      const factor = await repository.findEnabledFactor(userId, ...(tx === undefined ? [] : [tx]));
       if (
         !factor ||
         !(factor.enabledAt instanceof Date) ||
@@ -62,11 +62,14 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
       // Database compare-and-swap checks enabled state, unchanged envelope,
       // and a strictly increasing counter, in the same atomic operation.
       return (
-        (await repository.consumeTotpCounter({
-          userId,
-          expectedEnvelope: factor.secretEnvelope,
-          counter,
-        })) === true
+        (await repository.consumeTotpCounter(
+          {
+            userId,
+            expectedEnvelope: factor.secretEnvelope,
+            counter,
+          },
+          ...(tx === undefined ? [] : [tx]),
+        )) === true
       );
     },
   });
