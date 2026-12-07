@@ -104,12 +104,13 @@ describe('inactive MFA session issuance boundary', () => {
   });
 
   it('issues ordinary-user sessions only after server-side password and lock checks', async () => {
-    const { boundary, input, calls, tx, issueSession, completeMfaChallenge, withAccountLock } =
+    const { boundary, input, calls, tx, sessionPolicy, issueSession, completeMfaChallenge, withAccountLock } =
       fixture({ decision: 'PASSWORD_ONLY' });
     expect(await boundary.issue({ credentials: input.credentials })).toEqual({
       accessToken: 'issued-by-trusted-test-callback',
     });
     expect(withAccountLock).toHaveBeenCalledWith(USER_ID, expect.any(Function));
+    expect(sessionPolicy.evaluate).toHaveBeenCalledWith(USER_ID, tx);
     expect(issueSession).toHaveBeenCalledWith({
       userId: USER_ID,
       assurance: 'PASSWORD_ONLY',
@@ -132,6 +133,8 @@ describe('inactive MFA session issuance boundary', () => {
       tx,
     });
     expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(2);
+    expect(sessionPolicy.evaluate).toHaveBeenNthCalledWith(1, USER_ID, tx);
+    expect(sessionPolicy.evaluate).toHaveBeenNthCalledWith(2, USER_ID, tx);
     expect(issueSession).toHaveBeenCalledWith({
       userId: USER_ID,
       assurance: 'MFA_VERIFIED',
