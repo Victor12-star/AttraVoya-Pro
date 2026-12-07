@@ -32,7 +32,8 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
 
       // Parameterized tagged template: no untrusted SQL string interpolation.
       // Same userId must be used for all cooperating account operations.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
+      // Cast PostgreSQL's void result to a Prisma-supported type without changing the lock.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))::text`;
       return action(tx);
     });
   }
