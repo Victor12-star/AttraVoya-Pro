@@ -53,7 +53,7 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
       });
     },
 
-    async findChallenge(challengeHash, tx = undefined) {
+    async findChallenge(challengeHash, tx = /** @type {any} */ (undefined)) {
       if (typeof challengeHash !== 'string' || !HASH_PATTERN.test(challengeHash)) {
         throw new TypeError('Invalid MFA challenge hash.');
       }
@@ -69,7 +69,10 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
       });
     },
 
-    async recordFailedAttempt({ userId, challengeHash, purpose, now, maxAttempts }, tx = undefined) {
+    async recordFailedAttempt(
+      { userId, challengeHash, purpose, now, maxAttempts },
+      tx = /** @type {any} */ (undefined),
+    ) {
       assertIdentity({ userId, challengeHash, purpose });
       if (!validDate(now) || !Number.isSafeInteger(maxAttempts) || maxAttempts !== 5) {
         throw new TypeError('Invalid MFA challenge attempt bounds.');
@@ -88,7 +91,10 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
       return result.count === 1;
     },
 
-    async consumeChallenge({ userId, challengeHash, purpose, now, maxAttempts }, tx = undefined) {
+    async consumeChallenge(
+      { userId, challengeHash, purpose, now, maxAttempts },
+      tx = /** @type {any} */ (undefined),
+    ) {
       assertIdentity({ userId, challengeHash, purpose });
       if (!validDate(now) || !Number.isSafeInteger(maxAttempts) || maxAttempts !== 5) {
         throw new TypeError('Invalid MFA challenge consumption bounds.');
