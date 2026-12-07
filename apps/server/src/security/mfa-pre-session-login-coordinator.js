@@ -60,11 +60,14 @@ export function createMfaPreSessionLoginCoordinator({
       // Issue an opaque, time-limited challenge only AFTER validating
       // credentials and checking current privileged account requirements.
       const challenge = await challengeService.issue({ userId });
+      const now = Date.now();
+      const expiry = typeof challenge?.expiresAt === 'string' ? Date.parse(challenge.expiresAt) : NaN;
       if (
         typeof challenge?.challengeToken !== 'string' ||
         !/^[A-Za-z0-9_-]{43}$/.test(challenge.challengeToken) ||
-        typeof challenge.expiresAt !== 'string' ||
-        !Number.isFinite(Date.parse(challenge.expiresAt))
+        !Number.isFinite(expiry) ||
+        expiry <= now ||
+        expiry > now + 5 * 60 * 1000
       ) {
         throw new TypeError('MFA challenge service returned an invalid challenge.');
       }
