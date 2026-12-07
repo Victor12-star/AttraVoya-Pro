@@ -55,7 +55,7 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
       return { challengeToken: token, expiresAt: expiresAt.toISOString() };
     },
 
-    async complete({ userId, challengeToken, code, now = Date.now(), tx = undefined }) {
+    async complete({ userId, challengeToken, code, now = Date.now(), tx = /** @type {any} */ (undefined) }) {
       if (
         !validUserId(userId) ||
         typeof challengeToken !== 'string' ||
@@ -83,15 +83,19 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
         return false;
       }
 
-      const verified = (await verifyFactor({ userId, code, now, ...(tx === undefined ? {} : { tx }) })) === true;
+      const verified =
+        (await verifyFactor({ userId, code, now, ...(tx === undefined ? {} : { tx }) })) === true;
       if (!verified) {
-        await repository.recordFailedAttempt({
-          userId,
-          challengeHash,
-          purpose: PURPOSE,
-          now: new Date(now),
-          maxAttempts: MAX_ATTEMPTS,
-        }, ...(tx === undefined ? [] : [tx]));
+        await repository.recordFailedAttempt(
+          {
+            userId,
+            challengeHash,
+            purpose: PURPOSE,
+            now: new Date(now),
+            maxAttempts: MAX_ATTEMPTS,
+          },
+          ...(tx === undefined ? [] : [tx]),
+        );
         return false;
       }
 
@@ -99,13 +103,16 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
       // replay protection. A race may consume the TOTP before losing the
       // challenge compare-and-swap, but MUST NOT issue another session.
       return (
-        (await repository.consumeChallenge({
-          userId,
-          challengeHash,
-          purpose: PURPOSE,
-          now: new Date(now),
-          maxAttempts: MAX_ATTEMPTS,
-        }, ...(tx === undefined ? [] : [tx]))) === true
+        (await repository.consumeChallenge(
+          {
+            userId,
+            challengeHash,
+            purpose: PURPOSE,
+            now: new Date(now),
+            maxAttempts: MAX_ATTEMPTS,
+          },
+          ...(tx === undefined ? [] : [tx]),
+        )) === true
       );
     },
   });
