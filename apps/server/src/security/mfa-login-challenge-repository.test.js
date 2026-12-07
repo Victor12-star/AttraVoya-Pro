@@ -142,4 +142,25 @@ describe('atomic Prisma MFA login challenge repository', () => {
     await expect(invalidLimit).rejects.toThrow('bounds');
     await expect(repository.findChallenge('raw-secret')).rejects.toThrow('hash');
   });
+
+  it('uses the supplied transaction for all completion operations', async () => {
+    const { repository, prismaClient } = fixture();
+    const tx = {
+      mfaChallenge: {
+        findUnique: vi.fn(async () => null),
+        updateMany: vi.fn(async () => ({ count: 1 })),
+      },
+    };
+    const input = { ...INPUT, now: NOW, maxAttempts: 5 };
+    await repository.findChallenge(HASH, tx);
+    expect(await repository.recordFailedAttempt(input, tx)).toBe(true);
+    expect(await repository.consumeChallenge(input, tx)).toBe(true);
+    expect(tx.mfaChallenge.findUnique).toHaveBeenCalledOnce();
+    expect(tx.mfaChallenge.updateMany).toHaveBeenCalledTimes(2);
+    expect(prismaClient.mfaChallenge.findUnique).not.toHaveBeenCalled();
+    expect(prismaClient.mfaChallenge.updateMany).not.toHaveBeenCalled();
+    await expect(repository.findChallenge(HASH, {})).rejects.toThrow('database transaction');
+    await expect(repository.consumeChallenge(input, {})).rejects.toThrow('database transaction');
+    await expect(repository.recordFailedAttempt(input, {})).rejects.toThrow('database transaction');
+  });
 });
