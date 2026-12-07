@@ -144,4 +144,18 @@ describe('isolated privileged MFA login challenge core', () => {
       await service.complete({ userId: 'admin-one', challengeToken, code: '123456', now: NOW }),
     ).toBe(false);
   });
+
+  it('passes the identical transaction through verification and challenge consumption', async () => {
+    const { issue, service, repository, verifyFactor } = fixture();
+    const { challengeToken } = await issue();
+    const tx = { transaction: 'test' };
+    const input = { userId: 'admin-one', challengeToken, code: '123456', now: NOW, tx };
+    verifyFactor.mockResolvedValueOnce(false);
+    expect(await service.complete(input)).toBe(false);
+    expect(repository.recordFailedAttempt).toHaveBeenCalledWith(expect.any(Object), tx);
+    expect(await service.complete(input)).toBe(true);
+    expect(repository.findChallenge).toHaveBeenCalledWith(expect.any(String), tx);
+    expect(verifyFactor).toHaveBeenCalledWith({ userId: 'admin-one', code: '123456', now: NOW, tx });
+    expect(repository.consumeChallenge).toHaveBeenCalledWith(expect.any(Object), tx);
+  });
 });
