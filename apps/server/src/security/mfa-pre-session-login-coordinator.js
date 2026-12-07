@@ -41,6 +41,13 @@ export function createMfaPreSessionLoginCoordinator({
       // trusted server-side policy; never accept a role from user input.
       const { decision } = await sessionPolicy.evaluate(userId);
       if (decision === 'PASSWORD_ONLY') {
+        // A privilege promotion or suspension during password authentication
+        // must not return a password-only result based on stale authorization.
+        // Future token issuance must still independently recheck permissions.
+        const currentPolicy = await sessionPolicy.evaluate(userId);
+        if (currentPolicy?.decision !== 'PASSWORD_ONLY') {
+          return Object.freeze({ decision: 'DENY' });
+        }
         return Object.freeze({ decision: 'PASSWORD_VERIFIED', userId });
       }
       if (decision === 'ENROLLMENT_REQUIRED') {
