@@ -1,6 +1,13 @@
 import { createMfaAccountSessionRevocation } from './mfa-account-session-revocation.js';
 import { createMfaAssuredRefreshRotation } from './mfa-assured-refresh-rotation.js';
 
+const lockedTransactions = new WeakMap();
+
+/** Check transaction provenance and account binding during the lock callback. */
+export function isMfaAccountLockedTransaction(tx, userId) {
+  return lockedTransactions.get(tx) === userId && typeof userId === 'string';
+}
+
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
@@ -32,8 +39,14 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
 
       // Parameterized tagged template: no untrusted SQL string interpolation.
       // Same userId must be used for all cooperating account operations.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
-      return action(tx);
+      // Cast PostgreSQL's void result to a Prisma-supported type without changing the lock.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))::text`;
+      lockedTransactions.set(tx, userId);
+      try {
+        return await action(tx);
+      } finally {
+        lockedTransactions.delete(tx);
+      }
     });
   }
 

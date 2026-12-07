@@ -1,3 +1,4 @@
+import { isMfaAccountLockedTransaction } from './mfa-account-lock-coordinator.js';
 import { createMfaAssuranceWriteRepository } from './mfa-assurance-write-repository.js';
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
@@ -32,7 +33,10 @@ export function createMfaSessionPersistence() {
       ) {
         throw new TypeError('Invalid server-issued session persistence input.');
       }
-      if (typeof tx?.authSession?.create !== 'function' || typeof tx?.$transaction === 'function') {
+      if (
+        typeof tx?.authSession?.create !== 'function' ||
+        !isMfaAccountLockedTransaction(tx, userId)
+      ) {
         throw new TypeError('Session persistence requires a lock-held database transaction.');
       }
 
