@@ -73,6 +73,21 @@ describe('isolated privileged session MFA policy', () => {
     expect(await policy.evaluate(USER_ID)).toEqual({ decision: 'DENY' });
   });
 
+  it('rejects future-dated email verification before checking MFA enrollment', async () => {
+    const { policy, authorization, factorRepository } = fixture({ roles: [ROLES.USER] });
+    authorization.emailVerifiedAt = new Date('2999-01-01T00:00:00.000Z');
+    expect(await policy.evaluate(USER_ID)).toEqual({ decision: 'DENY' });
+    expect(factorRepository.findEnabledFactor).not.toHaveBeenCalled();
+  });
+
+  it('does not accept an MFA enrollment timestamp that has not taken effect', async () => {
+    const { policy, factorRepository } = fixture();
+    factorRepository.findEnabledFactor.mockResolvedValueOnce({
+      enabledAt: new Date('2999-01-01T00:00:00.000Z'),
+    });
+    expect(await policy.evaluate(USER_ID)).toEqual({ decision: 'ENROLLMENT_REQUIRED' });
+  });
+
   it('fails closed if authorization or factor persistence is unavailable', async () => {
     const { repository, factorRepository, policy } = fixture();
     repository.findAuthorizationContextByUserId.mockRejectedValueOnce(new Error('db unavailable'));

@@ -36,6 +36,7 @@ export function createMfaPrivilegedSessionPolicy({
         return Object.freeze({ decision: 'DENY' });
       }
 
+      const now = Date.now();
       const authorization = await repository.findAuthorizationContextByUserId(userId);
       if (
         !authorization ||
@@ -43,6 +44,7 @@ export function createMfaPrivilegedSessionPolicy({
         authorization.status !== 'ACTIVE' ||
         !(authorization.emailVerifiedAt instanceof Date) ||
         !Number.isFinite(authorization.emailVerifiedAt.getTime()) ||
+        authorization.emailVerifiedAt.getTime() > now ||
         !Array.isArray(authorization.roles)
       ) {
         return Object.freeze({ decision: 'DENY' });
@@ -56,7 +58,8 @@ export function createMfaPrivilegedSessionPolicy({
       if (
         !factor ||
         !(factor.enabledAt instanceof Date) ||
-        !Number.isFinite(factor.enabledAt.getTime())
+        !Number.isFinite(factor.enabledAt.getTime()) ||
+        factor.enabledAt.getTime() > now
       ) {
         return Object.freeze({ decision: 'ENROLLMENT_REQUIRED' });
       }
