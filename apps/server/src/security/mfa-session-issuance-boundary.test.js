@@ -58,8 +58,13 @@ function fixture({ enabled = true, decision = 'MFA_REQUIRED' } = {}) {
 
 describe('inactive MFA session issuance boundary', () => {
   it('is disabled by default and cannot issue a password-only fallback', async () => {
-    const { authenticatePassword, sessionPolicy, withAccountLock, completeMfaChallenge, issueSession } =
-      fixture({ enabled: false });
+    const {
+      authenticatePassword,
+      sessionPolicy,
+      withAccountLock,
+      completeMfaChallenge,
+      issueSession,
+    } = fixture({ enabled: false });
     const disabled = createMfaSessionIssuanceBoundary({
       authenticatePassword,
       sessionPolicy,
@@ -169,8 +174,15 @@ describe('inactive MFA session issuance boundary', () => {
   });
 
   it('fails closed on password, lock, proof, and policy persistence errors', async () => {
-    const { boundary, input, authenticatePassword, withAccountLock, completeMfaChallenge,
-      sessionPolicy, issueSession } = fixture();
+    const {
+      boundary,
+      input,
+      authenticatePassword,
+      withAccountLock,
+      completeMfaChallenge,
+      sessionPolicy,
+      issueSession,
+    } = fixture();
     authenticatePassword.mockRejectedValueOnce(new Error('password unavailable'));
     await expect(boundary.issue(input)).rejects.toThrow('password unavailable');
     withAccountLock.mockRejectedValueOnce(new Error('account lock unavailable'));
