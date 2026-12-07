@@ -61,6 +61,14 @@ export function createMfaPreSessionLoginCoordinator({
       ) {
         throw new TypeError('MFA challenge service returned an invalid challenge.');
       }
+      // Recheck after the asynchronous challenge write. A suspension, role
+      // removal or factor change during issuance must not return an accepted
+      // pre-session challenge. Future completion still rechecks authorization.
+      const currentPolicy = await sessionPolicy.evaluate(userId);
+      if (currentPolicy?.decision !== 'MFA_REQUIRED') {
+        return Object.freeze({ decision: 'DENY' });
+      }
+
       return Object.freeze({
         decision: 'MFA_CHALLENGE',
         challengeToken: challenge.challengeToken,
