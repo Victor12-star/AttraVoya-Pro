@@ -18,7 +18,7 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
   }
 
   return Object.freeze({
-    async verify({ userId, code, now = Date.now(), tx = undefined }) {
+    async verify({ userId, code, now = Date.now(), tx = /** @type {any} */ (undefined) }) {
       if (
         typeof userId !== 'string' ||
         !/^[A-Za-z0-9_-]{1,128}$/.test(userId) ||
@@ -62,11 +62,14 @@ export function createMfaFactorVerificationCore({ repository, encryptionKey }) {
       // Database compare-and-swap checks enabled state, unchanged envelope,
       // and a strictly increasing counter, in the same atomic operation.
       return (
-        (await repository.consumeTotpCounter({
-          userId,
-          expectedEnvelope: factor.secretEnvelope,
-          counter,
-        }, ...(tx === undefined ? [] : [tx]))) === true
+        (await repository.consumeTotpCounter(
+          {
+            userId,
+            expectedEnvelope: factor.secretEnvelope,
+            counter,
+          },
+          ...(tx === undefined ? [] : [tx]),
+        )) === true
       );
     },
   });
