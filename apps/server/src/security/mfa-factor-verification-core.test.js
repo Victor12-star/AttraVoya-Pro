@@ -118,4 +118,14 @@ describe('isolated enabled MFA factor verification', () => {
     repository.consumeTotpCounter.mockResolvedValueOnce(false);
     expect(await service.verify({ userId: 'admin-one', code: codeAt(NOW), now: NOW })).toBe(false);
   });
+
+  it('passes the identical transaction to factor reads and replay protection', async () => {
+    const { service, repository } = fixture();
+    const tx = { transaction: 'test' };
+    expect(await service.verify({ userId: 'admin-one', code: codeAt(NOW), now: NOW, tx })).toBe(
+      true,
+    );
+    expect(repository.findEnabledFactor).toHaveBeenCalledWith('admin-one', tx);
+    expect(repository.consumeTotpCounter).toHaveBeenCalledWith(expect.any(Object), tx);
+  });
 });
