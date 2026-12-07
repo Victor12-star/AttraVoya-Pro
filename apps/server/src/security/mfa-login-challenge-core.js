@@ -75,7 +75,8 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
       }
       if (!Number.isSafeInteger(now) || now < 0) throw new RangeError('Invalid MFA time.');
       const challengeHash = challengeDigest(challengeToken);
-      const record = await repository.findChallenge(challengeHash, ...(tx === undefined ? [] : [tx]));
+      const transactionArgs = tx === undefined ? [] : [tx];
+      const record = await repository.findChallenge(challengeHash, ...transactionArgs);
       if (
         !record ||
         record.userId !== userId ||
@@ -102,7 +103,7 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
             now: new Date(now),
             maxAttempts: MAX_ATTEMPTS,
           },
-          ...(tx === undefined ? [] : [tx]),
+          ...transactionArgs,
         );
         return false;
       }
@@ -119,7 +120,7 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
             now: new Date(now),
             maxAttempts: MAX_ATTEMPTS,
           },
-          ...(tx === undefined ? [] : [tx]),
+          ...transactionArgs,
         )) === true
       );
     },
