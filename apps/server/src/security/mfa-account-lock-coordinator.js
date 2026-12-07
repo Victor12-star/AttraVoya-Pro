@@ -4,7 +4,7 @@ import { createMfaAssuredRefreshRotation } from './mfa-assured-refresh-rotation.
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
- * Inactive account-scoped synchronization protocol for MFA refresh and logout.
+ * Inactive account-scoped synchronization protocol for MFA issuance, refresh and logout.
  *
  * The PostgreSQL transaction advisory lock is identical for both operations.
  * Every future session creation, privileged role mutation, and token issuer
@@ -19,6 +19,9 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
   }
 
   async function withAccountLock(userId, action) {
+    if (typeof action !== 'function') {
+      throw new TypeError('MFA account lock requires a transaction callback.');
+    }
     if (typeof userId !== 'string' || !ID_PATTERN.test(userId)) {
       throw new TypeError('Valid MFA account lock identity is required.');
     }
@@ -35,6 +38,12 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
   }
 
   return Object.freeze({
+    // Reuse the identical lock for the inactive MFA issuance boundary.
+    // The callback must use this transaction for every authorization read,
+    // challenge consumption and session write. Do not enable live issuance
+    // before all role mutations and token paths share this lock protocol.
+    withAccountLock,
+
     async revokeAll(input) {
       return withAccountLock(input?.userId, (tx) => {
         const repository = createMfaAccountSessionRevocation({
