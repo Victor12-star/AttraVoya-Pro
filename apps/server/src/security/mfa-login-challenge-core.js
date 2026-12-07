@@ -91,8 +91,8 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
         return false;
       }
 
-      const verified =
-        (await verifyFactor({ userId, code, now, ...(tx === undefined ? {} : { tx }) })) === true;
+      const factorInput = { userId, code, now, ...(tx === undefined ? {} : { tx }) };
+      const verified = (await verifyFactor(factorInput)) === true;
       if (!verified) {
         await repository.recordFailedAttempt(
           {
