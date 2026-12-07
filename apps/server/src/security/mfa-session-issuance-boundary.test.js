@@ -83,7 +83,7 @@ describe('inactive MFA session issuance boundary', () => {
       fixture();
     expect(() =>
       createMfaSessionIssuanceBoundary({
-        enabled: 'true',
+        enabled: /** @type {any} */ ('true'),
         authenticatePassword,
         sessionPolicy,
         withAccountLock,
@@ -95,7 +95,7 @@ describe('inactive MFA session issuance boundary', () => {
 
   it('rejects invalid credentials and identities before taking an account lock', async () => {
     const { boundary, authenticatePassword, withAccountLock, issueSession, input } = fixture();
-    authenticatePassword.mockResolvedValueOnce(null);
+    authenticatePassword.mockResolvedValueOnce(/** @type {any} */ (null));
     expect(await boundary.issue(input)).toEqual({ decision: 'DENY' });
     authenticatePassword.mockResolvedValueOnce({ userId: '../admin' });
     expect(await boundary.issue(input)).toEqual({ decision: 'DENY' });
