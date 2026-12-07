@@ -12,7 +12,8 @@ const DENY = Object.freeze({ decision: 'DENY' });
  * server-side. The account lock MUST be the same transaction-scoped PostgreSQL
  * lock used by role changes, session revocation and refresh rotation.
  * Challenge consumption MUST be atomic, single-use and bound to this user.
- * Session issuance MUST run within the lock-held transaction and must not
+ * Policy reads, proof consumption and session issuance MUST use the same
+ * lock-held transaction and must not
  * return or publish tokens if the transaction fails.
  *
  * Never enable this coordinator on production authentication until every
@@ -22,7 +23,7 @@ const DENY = Object.freeze({ decision: 'DENY' });
  * @param {{
  *   enabled?: boolean,
  *   authenticatePassword: (credentials: any) => Promise<{userId: string} | null>,
- *   sessionPolicy: {evaluate: (userId: string) => Promise<{decision: string}>},
+ *   sessionPolicy: {evaluate: (userId: string, tx: any) => Promise<{decision: string}>},
  *   withAccountLock: (userId: string, action: (tx: any) => Promise<any>) => Promise<any>,
  *   completeMfaChallenge: (input: {
  *     userId: string, challengeToken: string, code: string, tx: any
@@ -60,7 +61,7 @@ export function createMfaSessionIssuanceBoundary({
       if (typeof userId !== 'string' || !ID_PATTERN.test(userId)) return DENY;
 
       return withAccountLock(userId, async (tx) => {
-        const policy = await sessionPolicy.evaluate(userId);
+        const policy = await sessionPolicy.evaluate(userId, tx);
         if (policy?.decision === 'PASSWORD_ONLY') {
           return issueSession({ userId, assurance: 'PASSWORD_ONLY', tx });
         }
@@ -79,7 +80,7 @@ export function createMfaSessionIssuanceBoundary({
 
         // A privilege or factor change during challenge consumption must not
         // produce credentials, even when the proof was already consumed.
-        const currentPolicy = await sessionPolicy.evaluate(userId);
+        const currentPolicy = await sessionPolicy.evaluate(userId, tx);
         if (currentPolicy?.decision !== 'MFA_REQUIRED') return DENY;
         return issueSession({ userId, assurance: 'MFA_VERIFIED', tx });
       });
