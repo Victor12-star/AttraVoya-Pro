@@ -9,6 +9,7 @@ const CREDENTIALS = { email: 'admin@example.test', password: 'valid-password' };
 
 function fixture({ enabled = true, decision = 'MFA_REQUIRED' } = {}) {
   const calls = [];
+  const tx = { transaction: 'trusted-test-transaction' };
   const authenticatePassword = vi.fn(async () => {
     calls.push('password');
     return { userId: USER_ID };
@@ -21,7 +22,7 @@ function fixture({ enabled = true, decision = 'MFA_REQUIRED' } = {}) {
   };
   const withAccountLock = vi.fn(async (_userId, action) => {
     calls.push('lock');
-    const result = await action();
+    const result = await action(tx);
     calls.push('commit');
     return result;
   });
@@ -46,6 +47,7 @@ function fixture({ enabled = true, decision = 'MFA_REQUIRED' } = {}) {
     boundary,
     input,
     calls,
+    tx,
     authenticatePassword,
     sessionPolicy,
     withAccountLock,
@@ -97,7 +99,7 @@ describe('inactive MFA session issuance boundary', () => {
   });
 
   it('issues ordinary-user sessions only after server-side password and lock checks', async () => {
-    const { boundary, input, calls, issueSession, completeMfaChallenge, withAccountLock } =
+    const { boundary, input, calls, tx, issueSession, completeMfaChallenge, withAccountLock } =
       fixture({ decision: 'PASSWORD_ONLY' });
     expect(await boundary.issue({ credentials: input.credentials })).toEqual({
       accessToken: 'issued-by-trusted-test-callback',
@@ -106,13 +108,15 @@ describe('inactive MFA session issuance boundary', () => {
     expect(issueSession).toHaveBeenCalledWith({
       userId: USER_ID,
       assurance: 'PASSWORD_ONLY',
+      tx,
     });
     expect(completeMfaChallenge).not.toHaveBeenCalled();
     expect(calls).toEqual(['password', 'lock', 'policy', 'issue', 'commit']);
   });
 
   it('requires a one-time MFA challenge and rechecks authorization under the account lock', async () => {
-    const { boundary, input, calls, sessionPolicy, completeMfaChallenge, issueSession } = fixture();
+    const { boundary, input, calls, tx, sessionPolicy, completeMfaChallenge, issueSession } =
+      fixture();
     expect(await boundary.issue(input)).toEqual({
       accessToken: 'issued-by-trusted-test-callback',
     });
@@ -120,11 +124,13 @@ describe('inactive MFA session issuance boundary', () => {
       userId: USER_ID,
       challengeToken: TOKEN,
       code: CODE,
+      tx,
     });
     expect(sessionPolicy.evaluate).toHaveBeenCalledTimes(2);
     expect(issueSession).toHaveBeenCalledWith({
       userId: USER_ID,
       assurance: 'MFA_VERIFIED',
+      tx,
     });
     expect(calls).toEqual(['password', 'lock', 'policy', 'challenge', 'policy', 'issue', 'commit']);
   });
