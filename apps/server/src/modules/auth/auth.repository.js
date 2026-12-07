@@ -62,8 +62,14 @@ const publicSessionSelect = {
  * inject in-memory doubles without opening a real PostgreSQL connection.
  */
 export const authRepository = Object.freeze({
-  async findAuthorizationContextByUserId(userId) {
-    const user = await prisma.user.findUnique({
+  async findAuthorizationContextByUserId(userId, tx) {
+    // When issuance holds an account lock, the authorization read must use
+    // that same transaction rather than a separate Prisma connection.
+    if (tx !== undefined && typeof tx?.user?.findUnique !== 'function') {
+      throw new TypeError('MFA authorization requires a valid database transaction.');
+    }
+    const client = tx === undefined ? prisma : tx;
+    const user = await client.user.findUnique({
       where: { id: userId },
       select: authorizationSelect,
     });

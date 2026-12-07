@@ -16,11 +16,15 @@ export function createMfaFactorVerificationRepository({ prismaClient }) {
   }
 
   return Object.freeze({
-    async findEnabledFactor(userId) {
+    async findEnabledFactor(userId, tx) {
       if (typeof userId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(userId)) {
         throw new TypeError('Invalid MFA account identifier.');
       }
-      const factor = await prismaClient.mfaTotpCredential.findUnique({
+      if (tx !== undefined && typeof tx?.mfaTotpCredential?.findUnique !== 'function') {
+        throw new TypeError('MFA factor lookup requires a valid database transaction.');
+      }
+      const client = tx === undefined ? prismaClient : tx;
+      const factor = await client.mfaTotpCredential.findUnique({
         where: { userId },
         select: {
           secretEnvelope: true,

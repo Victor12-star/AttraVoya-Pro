@@ -13,7 +13,8 @@ const USER_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
  * This is a decision helper, NOT a token or session issuance permission.
  * The future login integration must enforce the decision on every web,
  * mobile, refresh and alternative credential path, then recheck current
- * authorization before issuing credentials. No live routes use this yet.
+ * authorization before issuing credentials. A supplied lock-held transaction
+ * must be used for both authorization and factor reads. No live routes use this yet.
  *
  * Fail closed on invalid identities, inactive/deleted/unverified accounts,
  * missing factor enrollment, and persistence errors.
@@ -31,13 +32,16 @@ export function createMfaPrivilegedSessionPolicy({
   }
 
   return Object.freeze({
-    async evaluate(userId) {
+    async evaluate(userId, tx) {
       if (typeof userId !== 'string' || !USER_ID_PATTERN.test(userId)) {
         return Object.freeze({ decision: 'DENY' });
       }
 
       const now = Date.now();
-      const authorization = await repository.findAuthorizationContextByUserId(userId);
+      const authorization = await repository.findAuthorizationContextByUserId(
+        userId,
+        ...(tx === undefined ? [] : [tx]),
+      );
       if (
         !authorization ||
         authorization.id !== userId ||
@@ -54,7 +58,10 @@ export function createMfaPrivilegedSessionPolicy({
         return Object.freeze({ decision: 'PASSWORD_ONLY' });
       }
 
-      const factor = await factorRepository.findEnabledFactor(userId);
+      const factor = await factorRepository.findEnabledFactor(
+        userId,
+        ...(tx === undefined ? [] : [tx]),
+      );
       if (
         !factor ||
         !(factor.enabledAt instanceof Date) ||

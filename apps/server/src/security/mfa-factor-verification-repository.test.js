@@ -47,6 +47,39 @@ describe('Prisma enabled MFA factor verification repository', () => {
     });
   });
 
+  it('uses the lock-held transaction for factor reads without touching the root client', async () => {
+    const { prismaClient, repository } = fixture();
+    const tx = {
+      mfaTotpCredential: {
+        findUnique: vi.fn(async () => ({
+          enabledAt: new Date('2026-11-04T00:00:00Z'),
+          secretEnvelope: 'transactional-envelope',
+          lastAcceptedCounter: 200,
+        })),
+      },
+    };
+    expect(await repository.findEnabledFactor('admin-one', tx)).toMatchObject({
+      secretEnvelope: 'transactional-envelope',
+    });
+    expect(tx.mfaTotpCredential.findUnique).toHaveBeenCalledWith({
+      where: { userId: 'admin-one' },
+      select: {
+        secretEnvelope: true,
+        enabledAt: true,
+        lastAcceptedCounter: true,
+      },
+    });
+    expect(prismaClient.mfaTotpCredential.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('fails closed instead of falling back when the supplied transaction is invalid', async () => {
+    const { prismaClient, repository } = fixture();
+    await expect(repository.findEnabledFactor('admin-one', {})).rejects.toThrow(
+      'database transaction',
+    );
+    expect(prismaClient.mfaTotpCredential.findUnique).not.toHaveBeenCalled();
+  });
+
   it('rejects an inactive or nonexistent factor', async () => {
     const { factor, prismaClient, repository } = fixture();
     prismaClient.mfaTotpCredential.findUnique.mockResolvedValueOnce({ ...factor, enabledAt: null });
