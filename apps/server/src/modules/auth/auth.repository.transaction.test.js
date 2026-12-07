@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { authRepository } from './auth.repository.js';
+
 const { rootFindUnique } = vi.hoisted(() => ({
   rootFindUnique: vi.fn(),
 }));
@@ -9,8 +11,6 @@ vi.mock('@attravoya/database', () => ({
     user: { findUnique: rootFindUnique },
   },
 }));
-
-import { authRepository } from './auth.repository.js';
 
 const USER_ID = 'admin-one';
 const VERIFIED_AT = new Date('2026-09-01T00:00:00.000Z');
