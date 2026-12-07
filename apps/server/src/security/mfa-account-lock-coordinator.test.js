@@ -65,6 +65,47 @@ describe('inactive MFA account transaction lock coordinator', () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 
+  it('exposes the same account lock and transaction to inactive issuance callbacks', async () => {
+    const { coordinator, transaction, queryRaw, sequence } = fixture();
+    const result = await coordinator.withAccountLock(USER_ID, async (tx) => {
+      sequence.push('issue');
+      expect(tx.$queryRaw).toBe(queryRaw);
+      expect(tx.authSession).toBeDefined();
+      return { issued: true };
+    });
+    expect(result).toEqual({ issued: true });
+    expect(transaction).toHaveBeenCalledOnce();
+    expect(queryRaw).toHaveBeenCalledOnce();
+    expect(queryRaw.mock.calls[0][1]).toBe(USER_ID);
+    expect(sequence).toEqual(['begin', 'lock', 'issue', 'commit']);
+  });
+
+  it('rejects invalid issuance callbacks before starting a transaction', async () => {
+    const { coordinator, transaction } = fixture();
+    await expect(coordinator.withAccountLock(USER_ID, null)).rejects.toThrow(
+      'transaction callback',
+    );
+    await expect(coordinator.withAccountLock('../wrong', async () => true)).rejects.toThrow(
+      'identity',
+    );
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it('never runs issuance after lock failure and propagates callback failure', async () => {
+    const { coordinator, queryRaw, sequence } = fixture();
+    const issue = vi.fn(async () => true);
+    queryRaw.mockRejectedValueOnce(new Error('lock unavailable'));
+    await expect(coordinator.withAccountLock(USER_ID, issue)).rejects.toThrow('lock unavailable');
+    expect(issue).not.toHaveBeenCalled();
+    await expect(
+      coordinator.withAccountLock(USER_ID, async () => {
+        sequence.push('issue');
+        throw new Error('transaction write failed');
+      }),
+    ).rejects.toThrow('transaction write failed');
+    expect(sequence).not.toContain('commit');
+  });
+
   it('holds the same parameterized per-user advisory lock through refresh rotation', async () => {
     const { coordinator, transaction, queryRaw, updateRotation, sequence } = fixture();
     await expect(coordinator.rotate(ROTATION)).resolves.toBe(true);
