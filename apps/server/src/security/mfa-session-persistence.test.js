@@ -92,8 +92,10 @@ describe('inactive MFA session persistence', () => {
 
   it('rejects an invalid assurance type or expired session before writes', async () => {
     const { tx, input, persist } = fixture();
-    await expect(persist({ ...input, assurance: 'UNKNOWN' })).rejects.toThrow('Invalid server-issued');
-    await expect(persist({ ...input, expiresAt: NOW })).rejects.toThrow('Invalid server-issued');
+    const invalidAssurance = { ...input, assurance: 'UNKNOWN' };
+    const expiredSession = { ...input, expiresAt: NOW };
+    await expect(persist(invalidAssurance)).rejects.toThrow('Invalid server-issued');
+    await expect(persist(expiredSession)).rejects.toThrow('Invalid server-issued');
     expect(tx.authSession.create).not.toHaveBeenCalled();
   });
 
