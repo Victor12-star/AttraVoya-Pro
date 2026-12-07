@@ -104,8 +104,16 @@ describe('inactive MFA session issuance boundary', () => {
   });
 
   it('issues ordinary-user sessions only after server-side password and lock checks', async () => {
-    const { boundary, input, calls, tx, sessionPolicy, issueSession, completeMfaChallenge, withAccountLock } =
-      fixture({ decision: 'PASSWORD_ONLY' });
+    const {
+      boundary,
+      input,
+      calls,
+      tx,
+      sessionPolicy,
+      issueSession,
+      completeMfaChallenge,
+      withAccountLock,
+    } = fixture({ decision: 'PASSWORD_ONLY' });
     expect(await boundary.issue({ credentials: input.credentials })).toEqual({
       accessToken: 'issued-by-trusted-test-callback',
     });
