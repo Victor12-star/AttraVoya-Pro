@@ -171,4 +171,20 @@ describe('Prisma enabled MFA factor verification repository', () => {
       }),
     ).rejects.toThrow('database unavailable');
   });
+
+  it('consumes counters through the supplied transaction without root-client writes', async () => {
+    const { repository, prismaClient } = fixture();
+    const tx = {
+      mfaTotpCredential: { updateMany: vi.fn(async () => ({ count: 1 })) },
+    };
+    const input = {
+      userId: 'admin-one',
+      expectedEnvelope: 'mfa1:encrypted-envelope',
+      counter: 101,
+    };
+    expect(await repository.consumeTotpCounter(input, tx)).toBe(true);
+    expect(tx.mfaTotpCredential.updateMany).toHaveBeenCalledOnce();
+    await expect(repository.consumeTotpCounter(input, {})).rejects.toThrow('database transaction');
+    expect(prismaClient.mfaTotpCredential.updateMany).not.toHaveBeenCalled();
+  });
 });
