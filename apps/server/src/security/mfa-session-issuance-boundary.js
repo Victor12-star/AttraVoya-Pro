@@ -13,8 +13,7 @@ const DENY = Object.freeze({ decision: 'DENY' });
  * lock used by role changes, session revocation and refresh rotation.
  * Challenge consumption MUST be atomic, single-use and bound to this user.
  * Policy reads, proof consumption and session issuance MUST use the same
- * lock-held transaction and must not
- * return or publish tokens if the transaction fails.
+ * lock-held transaction; do not return or publish tokens if it fails.
  *
  * Never enable this coordinator on production authentication until every
  * login, refresh, session-creation and privileged-request path participates
@@ -61,6 +60,9 @@ export function createMfaSessionIssuanceBoundary({
       if (typeof userId !== 'string' || !ID_PATTERN.test(userId)) return DENY;
 
       return withAccountLock(userId, async (tx) => {
+        if (!tx || typeof tx !== 'object') {
+          throw new TypeError('MFA issuance requires a lock-held database transaction.');
+        }
         const policy = await sessionPolicy.evaluate(userId, tx);
         if (policy?.decision === 'PASSWORD_ONLY') {
           return issueSession({ userId, assurance: 'PASSWORD_ONLY', tx });
