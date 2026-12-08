@@ -9,7 +9,8 @@ function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = fals
     calls.push('persist');
     return { id: 'session-one', userId: data.userId, expiresAt: data.expiresAt };
   });
-  const tx = { $queryRaw: vi.fn(), authSession: { create } };
+  const findUnique = vi.fn(async () => ({ passwordHash: 'verified-hash' }));
+  const tx = { $queryRaw: vi.fn(), authSession: { create }, user: { findUnique } };
   const lock = createMfaAccountLockCoordinator({
     prismaClient: {
       async $transaction(action) {
@@ -20,7 +21,10 @@ function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = fals
       },
     },
   });
-  const authenticatePassword = vi.fn(async () => ({ userId: 'user-one' }));
+  const authenticatePassword = vi.fn(async () => ({
+    userId: 'user-one',
+    passwordHash: 'verified-hash',
+  }));
   const issueAccessToken = vi.fn(async () => {
     calls.push('sign');
     return 'signed-access';
@@ -33,7 +37,7 @@ function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = fals
     completeMfaChallenge: async () => false,
     issueAccessToken,
   });
-  return { service, calls, create, authenticatePassword, issueAccessToken };
+  return { service, calls, create, authenticatePassword, issueAccessToken, findUnique };
 }
 
 describe('inactive committed login service', () => {
@@ -53,6 +57,25 @@ describe('inactive committed login service', () => {
     expect(stored).toMatch(/^[a-f0-9]{64}$/);
     if (!('refreshToken' in result)) throw new Error('Expected issued credentials.');
     expect(stored).not.toBe(result.refreshToken);
+  });
+
+  it('denies issuance when the verified password hash has changed', async () => {
+    const { service, findUnique, create, issueAccessToken } = fixture();
+    findUnique.mockResolvedValueOnce({ passwordHash: 'changed-hash' });
+    expect(await service.login()).toEqual({ decision: 'DENY' });
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { id: 'user-one' },
+      select: { passwordHash: true },
+    });
+    expect(create).not.toHaveBeenCalled();
+    expect(issueAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('denies authentication without a trusted password hash snapshot', async () => {
+    const { service, authenticatePassword, findUnique } = fixture();
+    authenticatePassword.mockResolvedValueOnce({ userId: 'user-one', passwordHash: '' });
+    expect(await service.login()).toEqual({ decision: 'DENY' });
+    expect(findUnique).not.toHaveBeenCalled();
   });
 
   it('never signs after transaction failure', async () => {
