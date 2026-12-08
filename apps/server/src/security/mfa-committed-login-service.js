@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import { AUTH_TOKEN_BYTES, TOKEN_HASH_ALGORITHM } from '../modules/auth/auth.contracts.js';
+import { isMfaAccountLockedTransaction } from './mfa-account-lock-coordinator.js';
 import { createMfaSessionIssuanceBoundary } from './mfa-session-issuance-boundary.js';
 import { createMfaSessionPersistence } from './mfa-session-persistence.js';
 
@@ -8,8 +9,9 @@ const DENY = Object.freeze({ decision: 'DENY' });
 
 /**
  * Inactive login composition. Only return credentials after the account-lock
- * transaction commits. Password revalidation must occur inside the supplied
- * lock-held policy path before issuance; live registration is not supported.
+ * transaction commits. The trusted password authenticator must return the
+ * exact password hash it verified, never a hash supplied by the caller.
+ * Live registration is not supported.
  */
 export function createMfaCommittedLoginService({
   enabled = false,
@@ -39,10 +41,30 @@ export function createMfaCommittedLoginService({
 
       const refreshToken = randomBytes(AUTH_TOKEN_BYTES).toString('base64url');
       const refreshTokenHash = createHash(TOKEN_HASH_ALGORITHM).update(refreshToken).digest('hex');
+      let verifiedPasswordHash;
       const boundary = createMfaSessionIssuanceBoundary({
         enabled,
-        authenticatePassword,
-        sessionPolicy,
+        async authenticatePassword(credentials) {
+          const authenticated = await authenticatePassword(credentials);
+          if (typeof authenticated?.passwordHash !== 'string' || !authenticated.passwordHash) {
+            return null;
+          }
+          verifiedPasswordHash = authenticated.passwordHash;
+          return { userId: authenticated.userId };
+        },
+        sessionPolicy: {
+          async evaluate(userId, tx) {
+            if (!isMfaAccountLockedTransaction(tx, userId)) {
+              throw new TypeError('Password revalidation requires the account lock.');
+            }
+            const current = await tx.user.findUnique({
+              where: { id: userId },
+              select: { passwordHash: true },
+            });
+            if (!current || current.passwordHash !== verifiedPasswordHash) return DENY;
+            return sessionPolicy.evaluate(userId, tx);
+          },
+        },
         withAccountLock,
         completeMfaChallenge,
         async issueSession({ userId, assurance, tx }) {
