@@ -3,6 +3,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { createAdminRoleRepository } from '../../../apps/server/src/modules/users/admin-role.repository.js';
+import { createMfaAccessSessionRepository } from '../../../apps/server/src/security/mfa-access-session-repository.js';
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
@@ -187,6 +188,43 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('validates access session ownership, expiry and committed revocation in PostgreSQL', async () => {
+    await withFixture(async ({ lock, user, persist, now }) => {
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const repository = createMfaAccessSessionRepository({ prismaClient: prisma });
+      const input = { userId: user.id, sessionId: session.id, now: now.getTime() };
+      expect(await repository.isActive(input)).toBe(true);
+      expect(await repository.isActive({ ...input, userId: 'other-user' })).toBe(false);
+      expect(await repository.isActive({ ...input, sessionId: 'other-session' })).toBe(false);
+      const expired = { ...input, now: session.expiresAt.getTime() };
+      expect(await repository.isActive(expired)).toBe(false);
+      await lock.revokeAll({ userId: user.id, now });
+      expect(await repository.isActive(input)).toBe(false);
+    });
+  });
+
+  it('rejects sessions when current account eligibility changes in PostgreSQL', async () => {
+    await withFixture(async ({ lock, user, persist, now }) => {
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const repository = createMfaAccessSessionRepository({ prismaClient: prisma });
+      const input = { userId: user.id, sessionId: session.id, now: now.getTime() };
+      expect(await repository.isActive(input)).toBe(true);
+      for (const data of [
+        { status: 'SUSPENDED' },
+        { status: 'DEACTIVATED' },
+        { status: 'ACTIVE', emailVerifiedAt: null },
+        { emailVerifiedAt: new Date(now.getTime() + 1_000) },
+        { emailVerifiedAt: now, deletedAt: now },
+      ]) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: /** @type {any} */ (data),
+        });
+        expect(await repository.isActive(input)).toBe(false);
+      }
+    });
+  });
+
   it('rolls back role removal and revocation when the audit write fails', async () => {
     await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
       await assignPrivilege();
