@@ -5,6 +5,7 @@ import { createMfaAccountLockCoordinator } from '../../security/mfa-account-lock
 
 /** Opt-in coordination is reserved for inactive MFA integration testing. */
 export function createAdminRoleRepository(database = prisma, { coordinateMfa = false } = {}) {
+  const targetValidationMessage = 'The target must have an existing, active and verified account.';
   return {
     async ownerCredential(userId) {
       return database.user.findUnique({
@@ -18,7 +19,7 @@ export function createAdminRoleRepository(database = prisma, { coordinateMfa = f
         ? await database.user.findUnique({ where: { email }, select: { id: true } })
         : null;
       if (coordinateMfa && !targetIdentity) {
-        throw new ValidationError('The target must have an existing, active and verified account.');
+        throw new ValidationError(targetValidationMessage);
       }
 
       const mutate = async (tx) => {
@@ -56,7 +57,7 @@ export function createAdminRoleRepository(database = prisma, { coordinateMfa = f
           },
         });
         if (!target || target.deletedAt || !target.emailVerifiedAt || target.status !== 'ACTIVE') {
-          throw new ValidationError('The target must have an existing, active and verified account.');
+          throw new ValidationError(targetValidationMessage);
         }
         if (coordinateMfa && target.id !== targetIdentity?.id) {
           throw new ConflictError('Target account identity has changed. Try again.');
