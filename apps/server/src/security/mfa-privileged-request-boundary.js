@@ -13,6 +13,7 @@ export function createMfaPrivilegedRequestBoundary({ assurancePolicy }) {
     throw new TypeError('Privileged request assurance policy is required.');
   }
 
+  /** @param {{userId?: string, sessionId?: string}} [input] */
   return async function requirePrivilegedAssurance({ userId, sessionId } = {}) {
     if (
       typeof userId !== 'string' ||
