@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
+import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
 import { createMfaLoginChallengeRepository } from '../../../apps/server/src/security/mfa-login-challenge-repository.js';
 import { createMfaSessionPersistence } from '../../../apps/server/src/security/mfa-session-persistence.js';
 import { closeDatabase, prisma } from './index.js';
@@ -33,6 +34,18 @@ async function withFixture(action) {
   const challenge = { userId: user.id, challengeHash, purpose: 'ADMIN_LOGIN', expiresAt };
   try {
     await repository.createChallenge(challenge);
+    const expectedEnvelope = 'disposable-test-envelope';
+    await prisma.mfaTotpCredential.create({
+      data: { userId: user.id, secretEnvelope: expectedEnvelope, enabledAt: now },
+    });
+    const factor = createMfaFactorVerificationRepository({ prismaClient: prisma });
+    const consumeCounter = (tx) => {
+      return factor.consumeTotpCounter({ userId: user.id, expectedEnvelope, counter: 100 }, tx);
+    };
+    const readCounter = async () => {
+      const current = await factor.findEnabledFactor(user.id);
+      return current?.lastAcceptedCounter;
+    };
     const consume = (tx) => repository.consumeChallenge({ ...challenge, now, maxAttempts: 5 }, tx);
     const persist = (tx, refreshTokenHash = hash()) =>
       persistence.persist({
@@ -48,13 +61,51 @@ async function withFixture(action) {
       sessions: await prisma.authSession.count({ where: { userId: user.id } }),
       assurances: await prisma.mfaSessionAssurance.count({ where: { userId: user.id } }),
     });
-    await action({ lock, user, consume, persist, read });
+    await action({ lock, user, consume, persist, read, consumeCounter, readCounter });
   } finally {
     await prisma.user.delete({ where: { id: user.id } });
   }
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('rolls back the accepted counter along with challenge, session and assurance', async () => {
+    await withFixture(async (fixture) => {
+      const { lock, user, consumeCounter, readCounter, consume, persist, read } = fixture;
+      await expect(
+        lock.withAccountLock(user.id, async (tx) => {
+          expect(await consumeCounter(tx)).toBe(true);
+          expect(await consume(tx)).toBe(true);
+          await persist(tx);
+          throw new Error('forced counter rollback');
+        }),
+      ).rejects.toThrow('forced counter rollback');
+      expect(await readCounter()).toBe(-1);
+      expect(await read()).toMatchObject({
+        challenge: { consumedAt: null },
+        sessions: 0,
+        assurances: 0,
+      });
+
+      await lock.withAccountLock(user.id, async (tx) => {
+        expect(await consumeCounter(tx)).toBe(true);
+        expect(await consume(tx)).toBe(true);
+        return persist(tx);
+      });
+      expect(await readCounter()).toBe(100);
+      expect(await read()).toMatchObject({ sessions: 1, assurances: 1 });
+    });
+  });
+
+  it('permits one concurrent counter claim and rejects the committed replay', async () => {
+    await withFixture(async ({ lock, user, consumeCounter, readCounter }) => {
+      const attempt = () => lock.withAccountLock(user.id, consumeCounter);
+      const results = await Promise.all([attempt(), attempt()]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect(await readCounter()).toBe(100);
+      expect(await attempt()).toBe(false);
+    });
+  });
+
   it('rolls back challenge consumption, session and assurance on transaction failure', async () => {
     await withFixture(async ({ lock, user, consume, persist, read }) => {
       await expect(
