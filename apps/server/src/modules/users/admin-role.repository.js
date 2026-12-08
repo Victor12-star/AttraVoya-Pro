@@ -55,15 +55,8 @@ export function createAdminRoleRepository(database = prisma, { coordinateMfa = f
             roles: { select: { role: { select: { key: true } } } },
           },
         });
-        if (
-          !target ||
-          target.deletedAt ||
-          !target.emailVerifiedAt ||
-          target.status !== 'ACTIVE'
-        ) {
-          throw new ValidationError(
-            'The target must have an existing, active and verified account.',
-          );
+        if (!target || target.deletedAt || !target.emailVerifiedAt || target.status !== 'ACTIVE') {
+          throw new ValidationError('The target must have an existing, active and verified account.');
         }
         if (coordinateMfa && target.id !== targetIdentity?.id) {
           throw new ConflictError('Target account identity has changed. Try again.');
@@ -118,7 +111,7 @@ export function createAdminRoleRepository(database = prisma, { coordinateMfa = f
         });
         return { changed: true, role: ROLES.ADMIN, action };
       };
-      if (coordinateMfa) {
+      if (coordinateMfa && targetIdentity) {
         // Account lock first, then the existing global role lock. Read the
         // current actor and target only after both locks are held.
         const coordinator = createMfaAccountLockCoordinator({ prismaClient: database });
