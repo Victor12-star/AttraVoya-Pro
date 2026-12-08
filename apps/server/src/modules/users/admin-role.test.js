@@ -239,3 +239,62 @@ describe('audited and guarded role repository', () => {
     expect(tx.userRole.create).not.toHaveBeenCalled();
   });
 });
+
+describe('inactive MFA-coordinated role management', () => {
+  it('locks the target before authorization and revokes sessions and assurance together', async () => {
+    const order = [];
+    const target = {
+      id: 'existing',
+      status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
+      deletedAt: null,
+      roles: [{ role: { key: 'ADMIN' } }],
+    };
+    const tx = {
+      $queryRaw: vi.fn(async () => {
+        order.push('lock');
+        return [];
+      }),
+      user: {
+        findUnique: vi.fn(async ({ where }) => {
+          order.push('read');
+          return where.id
+            ? {
+                id: 'owner',
+                status: 'ACTIVE',
+                passwordHash: 'expected-hash',
+                deletedAt: null,
+                roles: [{ role: { key: 'SUPER_ADMIN' } }],
+              }
+            : target;
+        }),
+      },
+      role: { findUnique: vi.fn(async () => ({ id: 'admin-role' })) },
+      userRole: { delete: vi.fn() },
+      authSession: { updateMany: vi.fn() },
+      mfaSessionAssurance: { updateMany: vi.fn() },
+      adminAuditLog: { create: vi.fn() },
+    };
+    const database = {
+      user: { findUnique: vi.fn(async () => ({ id: target.id })) },
+      $transaction: vi.fn(async (callback) => callback(tx)),
+    };
+    const repository = createAdminRoleRepository(/** @type {any} */ (database), {
+      coordinateMfa: true,
+    });
+    const input = {
+      actorId: 'owner',
+      expectedPasswordHash: 'expected-hash',
+      email: 'existing@example.test',
+      action: 'revoke',
+    };
+    expect(await repository.setAdminRole(input)).toMatchObject({ changed: true });
+    expect(order).toEqual(['lock', 'lock', 'read', 'read']);
+    expect(tx.$queryRaw).toHaveBeenNthCalledWith(1, expect.anything(), target.id);
+    expect(tx.authSession.updateMany).toHaveBeenCalledOnce();
+    expect(tx.mfaSessionAssurance.updateMany).toHaveBeenCalledOnce();
+    const sessionUpdates = tx.authSession.updateMany.mock.calls;
+    expect(tx.mfaSessionAssurance.updateMany.mock.calls).toEqual(sessionUpdates);
+    expect(tx.adminAuditLog.create).toHaveBeenCalledOnce();
+  });
+});
