@@ -1,0 +1,82 @@
+import { createHash, randomBytes } from 'node:crypto';
+
+import { AUTH_TOKEN_BYTES, TOKEN_HASH_ALGORITHM } from '../modules/auth/auth.contracts.js';
+import { createMfaSessionIssuanceBoundary } from './mfa-session-issuance-boundary.js';
+import { createMfaSessionPersistence } from './mfa-session-persistence.js';
+
+const DENY = Object.freeze({ decision: 'DENY' });
+
+/**
+ * Inactive login composition. Only return credentials after the account-lock
+ * transaction commits. Password revalidation must occur inside the supplied
+ * lock-held policy path before issuance; live registration is not supported.
+ */
+export function createMfaCommittedLoginService({
+  enabled = false,
+  authenticatePassword,
+  sessionPolicy,
+  withAccountLock,
+  completeMfaChallenge,
+  issueAccessToken,
+  refreshSessionDays = 30,
+}) {
+  if (
+    typeof issueAccessToken !== 'function' ||
+    !Number.isSafeInteger(refreshSessionDays) ||
+    refreshSessionDays < 1 ||
+    refreshSessionDays > 365 ||
+    typeof enabled !== 'boolean'
+  ) {
+    throw new TypeError('Valid login signing configuration is required.');
+  }
+
+  const persistence = createMfaSessionPersistence();
+
+  return Object.freeze({
+    /** @param {{credentials?: any, challengeToken?: string, code?: string}} [input] */
+    async login(input = {}) {
+      if (!enabled) return DENY;
+
+      const refreshToken = randomBytes(AUTH_TOKEN_BYTES).toString('base64url');
+      const refreshTokenHash = createHash(TOKEN_HASH_ALGORITHM).update(refreshToken).digest('hex');
+      const boundary = createMfaSessionIssuanceBoundary({
+        enabled,
+        authenticatePassword,
+        sessionPolicy,
+        withAccountLock,
+        completeMfaChallenge,
+        async issueSession({ userId, assurance, tx }) {
+          const now = new Date();
+          const expiresAt = new Date(now.getTime() + refreshSessionDays * 86_400_000);
+          const session = await persistence.persist({
+            userId,
+            assurance,
+            refreshTokenHash,
+            expiresAt,
+            now,
+            tx,
+          });
+          return { decision: 'SESSION_COMMITTED', userId, session };
+        },
+      });
+
+      // The boundary returns only after the trusted transaction resolves.
+      const result = await boundary.issue(input);
+      if (result?.decision !== 'SESSION_COMMITTED') return DENY;
+
+      const accessToken = await issueAccessToken({
+        userId: result.userId,
+        session: result.session,
+      });
+      if (typeof accessToken !== 'string' || !accessToken.trim()) {
+        throw new Error('Access token signing failed.');
+      }
+      return {
+        decision: 'ISSUED',
+        accessToken,
+        refreshToken,
+        refreshExpiresAt: result.session.expiresAt,
+      };
+    },
+  });
+}
