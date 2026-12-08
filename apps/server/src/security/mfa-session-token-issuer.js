@@ -7,10 +7,7 @@ import { createSessionTokenClaims } from './mfa-session-token-claims.js';
  * and expiry. Never substitute this adapter for the issuance policy.
  */
 export function createMfaSessionTokenIssuer({ sessionRepository, signAccessToken }) {
-  if (
-    typeof sessionRepository?.isActive !== 'function' ||
-    typeof signAccessToken !== 'function'
-  ) {
+  if (typeof sessionRepository?.isActive !== 'function' || typeof signAccessToken !== 'function') {
     throw new TypeError('Session-bound token issuer dependencies are required.');
   }
 
