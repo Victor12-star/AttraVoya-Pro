@@ -173,7 +173,13 @@ async function withRoleMutation(user, action) {
       prisma.adminAuditLog.findMany({
         where: { actorUserId: owner.id, resourceId: user.id },
       });
-    await action({ mutate, audit });
+    const input = {
+      actorId: owner.id,
+      expectedPasswordHash: owner.passwordHash,
+      email: target.email,
+      action: 'revoke',
+    };
+    await action({ mutate, audit, input });
   } finally {
     await prisma.adminAuditLog.deleteMany({ where: { actorUserId: owner.id } });
     await prisma.user.delete({ where: { id: owner.id } });
@@ -181,6 +187,84 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('rolls back role removal and revocation when the audit write fails', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
+      await assignPrivilege();
+      await withRoleMutation(user, async ({ mutate, audit, input }) => {
+        const currentHash = hash();
+        const session = await lock.withAccountLock(user.id, (tx) => persist(tx, currentHash));
+        // Use a real transaction and inject failure only at the audit boundary.
+        const database = {
+          user: prisma.user,
+          $transaction: (action) =>
+            prisma.$transaction((tx) =>
+              action({
+                $queryRaw: tx.$queryRaw.bind(tx),
+                user: tx.user,
+                role: tx.role,
+                userRole: tx.userRole,
+                authSession: tx.authSession,
+                mfaSessionAssurance: tx.mfaSessionAssurance,
+                adminAuditLog: {
+                  create: async (args) => {
+                    await tx.adminAuditLog.create(args);
+                    throw new Error('forced audit rollback');
+                  },
+                },
+              }),
+            ),
+        };
+        const repository = createAdminRoleRepository(/** @type {any} */ (database), {
+          coordinateMfa: true,
+        });
+        await expect(repository.setAdminRole(input)).rejects.toThrow('forced audit rollback');
+        const stored = await prisma.authSession.findUniqueOrThrow({
+          where: { id: session.id },
+          include: { mfaAssurance: true },
+        });
+        expect(stored.revokedAt).toBeNull();
+        expect(stored.mfaAssurance?.revokedAt).toBeNull();
+        expect(await audit()).toHaveLength(0);
+        const refresh = { userId: user.id, sessionId: session.id, currentHash, now };
+        expect(await lock.rotate({ ...refresh, nextHash: hash() })).toBe(true);
+        expect(await mutate('revoke')).toMatchObject({ changed: true });
+        expect(await audit()).toHaveLength(1);
+      });
+    });
+  });
+
+  it('rejects unauthorized role changes without revoking sessions or writing audits', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist }) => {
+      await assignPrivilege();
+      await withRoleMutation(user, async ({ audit, input }) => {
+        const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+        const repository = createAdminRoleRepository(prisma, { coordinateMfa: true });
+        await expect(
+          repository.setAdminRole({ ...input, expectedPasswordHash: 'stale-hash' }),
+        ).rejects.toThrow('Owner authorization has changed');
+        const ordinaryActor = {
+          ...input,
+          actorId: user.id,
+          expectedPasswordHash: 'fixture-password-hash',
+        };
+        await expect(repository.setAdminRole(ordinaryActor)).rejects.toThrow(
+          'Owner authorization has changed',
+        );
+        const stored = await prisma.authSession.findUniqueOrThrow({
+          where: { id: session.id },
+          include: { mfaAssurance: true },
+        });
+        expect(stored.revokedAt).toBeNull();
+        expect(stored.mfaAssurance?.revokedAt).toBeNull();
+        expect(await audit()).toHaveLength(0);
+        const roles = await prisma.userRole.count({
+          where: { userId: user.id, role: { key: 'ADMIN' } },
+        });
+        expect(roles).toBe(1);
+      });
+    });
+  });
+
   it('revokes administrator sessions even when role removal overlaps refresh', async () => {
     await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
       await assignPrivilege();
