@@ -1,16 +1,28 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
+import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
+import { createMfaLoginChallengeCore } from '../../../apps/server/src/security/mfa-login-challenge-core.js';
 import { createMfaLoginChallengeRepository } from '../../../apps/server/src/security/mfa-login-challenge-repository.js';
+import { encryptTotpSecret } from '../../../apps/server/src/security/mfa-secret-crypto.js';
 import { createMfaSessionPersistence } from '../../../apps/server/src/security/mfa-session-persistence.js';
 import { closeDatabase, prisma } from './index.js';
 
 const enabled = process.env.DATABASE_POOL_EXHAUSTION_TEST === '1';
 const describeDatabase = enabled ? describe : describe.skip;
 const hash = () => randomBytes(32).toString('hex');
+
+// Public RFC test-vector secret, used exclusively in the disposable database.
+function codeAt(now) {
+  const message = Buffer.alloc(8);
+  message.writeBigUInt64BE(BigInt(Math.floor(now / 30_000)));
+  const digest = createHmac('sha1', '12345678901234567890').update(message).digest();
+  const offset = digest[digest.length - 1] & 15;
+  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
 
 afterAll(async () => {
   if (enabled) await closeDatabase();
@@ -34,11 +46,34 @@ async function withFixture(action) {
   const challenge = { userId: user.id, challengeHash, purpose: 'ADMIN_LOGIN', expiresAt };
   try {
     await repository.createChallenge(challenge);
-    const expectedEnvelope = 'disposable-test-envelope';
+    const key = randomBytes(32);
+    const expectedEnvelope = encryptTotpSecret({
+      secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
+      userId: user.id,
+      key,
+    });
     await prisma.mfaTotpCredential.create({
       data: { userId: user.id, secretEnvelope: expectedEnvelope, enabledAt: now },
     });
     const factor = createMfaFactorVerificationRepository({ prismaClient: prisma });
+    const verification = createMfaFactorVerificationCore({
+      repository: factor,
+      encryptionKey: key,
+    });
+    const challenges = createMfaLoginChallengeCore({
+      repository,
+      verifyFactor: verification.verify,
+    });
+    const issueChallenge = () => challenges.issue({ userId: user.id, now: now.getTime() });
+    const completeChallenge = (tx, challengeToken) => {
+      return challenges.complete({
+        userId: user.id,
+        challengeToken,
+        code: codeAt(now.getTime()),
+        now: now.getTime(),
+        tx,
+      });
+    };
     const consumeCounter = (tx) => {
       return factor.consumeTotpCounter({ userId: user.id, expectedEnvelope, counter: 100 }, tx);
     };
@@ -61,13 +96,52 @@ async function withFixture(action) {
       sessions: await prisma.authSession.count({ where: { userId: user.id } }),
       assurances: await prisma.mfaSessionAssurance.count({ where: { userId: user.id } }),
     });
-    await action({ lock, user, consume, persist, read, consumeCounter, readCounter });
+    await action({
+      lock,
+      user,
+      consume,
+      persist,
+      read,
+      consumeCounter,
+      readCounter,
+      issueChallenge,
+      completeChallenge,
+    });
   } finally {
     await prisma.user.delete({ where: { id: user.id } });
   }
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('rolls back cryptographic verification and permits only one committed issuance', async () => {
+    await withFixture(async (fixture) => {
+      const { lock, user, issueChallenge, completeChallenge, persist, readCounter, read } = fixture;
+      const { challengeToken } = await issueChallenge();
+      const second = await issueChallenge();
+      await expect(
+        lock.withAccountLock(user.id, async (tx) => {
+          expect(await completeChallenge(tx, challengeToken)).toBe(true);
+          await persist(tx);
+          throw new Error('forced cryptographic rollback');
+        }),
+      ).rejects.toThrow('forced cryptographic rollback');
+      expect(await readCounter()).toBe(-1);
+      expect(await read()).toMatchObject({ sessions: 0, assurances: 0 });
+
+      const attempt = (token) =>
+        lock.withAccountLock(user.id, async (tx) => {
+          if (!(await completeChallenge(tx, token))) return null;
+          return persist(tx);
+        });
+      const results = await Promise.all([attempt(challengeToken), attempt(challengeToken)]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect(await readCounter()).toBeGreaterThan(-1);
+      expect(await attempt(challengeToken)).toBeNull();
+      expect(await attempt(second.challengeToken)).toBeNull();
+      expect(await read()).toMatchObject({ sessions: 1, assurances: 1 });
+    });
+  });
+
   it('rolls back the accepted counter along with challenge, session and assurance', async () => {
     await withFixture(async (fixture) => {
       const { lock, user, consumeCounter, readCounter, consume, persist, read } = fixture;
