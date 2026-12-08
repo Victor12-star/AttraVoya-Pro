@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
+import { createAdminRoleRepository } from '../../../apps/server/src/modules/users/admin-role.repository.js';
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
@@ -143,7 +144,92 @@ async function withFixture(action) {
   }
 }
 
+async function withRoleMutation(user, action) {
+  const owner = await prisma.user.create({
+    data: {
+      email: `mfa-owner-fixture-${hash()}@example.test`,
+      passwordHash: 'fixture-owner-password-hash',
+      status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
+    },
+  });
+  try {
+    const role = await prisma.role.upsert({
+      where: { key: 'SUPER_ADMIN' },
+      update: {},
+      create: { key: 'SUPER_ADMIN', name: 'Super Administrator' },
+    });
+    await prisma.userRole.create({ data: { userId: owner.id, roleId: role.id } });
+    const target = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const repository = createAdminRoleRepository(prisma, { coordinateMfa: true });
+    const mutate = (operation) =>
+      repository.setAdminRole({
+        actorId: owner.id,
+        expectedPasswordHash: owner.passwordHash,
+        email: target.email,
+        action: operation,
+      });
+    const audit = () =>
+      prisma.adminAuditLog.findMany({
+        where: { actorUserId: owner.id, resourceId: user.id },
+      });
+    await action({ mutate, audit });
+  } finally {
+    await prisma.adminAuditLog.deleteMany({ where: { actorUserId: owner.id } });
+    await prisma.user.delete({ where: { id: owner.id } });
+  }
+}
+
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('revokes administrator sessions even when role removal overlaps refresh', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
+      await assignPrivilege();
+      await withRoleMutation(user, async ({ mutate, audit }) => {
+        const currentHash = hash();
+        const session = await lock.withAccountLock(user.id, (tx) => persist(tx, currentHash));
+        const input = {
+          userId: user.id,
+          sessionId: session.id,
+          currentHash,
+          nextHash: hash(),
+          now,
+        };
+        const [change] = await Promise.all([mutate('revoke'), lock.rotate(input)]);
+        expect(change).toEqual({ changed: true, role: 'ADMIN', action: 'revoke' });
+        const stored = await prisma.authSession.findUniqueOrThrow({
+          where: { id: session.id },
+          include: { mfaAssurance: true },
+        });
+        expect(stored.revokedAt).toBeInstanceOf(Date);
+        expect(stored.mfaAssurance?.revokedAt).toEqual(stored.revokedAt);
+        const retry = { ...input, currentHash: stored.refreshTokenHash, nextHash: hash() };
+        expect(await lock.rotate(retry)).toBe(false);
+        expect(await mutate('revoke')).toMatchObject({ changed: false });
+        const records = await audit();
+        expect(records).toHaveLength(1);
+        expect(records[0]).toMatchObject({ action: 'ADMIN_ROLE_REVOKED' });
+      });
+    });
+  });
+
+  it('requires a new privileged login when role elevation overlaps ordinary issuance', async () => {
+    await withFixture(async ({ user, boundary }) => {
+      await withRoleMutation(user, async ({ mutate, audit }) => {
+        const [change] = await Promise.all([mutate('grant'), boundary.issue()]);
+        expect(change).toEqual({ changed: true, role: 'ADMIN', action: 'grant' });
+        const active = await prisma.authSession.count({
+          where: { userId: user.id, revokedAt: null },
+        });
+        expect(active).toBe(0);
+        expect(await boundary.issue()).toEqual({ decision: 'DENY' });
+        expect(await mutate('grant')).toMatchObject({ changed: false });
+        const records = await audit();
+        expect(records).toHaveLength(1);
+        expect(records[0]).toMatchObject({ action: 'ADMIN_ROLE_GRANTED' });
+      });
+    });
+  });
+
   it('serializes competing refresh rotations and account-wide revocation', async () => {
     await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
       await assignPrivilege();
