@@ -293,9 +293,8 @@ describe('inactive MFA-coordinated role management', () => {
     expect(tx.$queryRaw).toHaveBeenNthCalledWith(1, expect.anything(), target.id);
     expect(tx.authSession.updateMany).toHaveBeenCalledOnce();
     expect(tx.mfaSessionAssurance.updateMany).toHaveBeenCalledOnce();
-    expect(tx.mfaSessionAssurance.updateMany.mock.calls).toEqual(
-      tx.authSession.updateMany.mock.calls,
-    );
+    const sessionUpdates = tx.authSession.updateMany.mock.calls;
+    expect(tx.mfaSessionAssurance.updateMany.mock.calls).toEqual(sessionUpdates);
     expect(tx.adminAuditLog.create).toHaveBeenCalledOnce();
   });
 });
