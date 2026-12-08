@@ -136,6 +136,7 @@ async function withFixture(action) {
       assignPrivilege,
       boundary,
       code: codeAt(now.getTime()),
+      now,
     });
   } finally {
     await prisma.user.delete({ where: { id: user.id } });
@@ -143,6 +144,62 @@ async function withFixture(action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('serializes competing refresh rotations and account-wide revocation', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
+      await assignPrivilege();
+      const currentHash = hash();
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx, currentHash));
+      const input = { userId: user.id, sessionId: session.id, currentHash, now };
+      const nextHash = hash();
+      const otherHash = hash();
+      const results = await Promise.all([
+        lock.rotate({ ...input, nextHash }),
+        lock.rotate({ ...input, nextHash: otherHash }),
+      ]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      const winningHash = results[0] ? nextHash : otherHash;
+      const revoked = await lock.revokeAll({ userId: user.id, now });
+      expect(revoked).toEqual({ revokedSessions: 1, revokedAssurances: 1 });
+      const replay = { ...input, currentHash: winningHash, nextHash: hash() };
+      expect(await lock.rotate(replay)).toBe(false);
+      const stored = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+        include: { mfaAssurance: true },
+      });
+      expect(stored.refreshTokenHash).toBe(winningHash);
+      expect(stored.revokedAt).toEqual(now);
+      expect(stored.mfaAssurance?.revokedAt).toEqual(now);
+    });
+  });
+
+  it('rejects refresh after revocation even when the requests overlap', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
+      await assignPrivilege();
+      const currentHash = hash();
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx, currentHash));
+      const input = {
+        userId: user.id,
+        sessionId: session.id,
+        currentHash,
+        nextHash: hash(),
+        now,
+      };
+      const [revoked] = await Promise.all([
+        lock.revokeAll({ userId: user.id, now }),
+        lock.rotate(input),
+      ]);
+      expect(revoked).toEqual({ revokedSessions: 1, revokedAssurances: 1 });
+      const stored = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+        include: { mfaAssurance: true },
+      });
+      expect(stored.revokedAt).toEqual(now);
+      expect(stored.mfaAssurance?.revokedAt).toEqual(now);
+      const retry = { ...input, currentHash: stored.refreshTokenHash, nextHash: hash() };
+      expect(await lock.rotate(retry)).toBe(false);
+    });
+  });
+
   it('enforces privileged challenge requirements through the real issuance boundary', async () => {
     await withFixture(async ({ assignPrivilege, boundary, issueChallenge, code, read }) => {
       await assignPrivilege();
