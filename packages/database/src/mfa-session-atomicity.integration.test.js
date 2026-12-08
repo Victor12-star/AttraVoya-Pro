@@ -7,7 +7,9 @@ import { createMfaFactorVerificationCore } from '../../../apps/server/src/securi
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
 import { createMfaLoginChallengeCore } from '../../../apps/server/src/security/mfa-login-challenge-core.js';
 import { createMfaLoginChallengeRepository } from '../../../apps/server/src/security/mfa-login-challenge-repository.js';
+import { createMfaPrivilegedSessionPolicy } from '../../../apps/server/src/security/mfa-privileged-session-policy.js';
 import { encryptTotpSecret } from '../../../apps/server/src/security/mfa-secret-crypto.js';
+import { createMfaSessionIssuanceBoundary } from '../../../apps/server/src/security/mfa-session-issuance-boundary.js';
 import { createMfaSessionPersistence } from '../../../apps/server/src/security/mfa-session-persistence.js';
 import { closeDatabase, prisma } from './index.js';
 
@@ -34,6 +36,7 @@ async function withFixture(action) {
       email: `mfa-atomic-${hash()}@example.test`,
       passwordHash: 'fixture-password-hash',
       status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
     },
     select: { id: true },
   });
@@ -96,6 +99,30 @@ async function withFixture(action) {
       sessions: await prisma.authSession.count({ where: { userId: user.id } }),
       assurances: await prisma.mfaSessionAssurance.count({ where: { userId: user.id } }),
     });
+    const role = await prisma.role.upsert({
+      where: { key: 'ADMIN' },
+      update: {},
+      create: { key: 'ADMIN', name: 'Administrator' },
+    });
+    const assignPrivilege = () => {
+      return prisma.userRole.create({ data: { userId: user.id, roleId: role.id } });
+    };
+    const boundary = createMfaSessionIssuanceBoundary({
+      enabled: true,
+      // Stub only the password authentication boundary in this database test.
+      authenticatePassword: async () => ({ userId: user.id }),
+      sessionPolicy: createMfaPrivilegedSessionPolicy({ factorRepository: factor }),
+      withAccountLock: lock.withAccountLock,
+      completeMfaChallenge: (input) => challenges.complete({ ...input, now: now.getTime() }),
+      issueSession: (input) => {
+        return persistence.persist({
+          ...input,
+          refreshTokenHash: hash(),
+          expiresAt,
+          now,
+        });
+      },
+    });
     await action({
       lock,
       user,
@@ -106,6 +133,9 @@ async function withFixture(action) {
       readCounter,
       issueChallenge,
       completeChallenge,
+      assignPrivilege,
+      boundary,
+      code: codeAt(now.getTime()),
     });
   } finally {
     await prisma.user.delete({ where: { id: user.id } });
@@ -113,6 +143,28 @@ async function withFixture(action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('enforces privileged challenge requirements through the real issuance boundary', async () => {
+    await withFixture(async ({ assignPrivilege, boundary, issueChallenge, code, read }) => {
+      await assignPrivilege();
+      expect(await boundary.issue()).toEqual({ decision: 'DENY' });
+      expect(await read()).toMatchObject({ sessions: 0, assurances: 0 });
+      const { challengeToken } = await issueChallenge();
+      const input = { challengeToken, code };
+      const results = await Promise.all([boundary.issue(input), boundary.issue(input)]);
+      expect(results.filter((result) => result.id)).toHaveLength(1);
+      expect(results).toContainEqual({ decision: 'DENY' });
+      expect(await boundary.issue(input)).toEqual({ decision: 'DENY' });
+      expect(await read()).toMatchObject({ sessions: 1, assurances: 1 });
+    });
+  });
+
+  it('persists an ordinary password-only session without privileged assurance', async () => {
+    await withFixture(async ({ boundary, read }) => {
+      expect(await boundary.issue()).toMatchObject({ id: expect.any(String) });
+      expect(await read()).toMatchObject({ sessions: 1, assurances: 0 });
+    });
+  });
+
   it('rolls back cryptographic verification and permits only one committed issuance', async () => {
     await withFixture(async (fixture) => {
       const { lock, user, issueChallenge, completeChallenge, persist, readCounter, read } = fixture;
