@@ -51,6 +51,7 @@ describe('inactive committed login service', () => {
     expect(calls).toEqual(['persist', 'commit', 'sign']);
     const stored = create.mock.calls[0][0].data.refreshTokenHash;
     expect(stored).toMatch(/^[a-f0-9]{64}$/);
+    if (!('refreshToken' in result)) throw new Error('Expected issued credentials.');
     expect(stored).not.toBe(result.refreshToken);
   });
 
