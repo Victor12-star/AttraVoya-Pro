@@ -1,0 +1,79 @@
+import { createMfaAccessSessionRepository } from './mfa-access-session-repository.js';
+import { createMfaAccountLockCoordinator } from './mfa-account-lock-coordinator.js';
+import { createMfaCommittedLoginService } from './mfa-committed-login-service.js';
+import { createMfaFactorVerificationCore } from './mfa-factor-verification-core.js';
+import { createMfaFactorVerificationRepository } from './mfa-factor-verification-repository.js';
+import { createMfaLoginChallengeCore } from './mfa-login-challenge-core.js';
+import { createMfaLoginChallengeRepository } from './mfa-login-challenge-repository.js';
+import { createMfaPasswordAuthenticator } from './mfa-password-authenticator.js';
+import { createMfaPrivilegedSessionPolicy } from './mfa-privileged-session-policy.js';
+import { createMfaSessionTokenIssuer } from './mfa-session-token-issuer.js';
+
+/**
+ * Route-free login composition using one supplied database client.
+ * The signer must enforce configured issuer, audience and expiry.
+ * No live route registration or activation is performed.
+ */
+export function createMfaDatabaseLoginService({
+  prismaClient,
+  encryptionKey,
+  signAccessToken,
+  enabled = false,
+  refreshSessionDays = 30,
+}) {
+  if (typeof prismaClient?.user?.findUnique !== 'function') {
+    throw new TypeError('Login database dependencies are required.');
+  }
+
+  const repository = {
+    async findUserByEmailForLogin(email) {
+      return prismaClient.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          passwordHash: true,
+          status: true,
+          deletedAt: true,
+          emailVerifiedAt: true,
+        },
+      });
+    },
+    async findAuthorizationContextByUserId(userId, tx) {
+      const client = tx === undefined ? prismaClient : tx;
+      const user = await client.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          status: true,
+          deletedAt: true,
+          emailVerifiedAt: true,
+          roles: { select: { role: { select: { key: true } } } },
+        },
+      });
+      if (!user || user.deletedAt || !Array.isArray(user.roles)) return null;
+      return { ...user, roles: user.roles.map(({ role }) => role.key) };
+    },
+  };
+  const factorRepository = createMfaFactorVerificationRepository({ prismaClient });
+  const factor = createMfaFactorVerificationCore({
+    repository: factorRepository,
+    encryptionKey,
+  });
+  const challenges = createMfaLoginChallengeCore({
+    repository: createMfaLoginChallengeRepository({ prismaClient }),
+    verifyFactor: factor.verify,
+  });
+  const lock = createMfaAccountLockCoordinator({ prismaClient });
+  return createMfaCommittedLoginService({
+    enabled,
+    refreshSessionDays,
+    authenticatePassword: createMfaPasswordAuthenticator({ repository }),
+    sessionPolicy: createMfaPrivilegedSessionPolicy({ repository, factorRepository }),
+    withAccountLock: lock.withAccountLock,
+    completeMfaChallenge: challenges.complete,
+    issueAccessToken: createMfaSessionTokenIssuer({
+      sessionRepository: createMfaAccessSessionRepository({ prismaClient }),
+      signAccessToken,
+    }),
+  });
+}
