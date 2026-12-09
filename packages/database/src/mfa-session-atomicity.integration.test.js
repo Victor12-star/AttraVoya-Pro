@@ -1,10 +1,11 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { createAdminRoleRepository } from '../../../apps/server/src/modules/users/admin-role.repository.js';
 import { createMfaAccessSessionRepository } from '../../../apps/server/src/security/mfa-access-session-repository.js';
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
+import { createMfaDatabaseRefreshService } from '../../../apps/server/src/security/mfa-database-refresh-service.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
 import { createMfaLoginChallengeCore } from '../../../apps/server/src/security/mfa-login-challenge-core.js';
@@ -188,6 +189,83 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('rotates an ordinary refresh credential exactly once through the database service', async () => {
+    await withFixture(async ({ lock, user, now }) => {
+      const token = randomBytes(48).toString('base64url');
+      const refreshTokenHash = createHash('sha256').update(token).digest('hex');
+      const persistence = createMfaSessionPersistence();
+      const session = await lock.withAccountLock(user.id, (tx) =>
+        persistence.persist({
+          userId: user.id,
+          assurance: 'PASSWORD_ONLY',
+          refreshTokenHash,
+          expiresAt: new Date(now.getTime() + 60_000),
+          now,
+          tx,
+        }),
+      );
+      const signAccessToken = vi.fn(async () => 'fixture-signed-access');
+      const service = createMfaDatabaseRefreshService({
+        prismaClient: prisma,
+        signAccessToken,
+        enabled: true,
+      });
+      const results = await Promise.all([service.refresh(token), service.refresh(token)]);
+      const issued = results.filter((result) => result.decision === 'ISSUED');
+      expect(issued).toHaveLength(1);
+      expect(results).toContainEqual({ decision: 'DENY' });
+      expect(signAccessToken).toHaveBeenCalledTimes(1);
+      expect(signAccessToken).toHaveBeenCalledWith({ sub: user.id, sid: session.id });
+      const winner = issued[0];
+      if (!('refreshToken' in winner)) throw new Error('Expected issued credentials.');
+      const stored = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+      });
+      const nextHash = createHash('sha256').update(winner.refreshToken).digest('hex');
+      expect(stored.refreshTokenHash).toBe(nextHash);
+      expect(stored.refreshTokenHash).not.toBe(refreshTokenHash);
+      expect(await service.refresh(token)).toEqual({ decision: 'DENY' });
+      await lock.revokeAll({ userId: user.id, now: new Date() });
+      expect(await service.refresh(winner.refreshToken)).toEqual({ decision: 'DENY' });
+      expect(signAccessToken).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('requires persisted privileged assurance through the database refresh service', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist, now }) => {
+      await assignPrivilege();
+      const token = randomBytes(48).toString('base64url');
+      const refreshTokenHash = createHash('sha256').update(token).digest('hex');
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx, refreshTokenHash));
+      const signAccessToken = vi.fn(async () => 'fixture-signed-access');
+      const service = createMfaDatabaseRefreshService({
+        prismaClient: prisma,
+        signAccessToken,
+        enabled: true,
+      });
+      const result = await service.refresh(token);
+      expect(result.decision).toBe('ISSUED');
+      expect(signAccessToken).toHaveBeenCalledWith({ sub: user.id, sid: session.id });
+      if (!('refreshToken' in result)) throw new Error('Expected issued credentials.');
+      await lock.withAccountLock(user.id, (tx) =>
+        tx.mfaSessionAssurance.updateMany({
+          where: { userId: user.id, sessionId: session.id },
+          data: { revokedAt: now },
+        }),
+      );
+      const stored = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+      });
+      expect(stored.revokedAt).toBeNull();
+      expect(await service.refresh(result.refreshToken)).toEqual({ decision: 'DENY' });
+      const unchanged = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+      });
+      expect(unchanged.refreshTokenHash).toBe(stored.refreshTokenHash);
+      expect(signAccessToken).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('validates access session ownership, expiry and committed revocation in PostgreSQL', async () => {
     await withFixture(async ({ lock, user, persist, now }) => {
       const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
