@@ -46,27 +46,27 @@ export function createMfaCommittedLoginService({
       let candidate;
 
       async function cleanup(userId, sessionId) {
-      await withAccountLock(userId, async (tx) => {
-        if (!isMfaAccountLockedTransaction(tx, userId)) {
-          throw new TypeError('Login cleanup requires the account lock.');
-        }
-        const revokedAt = new Date();
-        const updated = await tx.authSession.updateMany({
-          where: {
-            id: sessionId,
-            userId: userId,
-            refreshTokenHash,
-            revokedAt: null,
-          },
-          data: { revokedAt },
+        await withAccountLock(userId, async (tx) => {
+          if (!isMfaAccountLockedTransaction(tx, userId)) {
+            throw new TypeError('Login cleanup requires the account lock.');
+          }
+          const revokedAt = new Date();
+          const updated = await tx.authSession.updateMany({
+            where: {
+              id: sessionId,
+              userId,
+              refreshTokenHash,
+              revokedAt: null,
+            },
+            data: { revokedAt },
+          });
+          if (updated.count === 0) return;
+          if (updated.count !== 1) throw new Error('Invalid failed login cleanup result.');
+          await tx.mfaSessionAssurance.updateMany({
+            where: { userId, sessionId, revokedAt: null },
+            data: { revokedAt },
+          });
         });
-        if (updated.count === 0) return;
-        if (updated.count !== 1) throw new Error('Invalid failed login cleanup result.');
-        await tx.mfaSessionAssurance.updateMany({
-          where: { userId: userId, sessionId: sessionId, revokedAt: null },
-          data: { revokedAt },
-        });
-      });
       }
 
       const boundary = createMfaSessionIssuanceBoundary({
