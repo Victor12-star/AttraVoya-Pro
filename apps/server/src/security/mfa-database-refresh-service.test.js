@@ -24,6 +24,7 @@ function fixture(enabled = true) {
   const tx = {
     $queryRaw: vi.fn(),
     authSession: { updateMany },
+    mfaSessionAssurance: { updateMany: vi.fn(async () => ({ count: 1 })) },
   };
   const prismaClient = {
     user: {
@@ -75,5 +76,24 @@ describe('inactive database refresh composition', () => {
     const f = fixture(false);
     expect(await f.service.refresh(TOKEN)).toEqual({ decision: 'DENY' });
     expect(f.findUnique).not.toHaveBeenCalled();
+  });
+  it('revokes only the failed rotation and its assurance after signing failure', async () => {
+    const f = fixture();
+    f.signAccessToken.mockRejectedValueOnce(new Error('signing failed'));
+    await expect(f.service.refresh(TOKEN)).rejects.toThrow('signing failed');
+    expect(f.updateMany).toHaveBeenCalledTimes(2);
+    expect(f.updateMany).toHaveBeenLastCalledWith({
+      where: {
+        id: 'session-one',
+        userId: 'user-one',
+        refreshTokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+        revokedAt: null,
+      },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(f.tx.mfaSessionAssurance.updateMany).toHaveBeenCalledWith({
+      where: { sessionId: 'session-one', userId: 'user-one', revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
   });
 });

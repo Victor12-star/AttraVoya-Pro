@@ -74,5 +74,20 @@ export function createMfaDatabaseRefreshService({
     rotatePrivileged: lock.rotate,
     requirePrivilegedAssurance: createMfaPrivilegedRequestBoundary({ assurancePolicy }),
     issueAccessToken,
+    async cleanupFailedRotation({ userId, sessionId, nextHash }) {
+      await lock.withAccountLock(userId, async (tx) => {
+        const revokedAt = new Date();
+        const updated = await tx.authSession.updateMany({
+          where: { id: sessionId, userId, refreshTokenHash: nextHash, revokedAt: null },
+          data: { revokedAt },
+        });
+        if (updated.count === 0) return;
+        if (updated.count !== 1) throw new Error('Invalid failed rotation cleanup result.');
+        await tx.mfaSessionAssurance.updateMany({
+          where: { sessionId, userId, revokedAt: null },
+          data: { revokedAt },
+        });
+      });
+    },
   });
 }

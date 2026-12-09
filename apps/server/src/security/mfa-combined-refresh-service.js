@@ -20,6 +20,7 @@ export function createMfaCombinedRefreshService({
   rotatePrivileged,
   requirePrivilegedAssurance,
   issueAccessToken,
+  cleanupFailedRotation,
 }) {
   if (
     typeof enabled !== 'boolean' ||
@@ -28,7 +29,8 @@ export function createMfaCombinedRefreshService({
     typeof rotateOrdinary !== 'function' ||
     typeof rotatePrivileged !== 'function' ||
     typeof requirePrivilegedAssurance !== 'function' ||
-    typeof issueAccessToken !== 'function'
+    typeof issueAccessToken !== 'function' ||
+    typeof cleanupFailedRotation !== 'function'
   ) {
     throw new TypeError('Trusted combined refresh dependencies are required.');
   }
@@ -72,19 +74,25 @@ export function createMfaCombinedRefreshService({
         return true;
       }
 
-      if (!(await recheck())) return DENY;
-      const accessToken = await issueAccessToken({ userId: identity.userId, session });
-      if (typeof accessToken !== 'string' || !accessToken.trim()) {
-        throw new Error('Access token signing failed.');
-      }
-      if (!(await recheck())) return DENY;
+      let issued = false;
+      try {
+        if (!(await recheck())) return DENY;
+        const accessToken = await issueAccessToken({ userId: identity.userId, session });
+        if (typeof accessToken !== 'string' || !accessToken.trim()) {
+          throw new Error('Access token signing failed.');
+        }
+        if (!(await recheck())) return DENY;
 
-      return {
-        decision: 'ISSUED',
-        accessToken,
-        refreshToken: nextToken,
-        refreshExpiresAt: session.expiresAt,
-      };
+        issued = true;
+        return {
+          decision: 'ISSUED',
+          accessToken,
+          refreshToken: nextToken,
+          refreshExpiresAt: session.expiresAt,
+        };
+      } finally {
+        if (!issued) await cleanupFailedRotation({ ...identity, nextHash });
+      }
     },
   });
 }
