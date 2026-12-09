@@ -118,6 +118,29 @@ describe('inactive MFA account transaction lock coordinator', () => {
     expect(sequence).toEqual(['begin', 'lock', 'rotation', 'commit']);
   });
 
+  it('uses the post-lock time for both ordinary and privileged rotation', async () => {
+    const { coordinator, queryRaw, updateRotation } = fixture();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(NOW);
+      const later = new Date(NOW.getTime() + 60_000);
+      queryRaw.mockImplementation(async () => {
+        vi.setSystemTime(later);
+        return [{ pg_advisory_xact_lock: '' }];
+      });
+      for (const rotate of [coordinator.rotate, coordinator.rotateOrdinary]) {
+        vi.setSystemTime(NOW);
+        expect(await rotate(ROTATION)).toBe(true);
+        expect(updateRotation).toHaveBeenLastCalledWith({
+          where: expect.objectContaining({ expiresAt: { gt: later } }),
+          data: { refreshTokenHash: ROTATION.nextHash, lastUsedAt: later },
+        });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('rejects a spent refresh token without treating the lock as authentication', async () => {
     const { coordinator, updateRotation, sequence } = fixture();
     updateRotation.mockResolvedValueOnce({ count: 0 });

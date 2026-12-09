@@ -71,14 +71,16 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
     async rotateOrdinary(input) {
       return withAccountLock(input?.userId, (tx) => {
         const rotation = createMfaOrdinaryRefreshRotation({ prismaClient: tx });
-        return rotation.rotate(input);
+        // Sample the clock after acquiring the lock, not before waiting for it.
+        return rotation.rotate({ ...input, now: new Date() });
       });
     },
 
     async rotate(input) {
       return withAccountLock(input?.userId, (tx) => {
         const rotation = createMfaAssuredRefreshRotation({ prismaClient: tx });
-        return rotation.rotate(input);
+        // Sample the clock after acquiring the lock, not before waiting for it.
+        return rotation.rotate({ ...input, now: new Date() });
       });
     },
   });
