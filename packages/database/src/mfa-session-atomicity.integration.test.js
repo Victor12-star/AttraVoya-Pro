@@ -5,6 +5,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { createAdminRoleRepository } from '../../../apps/server/src/modules/users/admin-role.repository.js';
 import { createMfaAccessSessionRepository } from '../../../apps/server/src/security/mfa-access-session-repository.js';
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
+import { createMfaCommittedLoginService } from '../../../apps/server/src/security/mfa-committed-login-service.js';
 import { createMfaDatabaseRefreshService } from '../../../apps/server/src/security/mfa-database-refresh-service.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
@@ -189,6 +190,83 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('revokes a failed privileged refresh without revoking another session', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist }) => {
+      await assignPrivilege();
+      const token = randomBytes(48).toString('base64url');
+      const refreshTokenHash = createHash('sha256').update(token).digest('hex');
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx, refreshTokenHash));
+      const other = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const signAccessToken = vi.fn(async () => {
+        throw new Error('forced signing failure');
+      });
+      const service = createMfaDatabaseRefreshService({
+        prismaClient: prisma,
+        signAccessToken,
+        enabled: true,
+      });
+      await expect(service.refresh(token)).rejects.toThrow('forced signing failure');
+      const stored = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+        include: { mfaAssurance: true },
+      });
+      expect(stored.refreshTokenHash).not.toBe(refreshTokenHash);
+      expect(stored.revokedAt).toBeInstanceOf(Date);
+      expect(stored.mfaAssurance?.revokedAt).toEqual(stored.revokedAt);
+      expect(await service.refresh(token)).toEqual({ decision: 'DENY' });
+      expect(signAccessToken).toHaveBeenCalledOnce();
+      const untouched = await prisma.authSession.findUniqueOrThrow({
+        where: { id: other.id },
+        include: { mfaAssurance: true },
+      });
+      expect(untouched.revokedAt).toBeNull();
+      expect(untouched.mfaAssurance?.revokedAt).toBeNull();
+    });
+  });
+
+  it('revokes a failed privileged login after committing its challenge and session', async () => {
+    await withFixture(async (fixture) => {
+      const { lock, user, assignPrivilege, persist, issueChallenge, code } = fixture;
+      await assignPrivilege();
+      const other = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const { challengeToken } = await issueChallenge();
+      const factorRepository = createMfaFactorVerificationRepository({ prismaClient: prisma });
+      const issueAccessToken = vi.fn(async () => {
+        throw new Error('forced login signing failure');
+      });
+      const service = createMfaCommittedLoginService({
+        enabled: true,
+        authenticatePassword: async () => ({
+          userId: user.id,
+          passwordHash: 'fixture-password-hash',
+        }),
+        sessionPolicy: createMfaPrivilegedSessionPolicy({ factorRepository }),
+        withAccountLock: lock.withAccountLock,
+        completeMfaChallenge: ({ tx, challengeToken }) =>
+          fixture.completeChallenge(tx, challengeToken),
+        issueAccessToken,
+      });
+      await expect(service.login({ challengeToken, code })).rejects.toThrow(
+        'forced login signing failure',
+      );
+      const stored = await prisma.authSession.findMany({
+        where: { userId: user.id, id: { not: other.id } },
+        include: { mfaAssurance: true },
+      });
+      expect(stored).toHaveLength(1);
+      expect(stored[0].revokedAt).toBeInstanceOf(Date);
+      expect(stored[0].mfaAssurance?.revokedAt).toEqual(stored[0].revokedAt);
+      expect(await service.login({ challengeToken, code })).toEqual({ decision: 'DENY' });
+      expect(issueAccessToken).toHaveBeenCalledOnce();
+      const untouched = await prisma.authSession.findUniqueOrThrow({
+        where: { id: other.id },
+        include: { mfaAssurance: true },
+      });
+      expect(untouched.revokedAt).toBeNull();
+      expect(untouched.mfaAssurance?.revokedAt).toBeNull();
+    });
+  });
+
   it('rotates an ordinary refresh credential exactly once through the database service', async () => {
     await withFixture(async ({ lock, user, now }) => {
       const token = randomBytes(48).toString('base64url');
