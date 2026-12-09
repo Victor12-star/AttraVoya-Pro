@@ -190,6 +190,72 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  for (const privileged of [false, true]) {
+    it(`rejects an expired ${privileged ? 'privileged' : 'ordinary'} session after lock wait`, async () => {
+      await withFixture(async ({ lock, user, assignPrivilege }) => {
+        if (privileged) await assignPrivilege();
+        const currentHash = hash();
+        const persistence = createMfaSessionPersistence();
+        const now = new Date();
+        const session = await lock.withAccountLock(user.id, (tx) =>
+          persistence.persist({
+            userId: user.id,
+            assurance: privileged ? 'MFA_VERIFIED' : 'PASSWORD_ONLY',
+            refreshTokenHash: currentHash,
+            expiresAt: new Date(now.getTime() + 60_000),
+            now,
+            tx,
+          }),
+        );
+
+        // Hold the real account lock and move the expiry into the past before release.
+        // The competing transaction must evaluate eligibility after acquiring the lock.
+        const holderReady = Promise.withResolvers();
+        const release = Promise.withResolvers();
+        const holder = lock.withAccountLock(user.id, async (tx) => {
+          holderReady.resolve(undefined);
+          await release.promise;
+          await tx.authSession.update({
+            where: { id: session.id },
+            data: { expiresAt: new Date(0) },
+          });
+        });
+        // Observe holder failures too, so acquisition failure cannot strand the test.
+        await Promise.race([holderReady.promise, holder]);
+        const attempting = Promise.withResolvers();
+        const contender = createMfaAccountLockCoordinator({
+          prismaClient: {
+            $transaction: (action) =>
+              prisma.$transaction((tx) => {
+                attempting.resolve(undefined);
+                return action(tx);
+              }),
+          },
+        });
+        const rotate = privileged ? contender.rotate : contender.rotateOrdinary;
+        const rotation = rotate({
+          userId: user.id,
+          sessionId: session.id,
+          currentHash,
+          nextHash: hash(),
+          now,
+        });
+        try {
+          await Promise.race([attempting.promise, rotation]);
+        } finally {
+          release.resolve(undefined);
+          await holder;
+        }
+        expect(await rotation).toBe(false);
+        const stored = await prisma.authSession.findUniqueOrThrow({
+          where: { id: session.id },
+        });
+        expect(stored.refreshTokenHash).toBe(currentHash);
+        expect(stored.revokedAt).toBeNull();
+      });
+    });
+  }
+
   it('revokes a failed privileged refresh without revoking another session', async () => {
     await withFixture(async ({ lock, user, assignPrivilege, persist }) => {
       await assignPrivilege();
