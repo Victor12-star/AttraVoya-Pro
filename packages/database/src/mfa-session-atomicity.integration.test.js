@@ -21,6 +21,14 @@ const enabled = process.env.DATABASE_POOL_EXHAUSTION_TEST === '1';
 const describeDatabase = enabled ? describe : describe.skip;
 const hash = () => randomBytes(32).toString('hex');
 
+function deferredSignal() {
+  let resolve = () => {};
+  const promise = new Promise((complete) => {
+    resolve = () => complete(undefined);
+  });
+  return { promise, resolve };
+}
+
 // Public RFC test-vector secret, used exclusively in the disposable database.
 function codeAt(now) {
   const message = Buffer.alloc(8);
@@ -210,10 +218,10 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
 
         // Hold the real account lock and move the expiry into the past before release.
         // The competing transaction must evaluate eligibility after acquiring the lock.
-        const holderReady = Promise.withResolvers();
-        const release = Promise.withResolvers();
+        const holderReady = deferredSignal();
+        const release = deferredSignal();
         const holder = lock.withAccountLock(user.id, async (tx) => {
-          holderReady.resolve(undefined);
+          holderReady.resolve();
           await release.promise;
           await tx.authSession.update({
             where: { id: session.id },
@@ -222,12 +230,12 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
         });
         // Observe holder failures too, so acquisition failure cannot strand the test.
         await Promise.race([holderReady.promise, holder]);
-        const attempting = Promise.withResolvers();
+        const attempting = deferredSignal();
         const contender = createMfaAccountLockCoordinator({
           prismaClient: {
             $transaction: (action) =>
               prisma.$transaction((tx) => {
-                attempting.resolve(undefined);
+                attempting.resolve();
                 return action(tx);
               }),
           },
@@ -243,7 +251,7 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
         try {
           await Promise.race([attempting.promise, rotation]);
         } finally {
-          release.resolve(undefined);
+          release.resolve();
           await holder;
         }
         expect(await rotation).toBe(false);
