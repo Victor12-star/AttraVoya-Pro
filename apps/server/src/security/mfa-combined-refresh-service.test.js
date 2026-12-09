@@ -32,6 +32,7 @@ function fixture(decision = 'PASSWORD_ONLY', enabled = true) {
     calls.push('sign');
     return 'signed-access';
   });
+  const cleanupFailedRotation = vi.fn(async () => {});
   const service = createMfaCombinedRefreshService({
     enabled,
     findSession,
@@ -40,6 +41,7 @@ function fixture(decision = 'PASSWORD_ONLY', enabled = true) {
     rotatePrivileged,
     requirePrivilegedAssurance,
     issueAccessToken,
+    cleanupFailedRotation,
   });
   return {
     service,
@@ -50,6 +52,7 @@ function fixture(decision = 'PASSWORD_ONLY', enabled = true) {
     rotatePrivileged,
     requirePrivilegedAssurance,
     issueAccessToken,
+    cleanupFailedRotation,
   };
 }
 
@@ -69,6 +72,7 @@ describe('inactive combined refresh service', () => {
     expect((await f.service.refresh(TOKEN)).decision).toBe('ISSUED');
     expect(f.calls).toEqual(['ordinary-commit', 'sign']);
     expect(f.rotatePrivileged).not.toHaveBeenCalled();
+    expect(f.cleanupFailedRotation).not.toHaveBeenCalled();
   });
 
   it('uses only privileged rotation with assurance checks', async () => {
@@ -84,6 +88,7 @@ describe('inactive combined refresh service', () => {
     expect(await f.service.refresh(TOKEN)).toEqual({ decision: 'DENY' });
     expect(f.rotateOrdinary).not.toHaveBeenCalled();
     expect(f.issueAccessToken).not.toHaveBeenCalled();
+    expect(f.cleanupFailedRotation).not.toHaveBeenCalled();
   });
 
   it('denies a changed policy after rotation before signing', async () => {
@@ -92,6 +97,7 @@ describe('inactive combined refresh service', () => {
     f.evaluate.mockResolvedValueOnce({ decision: 'MFA_REQUIRED' });
     expect(await f.service.refresh(TOKEN)).toEqual({ decision: 'DENY' });
     expect(f.issueAccessToken).not.toHaveBeenCalled();
+    expect(f.cleanupFailedRotation).toHaveBeenCalledOnce();
   });
 
   it('withholds credentials when the policy changes during signing', async () => {
@@ -101,5 +107,15 @@ describe('inactive combined refresh service', () => {
     f.evaluate.mockResolvedValueOnce({ decision: 'PASSWORD_ONLY' });
     expect(await f.service.refresh(TOKEN)).toEqual({ decision: 'DENY' });
     expect(f.rotateOrdinary).not.toHaveBeenCalled();
+  });
+  it('cleans up the committed rotation when signing fails', async () => {
+    const f = fixture();
+    f.issueAccessToken.mockRejectedValueOnce(new Error('signing failed'));
+    await expect(f.service.refresh(TOKEN)).rejects.toThrow('signing failed');
+    expect(f.cleanupFailedRotation).toHaveBeenCalledWith({
+      userId: 'user-one',
+      sessionId: 'session-one',
+      nextHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
   });
 });
