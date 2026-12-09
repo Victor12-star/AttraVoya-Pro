@@ -49,22 +49,28 @@ export function createMfaPasswordAuthenticator({
 
     const user = await repository.findUserByEmailForLogin(email);
     // Unknown accounts must still incur an Argon2 password verification.
+    const passwordHash = user?.passwordHash;
+    const hasHash = typeof passwordHash === 'string' && passwordHash.length > 0;
     const validPassword =
-      (await verifyPassword(user?.passwordHash ?? DUMMY_PASSWORD_HASH, password)) === true;
+      (await verifyPassword(hasHash ? passwordHash : DUMMY_PASSWORD_HASH, password)) === true;
 
     if (
       !validPassword ||
+      !hasHash ||
       !user ||
       typeof user.id !== 'string' ||
       !USER_ID_PATTERN.test(user.id) ||
       user.deletedAt != null ||
       user.status !== 'ACTIVE' ||
       !(user.emailVerifiedAt instanceof Date) ||
-      !Number.isFinite(user.emailVerifiedAt.getTime())
+      !Number.isFinite(user.emailVerifiedAt.getTime()) ||
+      user.emailVerifiedAt.getTime() > Date.now()
     ) {
       return null;
     }
 
-    return Object.freeze({ userId: user.id });
+    // Internal only: the committed login boundary compares this exact snapshot
+    // under the account lock. Never serialize it into an HTTP response.
+    return Object.freeze({ userId: user.id, passwordHash });
   };
 }

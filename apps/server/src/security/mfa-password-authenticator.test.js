@@ -1,3 +1,5 @@
+import argon2 from 'argon2';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMfaPasswordAuthenticator } from './mfa-password-authenticator.js';
@@ -21,10 +23,10 @@ function fixture(user = ACCOUNT) {
 }
 
 describe('isolated pre-session MFA password authenticator', () => {
-  it('returns only a trusted user ID after password and active-account checks', async () => {
+  it('returns the trusted identity and exact verified hash for internal use', async () => {
     const { authenticate, repository, verifyPassword } = fixture();
     const result = await authenticate({ email: 'admin@example.test', password: 'correct' });
-    expect(result).toEqual({ userId: 'admin-one' });
+    expect(result).toEqual({ userId: 'admin-one', passwordHash: 'stored-password-hash' });
     expect(Object.isFrozen(result)).toBe(true);
     expect(repository.findUserByEmailForLogin).toHaveBeenCalledWith('admin@example.test');
     expect(verifyPassword).toHaveBeenCalledWith('stored-password-hash', 'correct');
@@ -54,6 +56,9 @@ describe('isolated pre-session MFA password authenticator', () => {
       { ...ACCOUNT, deletedAt: new Date() },
       { ...ACCOUNT, emailVerifiedAt: null },
       { ...ACCOUNT, emailVerifiedAt: new Date('invalid') },
+      { ...ACCOUNT, emailVerifiedAt: new Date(Date.now() + 60_000) },
+      { ...ACCOUNT, passwordHash: null },
+      { ...ACCOUNT, passwordHash: '' },
       { ...ACCOUNT, status: 'SUSPENDED' },
       { ...ACCOUNT, id: '../admin' },
     ]) {
@@ -88,6 +93,21 @@ describe('isolated pre-session MFA password authenticator', () => {
     await expect(authenticate({ email: 'admin@example.test', password: 'a' })).rejects.toThrow(
       'verifier unavailable',
     );
+  });
+
+  it('verifies real Argon2id credentials and returns the verified hash snapshot', async () => {
+    const password = 'fixture-password-for-real-verification';
+    const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
+    const repository = {
+      findUserByEmailForLogin: async () => ({ ...ACCOUNT, passwordHash }),
+    };
+    const authenticate = createMfaPasswordAuthenticator({ repository });
+    const email = 'admin@example.test';
+    expect(await authenticate({ email, password })).toEqual({
+      userId: ACCOUNT.id,
+      passwordHash,
+    });
+    expect(await authenticate({ email, password: 'wrong-password' })).toBeNull();
   });
 
   it('rejects incomplete security dependencies', () => {
