@@ -42,6 +42,33 @@ export function createMfaCommittedLoginService({
       const refreshToken = randomBytes(AUTH_TOKEN_BYTES).toString('base64url');
       const refreshTokenHash = createHash(TOKEN_HASH_ALGORITHM).update(refreshToken).digest('hex');
       let verifiedPasswordHash;
+      /** @type {{userId: string, sessionId: string} | undefined} */
+      let candidate;
+
+      async function cleanup(userId, sessionId) {
+        await withAccountLock(userId, async (tx) => {
+          if (!isMfaAccountLockedTransaction(tx, userId)) {
+            throw new TypeError('Login cleanup requires the account lock.');
+          }
+          const revokedAt = new Date();
+          const updated = await tx.authSession.updateMany({
+            where: {
+              id: sessionId,
+              userId,
+              refreshTokenHash,
+              revokedAt: null,
+            },
+            data: { revokedAt },
+          });
+          if (updated.count === 0) return;
+          if (updated.count !== 1) throw new Error('Invalid failed login cleanup result.');
+          await tx.mfaSessionAssurance.updateMany({
+            where: { userId, sessionId, revokedAt: null },
+            data: { revokedAt },
+          });
+        });
+      }
+
       const boundary = createMfaSessionIssuanceBoundary({
         enabled,
         async authenticatePassword(credentials) {
@@ -78,12 +105,21 @@ export function createMfaCommittedLoginService({
             now,
             tx,
           });
+          candidate = { userId, sessionId: session.id };
           return { decision: 'SESSION_COMMITTED', userId, session };
         },
       });
 
       // The boundary returns only after the trusted transaction resolves.
-      const result = await boundary.issue(input);
+      let result;
+      try {
+        result = await boundary.issue(input);
+      } catch (error) {
+        // A transaction rejection can occur after the database commits.
+        // Reconcile only the session created by this login attempt.
+        if (candidate) await cleanup(candidate.userId, candidate.sessionId);
+        throw error;
+      }
       if (result?.decision !== 'SESSION_COMMITTED') return DENY;
 
       try {
@@ -101,27 +137,7 @@ export function createMfaCommittedLoginService({
           refreshExpiresAt: result.session.expiresAt,
         };
       } catch (error) {
-        await withAccountLock(result.userId, async (tx) => {
-          if (!isMfaAccountLockedTransaction(tx, result.userId)) {
-            throw new TypeError('Login cleanup requires the account lock.');
-          }
-          const revokedAt = new Date();
-          const updated = await tx.authSession.updateMany({
-            where: {
-              id: result.session.id,
-              userId: result.userId,
-              refreshTokenHash,
-              revokedAt: null,
-            },
-            data: { revokedAt },
-          });
-          if (updated.count === 0) return;
-          if (updated.count !== 1) throw new Error('Invalid failed login cleanup result.');
-          await tx.mfaSessionAssurance.updateMany({
-            where: { userId: result.userId, sessionId: result.session.id, revokedAt: null },
-            data: { revokedAt },
-          });
-        });
+        await cleanup(result.userId, result.session.id);
         throw error;
       }
     },

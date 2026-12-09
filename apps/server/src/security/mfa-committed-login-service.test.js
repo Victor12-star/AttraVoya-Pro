@@ -5,6 +5,7 @@ import { createMfaCommittedLoginService } from './mfa-committed-login-service.js
 
 function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = false } = {}) {
   const calls = [];
+  let rejectCommit = failCommit;
   const create = vi.fn(async ({ data }) => {
     calls.push('persist');
     return { id: 'session-one', userId: data.userId, expiresAt: data.expiresAt };
@@ -22,7 +23,10 @@ function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = fals
     prismaClient: {
       async $transaction(action) {
         const result = await action(tx);
-        if (failCommit) throw new Error('commit failed');
+        if (rejectCommit) {
+          rejectCommit = false;
+          throw new Error('commit failed');
+        }
         calls.push('commit');
         return result;
       },
@@ -95,9 +99,35 @@ describe('inactive committed login service', () => {
   });
 
   it('never signs after transaction failure', async () => {
-    const { service, issueAccessToken } = fixture({ failCommit: true });
-    await expect(service.login()).rejects.toThrow('commit failed');
-    expect(issueAccessToken).not.toHaveBeenCalled();
+    const f = fixture({ failCommit: true });
+    await expect(f.service.login()).rejects.toThrow('commit failed');
+    expect(f.issueAccessToken).not.toHaveBeenCalled();
+    const stored = f.create.mock.calls[0][0].data.refreshTokenHash;
+    expect(f.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'session-one',
+        userId: 'user-one',
+        refreshTokenHash: stored,
+        revokedAt: null,
+      },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(f.revokeAssurance).toHaveBeenCalledOnce();
+  });
+
+  it('does not revoke another session when the uncertain write rolled back', async () => {
+    const f = fixture({ failCommit: true });
+    f.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(f.service.login()).rejects.toThrow('commit failed');
+    expect(f.revokeAssurance).not.toHaveBeenCalled();
+    expect(f.issueAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('withholds credentials when uncertain login cleanup fails', async () => {
+    const f = fixture({ failCommit: true });
+    f.updateMany.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(f.service.login()).rejects.toThrow('database unavailable');
+    expect(f.issueAccessToken).not.toHaveBeenCalled();
   });
 
   it('never signs a privileged password-only attempt', async () => {
