@@ -86,19 +86,44 @@ export function createMfaCommittedLoginService({
       const result = await boundary.issue(input);
       if (result?.decision !== 'SESSION_COMMITTED') return DENY;
 
-      const accessToken = await issueAccessToken({
-        userId: result.userId,
-        session: result.session,
-      });
-      if (typeof accessToken !== 'string' || !accessToken.trim()) {
-        throw new Error('Access token signing failed.');
+      try {
+        const accessToken = await issueAccessToken({
+          userId: result.userId,
+          session: result.session,
+        });
+        if (typeof accessToken !== 'string' || !accessToken.trim()) {
+          throw new Error('Access token signing failed.');
+        }
+        return {
+          decision: 'ISSUED',
+          accessToken,
+          refreshToken,
+          refreshExpiresAt: result.session.expiresAt,
+        };
+      } catch (error) {
+        await withAccountLock(result.userId, async (tx) => {
+          if (!isMfaAccountLockedTransaction(tx, result.userId)) {
+            throw new TypeError('Login cleanup requires the account lock.');
+          }
+          const revokedAt = new Date();
+          const updated = await tx.authSession.updateMany({
+            where: {
+              id: result.session.id,
+              userId: result.userId,
+              refreshTokenHash,
+              revokedAt: null,
+            },
+            data: { revokedAt },
+          });
+          if (updated.count === 0) return;
+          if (updated.count !== 1) throw new Error('Invalid failed login cleanup result.');
+          await tx.mfaSessionAssurance.updateMany({
+            where: { userId: result.userId, sessionId: result.session.id, revokedAt: null },
+            data: { revokedAt },
+          });
+        });
+        throw error;
       }
-      return {
-        decision: 'ISSUED',
-        accessToken,
-        refreshToken,
-        refreshExpiresAt: result.session.expiresAt,
-      };
     },
   });
 }
