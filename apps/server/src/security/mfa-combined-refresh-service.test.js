@@ -91,6 +91,30 @@ describe('inactive combined refresh service', () => {
     expect(f.cleanupFailedRotation).not.toHaveBeenCalled();
   });
 
+  it('attempts targeted cleanup when either rotation has an uncertain outcome', async () => {
+    for (const decision of ['PASSWORD_ONLY', 'MFA_REQUIRED']) {
+      const f = fixture(decision);
+      const rotate = decision === 'MFA_REQUIRED' ? f.rotatePrivileged : f.rotateOrdinary;
+      rotate.mockRejectedValueOnce(new Error('commit confirmation lost'));
+      await expect(f.service.refresh(TOKEN)).rejects.toThrow('commit confirmation lost');
+      expect(f.cleanupFailedRotation).toHaveBeenCalledWith({
+        userId: 'user-one',
+        sessionId: 'session-one',
+        nextHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      });
+      expect(f.issueAccessToken).not.toHaveBeenCalled();
+      expect(f.cleanupFailedRotation).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('withholds credentials if uncertain rotation cleanup also fails', async () => {
+    const f = fixture();
+    f.rotateOrdinary.mockRejectedValueOnce(new Error('commit confirmation lost'));
+    f.cleanupFailedRotation.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(f.service.refresh(TOKEN)).rejects.toThrow('database unavailable');
+    expect(f.issueAccessToken).not.toHaveBeenCalled();
+  });
+
   it('denies a changed policy after rotation before signing', async () => {
     const f = fixture();
     f.evaluate.mockResolvedValueOnce({ decision: 'PASSWORD_ONLY' });

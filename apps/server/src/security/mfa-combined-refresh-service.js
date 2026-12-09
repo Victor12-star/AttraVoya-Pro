@@ -63,8 +63,16 @@ export function createMfaCombinedRefreshService({
       const nextToken = randomBytes(AUTH_TOKEN_BYTES).toString('base64url');
       const nextHash = createHash(TOKEN_HASH_ALGORITHM).update(nextToken).digest('hex');
       const input = { ...identity, currentHash, nextHash, now: new Date() };
-      const rotated =
-        decision === 'MFA_REQUIRED' ? await rotatePrivileged(input) : await rotateOrdinary(input);
+      let rotated;
+      try {
+        rotated =
+          decision === 'MFA_REQUIRED' ? await rotatePrivileged(input) : await rotateOrdinary(input);
+      } catch (error) {
+        // A rejected transaction promise does not prove that the write rolled back.
+        // Match only the newly generated hash; never revoke the original credential.
+        await cleanupFailedRotation({ ...identity, nextHash });
+        throw error;
+      }
       if (rotated !== true) return DENY;
 
       async function recheck() {
