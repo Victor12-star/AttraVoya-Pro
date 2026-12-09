@@ -13,7 +13,11 @@ import { createMfaSessionTokenIssuer } from './mfa-session-token-issuer.js';
  * The signer must enforce configured issuer, audience and expiry.
  * No live route registration or activation is performed here.
  */
-export function createMfaDatabaseRefreshService({ prismaClient, signAccessToken, enabled = false }) {
+export function createMfaDatabaseRefreshService({
+  prismaClient,
+  signAccessToken,
+  enabled = false,
+}) {
   if (
     typeof prismaClient?.user?.findUnique !== 'function' ||
     typeof prismaClient?.authSession?.findUnique !== 'function'
