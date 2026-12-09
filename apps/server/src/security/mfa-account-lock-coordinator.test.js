@@ -15,6 +15,10 @@ const ROTATION = {
 function fixture() {
   const sequence = [];
   const queryRaw = vi.fn(async (_parts = [''], _userId = '') => {
+    if (_parts.join('').includes('clock_timestamp()')) {
+      sequence.push('clock');
+      return [{ now: NOW }];
+    }
     sequence.push('lock');
     return [{ pg_advisory_xact_lock: '' }];
   });
@@ -110,12 +114,12 @@ describe('inactive MFA account transaction lock coordinator', () => {
     const { coordinator, transaction, queryRaw, updateRotation, sequence } = fixture();
     await expect(coordinator.rotate(ROTATION)).resolves.toBe(true);
     expect(transaction).toHaveBeenCalledTimes(1);
-    expect(queryRaw).toHaveBeenCalledTimes(1);
+    expect(queryRaw).toHaveBeenCalledTimes(2);
     const [parts, userId] = queryRaw.mock.calls[0];
     expect(parts?.join('?')).toContain('pg_advisory_xact_lock(hashtextextended(?, 0))::text');
     expect(userId).toBe(USER_ID);
     expect(updateRotation).toHaveBeenCalledTimes(1);
-    expect(sequence).toEqual(['begin', 'lock', 'rotation', 'commit']);
+    expect(sequence).toEqual(['begin', 'lock', 'clock', 'rotation', 'commit']);
   });
 
   it('uses the post-lock time for both ordinary and privileged rotation', async () => {
@@ -124,7 +128,8 @@ describe('inactive MFA account transaction lock coordinator', () => {
     try {
       vi.setSystemTime(NOW);
       const later = new Date(NOW.getTime() + 60_000);
-      queryRaw.mockImplementation(async () => {
+      queryRaw.mockImplementation(async (parts = ['']) => {
+        if (parts.join('').includes('clock_timestamp()')) return [{ now: later }];
         vi.setSystemTime(later);
         return [{ pg_advisory_xact_lock: '' }];
       });
@@ -141,12 +146,22 @@ describe('inactive MFA account transaction lock coordinator', () => {
     }
   });
 
+  it('rejects malformed database time without attempting either rotation', async () => {
+    const { coordinator, queryRaw, updateRotation } = fixture();
+    for (const rotate of [coordinator.rotate, coordinator.rotateOrdinary]) {
+      queryRaw.mockResolvedValueOnce([{ pg_advisory_xact_lock: '' }]);
+      queryRaw.mockResolvedValueOnce([]);
+      await expect(rotate(ROTATION)).rejects.toThrow('Invalid PostgreSQL clock result.');
+    }
+    expect(updateRotation).not.toHaveBeenCalled();
+  });
+
   it('rejects a spent refresh token without treating the lock as authentication', async () => {
     const { coordinator, updateRotation, sequence } = fixture();
     updateRotation.mockResolvedValueOnce({ count: 0 });
     await expect(coordinator.rotate(ROTATION)).resolves.toBe(false);
     expect(updateRotation).toHaveBeenCalledTimes(1);
-    expect(sequence).toEqual(['begin', 'lock', 'commit']);
+    expect(sequence).toEqual(['begin', 'lock', 'clock', 'commit']);
   });
 
   it('acquires the matching lock before revoking sessions and assurances', async () => {
