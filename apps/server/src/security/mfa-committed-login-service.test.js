@@ -10,7 +10,14 @@ function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = fals
     return { id: 'session-one', userId: data.userId, expiresAt: data.expiresAt };
   });
   const findUnique = vi.fn(async () => ({ passwordHash: 'verified-hash' }));
-  const tx = { $queryRaw: vi.fn(), authSession: { create }, user: { findUnique } };
+  const updateMany = vi.fn(async () => ({ count: 1 }));
+  const revokeAssurance = vi.fn(async () => ({ count: 1 }));
+  const tx = {
+    $queryRaw: vi.fn(),
+    authSession: { create, updateMany },
+    user: { findUnique },
+    mfaSessionAssurance: { updateMany: revokeAssurance },
+  };
   const lock = createMfaAccountLockCoordinator({
     prismaClient: {
       async $transaction(action) {
@@ -37,7 +44,16 @@ function fixture({ enabled = true, decision = 'PASSWORD_ONLY', failCommit = fals
     completeMfaChallenge: async () => false,
     issueAccessToken,
   });
-  return { service, calls, create, authenticatePassword, issueAccessToken, findUnique };
+  return {
+    service,
+    calls,
+    create,
+    authenticatePassword,
+    issueAccessToken,
+    findUnique,
+    updateMany,
+    revokeAssurance,
+  };
 }
 
 describe('inactive committed login service', () => {
@@ -89,5 +105,41 @@ describe('inactive committed login service', () => {
     expect(await service.login()).toEqual({ decision: 'DENY' });
     expect(create).not.toHaveBeenCalled();
     expect(issueAccessToken).not.toHaveBeenCalled();
+  });
+  it('revokes the exact committed session and assurance when signing fails', async () => {
+    const f = fixture();
+    f.issueAccessToken.mockRejectedValueOnce(new Error('signing failed'));
+    await expect(f.service.login()).rejects.toThrow('signing failed');
+    const stored = f.create.mock.calls[0][0].data.refreshTokenHash;
+    expect(f.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'session-one',
+        userId: 'user-one',
+        refreshTokenHash: stored,
+        revokedAt: null,
+      },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(f.revokeAssurance).toHaveBeenCalledWith({
+      where: { userId: 'user-one', sessionId: 'session-one', revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(f.calls).toEqual(['persist', 'commit', 'commit']);
+  });
+
+  it('does not revoke assurance when the exact session no longer matches', async () => {
+    const f = fixture();
+    f.issueAccessToken.mockResolvedValueOnce('');
+    f.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(f.service.login()).rejects.toThrow('Access token signing failed.');
+    expect(f.updateMany).toHaveBeenCalledOnce();
+    expect(f.revokeAssurance).not.toHaveBeenCalled();
+  });
+
+  it('propagates cleanup failure without issuing credentials', async () => {
+    const f = fixture();
+    f.issueAccessToken.mockRejectedValueOnce(new Error('signing failed'));
+    f.revokeAssurance.mockRejectedValueOnce(new Error('cleanup failed'));
+    await expect(f.service.login()).rejects.toThrow('cleanup failed');
   });
 });
