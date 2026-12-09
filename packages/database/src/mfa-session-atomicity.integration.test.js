@@ -29,6 +29,25 @@ function deferredSignal() {
   return { promise, resolve };
 }
 
+// Commit the first real transaction, then simulate losing its acknowledgement.
+function loseFirstCommitConfirmation() {
+  let first = true;
+  return {
+    user: prisma.user,
+    authSession: prisma.authSession,
+    mfaTotpCredential: prisma.mfaTotpCredential,
+    mfaSessionAssurance: prisma.mfaSessionAssurance,
+    async $transaction(action) {
+      const result = await prisma.$transaction(action);
+      if (first) {
+        first = false;
+        throw new Error('simulated lost commit confirmation');
+      }
+      return result;
+    },
+  };
+}
+
 // Public RFC test-vector secret, used exclusively in the disposable database.
 function codeAt(now) {
   const message = Buffer.alloc(8);
@@ -263,6 +282,82 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
       });
     });
   }
+
+  it('reconciles a committed privileged refresh after losing confirmation', async () => {
+    await withFixture(async ({ lock, user, assignPrivilege, persist }) => {
+      await assignPrivilege();
+      const token = randomBytes(48).toString('base64url');
+      const refreshTokenHash = createHash('sha256').update(token).digest('hex');
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx, refreshTokenHash));
+      const other = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const signAccessToken = vi.fn(async () => 'fixture-signed-access');
+      const service = createMfaDatabaseRefreshService({
+        prismaClient: loseFirstCommitConfirmation(),
+        signAccessToken,
+        enabled: true,
+      });
+      await expect(service.refresh(token)).rejects.toThrow('simulated lost commit confirmation');
+      const stored = await prisma.authSession.findUniqueOrThrow({
+        where: { id: session.id },
+        include: { mfaAssurance: true },
+      });
+      expect(stored.refreshTokenHash).not.toBe(refreshTokenHash);
+      expect(stored.revokedAt).toBeInstanceOf(Date);
+      expect(stored.mfaAssurance?.revokedAt).toEqual(stored.revokedAt);
+      expect(await service.refresh(token)).toEqual({ decision: 'DENY' });
+      expect(signAccessToken).not.toHaveBeenCalled();
+      const untouched = await prisma.authSession.findUniqueOrThrow({
+        where: { id: other.id },
+        include: { mfaAssurance: true },
+      });
+      expect(untouched.revokedAt).toBeNull();
+      expect(untouched.mfaAssurance?.revokedAt).toBeNull();
+    });
+  });
+
+  it('reconciles a committed privileged login after losing confirmation', async () => {
+    await withFixture(async (fixture) => {
+      const { lock, user, assignPrivilege, persist, issueChallenge, code } = fixture;
+      await assignPrivilege();
+      const other = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const { challengeToken } = await issueChallenge();
+      const factorRepository = createMfaFactorVerificationRepository({ prismaClient: prisma });
+      const uncertainLock = createMfaAccountLockCoordinator({
+        prismaClient: loseFirstCommitConfirmation(),
+      });
+      const issueAccessToken = vi.fn(async () => 'fixture-signed-access');
+      const service = createMfaCommittedLoginService({
+        enabled: true,
+        authenticatePassword: async () => ({
+          userId: user.id,
+          passwordHash: 'fixture-password-hash',
+        }),
+        sessionPolicy: createMfaPrivilegedSessionPolicy({ factorRepository }),
+        withAccountLock: uncertainLock.withAccountLock,
+        completeMfaChallenge: ({ tx, challengeToken }) =>
+          fixture.completeChallenge(tx, challengeToken),
+        issueAccessToken,
+      });
+      await expect(service.login({ challengeToken, code })).rejects.toThrow(
+        'simulated lost commit confirmation',
+      );
+      const stored = await prisma.authSession.findMany({
+        where: { userId: user.id, id: { not: other.id } },
+        include: { mfaAssurance: true },
+      });
+      expect(stored).toHaveLength(1);
+      expect(stored[0].revokedAt).toBeInstanceOf(Date);
+      expect(stored[0].mfaAssurance?.revokedAt).toEqual(stored[0].revokedAt);
+      expect(await service.login({ challengeToken, code })).toEqual({ decision: 'DENY' });
+      expect(issueAccessToken).not.toHaveBeenCalled();
+      const untouched = await prisma.authSession.findUniqueOrThrow({
+        where: { id: other.id },
+        include: { mfaAssurance: true },
+      });
+      expect(untouched.revokedAt).toBeNull();
+      expect(untouched.mfaAssurance?.revokedAt).toBeNull();
+    });
+  });
 
   it('revokes a failed privileged refresh without revoking another session', async () => {
     await withFixture(async ({ lock, user, assignPrivilege, persist }) => {
