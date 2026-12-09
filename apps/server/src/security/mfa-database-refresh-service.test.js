@@ -22,7 +22,9 @@ function fixture(enabled = true) {
     return { count: 1 };
   });
   const tx = {
-    $queryRaw: vi.fn(),
+    $queryRaw: vi.fn(async (parts) =>
+      parts.join('').includes('clock_timestamp()') ? [{ now: new Date() }] : [],
+    ),
     authSession: { updateMany },
     mfaSessionAssurance: { updateMany: vi.fn(async () => ({ count: 1 })) },
   };

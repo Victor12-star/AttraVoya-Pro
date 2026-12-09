@@ -51,6 +51,15 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
     });
   }
 
+  async function readDatabaseClock(tx) {
+    const rows = await tx.$queryRaw`SELECT clock_timestamp() AS "now"`;
+    const now = Array.isArray(rows) && rows.length === 1 ? rows[0]?.now : null;
+    if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+      throw new Error('Invalid PostgreSQL clock result.');
+    }
+    return now;
+  }
+
   return Object.freeze({
     // Reuse the identical lock for the inactive MFA issuance boundary.
     // The callback must use this transaction for every authorization read,
@@ -69,18 +78,20 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
     },
 
     async rotateOrdinary(input) {
-      return withAccountLock(input?.userId, (tx) => {
+      return withAccountLock(input?.userId, async (tx) => {
         const rotation = createMfaOrdinaryRefreshRotation({ prismaClient: tx });
-        // Sample the clock after acquiring the lock, not before waiting for it.
-        return rotation.rotate({ ...input, now: new Date() });
+        // Read the database wall clock after the lock, not transaction start time.
+        const now = await readDatabaseClock(tx);
+        return rotation.rotate({ ...input, now });
       });
     },
 
     async rotate(input) {
-      return withAccountLock(input?.userId, (tx) => {
+      return withAccountLock(input?.userId, async (tx) => {
         const rotation = createMfaAssuredRefreshRotation({ prismaClient: tx });
-        // Sample the clock after acquiring the lock, not before waiting for it.
-        return rotation.rotate({ ...input, now: new Date() });
+        // Read the database wall clock after the lock, not transaction start time.
+        const now = await readDatabaseClock(tx);
+        return rotation.rotate({ ...input, now });
       });
     },
   });
