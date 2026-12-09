@@ -1,5 +1,6 @@
 import { createMfaAccountSessionRevocation } from './mfa-account-session-revocation.js';
 import { createMfaAssuredRefreshRotation } from './mfa-assured-refresh-rotation.js';
+import { createMfaOrdinaryRefreshRotation } from './mfa-ordinary-refresh-rotation.js';
 
 const lockedTransactions = new WeakMap();
 
@@ -64,6 +65,13 @@ export function createMfaAccountLockCoordinator({ prismaClient }) {
           prismaClient: { $transaction: (action) => action(tx) },
         });
         return repository.revokeAll(input);
+      });
+    },
+
+    async rotateOrdinary(input) {
+      return withAccountLock(input?.userId, (tx) => {
+        const rotation = createMfaOrdinaryRefreshRotation({ prismaClient: tx });
+        return rotation.rotate(input);
       });
     },
 
