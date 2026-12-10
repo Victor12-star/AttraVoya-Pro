@@ -43,17 +43,15 @@ export function createMfaLoginChallengeCore({ repository, verifyFactor }) {
   }
 
   return Object.freeze({
-    async issue({ userId, now = Date.now() }) {
+    async issue({ userId, now = Date.now(), tx = /** @type {any} */ (undefined) }) {
       if (!validUserId(userId)) throw new TypeError('Invalid MFA account identifier.');
       if (!Number.isSafeInteger(now) || now < 0) throw new RangeError('Invalid MFA time.');
       const token = randomBytes(32).toString('base64url');
       const expiresAt = new Date(now + LIFETIME_MS);
-      await repository.createChallenge({
-        userId,
-        challengeHash: challengeDigest(token),
-        purpose: PURPOSE,
-        expiresAt,
-      });
+      await repository.createChallenge(
+        { userId, challengeHash: challengeDigest(token), purpose: PURPOSE, expiresAt },
+        ...(tx === undefined ? [] : [tx]),
+      );
       return { challengeToken: token, expiresAt: expiresAt.toISOString() };
     },
 
