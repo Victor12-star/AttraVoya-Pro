@@ -19,16 +19,19 @@ const USER_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
  *
  * @param {{
  *   repository?: {findUserByEmailForLogin: (email: string) => Promise<any>},
- *   verifyPassword?: (hash: string, password: string) => Promise<boolean>
+ *   verifyPassword?: (hash: string, password: string) => Promise<boolean>,
+ *   reserveAttempt?: (email: string) => Promise<boolean>
  * }} [options]
  */
 export function createMfaPasswordAuthenticator({
   repository = authRepository,
   verifyPassword = argon2.verify,
+  reserveAttempt = async () => true,
 } = {}) {
   if (
     typeof repository?.findUserByEmailForLogin !== 'function' ||
-    typeof verifyPassword !== 'function'
+    typeof verifyPassword !== 'function' ||
+    typeof reserveAttempt !== 'function'
   ) {
     throw new TypeError('MFA password verification dependencies are required.');
   }
@@ -47,6 +50,9 @@ export function createMfaPasswordAuthenticator({
       return null;
     }
 
+    // Reserve capacity before lookup or expensive password verification.
+    // The durable adapter must treat known and unknown emails identically.
+    if ((await reserveAttempt(email)) !== true) return null;
     const user = await repository.findUserByEmailForLogin(email);
     // Unknown accounts must still incur an Argon2 password verification.
     const passwordHash = user?.passwordHash;
