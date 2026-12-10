@@ -72,7 +72,29 @@ export function createMfaDatabaseLoginService({
     authenticatePassword,
     sessionPolicy,
     withAccountLock: lock.withAccountLock,
-    completeMfaChallenge: challenges.complete,
+    async completeMfaChallenge({ userId, challengeToken, code, tx }) {
+      // The committed login boundary holds the same account lock as issuance.
+      // Count failed codes across all recent challenges, even consumed ones.
+      const rows = await tx.$queryRaw`SELECT clock_timestamp() AS "now"`;
+      const now = Array.isArray(rows) && rows.length === 1 ? rows[0]?.now : null;
+      if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+        throw new Error('Invalid PostgreSQL clock result.');
+      }
+      const totals = await tx.mfaChallenge.aggregate({
+        where: {
+          userId,
+          purpose: 'ADMIN_LOGIN',
+          createdAt: { gte: new Date(now.getTime() - 15 * 60_000) },
+        },
+        _sum: { attempts: true },
+      });
+      const attempts = totals?._sum?.attempts;
+      if (attempts !== null && (!Number.isSafeInteger(attempts) || attempts < 0)) {
+        throw new Error('Invalid MFA attempt total.');
+      }
+      if (attempts >= 5) return false;
+      return challenges.complete({ userId, challengeToken, code, tx, now: now.getTime() });
+    },
     issueAccessToken: createMfaSessionTokenIssuer({
       sessionRepository: createMfaAccessSessionRepository({ prismaClient }),
       signAccessToken,
