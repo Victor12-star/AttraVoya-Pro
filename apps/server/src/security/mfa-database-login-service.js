@@ -6,7 +6,6 @@ import { createMfaFactorVerificationRepository } from './mfa-factor-verification
 import { createMfaLoginChallengeCore } from './mfa-login-challenge-core.js';
 import { createMfaLoginChallengeRepository } from './mfa-login-challenge-repository.js';
 import { createMfaPasswordAuthenticator } from './mfa-password-authenticator.js';
-import { createMfaPreSessionLoginCoordinator } from './mfa-pre-session-login-coordinator.js';
 import { createMfaPrivilegedSessionPolicy } from './mfa-privileged-session-policy.js';
 import { createMfaSessionTokenIssuer } from './mfa-session-token-issuer.js';
 
@@ -67,11 +66,6 @@ export function createMfaDatabaseLoginService({
   const lock = createMfaAccountLockCoordinator({ prismaClient });
   const authenticatePassword = createMfaPasswordAuthenticator({ repository });
   const sessionPolicy = createMfaPrivilegedSessionPolicy({ repository, factorRepository });
-  const preSession = createMfaPreSessionLoginCoordinator({
-    authenticatePassword,
-    sessionPolicy,
-    challengeService: challenges,
-  });
   const committed = createMfaCommittedLoginService({
     enabled,
     refreshSessionDays,
@@ -89,12 +83,28 @@ export function createMfaDatabaseLoginService({
     login: committed.login,
     async begin(credentials) {
       if (!enabled) return Object.freeze({ decision: 'DENY' });
-      const result = await preSession.authenticate(credentials);
-      // Do not expose internal identity or password evidence to route callers.
-      if (result.decision === 'PASSWORD_VERIFIED') {
-        return Object.freeze({ decision: 'PASSWORD_VERIFIED' });
-      }
-      return result;
+      const authenticated = await authenticatePassword(credentials);
+      if (!authenticated) return Object.freeze({ decision: 'DENY' });
+      const { userId, passwordHash } = authenticated;
+      return lock.withAccountLock(userId, async (tx) => {
+        const current = await tx.user.findUnique({
+          where: { id: userId },
+          select: { passwordHash: true },
+        });
+        if (!current || current.passwordHash !== passwordHash) {
+          return Object.freeze({ decision: 'DENY' });
+        }
+        const { decision } = await sessionPolicy.evaluate(userId, tx);
+        if (decision === 'PASSWORD_ONLY') {
+          return Object.freeze({ decision: 'PASSWORD_VERIFIED' });
+        }
+        if (decision === 'ENROLLMENT_REQUIRED') {
+          return Object.freeze({ decision: 'ENROLLMENT_REQUIRED' });
+        }
+        if (decision !== 'MFA_REQUIRED') return Object.freeze({ decision: 'DENY' });
+        const challenge = await challenges.issue({ userId, tx });
+        return Object.freeze({ decision: 'MFA_CHALLENGE', ...challenge });
+      });
     },
   });
 }
