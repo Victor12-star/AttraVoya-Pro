@@ -67,3 +67,54 @@ export function createPasswordAttemptReservation({ prismaClient, identityKey }) 
     });
   };
 }
+
+/**
+ * Inactive maintenance operation. Delete at most one bounded batch per call.
+ * Never wait on an in-use identity, and recheck expiration after locking it.
+ * The caller must schedule and rate-limit maintenance separately.
+ */
+export function createPasswordAttemptCleanup({ prismaClient, batchSize = 50 }) {
+  if (
+    typeof prismaClient?.$transaction !== 'function' ||
+    !Number.isSafeInteger(batchSize) ||
+    batchSize < 1 ||
+    batchSize > 100
+  ) {
+    throw new TypeError('Invalid password attempt cleanup dependencies.');
+  }
+
+  return async function cleanupExpiredAttempts() {
+    return prismaClient.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw`SELECT clock_timestamp() AS "now"`;
+      const now = Array.isArray(rows) && rows.length === 1 ? rows[0]?.now : null;
+      if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+        throw new Error('Invalid PostgreSQL clock result.');
+      }
+      const cutoff = new Date(now.getTime() - WINDOW_MS);
+      const candidates = await tx.passwordAttemptBudget.findMany({
+        where: { windowStart: { lte: cutoff } },
+        orderBy: [{ windowStart: 'asc' }, { identityHash: 'asc' }],
+        select: { identityHash: true },
+        take: batchSize,
+      });
+
+      let deleted = 0;
+      for (const { identityHash } of candidates) {
+        const lockKey = `password-attempt:${identityHash}`;
+        const locks = await tx.$queryRaw`SELECT pg_try_advisory_xact_lock(hashtextextended(${lockKey}, 0)) AS "locked"`;
+        const locked = Array.isArray(locks) && locks.length === 1 ? locks[0]?.locked : null;
+        if (typeof locked !== 'boolean') {
+          throw new Error('Invalid PostgreSQL cleanup lock result.');
+        }
+        if (!locked) continue;
+
+        // A reservation may have refreshed the row after candidate selection.
+        const result = await tx.passwordAttemptBudget.deleteMany({
+          where: { identityHash, windowStart: { lte: cutoff } },
+        });
+        deleted += result.count;
+      }
+      return { scanned: candidates.length, deleted };
+    });
+  };
+}
