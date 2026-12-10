@@ -24,15 +24,19 @@ async function fixture({ enabled = true, privileged = false } = {}) {
     return session;
   });
   const userLookup = vi.fn(async () => user);
+  const createChallenge = vi.fn(async () => {
+    calls.push('challenge');
+  });
+  const rootCreateChallenge = vi.fn();
   const tx = {
     $queryRaw: vi.fn(),
     user: { findUnique: vi.fn(async () => user) },
     authSession: { create, updateMany: vi.fn() },
+    mfaChallenge: { create: createChallenge },
     mfaTotpCredential: {
       findUnique: vi.fn(async () => ({ enabledAt: new Date(0) })),
     },
   };
-  const createChallenge = vi.fn(async () => {});
   const prismaClient = {
     user: { findUnique: userLookup },
     authSession: { findFirst: vi.fn(async () => session) },
@@ -40,7 +44,7 @@ async function fixture({ enabled = true, privileged = false } = {}) {
       findUnique: vi.fn(async () => ({ enabledAt: new Date(0) })),
       updateMany: vi.fn(),
     },
-    mfaChallenge: { create: createChallenge, findUnique: vi.fn(), updateMany: vi.fn() },
+    mfaChallenge: { create: rootCreateChallenge, findUnique: vi.fn(), updateMany: vi.fn() },
     async $transaction(action) {
       const result = await action(tx);
       calls.push('commit');
@@ -58,7 +62,18 @@ async function fixture({ enabled = true, privileged = false } = {}) {
     enabled,
   });
   const credentials = { email: 'user@example.test', password };
-  return { service, credentials, calls, userLookup, create, signAccessToken, createChallenge };
+  return {
+    service,
+    credentials,
+    calls,
+    userLookup,
+    create,
+    signAccessToken,
+    createChallenge,
+    rootCreateChallenge,
+    tx,
+    user,
+  };
 }
 
 describe('inactive database login composition', () => {
@@ -103,9 +118,23 @@ describe('inactive database login composition', () => {
         expiresAt: new Date(result.expiresAt),
       },
     });
+    expect(f.calls).toEqual(['challenge', 'commit']);
+    expect(f.rootCreateChallenge).not.toHaveBeenCalled();
+    expect(f.tx.$queryRaw).toHaveBeenCalled();
     expect(result).not.toHaveProperty('passwordHash');
     expect(result).not.toHaveProperty('userId');
     expect(f.create).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('denies a changed password snapshot before issuing a challenge', async () => {
+    const f = await fixture({ privileged: true });
+    f.tx.user.findUnique.mockResolvedValueOnce({
+      ...f.user,
+      passwordHash: 'changed-hash',
+    });
+    expect(await f.service.begin(f.credentials)).toEqual({ decision: 'DENY' });
+    expect(f.createChallenge).not.toHaveBeenCalled();
     expect(f.signAccessToken).not.toHaveBeenCalled();
   });
 
