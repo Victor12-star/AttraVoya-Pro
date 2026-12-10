@@ -74,7 +74,9 @@ describe('inactive durable password attempt reservation', () => {
   it('rejects invalid counts and propagates admission database errors', async () => {
     const f = fixture();
     f.budget.count.mockResolvedValueOnce(-1);
-    await expect(f.reserve('new@example.test')).rejects.toThrow('Invalid password attempt identity');
+    await expect(f.reserve('new@example.test')).rejects.toThrow(
+      'Invalid password attempt identity',
+    );
     f.budget.count.mockRejectedValueOnce(new Error('database unavailable'));
     await expect(f.reserve('new@example.test')).rejects.toThrow('database unavailable');
     expect(f.budget.upsert).not.toHaveBeenCalled();
