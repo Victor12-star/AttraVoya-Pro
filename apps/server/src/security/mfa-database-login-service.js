@@ -6,6 +6,7 @@ import { createMfaFactorVerificationRepository } from './mfa-factor-verification
 import { createMfaLoginChallengeCore } from './mfa-login-challenge-core.js';
 import { createMfaLoginChallengeRepository } from './mfa-login-challenge-repository.js';
 import { createMfaPasswordAuthenticator } from './mfa-password-authenticator.js';
+import { createMfaPreSessionLoginCoordinator } from './mfa-pre-session-login-coordinator.js';
 import { createMfaPrivilegedSessionPolicy } from './mfa-privileged-session-policy.js';
 import { createMfaSessionTokenIssuer } from './mfa-session-token-issuer.js';
 
@@ -64,16 +65,36 @@ export function createMfaDatabaseLoginService({
     verifyFactor: factor.verify,
   });
   const lock = createMfaAccountLockCoordinator({ prismaClient });
-  return createMfaCommittedLoginService({
+  const authenticatePassword = createMfaPasswordAuthenticator({ repository });
+  const sessionPolicy = createMfaPrivilegedSessionPolicy({ repository, factorRepository });
+  const preSession = createMfaPreSessionLoginCoordinator({
+    authenticatePassword,
+    sessionPolicy,
+    challengeService: challenges,
+  });
+  const committed = createMfaCommittedLoginService({
     enabled,
     refreshSessionDays,
-    authenticatePassword: createMfaPasswordAuthenticator({ repository }),
-    sessionPolicy: createMfaPrivilegedSessionPolicy({ repository, factorRepository }),
+    authenticatePassword,
+    sessionPolicy,
     withAccountLock: lock.withAccountLock,
     completeMfaChallenge: challenges.complete,
     issueAccessToken: createMfaSessionTokenIssuer({
       sessionRepository: createMfaAccessSessionRepository({ prismaClient }),
       signAccessToken,
     }),
+  });
+
+  return Object.freeze({
+    login: committed.login,
+    async begin(credentials) {
+      if (!enabled) return Object.freeze({ decision: 'DENY' });
+      const result = await preSession.authenticate(credentials);
+      // Do not expose internal identity or password evidence to route callers.
+      if (result.decision === 'PASSWORD_VERIFIED') {
+        return Object.freeze({ decision: 'PASSWORD_VERIFIED' });
+      }
+      return result;
+    },
   });
 }
