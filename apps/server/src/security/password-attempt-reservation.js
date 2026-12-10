@@ -30,7 +30,7 @@ export function createPasswordAttemptReservation({ prismaClient, identityKey }) 
       .digest('hex');
     return prismaClient.$transaction(async (tx) => {
       // Serialize reservations before reading the wall clock.
-      const lockKey = 'password-attempt:' + digest;
+      const lockKey = `password-attempt:${digest}`;
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))::text`;
       const rows = await tx.$queryRaw`SELECT clock_timestamp() AS "now"`;
       const now = Array.isArray(rows) && rows.length === 1 ? rows[0]?.now : null;
