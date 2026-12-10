@@ -2,10 +2,12 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
+import { createAuthService } from '../../../apps/server/src/modules/auth/auth.service.js';
 import { createAdminRoleRepository } from '../../../apps/server/src/modules/users/admin-role.repository.js';
 import { createMfaAccessSessionRepository } from '../../../apps/server/src/security/mfa-access-session-repository.js';
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
 import { createMfaCommittedLoginService } from '../../../apps/server/src/security/mfa-committed-login-service.js';
+import { createMfaDatabaseLoginService } from '../../../apps/server/src/security/mfa-database-login-service.js';
 import { createMfaDatabaseRefreshService } from '../../../apps/server/src/security/mfa-database-refresh-service.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
@@ -217,6 +219,60 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('enforces the account challenge budget across concurrent database login requests', async () => {
+    await withFixture(async ({ user, assignPrivilege }) => {
+      await assignPrivilege();
+      const password = 'disposable-fixture-password-602';
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      // Reuse the server's Argon2id registration hashing without creating another account.
+      const auth = createAuthService({
+        repository: {
+          findUserByEmailForLogin: async () => null,
+          async createUser(input) {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { passwordHash: input.passwordHash },
+            });
+            return user;
+          },
+          createEmailVerificationToken: async () => {},
+        },
+        issueAccessToken: () => 'unused',
+      });
+      const credentials = { email: account.email, password };
+      await auth.register(credentials);
+      await prisma.mfaChallenge.deleteMany({ where: { userId: user.id } });
+      const signAccessToken = vi.fn(async () => 'fixture-signed-access');
+      const service = createMfaDatabaseLoginService({
+        prismaClient: prisma,
+        encryptionKey: randomBytes(32),
+        signAccessToken,
+        enabled: true,
+      });
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () => service.begin(credentials)),
+      );
+      expect(results.filter((result) => result.decision === 'MFA_CHALLENGE')).toHaveLength(3);
+      expect(results.filter((result) => result.decision === 'DENY')).toHaveLength(2);
+      const where = { userId: user.id, purpose: 'ADMIN_LOGIN' };
+      expect(await prisma.mfaChallenge.count({ where })).toBe(3);
+      await prisma.mfaChallenge.updateMany({
+        where,
+        data: { consumedAt: new Date() },
+      });
+      expect(await service.begin(credentials)).toEqual({ decision: 'DENY' });
+      // Move the persisted timestamps outside the rolling window rather than sleep.
+      await prisma.mfaChallenge.updateMany({
+        where,
+        data: { createdAt: new Date(0) },
+      });
+      expect(await service.begin(credentials)).toMatchObject({ decision: 'MFA_CHALLENGE' });
+      expect(await prisma.mfaChallenge.count({ where })).toBe(4);
+      expect(await prisma.authSession.count({ where: { userId: user.id } })).toBe(0);
+      expect(signAccessToken).not.toHaveBeenCalled();
+    });
+  });
+
   for (const privileged of [false, true]) {
     it(`rejects an expired ${privileged ? 'privileged' : 'ordinary'} session after lock wait`, async () => {
       await withFixture(async ({ lock, user, assignPrivilege }) => {
