@@ -101,7 +101,9 @@ export function createPasswordAttemptCleanup({ prismaClient, batchSize = 50 }) {
       let deleted = 0;
       for (const { identityHash } of candidates) {
         const lockKey = `password-attempt:${identityHash}`;
-        const locks = await tx.$queryRaw`SELECT pg_try_advisory_xact_lock(hashtextextended(${lockKey}, 0)) AS "locked"`;
+        const locks = await tx.$queryRaw`
+          SELECT pg_try_advisory_xact_lock(hashtextextended(${lockKey}, 0)) AS "locked"
+        `;
         const locked = Array.isArray(locks) && locks.length === 1 ? locks[0]?.locked : null;
         if (typeof locked !== 'boolean') {
           throw new Error('Invalid PostgreSQL cleanup lock result.');
