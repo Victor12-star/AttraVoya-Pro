@@ -110,6 +110,39 @@ describe('isolated pre-session MFA password authenticator', () => {
     expect(await authenticate({ email, password: 'wrong-password' })).toBeNull();
   });
 
+  it('reserves an attempt before account lookup and password verification', async () => {
+    const { repository, verifyPassword } = fixture();
+    const reserveAttempt = vi.fn(async () => false);
+    const authenticate = createMfaPasswordAuthenticator({
+      repository,
+      verifyPassword,
+      reserveAttempt,
+    });
+    const input = { email: 'admin@example.test', password: 'correct' };
+    expect(await authenticate(input)).toBeNull();
+    expect(reserveAttempt).toHaveBeenCalledWith(input.email);
+    expect(repository.findUserByEmailForLogin).not.toHaveBeenCalled();
+    expect(verifyPassword).not.toHaveBeenCalled();
+    reserveAttempt.mockResolvedValueOnce(true);
+    expect(await authenticate(input)).toMatchObject({ userId: ACCOUNT.id });
+  });
+
+  it('fails closed before lookup when reservation persistence fails', async () => {
+    const { repository, verifyPassword } = fixture();
+    const reserveAttempt = vi.fn(async () => {
+      throw new Error('reservation unavailable');
+    });
+    const authenticate = createMfaPasswordAuthenticator({
+      repository,
+      verifyPassword,
+      reserveAttempt,
+    });
+    const input = { email: 'unknown@example.test', password: 'incorrect' };
+    await expect(authenticate(input)).rejects.toThrow('reservation unavailable');
+    expect(repository.findUserByEmailForLogin).not.toHaveBeenCalled();
+    expect(verifyPassword).not.toHaveBeenCalled();
+  });
+
   it('rejects incomplete security dependencies', () => {
     expect(() =>
       createMfaPasswordAuthenticator({
