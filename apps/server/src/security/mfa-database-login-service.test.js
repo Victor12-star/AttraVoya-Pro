@@ -29,10 +29,12 @@ async function fixture({ enabled = true, privileged = false } = {}) {
   });
   const rootCreateChallenge = vi.fn();
   const tx = {
-    $queryRaw: vi.fn(),
+    $queryRaw: vi.fn(async (parts) =>
+      parts.join('').includes('clock_timestamp()') ? [{ now: new Date() }] : [],
+    ),
     user: { findUnique: vi.fn(async () => user) },
     authSession: { create, updateMany: vi.fn() },
-    mfaChallenge: { create: createChallenge },
+    mfaChallenge: { create: createChallenge, count: vi.fn(async () => 0) },
     mfaTotpCredential: {
       findUnique: vi.fn(async () => ({ enabledAt: new Date(0) })),
     },
@@ -118,6 +120,13 @@ describe('inactive database login composition', () => {
         expiresAt: new Date(result.expiresAt),
       },
     });
+    expect(f.tx.mfaChallenge.count).toHaveBeenCalledWith({
+      where: {
+        userId: 'user-one',
+        purpose: 'ADMIN_LOGIN',
+        createdAt: { gte: expect.any(Date) },
+      },
+    });
     expect(f.calls).toEqual(['challenge', 'commit']);
     expect(f.rootCreateChallenge).not.toHaveBeenCalled();
     expect(f.tx.$queryRaw).toHaveBeenCalled();
@@ -125,6 +134,21 @@ describe('inactive database login composition', () => {
     expect(result).not.toHaveProperty('userId');
     expect(f.create).not.toHaveBeenCalled();
     expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('denies issuance when the account challenge budget is exhausted', async () => {
+    const f = await fixture({ privileged: true });
+    f.tx.mfaChallenge.count.mockResolvedValueOnce(3);
+    expect(await f.service.begin(f.credentials)).toEqual({ decision: 'DENY' });
+    expect(f.createChallenge).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the account challenge count is unavailable', async () => {
+    const f = await fixture({ privileged: true });
+    f.tx.mfaChallenge.count.mockRejectedValueOnce(new Error('count unavailable'));
+    await expect(f.service.begin(f.credentials)).rejects.toThrow('count unavailable');
+    expect(f.createChallenge).not.toHaveBeenCalled();
   });
 
   it('denies a changed password snapshot before issuing a challenge', async () => {

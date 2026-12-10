@@ -102,7 +102,25 @@ export function createMfaDatabaseLoginService({
           return Object.freeze({ decision: 'ENROLLMENT_REQUIRED' });
         }
         if (decision !== 'MFA_REQUIRED') return Object.freeze({ decision: 'DENY' });
-        const challenge = await challenges.issue({ userId, tx });
+        // Count all recently issued challenges, including consumed ones.
+        // The shared account lock serializes the count and insertion across replicas.
+        const rows = await tx.$queryRaw`SELECT clock_timestamp() AS "now"`;
+        const now = Array.isArray(rows) && rows.length === 1 ? rows[0]?.now : null;
+        if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+          throw new Error('Invalid PostgreSQL clock result.');
+        }
+        const count = await tx.mfaChallenge.count({
+          where: {
+            userId,
+            purpose: 'ADMIN_LOGIN',
+            createdAt: { gte: new Date(now.getTime() - 15 * 60_000) },
+          },
+        });
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw new Error('Invalid MFA challenge count.');
+        }
+        if (count >= 3) return Object.freeze({ decision: 'DENY' });
+        const challenge = await challenges.issue({ userId, tx, now: now.getTime() });
         return Object.freeze({ decision: 'MFA_CHALLENGE', ...challenge });
       });
     },
