@@ -169,6 +169,7 @@ async function withFixture(action) {
       assignPrivilege,
       boundary,
       code: codeAt(now.getTime()),
+      key,
       now,
     });
   } finally {
@@ -219,6 +220,79 @@ async function withRoleMutation(user, action) {
 }
 
 describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
+  it('enforces the failed-code budget across concurrent challenge completions', async () => {
+    await withFixture(async ({ user, assignPrivilege, key }) => {
+      await assignPrivilege();
+      const password = 'disposable-fixture-password-605';
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      const auth = createAuthService({
+        repository: {
+          findUserByEmailForLogin: async () => null,
+          async createUser(input) {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { passwordHash: input.passwordHash },
+            });
+            return user;
+          },
+          createEmailVerificationToken: async () => {},
+        },
+        issueAccessToken: () => 'unused',
+      });
+      const credentials = { email: account.email, password };
+      await auth.register(credentials);
+      await prisma.mfaChallenge.deleteMany({ where: { userId: user.id } });
+      const signAccessToken = vi.fn(async () => 'fixture-signed-access');
+      const service = createMfaDatabaseLoginService({
+        prismaClient: prisma,
+        encryptionKey: key,
+        signAccessToken,
+        enabled: true,
+      });
+      const first = await service.begin(credentials);
+      const second = await service.begin(credentials);
+      if (!('challengeToken' in first) || !('challengeToken' in second)) {
+        throw new Error('Expected two challenges.');
+      }
+      // Choose a code outside the accepted TOTP window, with a margin for test runtime.
+      const now = Date.now();
+      const validCodes = new Set(
+        Array.from({ length: 11 }, (_, i) => codeAt(now + (i - 5) * 30_000)),
+      );
+      const wrong = Array.from({ length: 12 }, (_, i) => String(i).padStart(6, '0')).find(
+        (code) => !validCodes.has(code),
+      );
+      if (!wrong) throw new Error('Expected an invalid fixture code.');
+      const results = await Promise.all(
+        Array.from({ length: 6 }, (_, i) =>
+          service.login({
+            credentials,
+            challengeToken: i % 2 === 0 ? first.challengeToken : second.challengeToken,
+            code: wrong,
+          }),
+        ),
+      );
+      expect(results).toEqual(Array.from({ length: 6 }, () => ({ decision: 'DENY' })));
+      const where = { userId: user.id, purpose: 'ADMIN_LOGIN' };
+      const totals = await prisma.mfaChallenge.aggregate({ where, _sum: { attempts: true } });
+      expect(totals._sum.attempts).toBe(5);
+      const records = await prisma.mfaChallenge.findMany({ where });
+      expect(records.every((record) => record.attempts > 0)).toBe(true);
+      const third = await service.begin(credentials);
+      if (!('challengeToken' in third)) throw new Error('Expected a third challenge.');
+      expect(
+        await service.login({
+          credentials,
+          challengeToken: third.challengeToken,
+          code: codeAt(Date.now()),
+        }),
+      ).toEqual({ decision: 'DENY' });
+      expect(await prisma.authSession.count({ where: { userId: user.id } })).toBe(0);
+      expect(await prisma.mfaSessionAssurance.count({ where: { userId: user.id } })).toBe(0);
+      expect(signAccessToken).not.toHaveBeenCalled();
+    });
+  });
+
   it('enforces the account challenge budget across concurrent database login requests', async () => {
     await withFixture(async ({ user, assignPrivilege }) => {
       await assignPrivilege();
