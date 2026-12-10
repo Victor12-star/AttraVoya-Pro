@@ -493,6 +493,15 @@ model MfaRecoveryCode {
 }
 
 // This one-time challenge record never grants access on its own.
+// Shared pre-verification password attempt budget; no account existence dependency.
+model PasswordAttemptBudget {
+  identityHash String   @id
+  windowStart  DateTime
+  attempts     Int
+
+  @@index([windowStart])
+}
+
 model MfaChallenge {
   id            String    @id @default(cuid())
   userId        String
