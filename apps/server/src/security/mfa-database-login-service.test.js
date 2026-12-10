@@ -34,7 +34,12 @@ async function fixture({ enabled = true, privileged = false } = {}) {
     ),
     user: { findUnique: vi.fn(async () => user) },
     authSession: { create, updateMany: vi.fn() },
-    mfaChallenge: { create: createChallenge, count: vi.fn(async () => 0) },
+    mfaChallenge: {
+      create: createChallenge,
+      count: vi.fn(async () => 0),
+      aggregate: vi.fn(async () => ({ _sum: { attempts: 0 } })),
+      findUnique: vi.fn(async () => null),
+    },
     mfaTotpCredential: {
       findUnique: vi.fn(async () => ({ enabledAt: new Date(0) })),
     },
@@ -99,6 +104,41 @@ describe('inactive database login composition', () => {
     expect(await f.service.login({ credentials: f.credentials })).toEqual({
       decision: 'DENY',
     });
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('denies privileged completion after five failed codes across challenges', async () => {
+    const f = await fixture({ privileged: true });
+    f.tx.mfaChallenge.aggregate.mockResolvedValueOnce({ _sum: { attempts: 5 } });
+    const input = {
+      credentials: f.credentials,
+      challengeToken: 'a'.repeat(43),
+      code: '123456',
+    };
+    expect(await f.service.login(input)).toEqual({ decision: 'DENY' });
+    expect(f.tx.mfaChallenge.aggregate).toHaveBeenCalledWith({
+      where: {
+        userId: 'user-one',
+        purpose: 'ADMIN_LOGIN',
+        createdAt: { gte: expect.any(Date) },
+      },
+      _sum: { attempts: true },
+    });
+    expect(f.tx.mfaChallenge.findUnique).not.toHaveBeenCalled();
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the account failed-code total is unavailable', async () => {
+    const f = await fixture({ privileged: true });
+    f.tx.mfaChallenge.aggregate.mockRejectedValueOnce(new Error('total unavailable'));
+    const input = {
+      credentials: f.credentials,
+      challengeToken: 'a'.repeat(43),
+      code: '123456',
+    };
+    await expect(f.service.login(input)).rejects.toThrow('total unavailable');
     expect(f.create).not.toHaveBeenCalled();
     expect(f.signAccessToken).not.toHaveBeenCalled();
   });
