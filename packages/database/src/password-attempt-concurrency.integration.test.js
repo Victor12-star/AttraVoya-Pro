@@ -4,7 +4,10 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { createPasswordAttemptReservation } from '../../../apps/server/src/security/password-attempt-reservation.js';
+import {
+  createPasswordAttemptCleanup,
+  createPasswordAttemptReservation,
+} from '../../../apps/server/src/security/password-attempt-reservation.js';
 
 const describeDatabase =
   process.env.DATABASE_POOL_EXHAUSTION_TEST === '1' ? describe : describe.skip;
@@ -94,6 +97,49 @@ describeDatabase('password attempt PostgreSQL concurrency', () => {
       await expect(reserveWithRollback(email)).rejects.toThrow('simulated reservation rollback');
       expect(await second.passwordAttemptBudget.findUnique({ where })).toBeNull();
       expect(await reserveSecond(email)).toBe(true);
+      expect((await first.passwordAttemptBudget.findUniqueOrThrow({ where })).attempts).toBe(1);
+    });
+  });
+});
+
+describeDatabase('password attempt PostgreSQL cleanup', () => {
+  it('deletes only a bounded batch of expired rows and preserves active budgets', async () => {
+    await withFixture(async ({ first, where, email, reserveFirst }) => {
+      await withFixture(async ({ where: expiredA }) => {
+        await withFixture(async ({ where: expiredB }) => {
+          await reserveFirst(email);
+          await first.passwordAttemptBudget.createMany({
+            data: [
+              { ...expiredA, windowStart: new Date(0), attempts: 10 },
+              { ...expiredB, windowStart: new Date(1), attempts: 10 },
+            ],
+          });
+          const cleanup = createPasswordAttemptCleanup({ prismaClient: first, batchSize: 1 });
+          expect(await cleanup()).toEqual({ scanned: 1, deleted: 1 });
+          expect(await first.passwordAttemptBudget.findUnique({ where: expiredA })).toBeNull();
+          expect(await first.passwordAttemptBudget.findUnique({ where: expiredB })).not.toBeNull();
+          expect(await cleanup()).toEqual({ scanned: 1, deleted: 1 });
+          expect(await first.passwordAttemptBudget.findUnique({ where: expiredB })).toBeNull();
+          expect((await first.passwordAttemptBudget.findUniqueOrThrow({ where })).attempts).toBe(1);
+        });
+      });
+    });
+  });
+
+  it('skips an identity locked by another client and preserves its refreshed window', async () => {
+    await withFixture(async ({ first, second, where, email, reserveFirst }) => {
+      await first.passwordAttemptBudget.create({
+        data: { ...where, windowStart: new Date(0), attempts: 10 },
+      });
+      const cleanup = createPasswordAttemptCleanup({ prismaClient: second, batchSize: 1 });
+      await first.$transaction(async (tx) => {
+        const lockKey = `password-attempt:${where.identityHash}`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))::text`;
+        expect(await cleanup()).toEqual({ scanned: 1, deleted: 0 });
+        expect(await tx.passwordAttemptBudget.findUnique({ where })).not.toBeNull();
+      });
+      expect(await reserveFirst(email)).toBe(true);
+      expect(await cleanup()).toEqual({ scanned: 0, deleted: 0 });
       expect((await first.passwordAttemptBudget.findUniqueOrThrow({ where })).attempts).toBe(1);
     });
   });
