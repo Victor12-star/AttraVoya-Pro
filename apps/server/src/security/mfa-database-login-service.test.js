@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import argon2 from 'argon2';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -30,11 +32,15 @@ async function fixture({ enabled = true, privileged = false } = {}) {
       findUnique: vi.fn(async () => ({ enabledAt: new Date(0) })),
     },
   };
+  const createChallenge = vi.fn(async () => {});
   const prismaClient = {
     user: { findUnique: userLookup },
     authSession: { findFirst: vi.fn(async () => session) },
-    mfaTotpCredential: { findUnique: vi.fn(), updateMany: vi.fn() },
-    mfaChallenge: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    mfaTotpCredential: {
+      findUnique: vi.fn(async () => ({ enabledAt: new Date(0) })),
+      updateMany: vi.fn(),
+    },
+    mfaChallenge: { create: createChallenge, findUnique: vi.fn(), updateMany: vi.fn() },
     async $transaction(action) {
       const result = await action(tx);
       calls.push('commit');
@@ -52,7 +58,7 @@ async function fixture({ enabled = true, privileged = false } = {}) {
     enabled,
   });
   const credentials = { email: 'user@example.test', password };
-  return { service, credentials, calls, userLookup, create, signAccessToken };
+  return { service, credentials, calls, userLookup, create, signAccessToken, createChallenge };
 }
 
 describe('inactive database login composition', () => {
@@ -80,12 +86,53 @@ describe('inactive database login composition', () => {
     expect(f.signAccessToken).not.toHaveBeenCalled();
   });
 
+  it('issues a hashed five-minute challenge after privileged password verification', async () => {
+    const f = await fixture({ privileged: true });
+    const result = await f.service.begin(f.credentials);
+    expect(result.decision).toBe('MFA_CHALLENGE');
+    if (!('challengeToken' in result)) throw new Error('Expected challenge.');
+    const digest = createHash('sha256')
+      .update('attravoya:mfa:login:v1:')
+      .update(result.challengeToken)
+      .digest('hex');
+    expect(f.createChallenge).toHaveBeenCalledWith({
+      data: {
+        userId: 'user-one',
+        challengeHash: digest,
+        purpose: 'ADMIN_LOGIN',
+        expiresAt: new Date(result.expiresAt),
+      },
+    });
+    expect(result).not.toHaveProperty('passwordHash');
+    expect(result).not.toHaveProperty('userId');
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('returns only an ordinary password decision without creating a challenge', async () => {
+    const f = await fixture();
+    expect(await f.service.begin(f.credentials)).toEqual({ decision: 'PASSWORD_VERIFIED' });
+    expect(f.createChallenge).not.toHaveBeenCalled();
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('denies challenge issuance after an incorrect password', async () => {
+    const f = await fixture({ privileged: true });
+    const credentials = { ...f.credentials, password: 'wrong-password' };
+    expect(await f.service.begin(credentials)).toEqual({ decision: 'DENY' });
+    expect(f.createChallenge).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
   it('does not access the database when disabled', async () => {
     const f = await fixture({ enabled: false });
     expect(await f.service.login({ credentials: f.credentials })).toEqual({
       decision: 'DENY',
     });
+    expect(await f.service.begin(f.credentials)).toEqual({ decision: 'DENY' });
     expect(f.userLookup).not.toHaveBeenCalled();
+    expect(f.createChallenge).not.toHaveBeenCalled();
     expect(f.signAccessToken).not.toHaveBeenCalled();
   });
 });
