@@ -45,10 +45,13 @@ export function createMfaLoginChallengeRepository({ prismaClient }) {
   }
 
   return Object.freeze({
-    async createChallenge({ userId, challengeHash, purpose, expiresAt }) {
+    async createChallenge(
+      { userId, challengeHash, purpose, expiresAt },
+      tx = /** @type {any} */ (undefined),
+    ) {
       assertIdentity({ userId, challengeHash, purpose });
       if (!validDate(expiresAt)) throw new TypeError('Valid MFA challenge expiry is required.');
-      await prismaClient.mfaChallenge.create({
+      await clientFor(tx, 'create').mfaChallenge.create({
         data: { userId, challengeHash, purpose, expiresAt },
       });
     },
