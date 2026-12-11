@@ -18,7 +18,7 @@ function durationToSeconds(value) {
   return amount * multipliers[match[2]];
 }
 
-function setSessionCookies(reply, session, env) {
+export function setSessionCookies(reply, session, env) {
   const base = cookieBaseOptions(env);
 
   // The browser can use the short-lived access cookie for same-site web
