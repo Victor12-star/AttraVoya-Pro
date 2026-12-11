@@ -228,4 +228,75 @@ describe('isolated Duffel accommodation search', () => {
       code: 'PROVIDER_RESPONSE_ERROR',
     });
   });
+  it('creates a sandbox quote only for an issued room rate and preserves extra charges', async () => {
+    const f = fixture();
+    const search = await f.provider.search(input);
+    const rawRate = {
+      id: 'rat_fixture123',
+      total_amount: '820.00',
+      total_currency: 'GBP',
+      expires_at: '2030-01-01T12:30:00Z',
+      quantity_available: 2,
+    };
+    const accommodation = {
+      ...stay().accommodation,
+      rooms: [{ name: 'Double', rates: [rawRate] }],
+    };
+    f.fetchImpl.mockResolvedValueOnce(Response.json({ data: { ...stay(), accommodation } }));
+    const rooms = await f.provider.fetchRates(search.results[0]);
+    const rate = rooms.roomOptions[0].rates[0];
+
+    await expect(f.provider.createQuote({ ...rate })).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+    const data = {
+      id: 'quo_fixture123',
+      guests: [{ type: 'adult' }, { type: 'adult' }, { type: 'child', age: 5 }],
+      check_in_date: input.checkIn,
+      check_out_date: input.checkOut,
+      rooms: 1,
+      total_amount: '850.00',
+      total_currency: 'GBP',
+      tax_amount: '25.00',
+      tax_currency: 'GBP',
+      due_at_accommodation_amount: '10.00',
+      due_at_accommodation_currency: 'GBP',
+      accommodation: {
+        ...accommodation,
+        rooms: [{ name: 'Double', rates: [{ ...rawRate, total_amount: '850.00' }] }],
+      },
+    };
+    f.fetchImpl.mockResolvedValueOnce(Response.json({ data }));
+    const quote = await f.provider.createQuote(rate);
+    expect(quote).toMatchObject({
+      quoteId: 'quo_fixture123',
+      rateId: 'rat_fixture123',
+      mode: 'TEST',
+      bookable: false,
+      totalAmount: '850.00',
+      priceChanged: true,
+      taxes: { amount: '25.00', currency: 'GBP' },
+      dueAtAccommodation: { amount: '10.00', currency: 'GBP' },
+    });
+    expect(f.fetchImpl).toHaveBeenLastCalledWith(
+      'https://api.duffel.com/stays/quotes',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ data: { rate_id: 'rat_fixture123' } }),
+      }),
+    );
+
+    for (const invalid of [
+      { ...data, rooms: 2 },
+      { ...data, guests: [{ type: 'adult' }] },
+      { ...data, guests: [{ type: 'adult' }, { type: 'adult' }, { type: 'child', age: 6 }] },
+      { ...data, tax_amount: 'invalid' },
+      { ...data, total_currency: 'USD' },
+    ]) {
+      f.fetchImpl.mockResolvedValueOnce(Response.json({ data: invalid }));
+      await expect(f.provider.createQuote(rate)).rejects.toMatchObject({
+        code: 'PROVIDER_RESPONSE_ERROR',
+      });
+    }
+  });
 });
