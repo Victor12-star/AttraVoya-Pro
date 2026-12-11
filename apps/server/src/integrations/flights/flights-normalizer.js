@@ -52,18 +52,29 @@ export function normalizeSandboxOffer(offer, expectedSlices, now = Date.now()) {
     !Number.isFinite(Date.parse(offer.expires_at)) ||
     Date.parse(offer.expires_at) <= now ||
     !Array.isArray(offer.slices) ||
-    offer.slices.length !== expectedSlices
+    offer.slices.length !== expectedSlices.length
   ) {
     return null;
   }
 
   const slices = [];
-  for (const slice of offer.slices) {
+  for (const [index, slice] of offer.slices.entries()) {
     if (!Array.isArray(slice?.segments) || !slice.segments.length || slice.segments.length > 8) {
       return null;
     }
     const segments = slice.segments.map(normalizeSegment);
     if (segments.some((segment) => segment === null)) return null;
+    const expected = expectedSlices[index];
+    const first = segments[0];
+    const last = segments[segments.length - 1];
+    if (
+      first.origin !== expected.origin ||
+      last.destination !== expected.destination ||
+      first.departingAt.slice(0, 10) !== expected.departure_date ||
+      segments.some((segment, i) => i > 0 && segments[i - 1].destination !== segment.origin)
+    ) {
+      return null;
+    }
     slices.push({ segments });
   }
   return {
