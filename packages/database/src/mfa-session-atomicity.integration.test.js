@@ -19,6 +19,7 @@ import { encryptTotpSecret } from '../../../apps/server/src/security/mfa-secret-
 import { createMfaSessionIssuanceBoundary } from '../../../apps/server/src/security/mfa-session-issuance-boundary.js';
 import { createMfaSessionPersistence } from '../../../apps/server/src/security/mfa-session-persistence.js';
 import { createCoordinatedPasswordMutation } from '../../../apps/server/src/security/password-mutation-coordinator.js';
+import { createCoordinatedPasswordResetIssuance } from '../../../apps/server/src/security/password-reset-issuance.js';
 import { closeDatabase, prisma } from './index.js';
 
 const enabled = process.env.DATABASE_POOL_EXHAUSTION_TEST === '1';
@@ -1198,6 +1199,86 @@ describeDatabase('coordinated MFA enrollment', () => {
       });
       expect(await prisma.mfaTotpCredential.findUnique({ where: { userId: user.id } })).toBeNull();
       expect(await prisma.mfaRecoveryCode.count({ where: { userId: user.id } })).toBe(0);
+    });
+  });
+});
+
+describeDatabase('coordinated password reset issuance', () => {
+  it('keeps only one usable token after concurrent issuance and consumes it once', async () => {
+    await withFixture(async ({ user }) => {
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      const issue = createCoordinatedPasswordResetIssuance({ prismaClient: prisma });
+      const results = await Promise.all([issue(account.email), issue(account.email)]);
+      expect(results.filter(Boolean)).toHaveLength(2);
+      const tokens = await prisma.passwordResetToken.findMany({
+        where: { userId: user.id },
+      });
+      expect(tokens).toHaveLength(2);
+      const usable = tokens.filter((token) => token.usedAt === null);
+      expect(usable).toHaveLength(1);
+      const mutation = createCoordinatedPasswordMutation({ prismaClient: prisma });
+      const resets = await Promise.all(
+        results.map((result) => {
+          if (!result) throw new Error('Expected reset issuance.');
+          const tokenHash = createHash('sha256').update(result.resetToken).digest('hex');
+          return mutation.reset({ tokenHash, passwordHash: 'fixture-reset-hash' });
+        }),
+      );
+      expect(resets.filter(Boolean)).toHaveLength(1);
+      expect(
+        await prisma.passwordResetToken.count({ where: { userId: user.id, usedAt: null } }),
+      ).toBe(0);
+    });
+  });
+
+  it('rejects issuance from a snapshot taken before a password mutation', async () => {
+    await withFixture(async ({ user }) => {
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      const mutation = createCoordinatedPasswordMutation({ prismaClient: prisma });
+      const issue = createCoordinatedPasswordResetIssuance({
+        prismaClient: {
+          user: {
+            async findUnique(input) {
+              const snapshot = await prisma.user.findUnique(input);
+              expect(
+                await mutation.change({
+                  userId: user.id,
+                  expectedHash: account.passwordHash,
+                  passwordHash: 'changed-before-issuance',
+                }),
+              ).toBe(true);
+              return snapshot;
+            },
+          },
+          $transaction: (action) => prisma.$transaction(action),
+        },
+      });
+      expect(await issue(account.email)).toBeNull();
+      expect(await prisma.passwordResetToken.count({ where: { userId: user.id } })).toBe(0);
+    });
+  });
+
+  it('preserves the previous token if replacement issuance rolls back', async () => {
+    await withFixture(async ({ user }) => {
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      const issue = createCoordinatedPasswordResetIssuance({ prismaClient: prisma });
+      const first = await issue(account.email);
+      if (!first) throw new Error('Expected reset issuance.');
+      const tokenHash = createHash('sha256').update(first.resetToken).digest('hex');
+      const failingIssue = createCoordinatedPasswordResetIssuance({
+        prismaClient: {
+          user: prisma.user,
+          $transaction: (action) =>
+            prisma.$transaction(async (tx) => {
+              await action(tx);
+              throw new Error('forced reset issuance rollback');
+            }),
+        },
+      });
+      await expect(failingIssue(account.email)).rejects.toThrow('forced reset issuance rollback');
+      const tokens = await prisma.passwordResetToken.findMany({ where: { userId: user.id } });
+      expect(tokens).toHaveLength(1);
+      expect(tokens[0]).toMatchObject({ tokenHash, usedAt: null });
     });
   });
 });
