@@ -18,7 +18,9 @@ export function createMfaDatabaseLoginService({
   prismaClient,
   encryptionKey,
   signAccessToken,
-  admitPassword = undefined,
+  admitPassword = /** @type {((input: { request: unknown, email: unknown }) => Promise<boolean>) | undefined} */ (
+    undefined
+  ),
   enabled = false,
   refreshSessionDays = 30,
 }) {
@@ -107,16 +109,24 @@ export function createMfaDatabaseLoginService({
   });
 
   return Object.freeze({
-    /** @param {{credentials?: any, challengeToken?: string, code?: string}} [input] */
+    /**
+     * @param {{credentials?: any, challengeToken?: string, code?: string}} [input]
+     * @param {unknown} [request]
+     */
     async login(input = {}, request = undefined) {
-      if (!enabled) return Object.freeze({ decision: 'DENY' });
+      if (!enabled || typeof admitPassword !== 'function') {
+        return Object.freeze({ decision: 'DENY' });
+      }
       if ((await admitPassword({ request, email: input.credentials?.email })) !== true) {
         return Object.freeze({ decision: 'DENY' });
       }
       return committed.login(input);
     },
+    /** @param {unknown} [request] */
     async begin(credentials, request = undefined) {
-      if (!enabled) return Object.freeze({ decision: 'DENY' });
+      if (!enabled || typeof admitPassword !== 'function') {
+        return Object.freeze({ decision: 'DENY' });
+      }
       if ((await admitPassword({ request, email: credentials?.email })) !== true) {
         return Object.freeze({ decision: 'DENY' });
       }
