@@ -6,18 +6,15 @@ const provider = z.literal('duffel');
 const name = z.string().trim().min(1).max(200);
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const airport = z.string().regex(/^[A-Z]{3}$/);
-const amount = z
-  .string()
-  .max(14)
-  .refine((value) => {
-    const parts = value.split('.');
-    return (
-      parts.length <= 2 &&
-      /^[0-9]{1,10}$/.test(parts[0]) &&
-      (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1])) &&
-      Number(value) > 0
-    );
-  });
+const amount = z.string().max(14).refine((value) => {
+  const parts = value.split('.');
+  return (
+    parts.length <= 2 &&
+    /^[0-9]{1,10}$/.test(parts[0]) &&
+    (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1])) &&
+    Number(value) > 0
+  );
+});
 const expiry = z.string().max(40).refine((value) => Number.isFinite(Date.parse(value)));
 const localTime = z.string().max(40).refine((value) => Number.isFinite(Date.parse(value)));
 const segment = z.object({
