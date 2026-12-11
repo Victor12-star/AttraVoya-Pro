@@ -19,11 +19,12 @@ async function fixture() {
   await app.register(cookie);
   const admitRequest = vi.fn(async () => true);
   const admitSubmission = vi.fn(async () => true);
-  const issueReset = vi.fn(async () =>
-    /** @type {{email: string, resetToken: string} | null} */ ({
-      email: EMAIL,
-      resetToken: TOKEN,
-    }),
+  const issueReset = vi.fn(
+    async () =>
+      /** @type {{email: string, resetToken: string} | null} */ ({
+        email: EMAIL,
+        resetToken: TOKEN,
+      }),
   );
   const deliverReset = vi.fn(async () => {});
   const hashPassword = vi.fn(async () => 'fixture-hash');
