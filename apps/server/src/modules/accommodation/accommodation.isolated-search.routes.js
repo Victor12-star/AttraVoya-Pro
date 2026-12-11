@@ -55,6 +55,7 @@ export async function isolatedStaySearchRoutes(
   if (
     typeof provider?.search !== 'function' ||
     typeof provider?.fetchRates !== 'function' ||
+    typeof provider?.createQuote !== 'function' ||
     typeof admitSearch !== 'function' ||
     typeof now !== 'function'
   ) {
@@ -110,7 +111,7 @@ export async function isolatedStaySearchRoutes(
 
       const results = candidates.map(({ stay, view, expiresAt }) => {
         const reference = randomBytes(32).toString('base64url');
-        references.set(reference, { identity, stay, expiresAt });
+        references.set(reference, { kind: 'SEARCH', identity, stay, expiresAt });
         return { ...view, reference, referenceExpiresAt: new Date(expiresAt).toISOString() };
       });
       return reply.send({ provider: 'duffel', mode: 'TEST', bookable: false, results });
@@ -127,6 +128,7 @@ export async function isolatedStaySearchRoutes(
       const entry = references.get(request.body.reference);
       if (
         !entry ||
+        entry.kind !== 'SEARCH' ||
         entry.identity.userId !== identity.userId ||
         entry.identity.sessionId !== identity.sessionId
       ) {
@@ -143,19 +145,93 @@ export async function isolatedStaySearchRoutes(
       ) {
         throw new ProviderResponseError('Unexpected accommodation room result.');
       }
-      return reply.send({
-        ...view,
-        roomOptions: result.roomOptions.map((room) => ({
-          name: room.name,
-          roomPhotos: room.roomPhotos,
-          rates: room.rates.map((rate) => ({
+      const time = now();
+      prune(time);
+      if (entry.expiresAt <= time) throw new NotFoundError();
+
+      // Prepare every rate reference before publishing any to avoid partial writes.
+      const candidates = result.roomOptions.slice(0, 20).map((room) => ({
+        name: room.name,
+        roomPhotos: room.roomPhotos,
+        rates: room.rates.slice(0, 5).map((rate) => {
+          const expiresAt = Math.min(Date.parse(rate.expiresAt), entry.expiresAt);
+          if (!Number.isFinite(expiresAt) || expiresAt <= time || rate.bookable !== false) {
+            throw new ProviderResponseError('Unexpected accommodation rate expiry.');
+          }
+          return { rate, expiresAt };
+        }),
+      }));
+      const count = candidates.reduce((sum, room) => sum + room.rates.length, 0);
+      if (references.size + count > MAX_REFERENCES) throw new ServiceUnavailableError();
+
+      const roomOptions = candidates.map((room) => ({
+        name: room.name,
+        roomPhotos: room.roomPhotos,
+        rates: room.rates.map(({ rate, expiresAt }) => {
+          const reference = randomBytes(32).toString('base64url');
+          references.set(reference, { kind: 'RATE', identity, rate, expiresAt });
+          return {
             totalAmount: rate.totalAmount,
             currency: rate.currency,
             expiresAt: rate.expiresAt,
             priceStatus: 'RATE_ONLY',
             bookable: false,
-          })),
-        })),
+            reference,
+            referenceExpiresAt: new Date(expiresAt).toISOString(),
+          };
+        }),
+      }));
+      return reply.send({ ...view, roomOptions });
+    },
+  });
+
+  app.post('/quote', {
+    onRequest: [noStore],
+    schema: { body: referenceSchema },
+    config: { rateLimit: RATE_LIMIT },
+    async handler(request, reply) {
+      const identity = await authorize(request);
+      prune(now());
+      const reference = request.body.reference;
+      const entry = references.get(reference);
+      if (
+        !entry ||
+        entry.kind !== 'RATE' ||
+        entry.identity.userId !== identity.userId ||
+        entry.identity.sessionId !== identity.sessionId
+      ) {
+        throw new NotFoundError();
+      }
+
+      // Consume before the upstream call. Concurrent requests cannot reuse it.
+      // An unsuccessful or ambiguous request requires fresh room-rate selection.
+      references.delete(reference);
+      const quote = await provider.createQuote(entry.rate);
+      assertSandbox(quote);
+      if (entry.expiresAt <= now()) throw new NotFoundError();
+      if (
+        quote.priceStatus !== 'QUOTED_TEST' ||
+        quote.rateId !== entry.rate.rateId ||
+        quote.currency !== entry.rate.currency
+      ) {
+        throw new ProviderResponseError('Unexpected accommodation quote result.');
+      }
+      return reply.send({
+        provider: 'duffel',
+        mode: 'TEST',
+        bookable: false,
+        priceStatus: 'QUOTED_TEST',
+        checkIn: quote.checkIn,
+        checkOut: quote.checkOut,
+        rooms: quote.rooms,
+        totalAmount: quote.totalAmount,
+        currency: quote.currency,
+        priceChanged: quote.priceChanged,
+        rateExpiresAt: quote.rateExpiresAt,
+        taxes: quote.taxes,
+        fees: quote.fees,
+        deposit: quote.deposit,
+        dueAtAccommodation: quote.dueAtAccommodation,
       });
     },
   });

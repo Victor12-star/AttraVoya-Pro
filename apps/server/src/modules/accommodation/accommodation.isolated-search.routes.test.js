@@ -175,4 +175,69 @@ describe('isolated accommodation search HTTP bridge', () => {
       await f.app.close();
     }
   });
+
+  it('creates a quote only from an owned rate reference and consumes it before reuse', async () => {
+    const f = await fixture();
+    try {
+      const search = await f.search();
+      const searchReference = search.json().results[0].reference;
+      f.fetchImpl.mockResolvedValueOnce(Response.json({ data: stay }));
+      const rates = await f.rates(searchReference);
+      const reference = rates.json().roomOptions[0].rates[0].reference;
+      expect(reference).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+      async function quote(ref, auth = f.headers()) {
+        return f.app.inject({
+          method: 'POST',
+          url: '/quote',
+          headers: auth,
+          payload: { reference: ref },
+        });
+      }
+
+      expect((await quote(searchReference)).statusCode).toBe(404);
+      expect((await f.rates(reference)).statusCode).toBe(404);
+      expect((await quote(reference, f.headers('user-b', 'session-a'))).statusCode).toBe(404);
+      expect((await quote(reference, f.headers('user-a', 'session-b'))).statusCode).toBe(404);
+      expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+
+      const rawRate = stay.accommodation.rooms[0].rates[0];
+      f.fetchImpl.mockResolvedValueOnce(
+        Response.json({
+          data: {
+            id: 'quo_fixture123',
+            check_in_date: input.checkIn,
+            check_out_date: input.checkOut,
+            rooms: 1,
+            guests: [{ type: 'adult' }, { type: 'adult' }],
+            total_amount: '850.00',
+            total_currency: 'GBP',
+            tax_amount: '25.00',
+            tax_currency: 'GBP',
+            accommodation: {
+              ...stay.accommodation,
+              rooms: [{ name: 'Double', rates: [{ ...rawRate, total_amount: '850.00' }] }],
+            },
+          },
+        }),
+      );
+      const responses = await Promise.all([quote(reference), quote(reference)]);
+      expect(responses.map((response) => response.statusCode).sort()).toEqual([200, 404]);
+      const success = responses.find((response) => response.statusCode === 200);
+      expect(success?.json()).toMatchObject({
+        mode: 'TEST',
+        bookable: false,
+        priceStatus: 'QUOTED_TEST',
+        totalAmount: '850.00',
+        priceChanged: true,
+        taxes: { amount: '25.00', currency: 'GBP' },
+      });
+      expect(success?.body).not.toContain('quo_fixture123');
+      expect(success?.body).not.toContain('rat_fixture123');
+      expect(f.fetchImpl).toHaveBeenCalledTimes(3);
+      expect((await quote(reference)).statusCode).toBe(404);
+    } finally {
+      await f.app.close();
+    }
+  });
 });
