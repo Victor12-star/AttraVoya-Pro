@@ -1,6 +1,15 @@
 const AIRPORT = /^[A-Z]{3}$/;
 const CURRENCY = /^[A-Z]{3}$/;
-const AMOUNT = /^[0-9]{1,10}(?:\.[0-9]{1,3})?$/;
+function validAmount(value) {
+  if (typeof value !== 'string' || value.length > 14) return false;
+  const parts = value.split('.');
+  return (
+    parts.length <= 2 &&
+    /^[0-9]{1,10}$/.test(parts[0]) &&
+    (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1])) &&
+    Number(value) > 0
+  );
+}
 
 function normalizeSegment(segment) {
   const origin = segment?.origin?.iata_code;
@@ -36,9 +45,7 @@ export function normalizeSandboxOffer(offer, expectedSlices, now = Date.now()) {
     offer?.live_mode !== false ||
     typeof offer.id !== 'string' ||
     !/^off_[A-Za-z0-9]{1,100}$/.test(offer.id) ||
-    typeof offer.total_amount !== 'string' ||
-    !AMOUNT.test(offer.total_amount) ||
-    Number(offer.total_amount) <= 0 ||
+    !validAmount(offer.total_amount) ||
     typeof offer.total_currency !== 'string' ||
     !CURRENCY.test(offer.total_currency) ||
     typeof offer.expires_at !== 'string' ||
