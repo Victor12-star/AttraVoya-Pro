@@ -35,6 +35,7 @@ export function createDuffelSandboxProvider({
     maxQueued: 4,
   });
 
+  const issued = new WeakMap();
   return Object.freeze({
     async search(input) {
       const parsed = flightSearchSchema.safeParse(input);
@@ -71,11 +72,54 @@ export function createDuffelSandboxProvider({
       if (data?.live_mode !== false || !Array.isArray(data.offers)) {
         throw new ProviderResponseError('Unexpected flight sandbox response.');
       }
-      const offers = data.offers
-        .slice(0, 100)
-        .map((offer) => normalizeSandboxOffer(offer, slices, now()))
-        .filter((offer) => offer !== null);
+      const offers = [];
+      const seen = new Set();
+      for (const raw of data.offers.slice(0, 100)) {
+        const offer = normalizeSandboxOffer(raw, slices, now());
+        if (!offer || seen.has(offer.offerId)) continue;
+        seen.add(offer.offerId);
+        issued.set(offer, {
+          id: offer.offerId,
+          totalAmount: offer.totalAmount,
+          currency: offer.currency,
+          expiresAt: offer.expiresAt,
+          itinerary: JSON.stringify(offer.slices),
+          expectedSlices: slices,
+        });
+        offers.push(offer);
+      }
       return { provider: 'duffel', mode: 'TEST', bookable: false, offers };
+    },
+
+    async refreshOffer(offer) {
+      const snapshot = issued.get(offer);
+      if (!snapshot || Date.parse(snapshot.expiresAt) <= now()) {
+        throw new ValidationError('A current server-owned flight offer is required.');
+      }
+      const response = await client.requestJson(
+        `https://api.duffel.com/air/offers/${snapshot.id}`,
+        {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}`, 'Duffel-Version': 'v2' },
+          retry: false,
+        },
+      );
+      const refreshed = normalizeSandboxOffer(response?.data, snapshot.expectedSlices, now());
+      if (
+        !refreshed ||
+        refreshed.offerId !== snapshot.id ||
+        refreshed.currency !== snapshot.currency ||
+        JSON.stringify(refreshed.slices) !== snapshot.itinerary
+      ) {
+        throw new ProviderResponseError('Unexpected refreshed flight offer.');
+      }
+      return {
+        ...refreshed,
+        priceStatus: 'REFRESHED_TEST',
+        previousTotalAmount: snapshot.totalAmount,
+        priceChanged: Number(refreshed.totalAmount) !== Number(snapshot.totalAmount),
+        availabilityGuaranteed: false,
+      };
     },
   });
 }

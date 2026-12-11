@@ -157,4 +157,64 @@ describe('isolated Duffel flight search', () => {
       offers: [],
     });
   });
+
+  it('refreshes only an issued offer and reports a changed test price', async () => {
+    const f = fixture();
+    const search = await f.provider.search(input);
+    const selected = search.offers[0];
+    await expect(f.provider.refreshOffer({ ...selected })).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+    expect(f.fetchImpl).toHaveBeenCalledOnce();
+
+    f.fetchImpl.mockResolvedValueOnce(
+      Response.json({ data: { ...offer(), total_amount: '140.00' } }),
+    );
+    const refreshed = await f.provider.refreshOffer(selected);
+    expect(refreshed).toMatchObject({
+      mode: 'TEST',
+      bookable: false,
+      priceStatus: 'REFRESHED_TEST',
+      previousTotalAmount: '123.45',
+      totalAmount: '140.00',
+      priceChanged: true,
+      availabilityGuaranteed: false,
+    });
+    expect(f.fetchImpl).toHaveBeenLastCalledWith(
+      'https://api.duffel.com/air/offers/off_fixture123',
+      expect.objectContaining({ method: 'GET', redirect: 'error' }),
+    );
+  });
+
+  it('rejects changed identity, itinerary, currency, expiry and live-mode refreshes', async () => {
+    const f = fixture();
+    const selected = (await f.provider.search(input)).offers[0];
+    const changed = offer();
+    changed.slices[0].segments[0].departing_at = '2030-02-01T11:00:00';
+    for (const invalid of [
+      { ...offer(), id: 'off_other123' },
+      { ...offer(), total_currency: 'USD' },
+      { ...offer(), live_mode: true },
+      { ...offer(), expires_at: '2029-01-01T12:00:00Z' },
+      changed,
+    ]) {
+      f.fetchImpl.mockResolvedValueOnce(Response.json({ data: invalid }));
+      await expect(f.provider.refreshOffer(selected)).rejects.toMatchObject({
+        code: 'PROVIDER_RESPONSE_ERROR',
+      });
+    }
+  });
+
+  it('does not trust changes made to the returned search object', async () => {
+    const f = fixture();
+    const selected = (await f.provider.search(input)).offers[0];
+    selected.offerId = 'off_other123';
+    selected.totalAmount = '1.00';
+    f.fetchImpl.mockResolvedValueOnce(Response.json({ data: offer() }));
+    expect(await f.provider.refreshOffer(selected)).toMatchObject({
+      offerId: 'off_fixture123',
+      previousTotalAmount: '123.45',
+      priceChanged: false,
+    });
+  });
 });
