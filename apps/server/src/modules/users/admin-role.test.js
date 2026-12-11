@@ -273,6 +273,8 @@ describe('inactive MFA-coordinated role management', () => {
       userRole: { delete: vi.fn() },
       authSession: { updateMany: vi.fn() },
       mfaSessionAssurance: { updateMany: vi.fn() },
+      mfaChallenge: { updateMany: vi.fn() },
+      mfaTotpCredential: { deleteMany: vi.fn() },
       adminAuditLog: { create: vi.fn() },
     };
     const database = {
@@ -295,6 +297,13 @@ describe('inactive MFA-coordinated role management', () => {
     expect(tx.mfaSessionAssurance.updateMany).toHaveBeenCalledOnce();
     const sessionUpdates = tx.authSession.updateMany.mock.calls;
     expect(tx.mfaSessionAssurance.updateMany.mock.calls).toEqual(sessionUpdates);
+    expect(tx.mfaChallenge.updateMany).toHaveBeenCalledWith({
+      where: { userId: target.id, consumedAt: null },
+      data: { consumedAt: expect.any(Date) },
+    });
+    expect(tx.mfaTotpCredential.deleteMany).toHaveBeenCalledWith({
+      where: { userId: target.id, enabledAt: null },
+    });
     expect(tx.adminAuditLog.create).toHaveBeenCalledOnce();
   });
 });
