@@ -78,7 +78,17 @@ describe('isolated Duffel flight search', () => {
 
   it('creates a second reversed slice for a return trip', async () => {
     const response = offer();
-    response.slices.push(response.slices[0]);
+    response.slices.push({
+      segments: [
+        {
+          ...response.slices[0].segments[0],
+          origin: { iata_code: 'LHR' },
+          destination: { iata_code: 'ARN' },
+          departing_at: '2030-02-10T10:00:00',
+          arriving_at: '2030-02-10T12:00:00',
+        },
+      ],
+    });
     const f = fixture({ live_mode: false, offers: [response] });
     const result = await f.provider.search({ ...input, returnDate: '2030-02-10' });
     expect(result.offers).toHaveLength(1);
