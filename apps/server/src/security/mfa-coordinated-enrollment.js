@@ -2,6 +2,7 @@ import argon2 from 'argon2';
 
 import { createMfaAccountLockCoordinator } from './mfa-account-lock-coordinator.js';
 import { createMfaAccountSessionRevocation } from './mfa-account-session-revocation.js';
+import { reserveMfaEnrollmentAttempt } from './mfa-enrollment-budget.js';
 import { createMfaEnrollmentCore } from './mfa-enrollment-core.js';
 import { createMfaEnrollmentRepository } from './mfa-enrollment-repository.js';
 
@@ -63,7 +64,7 @@ function assertSession(userId, sessionId) {
 /**
  * Inactive enrollment composition. The caller must supply verified session
  * identities, never user IDs or session IDs extracted from the request body.
- * Route-level reauthentication and confirmation admission limits are required.
+ * Route-level trusted network admission and session identity are required.
  * @param {{prismaClient: any, encryptionKey: Buffer,
  *   verifyHash?: (hash: string, password: string) => Promise<boolean>}} options
  */
@@ -93,13 +94,23 @@ export function createCoordinatedMfaEnrollment({
     });
   }
 
+  async function reserve(userId, sessionId, operation) {
+    return lock.withAccountLock(userId, async (tx) => {
+      const now = await databaseNow(tx);
+      const account = await readContext(tx, userId, sessionId, now);
+      const admitted = await reserveMfaEnrollmentAttempt({ tx, userId, now, operation });
+      if (!admitted) throw new Error(DENIED);
+      return account;
+    });
+  }
+
   return Object.freeze({
     async prepare({ userId, sessionId, password }) {
       assertSession(userId, sessionId);
       if (typeof password !== 'string' || password.length === 0 || password.length > 1024) {
         throw new Error(DENIED);
       }
-      const snapshot = await readContext(prismaClient, userId, sessionId, new Date());
+      const snapshot = await reserve(userId, sessionId, 'prepare');
       if ((await verifyHash(snapshot.passwordHash, password)) !== true) throw new Error(DENIED);
 
       // Expensive password verification runs outside the account lock.
@@ -118,6 +129,7 @@ export function createCoordinatedMfaEnrollment({
 
     async confirm({ userId, sessionId, code }) {
       assertSession(userId, sessionId);
+      await reserve(userId, sessionId, 'confirm');
       return lock.withAccountLock(userId, async (tx) => {
         const now = await databaseNow(tx);
         await readContext(tx, userId, sessionId, now);
