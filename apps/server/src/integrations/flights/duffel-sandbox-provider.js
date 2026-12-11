@@ -2,6 +2,7 @@ import { ProviderResponseError, ValidationError } from '../../errors/app-error.j
 import { flightSearchSchema } from '../../modules/flights/flights.schema.js';
 import { createProviderHttpClient } from '../http/provider-http-client.js';
 import { normalizeSandboxOffer } from './flights-normalizer.js';
+import { validatePassengerDraft } from './flight-passenger-draft.js';
 
 const ENDPOINT = 'https://api.duffel.com/air/offer_requests?return_offers=true';
 
@@ -36,6 +37,7 @@ export function createDuffelSandboxProvider({
   });
 
   const issued = new WeakMap();
+  const refreshedOffers = new WeakMap();
   return Object.freeze({
     async search(input) {
       const parsed = flightSearchSchema.safeParse(input);
@@ -85,6 +87,7 @@ export function createDuffelSandboxProvider({
           expiresAt: offer.expiresAt,
           itinerary: JSON.stringify(offer.slices),
           expectedSlices: slices,
+          query,
         });
         offers.push(offer);
       }
@@ -113,13 +116,23 @@ export function createDuffelSandboxProvider({
       ) {
         throw new ProviderResponseError('Unexpected refreshed flight offer.');
       }
-      return {
+      const review = {
         ...refreshed,
         priceStatus: 'REFRESHED_TEST',
         previousTotalAmount: snapshot.totalAmount,
         priceChanged: Number(refreshed.totalAmount) !== Number(snapshot.totalAmount),
         availabilityGuaranteed: false,
       };
+      refreshedOffers.set(review, { query: snapshot.query, expiresAt: refreshed.expiresAt });
+      return review;
+    },
+
+    validatePassengers(review, input) {
+      const snapshot = refreshedOffers.get(review);
+      if (!snapshot || Date.parse(snapshot.expiresAt) <= now()) {
+        throw new ValidationError('A current server-owned flight review is required.');
+      }
+      return validatePassengerDraft(input, snapshot.query, now());
     },
   });
 }
