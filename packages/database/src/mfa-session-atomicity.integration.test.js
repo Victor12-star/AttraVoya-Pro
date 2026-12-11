@@ -1012,7 +1012,7 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
 });
 
 describeDatabase('coordinated password mutation', () => {
-  it('serializes competing password changes and invalidates outstanding authentication state', async () => {
+  it('serializes password changes and invalidates outstanding authentication state', async () => {
     await withFixture(async ({ user, lock, persist, read }) => {
       await lock.withAccountLock(user.id, (tx) => persist(tx));
       const tokenHash = hash();
