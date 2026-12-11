@@ -51,6 +51,7 @@ describe('inactive coordinated password reset issuance', () => {
   it('stores only a token hash and uses the database clock for expiry', async () => {
     const f = fixture();
     const result = await f.issue(' USER@example.test ');
+    if (!result) throw new Error('Expected reset issuance.');
     expect(result.email).toBe(f.account.email);
     expect(result.resetToken).toMatch(/^[A-Za-z0-9_-]{64}$/);
     const tokenHash = createHash('sha256').update(result.resetToken).digest('hex');
