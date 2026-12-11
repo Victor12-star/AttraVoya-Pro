@@ -99,6 +99,13 @@ export function createAdminRoleRepository(database = prisma, { coordinateMfa = f
             where: { userId: target.id, revokedAt: null },
             data: { revokedAt },
           });
+          await tx.mfaChallenge.updateMany({
+            where: { userId: target.id, consumedAt: null },
+            data: { consumedAt: revokedAt },
+          });
+          await tx.mfaTotpCredential.deleteMany({
+            where: { userId: target.id, enabledAt: null },
+          });
         }
 
         await tx.adminAuditLog.create({
