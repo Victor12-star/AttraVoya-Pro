@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { createCoordinatedMfaEnrollment } from './mfa-coordinated-enrollment.js';
+
+function fixture() {
+  const account = {
+    id: 'user-one',
+    email: 'admin@example.test',
+    passwordHash: 'stored-hash',
+    status: 'ACTIVE',
+    deletedAt: null,
+    emailVerifiedAt: new Date(0),
+    roles: [{ role: { key: 'ADMIN' } }],
+  };
+  const findUnique = vi.fn(async () => account);
+  const findFirst = vi.fn(async () => ({ id: 'session-one' }));
+  const transaction = vi.fn();
+  const verifyHash = vi.fn(async () => false);
+  const service = createCoordinatedMfaEnrollment({
+    prismaClient: {
+      user: { findUnique },
+      authSession: { findFirst },
+      $transaction: transaction,
+    },
+    encryptionKey: Buffer.alloc(32, 7),
+    verifyHash,
+  });
+  const input = { userId: 'user-one', sessionId: 'session-one', password: 'fixture-password' };
+  return { service, account, findUnique, findFirst, transaction, verifyHash, input };
+}
+
+describe('inactive coordinated MFA enrollment', () => {
+  it('rejects invalid session identifiers before database work', async () => {
+    const f = fixture();
+    await expect(f.service.prepare({ ...f.input, sessionId: '' })).rejects.toThrow(
+      'MFA enrollment is unavailable.',
+    );
+    expect(f.findUnique).not.toHaveBeenCalled();
+    expect(f.transaction).not.toHaveBeenCalled();
+  });
+
+  it('rejects a missing session before expensive password verification', async () => {
+    const f = fixture();
+    f.findFirst.mockResolvedValueOnce(null);
+    await expect(f.service.prepare(f.input)).rejects.toThrow('MFA enrollment is unavailable.');
+    expect(f.verifyHash).not.toHaveBeenCalled();
+    expect(f.transaction).not.toHaveBeenCalled();
+  });
+
+  it('rejects a wrong password without opening the account transaction', async () => {
+    const f = fixture();
+    await expect(f.service.prepare(f.input)).rejects.toThrow('MFA enrollment is unavailable.');
+    expect(f.verifyHash).toHaveBeenCalledWith('stored-hash', f.input.password);
+    expect(f.transaction).not.toHaveBeenCalled();
+  });
+});
