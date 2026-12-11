@@ -158,4 +158,74 @@ describe('isolated Duffel accommodation search', () => {
       results: [],
     });
   });
+  it('fetches room-specific photos and preliminary rates from an issued search result', async () => {
+    const f = fixture();
+    const search = await f.provider.search(input);
+    f.fetchImpl.mockResolvedValueOnce(
+      Response.json({
+        data: {
+          ...stay(),
+          accommodation: {
+            ...stay().accommodation,
+            rooms: [
+              {
+                name: 'Fixture double',
+                photos: [{ url: 'https://assets.duffel.com/img/stays/room.jpg' }],
+                rates: [
+                  {
+                    id: 'rat_fixture123',
+                    total_amount: '820.00',
+                    total_currency: 'GBP',
+                    expires_at: '2030-01-01T12:30:00Z',
+                    quantity_available: 2,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    );
+    const result = await f.provider.fetchRates(search.results[0]);
+    expect(result.roomOptions).toEqual([
+      {
+        name: 'Fixture double',
+        roomPhotos: ['https://assets.duffel.com/img/stays/room.jpg'],
+        rates: [
+          {
+            rateId: 'rat_fixture123',
+            totalAmount: '820.00',
+            currency: 'GBP',
+            expiresAt: '2030-01-01T12:30:00Z',
+            priceStatus: 'RATE_ONLY',
+            bookable: false,
+          },
+        ],
+      },
+    ]);
+    expect(f.fetchImpl).toHaveBeenLastCalledWith(
+      'https://api.duffel.com/stays/search_results/srr_fixture123/actions/fetch_all_rates',
+      expect.objectContaining({ method: 'POST', redirect: 'error' }),
+    );
+  });
+
+  it('rejects forged search objects and mismatched provider accommodation IDs', async () => {
+    const f = fixture();
+    const search = await f.provider.search(input);
+    await expect(f.provider.fetchRates({ ...search.results[0] })).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+    expect(f.fetchImpl).toHaveBeenCalledOnce();
+    f.fetchImpl.mockResolvedValueOnce(
+      Response.json({
+        data: {
+          ...stay(),
+          accommodation: { ...stay().accommodation, id: 'acc_other123' },
+        },
+      }),
+    );
+    await expect(f.provider.fetchRates(search.results[0])).rejects.toMatchObject({
+      code: 'PROVIDER_RESPONSE_ERROR',
+    });
+  });
 });

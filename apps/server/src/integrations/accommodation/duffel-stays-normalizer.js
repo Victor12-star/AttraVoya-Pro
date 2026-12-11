@@ -83,3 +83,64 @@ export function normalizeSandboxStay(result, query, now) {
     roomsVerified: false,
   };
 }
+
+/** Room-specific media and preliminary rates from a matching refreshed search. */
+export function normalizeSandboxRooms(result, query, expected, now) {
+  const stay = normalizeSandboxStay(result, query, now);
+  if (
+    !stay ||
+    stay.searchResultId !== expected.searchResultId ||
+    stay.accommodationId !== expected.accommodationId ||
+    result.live_mode === true ||
+    !Array.isArray(result.accommodation.rooms)
+  ) {
+    return null;
+  }
+
+  const seen = new Set();
+  const roomOptions = [];
+  for (const room of result.accommodation.rooms.slice(0, 50)) {
+    if (
+      typeof room?.name !== 'string' ||
+      !room.name.trim() ||
+      room.name.length > 200 ||
+      !Array.isArray(room.rates)
+    ) {
+      continue;
+    }
+    const rates = [];
+    for (const rate of room.rates.slice(0, 50)) {
+      if (
+        !validId(rate?.id, 'rat_') ||
+        seen.has(rate.id) ||
+        !validAmount(rate.total_amount) ||
+        typeof rate.total_currency !== 'string' ||
+        !/^[A-Z]{3}$/.test(rate.total_currency) ||
+        typeof rate.expires_at !== 'string' ||
+        !Number.isFinite(Date.parse(rate.expires_at)) ||
+        Date.parse(rate.expires_at) <= now ||
+        !Number.isInteger(rate.quantity_available) ||
+        rate.quantity_available < query.rooms
+      ) {
+        continue;
+      }
+      seen.add(rate.id);
+      rates.push({
+        rateId: rate.id,
+        totalAmount: rate.total_amount,
+        currency: rate.total_currency,
+        expiresAt: rate.expires_at,
+        priceStatus: 'RATE_ONLY',
+        bookable: false,
+      });
+    }
+    if (!rates.length) continue;
+    roomOptions.push({ name: room.name, roomPhotos: photos(room.photos), rates });
+  }
+  return {
+    ...stay,
+    priceStatus: 'RATE_ONLY',
+    roomsVerified: false,
+    roomOptions,
+  };
+}

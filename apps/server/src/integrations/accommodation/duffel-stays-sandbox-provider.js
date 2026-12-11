@@ -1,6 +1,6 @@
 import { ProviderResponseError, ValidationError } from '../../errors/app-error.js';
 import { createProviderHttpClient } from '../http/provider-http-client.js';
-import { normalizeSandboxStay } from './duffel-stays-normalizer.js';
+import { normalizeSandboxRooms, normalizeSandboxStay } from './duffel-stays-normalizer.js';
 import { staysSearchSchema } from './duffel-stays-schema.js';
 
 const ENDPOINT = 'https://api.duffel.com/stays/search';
@@ -36,6 +36,9 @@ export function createDuffelStaysSandboxProvider({
     maxQueued: 4,
   });
 
+  // Only accept results produced by this adapter instance. Keep the original
+  // identity and criteria in a private snapshot, not in client-supplied fields.
+  const issued = new WeakMap();
   return Object.freeze({
     async search(input) {
       const parsed = staysSearchSchema.safeParse(input);
@@ -80,9 +83,30 @@ export function createDuffelStaysSandboxProvider({
         const stay = normalizeSandboxStay(item, query, now());
         if (!stay || seen.has(stay.searchResultId)) continue;
         seen.add(stay.searchResultId);
+        issued.set(stay, {
+          query,
+          expected: { ...stay },
+        });
         results.push(stay);
       }
       return { provider: 'duffel', mode: 'TEST', bookable: false, results };
+    },
+
+    async fetchRates(stay) {
+      const snapshot = issued.get(stay);
+      if (!snapshot || Date.parse(snapshot.expected.expiresAt) <= now()) {
+        throw new ValidationError('A current server-owned accommodation search is required.');
+      }
+      const id = snapshot.expected.searchResultId;
+      const url = `https://api.duffel.com/stays/search_results/${id}/actions/fetch_all_rates`;
+      const response = await client.requestJson(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Duffel-Version': 'v2' },
+        retry: false,
+      });
+      const result = normalizeSandboxRooms(response?.data, snapshot.query, snapshot.expected, now());
+      if (!result) throw new ProviderResponseError('Unexpected accommodation rate response.');
+      return result;
     },
   });
 }
