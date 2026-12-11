@@ -37,10 +37,7 @@ export function createPasswordAttemptReservation({
     }
     const normalized = email.trim().toLowerCase();
     if (!normalized) return false;
-    const digest = createHmac('sha256', key)
-      .update(domain)
-      .update(normalized)
-      .digest('hex');
+    const digest = createHmac('sha256', key).update(domain).update(normalized).digest('hex');
     return prismaClient.$transaction(
       async (tx) => {
         // Serialize reservations before reading the wall clock.
