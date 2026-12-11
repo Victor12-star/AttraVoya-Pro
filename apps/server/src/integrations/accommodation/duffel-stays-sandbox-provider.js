@@ -1,6 +1,10 @@
 import { ProviderResponseError, ValidationError } from '../../errors/app-error.js';
 import { createProviderHttpClient } from '../http/provider-http-client.js';
-import { normalizeSandboxRooms, normalizeSandboxStay } from './duffel-stays-normalizer.js';
+import {
+  normalizeSandboxQuote,
+  normalizeSandboxRooms,
+  normalizeSandboxStay,
+} from './duffel-stays-normalizer.js';
 import { staysSearchSchema } from './duffel-stays-schema.js';
 
 const ENDPOINT = 'https://api.duffel.com/stays/search';
@@ -39,6 +43,7 @@ export function createDuffelStaysSandboxProvider({
   // Only accept results produced by this adapter instance. Keep the original
   // identity and criteria in a private snapshot, not in client-supplied fields.
   const issued = new WeakMap();
+  const issuedRates = new WeakMap();
   return Object.freeze({
     async search(input) {
       const parsed = staysSearchSchema.safeParse(input);
@@ -111,7 +116,32 @@ export function createDuffelStaysSandboxProvider({
         now(),
       );
       if (!result) throw new ProviderResponseError('Unexpected accommodation rate response.');
+      for (const room of result.roomOptions) {
+        for (const rate of room.rates) {
+          issuedRates.set(rate, { ...snapshot, rate: { ...rate } });
+        }
+      }
       return result;
+    },
+
+    async createQuote(rate) {
+      const snapshot = issuedRates.get(rate);
+      if (
+        !snapshot ||
+        Date.parse(snapshot.rate.expiresAt) <= now() ||
+        Date.parse(snapshot.expected.expiresAt) <= now()
+      ) {
+        throw new ValidationError('A current server-owned accommodation rate is required.');
+      }
+      const response = await client.requestJson('https://api.duffel.com/stays/quotes', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Duffel-Version': 'v2' },
+        body: { data: { rate_id: snapshot.rate.rateId } },
+        retry: false,
+      });
+      const quote = normalizeSandboxQuote(response?.data, snapshot, now());
+      if (!quote) throw new ProviderResponseError('Unexpected accommodation quote response.');
+      return quote;
     },
   });
 }
