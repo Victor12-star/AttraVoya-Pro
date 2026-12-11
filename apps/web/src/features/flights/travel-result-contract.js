@@ -1,0 +1,141 @@
+import { z } from 'zod';
+
+const mode = z.literal('TEST');
+const bookable = z.literal(false);
+const provider = z.literal('duffel');
+const name = z.string().trim().min(1).max(200);
+const currency = z.string().regex(/^[A-Z]{3}$/);
+const airport = z.string().regex(/^[A-Z]{3}$/);
+const amount = z
+  .string()
+  .max(14)
+  .refine((value) => {
+    const parts = value.split('.');
+    return (
+      parts.length <= 2 &&
+      /^[0-9]{1,10}$/.test(parts[0]) &&
+      (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1])) &&
+      Number(value) > 0
+    );
+  });
+const expiry = z.string().max(40).refine((value) => Number.isFinite(Date.parse(value)));
+const localTime = z.string().max(40).refine((value) => Number.isFinite(Date.parse(value)));
+const segment = z.object({
+  origin: airport,
+  destination: airport,
+  operatingCarrier: name,
+  departingAt: localTime,
+  arrivingAt: localTime,
+});
+const flightOffer = z.object({
+  provider,
+  mode,
+  bookable,
+  offerId: z.string().regex(/^off_[A-Za-z0-9]{1,100}$/),
+  totalAmount: amount,
+  currency,
+  expiresAt: expiry,
+  slices: z.array(z.object({ segments: z.array(segment).min(1).max(8) })).min(1).max(2),
+});
+const flightEnvelope = z.object({
+  provider,
+  mode,
+  bookable,
+  offers: z.array(flightOffer).max(100),
+});
+
+const rate = z.object({
+  totalAmount: amount,
+  currency,
+  expiresAt: expiry,
+  priceStatus: z.literal('RATE_ONLY'),
+  bookable,
+});
+const room = z.object({
+  name,
+  roomPhotos: z.array(z.string().max(2048)).max(20),
+  rates: z.array(rate).max(50),
+});
+const stay = z.object({
+  provider,
+  mode,
+  bookable,
+  priceStatus: z.enum(['SEARCH_ONLY', 'RATE_ONLY']),
+  name,
+  totalAmount: amount,
+  currency,
+  checkIn: z.iso.date(),
+  checkOut: z.iso.date(),
+  rooms: z.number().int().min(1).max(4),
+  expiresAt: expiry,
+  propertyPhotos: z.array(z.string().max(2048)).max(20),
+  roomsVerified: z.literal(false),
+  reference: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
+  referenceExpiresAt: expiry.optional(),
+  roomOptions: z.array(room).max(50).optional(),
+});
+const stayEnvelope = z.object({
+  provider,
+  mode,
+  bookable,
+  results: z.array(stay).max(20),
+});
+
+/** Only provider-controlled HTTPS image URLs are eligible for preview. */
+export function safeTravelPhoto(value) {
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname !== 'assets.duffel.com' ||
+      url.username ||
+      url.password ||
+      url.port
+    ) {
+      return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function photos(values) {
+  return [...new Set(values.map(safeTravelPhoto).filter(Boolean))];
+}
+
+/** Parse only isolated sandbox responses, never silently relabel live inventory. */
+export function parseSandboxFlights(input, now = Date.now()) {
+  const parsed = flightEnvelope.safeParse(input);
+  if (!parsed.success || !Number.isFinite(now)) return null;
+  const seen = new Set();
+  return parsed.data.offers.filter((offer) => {
+    if (Date.parse(offer.expiresAt) <= now || seen.has(offer.offerId)) return false;
+    seen.add(offer.offerId);
+    return true;
+  });
+}
+
+export function parseSandboxStays(input, now = Date.now()) {
+  const parsed = stayEnvelope.safeParse(input);
+  if (!parsed.success || !Number.isFinite(now)) return null;
+  return parsed.data.results
+    .filter(
+      (item) =>
+        Date.parse(item.expiresAt) > now &&
+        item.checkOut > item.checkIn &&
+        (!item.referenceExpiresAt || Date.parse(item.referenceExpiresAt) > now),
+    )
+    .map((item) => ({
+      ...item,
+      propertyPhotos: photos(item.propertyPhotos),
+      roomOptions: (item.roomOptions ?? [])
+        .map((option) => ({
+          ...option,
+          roomPhotos: photos(option.roomPhotos),
+          rates: option.rates.filter((value) => Date.parse(value.expiresAt) > now),
+        }))
+        .filter((option) => option.rates.length > 0),
+    }));
+}
