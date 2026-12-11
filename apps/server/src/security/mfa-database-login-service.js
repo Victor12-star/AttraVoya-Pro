@@ -9,6 +9,8 @@ import { createMfaPasswordAuthenticator } from './mfa-password-authenticator.js'
 import { createMfaPrivilegedSessionPolicy } from './mfa-privileged-session-policy.js';
 import { createMfaSessionTokenIssuer } from './mfa-session-token-issuer.js';
 
+/** @typedef {(input: {request: unknown, email: unknown}) => Promise<boolean>} PasswordAdmission */
+
 /**
  * Route-free login composition using one supplied database client.
  * The signer must enforce configured issuer, audience and expiry.
@@ -18,11 +20,16 @@ export function createMfaDatabaseLoginService({
   prismaClient,
   encryptionKey,
   signAccessToken,
+  admitPassword = /** @type {PasswordAdmission | undefined} */ (undefined),
   enabled = false,
   refreshSessionDays = 30,
 }) {
   if (typeof prismaClient?.user?.findUnique !== 'function') {
     throw new TypeError('Login database dependencies are required.');
+  }
+
+  if (enabled && typeof admitPassword !== 'function') {
+    throw new TypeError('Enabled login requires coordinated password admission.');
   }
 
   const repository = {
@@ -102,9 +109,27 @@ export function createMfaDatabaseLoginService({
   });
 
   return Object.freeze({
-    login: committed.login,
-    async begin(credentials) {
-      if (!enabled) return Object.freeze({ decision: 'DENY' });
+    /**
+     * @param {{credentials?: any, challengeToken?: string, code?: string}} [input]
+     * @param {unknown} [request]
+     */
+    async login(input = {}, request = undefined) {
+      if (!enabled || typeof admitPassword !== 'function') {
+        return Object.freeze({ decision: 'DENY' });
+      }
+      if ((await admitPassword({ request, email: input.credentials?.email })) !== true) {
+        return Object.freeze({ decision: 'DENY' });
+      }
+      return committed.login(input);
+    },
+    /** @param {unknown} [request] */
+    async begin(credentials, request = undefined) {
+      if (!enabled || typeof admitPassword !== 'function') {
+        return Object.freeze({ decision: 'DENY' });
+      }
+      if ((await admitPassword({ request, email: credentials?.email })) !== true) {
+        return Object.freeze({ decision: 'DENY' });
+      }
       const authenticated = await authenticatePassword(credentials);
       if (!authenticated) return Object.freeze({ decision: 'DENY' });
       const { userId, passwordHash } = authenticated;

@@ -62,15 +62,18 @@ async function fixture({ enabled = true, privileged = false } = {}) {
     calls.push('sign');
     return 'signed-access';
   });
+  const admitPassword = vi.fn(async () => true);
   const service = createMfaDatabaseLoginService({
     prismaClient,
     encryptionKey: Buffer.alloc(32),
     signAccessToken,
+    admitPassword,
     enabled,
   });
   const credentials = { email: 'user@example.test', password };
   return {
     service,
+    admitPassword,
     credentials,
     calls,
     userLookup,
@@ -218,12 +221,50 @@ describe('inactive database login composition', () => {
     expect(f.signAccessToken).not.toHaveBeenCalled();
   });
 
+  it('denies both login paths before lookup when admission is refused', async () => {
+    const f = await fixture();
+    f.admitPassword.mockResolvedValue(false);
+    const request = { raw: { socket: { remoteAddress: '192.0.2.1' } } };
+    expect(await f.service.begin(f.credentials, request)).toEqual({ decision: 'DENY' });
+    expect(await f.service.login({ credentials: f.credentials }, request)).toEqual({
+      decision: 'DENY',
+    });
+    expect(f.admitPassword).toHaveBeenCalledTimes(2);
+    expect(f.admitPassword).toHaveBeenCalledWith({ request, email: f.credentials.email });
+    expect(f.userLookup).not.toHaveBeenCalled();
+    expect(f.createChallenge).not.toHaveBeenCalled();
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on admission errors without reaching password verification', async () => {
+    const f = await fixture();
+    f.admitPassword.mockRejectedValue(new Error('Authentication admission unavailable.'));
+    await expect(f.service.login({ credentials: f.credentials })).rejects.toThrow(
+      'Authentication admission unavailable.',
+    );
+    expect(f.userLookup).not.toHaveBeenCalled();
+    expect(f.signAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('requires explicit admission for enabled database login', () => {
+    expect(() =>
+      createMfaDatabaseLoginService({
+        prismaClient: { user: { findUnique: vi.fn() } },
+        encryptionKey: Buffer.alloc(32),
+        signAccessToken: vi.fn(),
+        enabled: true,
+      }),
+    ).toThrow('Enabled login requires coordinated password admission.');
+  });
+
   it('does not access the database when disabled', async () => {
     const f = await fixture({ enabled: false });
     expect(await f.service.login({ credentials: f.credentials })).toEqual({
       decision: 'DENY',
     });
     expect(await f.service.begin(f.credentials)).toEqual({ decision: 'DENY' });
+    expect(f.admitPassword).not.toHaveBeenCalled();
     expect(f.userLookup).not.toHaveBeenCalled();
     expect(f.createChallenge).not.toHaveBeenCalled();
     expect(f.signAccessToken).not.toHaveBeenCalled();

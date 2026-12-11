@@ -247,6 +247,7 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
         prismaClient: prisma,
         encryptionKey: key,
         signAccessToken,
+        admitPassword: async () => true,
         enabled: true,
       });
       const first = await service.begin(credentials);
@@ -321,6 +322,7 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
         prismaClient: prisma,
         encryptionKey: randomBytes(32),
         signAccessToken,
+        admitPassword: async () => true,
         enabled: true,
       });
       const results = await Promise.all(

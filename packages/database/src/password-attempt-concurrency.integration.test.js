@@ -16,6 +16,8 @@ import {
 
 import { createPasswordBudgetMaintenance } from '../../../apps/server/src/security/password-budget-maintenance.js';
 
+import { createConfiguredPasswordAdmission } from '../../../apps/server/src/security/password-admission.js';
+
 const describeDatabase =
   process.env.DATABASE_POOL_EXHAUSTION_TEST === '1' ? describe : describe.skip;
 
@@ -328,6 +330,70 @@ describeDatabase('password budget PostgreSQL maintenance', () => {
         });
         await first.passwordBudgetCleanupState.deleteMany({ where: checkpointWhere });
         if (previous) await first.passwordBudgetCleanupState.create({ data: previous });
+      }
+    });
+  });
+});
+
+describeDatabase('coordinated PostgreSQL password admission', () => {
+  it('charges denied accounts to the source and blocks new accounts at the source limit', async () => {
+    await withFixture(async ({ first, second, identityKey, email, where }) => {
+      const sourceKey = randomBytes(32);
+      const source = '192.0.2.42';
+      const sourceHash = createHmac('sha256', sourceKey)
+        .update('attravoya:password-source:v1:')
+        .update(source)
+        .digest('hex');
+      const otherEmail = `other-${email}`;
+      const otherHash = createHmac('sha256', identityKey)
+        .update('attravoya:password-attempt:v1:')
+        .update(otherEmail)
+        .digest('hex');
+      const environment = {
+        MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64url'),
+        PASSWORD_ATTEMPT_IDENTITY_KEY: identityKey.toString('base64url'),
+        PASSWORD_SOURCE_IDENTITY_KEY: sourceKey.toString('base64url'),
+        JWT_ACCESS_SECRET: randomBytes(32).toString('hex'),
+        COOKIE_SECRET: randomBytes(32).toString('hex'),
+        DATA_ENCRYPTION_KEY: randomBytes(32).toString('hex'),
+      };
+      const proxy = { mode: 'direct' };
+      const admitA = createConfiguredPasswordAdmission({ prismaClient: first, environment, proxy });
+      const admitB = createConfiguredPasswordAdmission({
+        prismaClient: second,
+        environment,
+        proxy,
+      });
+      const request = {
+        raw: { socket: { remoteAddress: source }, rawHeaders: ['X-Forwarded-For', '203.0.113.1'] },
+      };
+
+      try {
+        const results = [];
+        for (let wave = 0; wave < 15; wave += 1) {
+          const pair = await Promise.allSettled([
+            admitA({ request, email }),
+            admitB({ request, email }),
+          ]);
+          for (const result of pair) {
+            if (result.status === 'rejected') throw result.reason;
+            results.push(result.value);
+          }
+        }
+        expect(results.filter(Boolean)).toHaveLength(10);
+        expect(results.filter((result) => !result)).toHaveLength(20);
+        expect((await first.passwordAttemptBudget.findUniqueOrThrow({ where })).attempts).toBe(10);
+        const storedSource = await first.passwordSourceBudget.findUniqueOrThrow({
+          where: { identityHash: sourceHash },
+        });
+        expect(storedSource.attempts).toBe(30);
+        expect(await admitB({ request, email: otherEmail })).toBe(false);
+        expect(
+          await first.passwordAttemptBudget.findUnique({ where: { identityHash: otherHash } }),
+        ).toBeNull();
+      } finally {
+        await first.passwordSourceBudget.deleteMany({ where: { identityHash: sourceHash } });
+        await first.passwordAttemptBudget.deleteMany({ where: { identityHash: otherHash } });
       }
     });
   });
