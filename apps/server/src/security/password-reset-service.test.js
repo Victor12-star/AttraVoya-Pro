@@ -9,11 +9,12 @@ function fixture() {
   const token = 'a'.repeat(64);
   const admitRequest = vi.fn(async () => true);
   const admitSubmission = vi.fn(async () => true);
-  const issueReset = vi.fn(async () =>
-    /** @type {{email: string, resetToken: string} | null} */ ({
-      email: 'trusted@example.test',
-      resetToken: token,
-    }),
+  const issueReset = vi.fn(
+    async () =>
+      /** @type {{email: string, resetToken: string} | null} */ ({
+        email: 'trusted@example.test',
+        resetToken: token,
+      }),
   );
   const deliverReset = vi.fn(async () => {});
   const hashPassword = vi.fn(async () => 'fixture-hash');
