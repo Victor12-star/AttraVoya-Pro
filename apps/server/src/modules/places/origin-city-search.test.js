@@ -56,6 +56,7 @@ describe('origin city geocoding', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     await expect(searchOriginCities({ query: 'sto' })).rejects.toThrow('temporarily unavailable');
   });
+
   it('discards invalid coordinates, duplicates and mismatched countries and caps results', async () => {
     const city = {
       id: 123,
@@ -101,10 +102,7 @@ describe('origin city geocoding', () => {
 
   it('rejects malformed or explicitly failed provider responses', async () => {
     for (const data of [{ results: 'invalid' }, { error: true }, null]) {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue({ ok: true, json: async () => data }),
-      );
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => data }));
       await expect(searchOriginCities({ query: 'sto' })).rejects.toMatchObject({
         code: 'PROVIDER_RESPONSE_ERROR',
       });
