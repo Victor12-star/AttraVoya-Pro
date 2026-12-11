@@ -400,3 +400,41 @@ describeDatabase('coordinated PostgreSQL password admission', () => {
     });
   });
 });
+
+describeDatabase('password reset request PostgreSQL admission', () => {
+  it('shares reset limits across clients without consuming login identity capacity', async () => {
+    await withFixture(async ({ first, second, identityKey, email, where, reserveFirst }) => {
+      const resetWhere = {
+        identityHash: createHmac('sha256', identityKey)
+          .update('attravoya:reset-request:v1:')
+          .update(email)
+          .digest('hex'),
+      };
+      const reserveA = createPasswordAttemptReservation({
+        prismaClient: first,
+        identityKey,
+        purpose: 'reset-request',
+      });
+      const reserveB = createPasswordAttemptReservation({
+        prismaClient: second,
+        identityKey,
+        purpose: 'reset-request',
+      });
+      try {
+        const results = [];
+        for (let wave = 0; wave < 3; wave += 1) {
+          results.push(...(await Promise.all([reserveA(email), reserveB(email.toUpperCase())])));
+        }
+        expect(results.filter(Boolean)).toHaveLength(3);
+        const resetBudget = await first.passwordAttemptBudget.findUniqueOrThrow({
+          where: resetWhere,
+        });
+        expect(resetBudget.attempts).toBe(3);
+        expect(await reserveFirst(email)).toBe(true);
+        expect((await first.passwordAttemptBudget.findUniqueOrThrow({ where })).attempts).toBe(1);
+      } finally {
+        await first.passwordAttemptBudget.deleteMany({ where: resetWhere });
+      }
+    });
+  });
+});
