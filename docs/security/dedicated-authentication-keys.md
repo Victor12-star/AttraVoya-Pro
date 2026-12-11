@@ -4,11 +4,11 @@ The new authentication security services are not connected to the live routes.
 Before activation, provision three independently generated cryptographically random
 32-byte keys encoded as canonical unpadded base64url:
 
-| Environment variable | Purpose |
-| --- | --- |
-| `MFA_ENCRYPTION_KEY` | Encrypt MFA factor secrets |
+| Environment variable            | Purpose                         |
+| ------------------------------- | ------------------------------- |
+| `MFA_ENCRYPTION_KEY`            | Encrypt MFA factor secrets      |
 | `PASSWORD_ATTEMPT_IDENTITY_KEY` | HMAC account attempt identities |
-| `PASSWORD_SOURCE_IDENTITY_KEY` | HMAC network source identities |
+| `PASSWORD_SOURCE_IDENTITY_KEY`  | HMAC network source identities  |
 
 Use a secure secret manager. Do not commit keys, paste them into issue trackers,
 log them, or reuse JWT, cookie or existing data-encryption secrets. Every replica
