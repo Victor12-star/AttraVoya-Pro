@@ -144,3 +144,82 @@ export function normalizeSandboxRooms(result, query, expected, now) {
     roomOptions,
   };
 }
+
+function optionalCharge(quote, amountKey, currencyKey) {
+  const amount = quote[amountKey];
+  const currency = quote[currencyKey];
+  if (amount == null) return null;
+  if (
+    typeof amount !== 'string' ||
+    (!validAmount(amount) && !/^0(?:\.0{1,3})?$/.test(amount)) ||
+    typeof currency !== 'string' ||
+    !/^[A-Z]{3}$/.test(currency)
+  ) {
+    throw new TypeError('Invalid quotation charge.');
+  }
+  return { amount, currency };
+}
+
+/** A sandbox quotation is not a booking, payment authorization or live price. */
+export function normalizeSandboxQuote(quote, snapshot, now) {
+  const { query, expected, rate } = snapshot;
+  if (
+    quote?.live_mode === true ||
+    !validId(quote?.id, 'quo_') ||
+    quote.accommodation?.id !== expected.accommodationId ||
+    quote.check_in_date !== query.checkIn ||
+    quote.check_out_date !== query.checkOut ||
+    quote.rooms !== query.rooms ||
+    !validAmount(quote.total_amount) ||
+    quote.total_currency !== rate.currency ||
+    !Array.isArray(quote.accommodation.rooms)
+  ) {
+    return null;
+  }
+
+  const matchingRates = quote.accommodation.rooms
+    .slice(0, 50)
+    .flatMap((room) => (Array.isArray(room?.rates) ? room.rates.slice(0, 50) : []))
+    .filter((item) => item?.id === rate.rateId);
+  if (matchingRates.length !== 1) return null;
+  const matched = matchingRates[0];
+  if (
+    matched.total_amount !== quote.total_amount ||
+    matched.total_currency !== quote.total_currency ||
+    typeof matched.expires_at !== 'string' ||
+    !Number.isFinite(Date.parse(matched.expires_at)) ||
+    Date.parse(matched.expires_at) <= now
+  ) {
+    return null;
+  }
+
+  try {
+    return {
+      provider: 'duffel',
+      mode: 'TEST',
+      bookable: false,
+      priceStatus: 'QUOTED_TEST',
+      quoteId: quote.id,
+      rateId: rate.rateId,
+      accommodationId: expected.accommodationId,
+      checkIn: query.checkIn,
+      checkOut: query.checkOut,
+      rooms: query.rooms,
+      totalAmount: quote.total_amount,
+      currency: quote.total_currency,
+      priceChanged: quote.total_amount !== rate.totalAmount,
+      // Rate expiry is an upper bound for reuse, not a provider quote guarantee.
+      rateExpiresAt: matched.expires_at,
+      taxes: optionalCharge(quote, 'tax_amount', 'tax_currency'),
+      fees: optionalCharge(quote, 'fee_amount', 'fee_currency'),
+      deposit: optionalCharge(quote, 'deposit_amount', 'deposit_currency'),
+      dueAtAccommodation: optionalCharge(
+        quote,
+        'due_at_accommodation_amount',
+        'due_at_accommodation_currency',
+      ),
+    };
+  } catch {
+    return null;
+  }
+}
