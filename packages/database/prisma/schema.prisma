@@ -510,6 +510,11 @@ model PasswordSourceBudget {
   @@index([windowStart])
 }
 
+model PasswordBudgetCleanupState {
+  id        Int      @id
+  lastRunAt DateTime
+}
+
 model MfaChallenge {
   id            String    @id @default(cuid())
   userId        String
