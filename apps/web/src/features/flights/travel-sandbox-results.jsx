@@ -47,7 +47,10 @@ const COPY = {
 function Price({ value, copy }) {
   return (
     <p className={styles.price}>
-      {copy.total}: <strong>{value.totalAmount} {value.currency}</strong>
+      {copy.total}:{' '}
+      <strong>
+        {value.totalAmount} {value.currency}
+      </strong>
     </p>
   );
 }
@@ -72,7 +75,7 @@ function Photo({ urls, label, name, copy }) {
 }
 
 /** Isolated renderers. No page mounts these until the search integration is approved. */
-export function SandboxFlightResults({ response, locale = 'en', now = Date.now() }) {
+export function SandboxFlightResults({ response, locale = 'en', now }) {
   const copy = locale === 'sv' ? COPY.sv : COPY.en;
   const offers = parseSandboxFlights(response, now);
   return (
@@ -87,15 +90,25 @@ export function SandboxFlightResults({ response, locale = 'en', now = Date.now()
             <div className={styles.group} key={index}>
               {slice.segments.map((segment, position) => (
                 <div key={position} className={styles.segment}>
-                  <h3>{segment.origin} → {segment.destination}</h3>
-                  <p>{copy.carrier}: {segment.operatingCarrier}</p>
-                  <p>{copy.departure}: {segment.departingAt}</p>
-                  <p>{copy.arrival}: {segment.arrivingAt}</p>
+                  <h3>
+                    {segment.origin} → {segment.destination}
+                  </h3>
+                  <p>
+                    {copy.carrier}: {segment.operatingCarrier}
+                  </p>
+                  <p>
+                    {copy.departure}: {segment.departingAt}
+                  </p>
+                  <p>
+                    {copy.arrival}: {segment.arrivingAt}
+                  </p>
                 </div>
               ))}
             </div>
           ))}
-          <p className={styles.muted}>{copy.expires}: {offer.expiresAt}</p>
+          <p className={styles.muted}>
+            {copy.expires}: {offer.expiresAt}
+          </p>
         </article>
       ))}
     </section>
@@ -108,7 +121,9 @@ function StayCard({ stay, copy }) {
     <article className={styles.card}>
       <Photo urls={stay.propertyPhotos} label={copy.property} name={stay.name} copy={copy} />
       <h3>{stay.name}</h3>
-      <p>{stay.checkIn} – {stay.checkOut} · {copy.rooms}: {stay.rooms}</p>
+      <p>
+        {stay.checkIn} – {stay.checkOut} · {copy.rooms}: {stay.rooms}
+      </p>
       <Price value={stay} copy={copy} />
       <button
         type="button"
@@ -129,7 +144,9 @@ function StayCard({ stay, copy }) {
               {room.rates.map((rate, position) => (
                 <div key={position}>
                   <Price value={rate} copy={copy} />
-                  <p className={styles.muted}>{copy.expires}: {rate.expiresAt}</p>
+                  <p className={styles.muted}>
+                    {copy.expires}: {rate.expiresAt}
+                  </p>
                 </div>
               ))}
             </div>
