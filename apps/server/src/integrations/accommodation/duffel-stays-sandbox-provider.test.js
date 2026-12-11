@@ -1,0 +1,160 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { createDuffelStaysSandboxProvider } from './duffel-stays-sandbox-provider.js';
+
+const now = () => Date.parse('2030-01-01T12:00:00Z');
+const input = {
+  latitude: 51.5071,
+  longitude: -0.1416,
+  checkIn: '2030-02-01',
+  checkOut: '2030-02-05',
+  adults: 2,
+  childAges: [5],
+  rooms: 1,
+};
+
+function stay() {
+  return {
+    id: 'srr_fixture123',
+    check_in_date: input.checkIn,
+    check_out_date: input.checkOut,
+    rooms: 1,
+    expires_at: '2030-01-01T13:00:00Z',
+    cheapest_rate_total_amount: '799.00',
+    cheapest_rate_currency: 'GBP',
+    accommodation: {
+      id: 'acc_fixture123',
+      name: 'Fixture hotel',
+      photos: [
+        { url: 'https://assets.duffel.com/img/stays/image.jpg' },
+        { url: 'http://assets.duffel.com/insecure.jpg' },
+        { url: 'https://untrusted.example/image.jpg' },
+        { url: 'https://assets.duffel.com/img/stays/image.jpg' },
+      ],
+      rooms: [{ name: 'Unverified room', rates: [{ total_amount: '1.00' }] }],
+    },
+  };
+}
+
+function fixture(data = { results: [stay()] }) {
+  const fetchImpl = vi.fn(async () => Response.json({ data }));
+  const provider = createDuffelStaysSandboxProvider({
+    token: 'duffel_test_fixture',
+    fetchImpl,
+    now,
+  });
+  return { provider, fetchImpl };
+}
+
+describe('isolated Duffel accommodation search', () => {
+  it('refuses non-test credentials', () => {
+    expect(() => createDuffelStaysSandboxProvider({ token: 'not-a-test-token' })).toThrow(
+      'sandbox credential',
+    );
+  });
+
+  it('submits dates, coordinates, guests and rooms to the documented search endpoint', async () => {
+    const f = fixture();
+    await f.provider.search(input);
+    expect(f.fetchImpl).toHaveBeenCalledOnce();
+    expect(f.fetchImpl).toHaveBeenCalledWith(
+      'https://api.duffel.com/stays/search',
+      expect.objectContaining({
+        method: 'POST',
+        redirect: 'error',
+        body: JSON.stringify({
+          data: {
+            location: {
+              radius: 5,
+              geographic_coordinates: { latitude: input.latitude, longitude: input.longitude },
+            },
+            check_in_date: input.checkIn,
+            check_out_date: input.checkOut,
+            guests: [{ type: 'adult' }, { type: 'adult' }, { type: 'child', age: 5 }],
+            rooms: 1,
+          },
+        }),
+      }),
+    );
+  });
+
+  it('returns only preliminary test prices and approved property media', async () => {
+    const f = fixture();
+    const response = await f.provider.search(input);
+    expect(response).toEqual({
+      provider: 'duffel',
+      mode: 'TEST',
+      bookable: false,
+      results: [
+        {
+          provider: 'duffel',
+          mode: 'TEST',
+          bookable: false,
+          priceStatus: 'SEARCH_ONLY',
+          searchResultId: 'srr_fixture123',
+          accommodationId: 'acc_fixture123',
+          name: 'Fixture hotel',
+          totalAmount: '799.00',
+          currency: 'GBP',
+          checkIn: input.checkIn,
+          checkOut: input.checkOut,
+          rooms: 1,
+          expiresAt: '2030-01-01T13:00:00Z',
+          propertyPhotos: ['https://assets.duffel.com/img/stays/image.jpg'],
+          roomsVerified: false,
+        },
+      ],
+    });
+  });
+
+  it('rejects invalid date, location and occupancy requests before upstream access', async () => {
+    const f = fixture();
+    for (const invalid of [
+      { ...input, latitude: 91 },
+      { ...input, checkOut: input.checkIn },
+      { ...input, checkIn: '2029-12-30' },
+      { ...input, checkOut: '2030-12-01' },
+      { ...input, rooms: 3 },
+      { ...input, childAges: [18] },
+      { ...input, adults: 8 },
+      { ...input, unexpected: true },
+    ]) {
+      await expect(f.provider.search(invalid)).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+      });
+    }
+    expect(f.fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('discards expired, mismatched and malformed results and duplicate IDs', async () => {
+    const f = fixture({
+      results: [
+        { ...stay(), expires_at: '2029-01-01T00:00:00Z' },
+        { ...stay(), rooms: 2 },
+        { ...stay(), cheapest_rate_total_amount: 'invalid' },
+        stay(),
+        stay(),
+      ],
+    });
+    expect((await f.provider.search(input)).results).toHaveLength(1);
+  });
+
+  it('rejects live-mode or malformed search envelopes', async () => {
+    for (const data of [{ live_mode: true, results: [] }, { results: 'invalid' }]) {
+      const f = fixture(data);
+      await expect(f.provider.search(input)).rejects.toMatchObject({
+        code: 'PROVIDER_RESPONSE_ERROR',
+      });
+    }
+  });
+
+  it('returns honest empty results without invented rooms or prices', async () => {
+    const f = fixture({ results: [] });
+    expect(await f.provider.search(input)).toEqual({
+      provider: 'duffel',
+      mode: 'TEST',
+      bookable: false,
+      results: [],
+    });
+  });
+});
