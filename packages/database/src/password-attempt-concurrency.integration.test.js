@@ -9,6 +9,11 @@ import {
   createPasswordAttemptReservation,
 } from '../../../apps/server/src/security/password-attempt-reservation.js';
 
+import {
+  createPasswordSourceCleanup,
+  createPasswordSourceReservation,
+} from '../../../apps/server/src/security/password-source-reservation.js';
+
 const describeDatabase =
   process.env.DATABASE_POOL_EXHAUSTION_TEST === '1' ? describe : describe.skip;
 
@@ -194,6 +199,66 @@ describeDatabase('password attempt PostgreSQL identity capacity', () => {
         expect(await loser(loserEmail)).toBe(true);
         expect(await first.passwordAttemptBudget.count()).toBe(maxIdentities);
       });
+    });
+  });
+});
+
+describeDatabase('password source PostgreSQL concurrency', () => {
+  it('shares a bounded source budget and recovers capacity after cleanup', async () => {
+    await withFixture(async ({ first, second, identityKey }) => {
+      const prefix = '2001:db8:0:1';
+      const identityHash = createHmac('sha256', identityKey)
+        .update('attravoya:password-source:v1:')
+        .update(`${prefix}::/64`)
+        .digest('hex');
+      const otherHash = createHmac('sha256', identityKey)
+        .update('attravoya:password-source:v1:')
+        .update('192.0.2.1')
+        .digest('hex');
+      const where = { identityHash };
+      const baseline = await first.passwordSourceBudget.count();
+      const maxIdentities = baseline + 1;
+      const reserveA = createPasswordSourceReservation({
+        prismaClient: first,
+        identityKey,
+        maxIdentities,
+      });
+      const reserveB = createPasswordSourceReservation({
+        prismaClient: second,
+        identityKey,
+        maxIdentities,
+      });
+
+      try {
+        const results = [];
+        for (let wave = 0; wave < 16; wave += 1) {
+          const pair = await Promise.allSettled([
+            reserveA(`${prefix}::1`),
+            reserveB(`${prefix}::2`),
+          ]);
+          for (const result of pair) {
+            if (result.status === 'rejected') throw result.reason;
+            results.push(result.value);
+          }
+        }
+        expect(results.filter(Boolean)).toHaveLength(30);
+        expect(results.filter((result) => !result)).toHaveLength(2);
+        expect((await first.passwordSourceBudget.findUniqueOrThrow({ where })).attempts).toBe(30);
+        expect(await reserveB('192.0.2.1')).toBe(false);
+        expect(await first.passwordSourceBudget.count()).toBe(maxIdentities);
+        await first.passwordSourceBudget.update({
+          where,
+          data: { windowStart: new Date(0) },
+        });
+        const cleanup = createPasswordSourceCleanup({ prismaClient: second, batchSize: 1 });
+        expect(await cleanup()).toEqual({ scanned: 1, deleted: 1 });
+        expect(await reserveB('192.0.2.1')).toBe(true);
+        expect(await first.passwordSourceBudget.count()).toBe(maxIdentities);
+      } finally {
+        await first.passwordSourceBudget.deleteMany({
+          where: { identityHash: { in: [identityHash, otherHash] } },
+        });
+      }
     });
   });
 });
