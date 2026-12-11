@@ -359,7 +359,11 @@ describeDatabase('coordinated PostgreSQL password admission', () => {
       };
       const proxy = { mode: 'direct' };
       const admitA = createConfiguredPasswordAdmission({ prismaClient: first, environment, proxy });
-      const admitB = createConfiguredPasswordAdmission({ prismaClient: second, environment, proxy });
+      const admitB = createConfiguredPasswordAdmission({
+        prismaClient: second,
+        environment,
+        proxy,
+      });
       const request = {
         raw: { socket: { remoteAddress: source }, rawHeaders: ['X-Forwarded-For', '203.0.113.1'] },
       };
