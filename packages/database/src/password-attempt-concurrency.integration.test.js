@@ -14,6 +14,8 @@ import {
   createPasswordSourceReservation,
 } from '../../../apps/server/src/security/password-source-reservation.js';
 
+import { createPasswordBudgetMaintenance } from '../../../apps/server/src/security/password-budget-maintenance.js';
+
 const describeDatabase =
   process.env.DATABASE_POOL_EXHAUSTION_TEST === '1' ? describe : describe.skip;
 
@@ -258,6 +260,74 @@ describeDatabase('password source PostgreSQL concurrency', () => {
         await first.passwordSourceBudget.deleteMany({
           where: { identityHash: { in: [identityHash, otherHash] } },
         });
+      }
+    });
+  });
+});
+
+describeDatabase('password budget PostgreSQL maintenance', () => {
+  it('shares a durable cleanup cadence across clients and preserves active records', async () => {
+    await withFixture(async ({ first, second, where }) => {
+      const sourceWhere = { identityHash: randomBytes(32).toString('hex') };
+      const activeWhere = { identityHash: randomBytes(32).toString('hex') };
+      const checkpointWhere = { id: 1 };
+      const previous = await first.passwordBudgetCleanupState.findUnique({
+        where: checkpointWhere,
+      });
+      const cycleA = createPasswordBudgetMaintenance({ prismaClient: first, batchSize: 1 });
+      const cycleB = createPasswordBudgetMaintenance({ prismaClient: second, batchSize: 1 });
+      try {
+        await first.passwordBudgetCleanupState.deleteMany({ where: checkpointWhere });
+        await first.passwordAttemptBudget.create({
+          data: { ...where, attempts: 10, windowStart: new Date(0) },
+        });
+        await first.passwordSourceBudget.createMany({
+          data: [
+            { ...sourceWhere, attempts: 30, windowStart: new Date(0) },
+            { ...activeWhere, attempts: 1, windowStart: new Date() },
+          ],
+        });
+
+        await first.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT pg_advisory_xact_lock(1742301, 3)::text`;
+          expect(await cycleB()).toEqual({ status: 'busy' });
+        });
+        expect(await cycleA()).toEqual({
+          status: 'completed',
+          attempts: { scanned: 1, deleted: 1 },
+          sources: { scanned: 1, deleted: 1 },
+        });
+        expect(await cycleB()).toEqual({ status: 'not-due' });
+        expect(await first.passwordAttemptBudget.findUnique({ where })).toBeNull();
+        expect(await first.passwordSourceBudget.findUnique({ where: sourceWhere })).toBeNull();
+        expect(await first.passwordSourceBudget.findUnique({ where: activeWhere })).not.toBeNull();
+
+        await first.passwordBudgetCleanupState.update({
+          where: checkpointWhere,
+          data: { lastRunAt: new Date(0) },
+        });
+        const results = await Promise.allSettled([cycleA(), cycleB()]);
+        expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(2);
+        expect(results).toContainEqual({
+          status: 'fulfilled',
+          value: {
+            status: 'completed',
+            attempts: { scanned: 0, deleted: 0 },
+            sources: { scanned: 0, deleted: 0 },
+          },
+        });
+        expect(
+          results.some(
+            (result) =>
+              result.status === 'fulfilled' && ['busy', 'not-due'].includes(result.value.status),
+          ),
+        ).toBe(true);
+      } finally {
+        await first.passwordSourceBudget.deleteMany({
+          where: { identityHash: { in: [sourceWhere.identityHash, activeWhere.identityHash] } },
+        });
+        await first.passwordBudgetCleanupState.deleteMany({ where: checkpointWhere });
+        if (previous) await first.passwordBudgetCleanupState.create({ data: previous });
       }
     });
   });
