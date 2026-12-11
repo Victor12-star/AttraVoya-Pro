@@ -10,7 +10,11 @@ const ENDPOINT = 'https://api.duffel.com/air/offer_requests?return_offers=true';
  * The caller must supply a server-owned sandbox credential.
  * @param {{ token: string, fetchImpl?: typeof fetch, now?: () => number }} options
  */
-export function createDuffelSandboxProvider({ token, fetchImpl = globalThis.fetch, now = Date.now }) {
+export function createDuffelSandboxProvider({
+  token,
+  fetchImpl = globalThis.fetch,
+  now = Date.now,
+}) {
   if (
     process.env.NODE_ENV !== 'test' ||
     typeof token !== 'string' ||
