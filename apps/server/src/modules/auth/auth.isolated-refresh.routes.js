@@ -28,9 +28,8 @@ export async function isolatedRefreshRoutes(app, { service, env, integrationTest
 
   function complete(mobile) {
     return async (request, reply) => {
-      const currentToken = mobile
-        ? request.body.refreshToken
-        : request.cookies?.[AUTH_COOKIES.REFRESH];
+      const cookieToken = request.cookies?.[AUTH_COOKIES.REFRESH];
+      const currentToken = mobile ? request.body.refreshToken : cookieToken;
       if (typeof currentToken !== 'string' || !REFRESH_PATTERN.test(currentToken)) {
         throw new AuthenticationError();
       }
