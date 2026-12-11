@@ -470,6 +470,7 @@ model MfaTotpCredential {
   userId              String    @unique
   secretEnvelope      String
   pendingExpiresAt    DateTime?
+  pendingSessionId    String?
   enabledAt           DateTime?
   lastAcceptedCounter Int       @default(-1)
   createdAt           DateTime  @default(now())
