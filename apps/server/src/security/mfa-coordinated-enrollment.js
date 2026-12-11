@@ -118,12 +118,27 @@ export function createCoordinatedMfaEnrollment({
         const now = await databaseNow(tx);
         const account = await readContext(tx, userId, sessionId, now);
         if (account.passwordHash !== snapshot.passwordHash) throw new Error(DENIED);
-        return scopedEnrollment(tx).prepare({
+        const existing = await tx.mfaTotpCredential.findUnique({
+          where: { userId },
+          select: { enabledAt: true, pendingExpiresAt: true, pendingSessionId: true },
+        });
+        if (
+          existing?.enabledAt ||
+          (existing?.pendingExpiresAt > now && existing.pendingSessionId !== sessionId)
+        ) {
+          throw new Error(DENIED);
+        }
+        const result = await scopedEnrollment(tx).prepare({
           userId,
           account: account.email,
           password,
           now: now.getTime(),
         });
+        await tx.mfaTotpCredential.update({
+          where: { userId },
+          data: { pendingSessionId: sessionId },
+        });
+        return result;
       });
     },
 
@@ -133,7 +148,13 @@ export function createCoordinatedMfaEnrollment({
       return lock.withAccountLock(userId, async (tx) => {
         const now = await databaseNow(tx);
         await readContext(tx, userId, sessionId, now);
+        const pending = await tx.mfaTotpCredential.findUnique({
+          where: { userId },
+          select: { pendingSessionId: true },
+        });
+        if (pending?.pendingSessionId !== sessionId) throw new Error(DENIED);
         const result = await scopedEnrollment(tx).confirm({ userId, code, now: now.getTime() });
+        await tx.mfaTotpCredential.update({ where: { userId }, data: { pendingSessionId: null } });
         const revocation = createMfaAccountSessionRevocation({
           prismaClient: { $transaction: (action) => action(tx) },
         });
