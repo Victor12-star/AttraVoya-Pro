@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseFlightDraft, parseStayDraft } from '../../src/features/flights/travel-search-draft.js';
+import {
+  parseFlightDraft,
+  parseStayDraft,
+} from '../../src/features/flights/travel-search-draft.js';
 
 const today = '2030-01-01';
 const flight = {
