@@ -17,6 +17,7 @@ import { createMfaPrivilegedSessionPolicy } from '../../../apps/server/src/secur
 import { encryptTotpSecret } from '../../../apps/server/src/security/mfa-secret-crypto.js';
 import { createMfaSessionIssuanceBoundary } from '../../../apps/server/src/security/mfa-session-issuance-boundary.js';
 import { createMfaSessionPersistence } from '../../../apps/server/src/security/mfa-session-persistence.js';
+import { createCoordinatedPasswordMutation } from '../../../apps/server/src/security/password-mutation-coordinator.js';
 import { closeDatabase, prisma } from './index.js';
 
 const enabled = process.env.DATABASE_POOL_EXHAUSTION_TEST === '1';
@@ -1006,6 +1007,104 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
         sessions: 1,
         assurances: 1,
       });
+    });
+  });
+});
+
+describeDatabase('coordinated password mutation', () => {
+  it('serializes competing password changes and invalidates outstanding authentication state', async () => {
+    await withFixture(async ({ user, lock, persist, read }) => {
+      await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const tokenHash = hash();
+      await prisma.passwordResetToken.create({
+        data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 60_000) },
+      });
+      const mutation = createCoordinatedPasswordMutation({ prismaClient: prisma });
+      const expectedHash = 'fixture-password-hash';
+      const results = await Promise.all([
+        mutation.change({ userId: user.id, expectedHash, passwordHash: 'first-new-hash' }),
+        mutation.change({ userId: user.id, expectedHash, passwordHash: 'second-new-hash' }),
+      ]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      expect(account.passwordHash).toBe(results[0] ? 'first-new-hash' : 'second-new-hash');
+      const activeWhere = { userId: user.id, revokedAt: null };
+      expect(await prisma.authSession.count({ where: activeWhere })).toBe(0);
+      expect(await prisma.mfaSessionAssurance.count({ where: activeWhere })).toBe(0);
+      expect((await read()).challenge.consumedAt).toBeInstanceOf(Date);
+      const token = await prisma.passwordResetToken.findUniqueOrThrow({ where: { tokenHash } });
+      expect(token.usedAt).toBeInstanceOf(Date);
+      expect(await mutation.reset({ tokenHash, passwordHash: 'stale-reset-hash' })).toBeNull();
+      const factor = await prisma.mfaTotpCredential.findUniqueOrThrow({
+        where: { userId: user.id },
+      });
+      expect(factor.enabledAt).toBeInstanceOf(Date);
+    });
+  });
+
+  it('allows only one concurrent reset and removes pending enrollment', async () => {
+    await withFixture(async ({ user, lock, persist, read }) => {
+      await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const tokenHash = hash();
+      const otherTokenHash = hash();
+      const expiresAt = new Date(Date.now() + 60_000);
+      await prisma.passwordResetToken.createMany({
+        data: [
+          { userId: user.id, tokenHash, expiresAt },
+          { userId: user.id, tokenHash: otherTokenHash, expiresAt },
+        ],
+      });
+      await prisma.mfaTotpCredential.update({
+        where: { userId: user.id },
+        data: { enabledAt: null, pendingExpiresAt: expiresAt },
+      });
+      const mutation = createCoordinatedPasswordMutation({ prismaClient: prisma });
+      const results = await Promise.all([
+        mutation.reset({ tokenHash, passwordHash: 'first-reset-hash' }),
+        mutation.reset({ tokenHash: otherTokenHash, passwordHash: 'second-reset-hash' }),
+      ]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      expect(account.passwordHash).toBe(results[0] ? 'first-reset-hash' : 'second-reset-hash');
+      const activeWhere = { userId: user.id, revokedAt: null };
+      expect(await prisma.authSession.count({ where: activeWhere })).toBe(0);
+      expect(await prisma.mfaSessionAssurance.count({ where: activeWhere })).toBe(0);
+      expect((await read()).challenge.consumedAt).toBeInstanceOf(Date);
+      expect(
+        await prisma.passwordResetToken.count({ where: { userId: user.id, usedAt: null } }),
+      ).toBe(0);
+      expect(await prisma.mfaTotpCredential.findUnique({ where: { userId: user.id } })).toBeNull();
+    });
+  });
+
+  it('rolls back password and invalidation writes together on transaction failure', async () => {
+    await withFixture(async ({ user, lock, persist, read }) => {
+      await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const tokenHash = hash();
+      await prisma.passwordResetToken.create({
+        data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 60_000) },
+      });
+      const mutation = createCoordinatedPasswordMutation({
+        prismaClient: {
+          passwordResetToken: prisma.passwordResetToken,
+          $transaction: (action) =>
+            prisma.$transaction(async (tx) => {
+              await action(tx);
+              throw new Error('forced password mutation rollback');
+            }),
+        },
+      });
+      await expect(mutation.reset({ tokenHash, passwordHash: 'rolled-back-hash' })).rejects.toThrow(
+        'forced password mutation rollback',
+      );
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      expect(account.passwordHash).toBe('fixture-password-hash');
+      const activeWhere = { userId: user.id, revokedAt: null };
+      expect(await prisma.authSession.count({ where: activeWhere })).toBe(1);
+      expect(await prisma.mfaSessionAssurance.count({ where: activeWhere })).toBe(1);
+      expect((await read()).challenge.consumedAt).toBeNull();
+      const token = await prisma.passwordResetToken.findUniqueOrThrow({ where: { tokenHash } });
+      expect(token.usedAt).toBeNull();
     });
   });
 });
