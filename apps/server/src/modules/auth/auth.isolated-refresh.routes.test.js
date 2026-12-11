@@ -128,6 +128,35 @@ describe('isolated coordinated refresh HTTP routes', () => {
     }
   });
 
+  it('accepts an empty browser body but rejects extra fields even with a valid cookie', async () => {
+    const f = await fixture();
+    try {
+      const rejected = await f.app.inject({
+        method: 'POST',
+        url: '/refresh',
+        headers: browserCookie,
+        payload: { refreshToken: nextToken },
+      });
+      expect(rejected.statusCode).toBe(400);
+      expect(rejected.headers['set-cookie']).toBeUndefined();
+      expect(f.refresh).not.toHaveBeenCalled();
+
+      f.refresh.mockResolvedValueOnce(issuedSession());
+      const accepted = await f.app.inject({
+        method: 'POST',
+        url: '/refresh',
+        headers: browserCookie,
+        payload: {},
+      });
+      expect(accepted.statusCode).toBe(200);
+      expect(accepted.json()).toEqual({ accessToken: 'fixture-access-token' });
+      expect(f.refresh).toHaveBeenCalledOnce();
+      expect(f.refresh).toHaveBeenCalledWith(currentToken);
+    } finally {
+      await f.app.close();
+    }
+  });
+
   it('does not replace or clear browser cookies when rotation is denied', async () => {
     const f = await fixture();
     try {
