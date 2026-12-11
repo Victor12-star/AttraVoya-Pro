@@ -1,3 +1,4 @@
+import { createMfaEnrollmentBudgetCleanup } from './mfa-enrollment-budget.js';
 import { createPasswordAttemptCleanup } from './password-attempt-reservation.js';
 import { createPasswordSourceCleanup } from './password-source-reservation.js';
 
@@ -11,7 +12,7 @@ function validateInterval(intervalMs) {
 
 /**
  * Inactive shared maintenance cycle. One transaction owns the scheduler lock,
- * both bounded cleanup batches and the durable cadence checkpoint.
+ * all bounded cleanup batches and the durable cadence checkpoint.
  */
 export function createPasswordBudgetMaintenance({
   prismaClient,
@@ -68,12 +69,16 @@ export function createPasswordBudgetMaintenance({
           prismaClient: scopedClient,
           batchSize,
         })();
+        const enrollment = await createMfaEnrollmentBudgetCleanup({
+          prismaClient: scopedClient,
+          batchSize,
+        })();
         await tx.passwordBudgetCleanupState.upsert({
           where,
           create: { id: 1, lastRunAt: now },
           update: { lastRunAt: now },
         });
-        return { status: 'completed', attempts, sources };
+        return { status: 'completed', attempts, sources, enrollment };
       },
       { isolationLevel: 'ReadCommitted', timeout: 10_000 },
     );
