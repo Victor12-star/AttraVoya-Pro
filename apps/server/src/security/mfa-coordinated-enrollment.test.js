@@ -13,7 +13,7 @@ function fixture() {
     roles: [{ role: { key: 'ADMIN' } }],
   };
   const findUnique = vi.fn(async () => account);
-  const findFirst = vi.fn(async () => ({ id: 'session-one' }));
+  const findFirst = vi.fn(async () => /** @type {{id: string} | null} */ ({ id: 'session-one' }));
   const transaction = vi.fn();
   const verifyHash = vi.fn(async () => false);
   const service = createCoordinatedMfaEnrollment({
