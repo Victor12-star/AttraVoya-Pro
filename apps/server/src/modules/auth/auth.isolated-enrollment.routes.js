@@ -7,7 +7,13 @@ import { clearSessionCookies } from './auth.controller.js';
 const RATE_LIMIT = Object.freeze({ max: 5, timeWindow: '15 minutes' });
 const prepareSchema = z.object({ password: z.string().min(1).max(128) }).strict();
 const confirmSchema = z.object({ code: z.string().regex(/^[0-9]{6}$/) }).strict();
-const RECOVERY_PATTERN = /^[A-Z2-7]{4}(?:-[A-Z2-7]{4}){7}$/;
+const RECOVERY_GROUP = /^[A-Z2-7]{4}$/;
+
+function validRecoveryCode(code) {
+  if (typeof code !== 'string' || code.length !== 39) return false;
+  const groups = code.split('-');
+  return groups.length === 8 && groups.every((group) => RECOVERY_GROUP.test(group));
+}
 
 function denied() {
   return new AuthorizationError('MFA enrollment is unavailable.');
@@ -87,7 +93,7 @@ export async function isolatedEnrollmentRoutes(
         !Array.isArray(codes) ||
         codes.length !== 10 ||
         new Set(codes).size !== 10 ||
-        !codes.every((code) => typeof code === 'string' && RECOVERY_PATTERN.test(code))
+        !codes.every(validRecoveryCode)
       ) {
         throw denied();
       }
