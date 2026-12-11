@@ -36,6 +36,7 @@ function stay() {
   };
 }
 
+/** @param {unknown} [data] */
 function fixture(data = { results: [stay()] }) {
   const fetchImpl = vi.fn(async () => Response.json({ data }));
   const provider = createDuffelStaysSandboxProvider({
