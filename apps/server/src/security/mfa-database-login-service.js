@@ -107,6 +107,7 @@ export function createMfaDatabaseLoginService({
   });
 
   return Object.freeze({
+    /** @param {{credentials?: any, challengeToken?: string, code?: string}} [input] */
     async login(input = {}, request = undefined) {
       if (!enabled) return Object.freeze({ decision: 'DENY' });
       if ((await admitPassword({ request, email: input.credentials?.email })) !== true) {
