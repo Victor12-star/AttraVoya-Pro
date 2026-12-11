@@ -55,8 +55,9 @@ function Price({ value, copy }) {
   );
 }
 
+/** @param {{urls: string[], label: string, name: string, copy: typeof COPY.en}} props */
 function Photo({ urls, label, name, copy }) {
-  const [failed, setFailed] = useState([]);
+  const [failed, setFailed] = useState(/** @type {string[]} */ ([]));
   const url = urls.find((item) => !failed.includes(item));
   if (!url) return <p className={styles.muted}>{copy.noPhoto}</p>;
   return (
@@ -157,7 +158,7 @@ function StayCard({ stay, copy }) {
   );
 }
 
-export function SandboxStayResults({ response, locale = 'en', now = Date.now() }) {
+export function SandboxStayResults({ response, locale = 'en', now }) {
   const copy = locale === 'sv' ? COPY.sv : COPY.en;
   const stays = parseSandboxStays(response, now);
   return (
