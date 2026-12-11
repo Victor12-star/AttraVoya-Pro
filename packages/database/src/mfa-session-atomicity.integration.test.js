@@ -7,6 +7,7 @@ import { createAdminRoleRepository } from '../../../apps/server/src/modules/user
 import { createMfaAccessSessionRepository } from '../../../apps/server/src/security/mfa-access-session-repository.js';
 import { createMfaAccountLockCoordinator } from '../../../apps/server/src/security/mfa-account-lock-coordinator.js';
 import { createMfaCommittedLoginService } from '../../../apps/server/src/security/mfa-committed-login-service.js';
+import { createCoordinatedMfaEnrollment } from '../../../apps/server/src/security/mfa-coordinated-enrollment.js';
 import { createMfaDatabaseLoginService } from '../../../apps/server/src/security/mfa-database-login-service.js';
 import { createMfaDatabaseRefreshService } from '../../../apps/server/src/security/mfa-database-refresh-service.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
@@ -701,6 +702,8 @@ describeDatabase('MFA challenge and session PostgreSQL atomicity', () => {
                 userRole: tx.userRole,
                 authSession: tx.authSession,
                 mfaSessionAssurance: tx.mfaSessionAssurance,
+                mfaChallenge: tx.mfaChallenge,
+                mfaTotpCredential: tx.mfaTotpCredential,
                 adminAuditLog: {
                   create: async (args) => {
                     await tx.adminAuditLog.create(args);
@@ -1105,6 +1108,96 @@ describeDatabase('coordinated password mutation', () => {
       expect((await read()).challenge.consumedAt).toBeNull();
       const token = await prisma.passwordResetToken.findUniqueOrThrow({ where: { tokenHash } });
       expect(token.usedAt).toBeNull();
+    });
+  });
+});
+
+describeDatabase('coordinated MFA enrollment', () => {
+  it('rejects a stale password snapshot after a concurrent password change', async () => {
+    await withFixture(async ({ user, lock, persist, assignPrivilege, key }) => {
+      await assignPrivilege();
+      await prisma.mfaTotpCredential.deleteMany({ where: { userId: user.id } });
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const mutation = createCoordinatedPasswordMutation({ prismaClient: prisma });
+      const service = createCoordinatedMfaEnrollment({
+        prismaClient: prisma,
+        encryptionKey: key,
+        async verifyHash(expectedHash) {
+          expect(
+            await mutation.change({
+              userId: user.id,
+              expectedHash,
+              passwordHash: 'changed-during-enrollment',
+            }),
+          ).toBe(true);
+          return true;
+        },
+      });
+      await expect(
+        service.prepare({
+          userId: user.id,
+          sessionId: session.id,
+          password: 'fixture-password',
+        }),
+      ).rejects.toThrow('MFA enrollment is unavailable.');
+      expect(await prisma.mfaTotpCredential.findUnique({ where: { userId: user.id } })).toBeNull();
+    });
+  });
+
+  it('activates a pending factor once and revokes sessions and challenges', async () => {
+    await withFixture(async ({ user, lock, persist, assignPrivilege, key, read }) => {
+      await assignPrivilege();
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      await prisma.mfaTotpCredential.update({
+        where: { userId: user.id },
+        data: { enabledAt: null, pendingExpiresAt: new Date(Date.now() + 60_000) },
+      });
+      const service = createCoordinatedMfaEnrollment({
+        prismaClient: prisma,
+        encryptionKey: key,
+      });
+      const input = { userId: user.id, sessionId: session.id, code: codeAt(Date.now()) };
+      const results = await Promise.allSettled([service.confirm(input), service.confirm(input)]);
+      const completed = results.filter((result) => result.status === 'fulfilled');
+      expect(completed).toHaveLength(1);
+      expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+      expect(await prisma.mfaRecoveryCode.count({ where: { userId: user.id } })).toBe(10);
+      const factor = await prisma.mfaTotpCredential.findUniqueOrThrow({
+        where: { userId: user.id },
+      });
+      expect(factor.enabledAt).toBeInstanceOf(Date);
+      const activeWhere = { userId: user.id, revokedAt: null };
+      expect(await prisma.authSession.count({ where: activeWhere })).toBe(0);
+      expect(await prisma.mfaSessionAssurance.count({ where: activeWhere })).toBe(0);
+      expect((await read()).challenge.consumedAt).toBeInstanceOf(Date);
+    });
+  });
+
+  it('invalidates pending enrollment on a coordinated privilege change', async () => {
+    await withFixture(async ({ user, lock, persist, assignPrivilege, key }) => {
+      await assignPrivilege();
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      await prisma.mfaTotpCredential.update({
+        where: { userId: user.id },
+        data: { enabledAt: null, pendingExpiresAt: new Date(Date.now() + 60_000) },
+      });
+      const service = createCoordinatedMfaEnrollment({
+        prismaClient: prisma,
+        encryptionKey: key,
+      });
+      await withRoleMutation(user, async ({ mutate }) => {
+        await mutate('revoke');
+        await mutate('grant');
+        await expect(
+          service.confirm({
+            userId: user.id,
+            sessionId: session.id,
+            code: codeAt(Date.now()),
+          }),
+        ).rejects.toThrow('MFA enrollment is unavailable.');
+      });
+      expect(await prisma.mfaTotpCredential.findUnique({ where: { userId: user.id } })).toBeNull();
+      expect(await prisma.mfaRecoveryCode.count({ where: { userId: user.id } })).toBe(0);
     });
   });
 });
