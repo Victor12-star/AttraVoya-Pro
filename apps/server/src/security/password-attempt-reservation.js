@@ -13,8 +13,10 @@ export function createPasswordAttemptReservation({
   prismaClient,
   identityKey,
   maxIdentities = MAX_IDENTITIES,
+  purpose = 'login',
 }) {
   if (
+    !['login', 'reset-request'].includes(purpose) ||
     typeof prismaClient?.$transaction !== 'function' ||
     !Buffer.isBuffer(identityKey) ||
     identityKey.length !== 32 ||
@@ -25,6 +27,9 @@ export function createPasswordAttemptReservation({
     throw new TypeError('Password attempt reservation dependencies are required.');
   }
   const key = Buffer.from(identityKey);
+  const limit = purpose === 'reset-request' ? 3 : MAX_ATTEMPTS;
+  const domain =
+    purpose === 'reset-request' ? 'attravoya:reset-request:v1:' : 'attravoya:password-attempt:v1:';
 
   return async function reserveAttempt(email) {
     if (typeof email !== 'string' || email.length === 0 || email.length > 254) {
@@ -33,7 +38,7 @@ export function createPasswordAttemptReservation({
     const normalized = email.trim().toLowerCase();
     if (!normalized) return false;
     const digest = createHmac('sha256', key)
-      .update('attravoya:password-attempt:v1:')
+      .update(domain)
       .update(normalized)
       .digest('hex');
     return prismaClient.$transaction(
@@ -68,7 +73,7 @@ export function createPasswordAttemptReservation({
             throw new Error('Invalid password attempt budget.');
           }
           if (now.getTime() - current.windowStart.getTime() < WINDOW_MS) {
-            if (current.attempts >= MAX_ATTEMPTS) return false;
+            if (current.attempts >= limit) return false;
             await tx.passwordAttemptBudget.update({
               where,
               data: { attempts: { increment: 1 } },
