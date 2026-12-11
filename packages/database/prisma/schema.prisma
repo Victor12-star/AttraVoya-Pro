@@ -502,6 +502,14 @@ model PasswordAttemptBudget {
   @@index([windowStart])
 }
 
+model PasswordSourceBudget {
+  identityHash String   @id
+  windowStart  DateTime
+  attempts     Int
+
+  @@index([windowStart])
+}
+
 model MfaChallenge {
   id            String    @id @default(cuid())
   userId        String
