@@ -144,3 +144,56 @@ describeDatabase('password attempt PostgreSQL cleanup', () => {
     });
   });
 });
+
+describeDatabase('password attempt PostgreSQL identity capacity', () => {
+  it('admits only one new identity for the last slot across independent clients', async () => {
+    await withFixture(async ({ first, identityKey, email, where }) => {
+      await withFixture(async (other) => {
+        const baseline = await first.passwordAttemptBudget.count();
+        const maxIdentities = baseline + 1;
+        const reserveA = createPasswordAttemptReservation({
+          prismaClient: first,
+          identityKey,
+          maxIdentities,
+        });
+        const reserveB = createPasswordAttemptReservation({
+          prismaClient: other.second,
+          identityKey: other.identityKey,
+          maxIdentities,
+        });
+
+        const results = await Promise.allSettled([reserveA(email), reserveB(other.email)]);
+        expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(2);
+        expect(results).toContainEqual({ status: 'fulfilled', value: true });
+        expect(results).toContainEqual({ status: 'fulfilled', value: false });
+        expect(await first.passwordAttemptBudget.count()).toBe(maxIdentities);
+
+        const admittedA = Boolean(await first.passwordAttemptBudget.findUnique({ where }));
+        const winner = admittedA ? reserveA : reserveB;
+        const winnerEmail = admittedA ? email : other.email;
+        const winnerWhere = admittedA ? where : other.where;
+        const loser = admittedA ? reserveB : reserveA;
+        const loserEmail = admittedA ? other.email : email;
+
+        expect(await winner(winnerEmail)).toBe(true);
+        expect(await loser(loserEmail)).toBe(false);
+        await first.passwordAttemptBudget.update({
+          where: winnerWhere,
+          data: { windowStart: new Date(0) },
+        });
+        expect(await winner(winnerEmail)).toBe(true);
+        expect(await loser(loserEmail)).toBe(false);
+        expect(await first.passwordAttemptBudget.count()).toBe(maxIdentities);
+
+        await first.passwordAttemptBudget.update({
+          where: winnerWhere,
+          data: { windowStart: new Date(0) },
+        });
+        const cleanup = createPasswordAttemptCleanup({ prismaClient: first, batchSize: 1 });
+        expect(await cleanup()).toEqual({ scanned: 1, deleted: 1 });
+        expect(await loser(loserEmail)).toBe(true);
+        expect(await first.passwordAttemptBudget.count()).toBe(maxIdentities);
+      });
+    });
+  });
+});
