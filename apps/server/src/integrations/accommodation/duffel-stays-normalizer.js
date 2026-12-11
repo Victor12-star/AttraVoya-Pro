@@ -1,0 +1,85 @@
+function validId(value, prefix) {
+  return (
+    typeof value === 'string' &&
+    value.startsWith(prefix) &&
+    /^[A-Za-z0-9]{1,100}$/.test(value.slice(prefix.length))
+  );
+}
+
+function validAmount(value) {
+  if (typeof value !== 'string' || value.length > 14) return false;
+  const parts = value.split('.');
+  return (
+    parts.length <= 2 &&
+    /^[0-9]{1,10}$/.test(parts[0]) &&
+    (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1])) &&
+    Number(value) > 0
+  );
+}
+
+// Preserve only property-specific provider media; never substitute stock photos.
+function photos(items) {
+  if (!Array.isArray(items)) return [];
+  const urls = new Set();
+  for (const item of items.slice(0, 20)) {
+    if (typeof item?.url !== 'string' || item.url.length > 2048) continue;
+    try {
+      const url = new URL(item.url);
+      if (
+        url.protocol === 'https:' &&
+        url.hostname === 'assets.duffel.com' &&
+        !url.username &&
+        !url.password &&
+        !url.port
+      ) {
+        urls.add(url.href);
+      }
+    } catch {
+      // Unusable media is omitted.
+    }
+  }
+  return [...urls];
+}
+
+/** Preliminary sandbox prices are not confirmed quotes or bookable offers. */
+export function normalizeSandboxStay(result, query, now) {
+  const property = result?.accommodation;
+  const currency = result?.cheapest_rate_currency;
+  if (
+    !validId(result?.id, 'srr_') ||
+    !validId(property?.id, 'acc_') ||
+    typeof property.name !== 'string' ||
+    !property.name.trim() ||
+    property.name.length > 200 ||
+    result.check_in_date !== query.checkIn ||
+    result.check_out_date !== query.checkOut ||
+    result.rooms !== query.rooms ||
+    typeof result.expires_at !== 'string' ||
+    !Number.isFinite(Date.parse(result.expires_at)) ||
+    Date.parse(result.expires_at) <= now ||
+    !validAmount(result.cheapest_rate_total_amount) ||
+    typeof currency !== 'string' ||
+    !/^[A-Z]{3}$/.test(currency)
+  ) {
+    return null;
+  }
+
+  return {
+    provider: 'duffel',
+    mode: 'TEST',
+    bookable: false,
+    priceStatus: 'SEARCH_ONLY',
+    searchResultId: result.id,
+    accommodationId: property.id,
+    name: property.name,
+    totalAmount: result.cheapest_rate_total_amount,
+    currency,
+    checkIn: result.check_in_date,
+    checkOut: result.check_out_date,
+    rooms: result.rooms,
+    expiresAt: result.expires_at,
+    propertyPhotos: photos(property.photos),
+    // Initial search room data is not authoritative. Fetch rates before use.
+    roomsVerified: false,
+  };
+}
