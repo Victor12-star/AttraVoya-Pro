@@ -18,11 +18,16 @@ export function createMfaDatabaseLoginService({
   prismaClient,
   encryptionKey,
   signAccessToken,
+  admitPassword = undefined,
   enabled = false,
   refreshSessionDays = 30,
 }) {
   if (typeof prismaClient?.user?.findUnique !== 'function') {
     throw new TypeError('Login database dependencies are required.');
+  }
+
+  if (enabled && typeof admitPassword !== 'function') {
+    throw new TypeError('Enabled login requires coordinated password admission.');
   }
 
   const repository = {
@@ -102,9 +107,18 @@ export function createMfaDatabaseLoginService({
   });
 
   return Object.freeze({
-    login: committed.login,
-    async begin(credentials) {
+    async login(input = {}, request = undefined) {
       if (!enabled) return Object.freeze({ decision: 'DENY' });
+      if ((await admitPassword({ request, email: input.credentials?.email })) !== true) {
+        return Object.freeze({ decision: 'DENY' });
+      }
+      return committed.login(input);
+    },
+    async begin(credentials, request = undefined) {
+      if (!enabled) return Object.freeze({ decision: 'DENY' });
+      if ((await admitPassword({ request, email: credentials?.email })) !== true) {
+        return Object.freeze({ decision: 'DENY' });
+      }
       const authenticated = await authenticatePassword(credentials);
       if (!authenticated) return Object.freeze({ decision: 'DENY' });
       const { userId, passwordHash } = authenticated;
