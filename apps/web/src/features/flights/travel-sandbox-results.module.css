@@ -1,0 +1,50 @@
+.results,
+.card,
+.group,
+.segment {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card {
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.card h3,
+.card h4,
+.card p {
+  margin: 0;
+}
+
+.notice,
+.muted {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.price {
+  font-size: 18px;
+}
+
+.photo {
+  width: 100%;
+  max-height: 220px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.card button {
+  justify-self: start;
+}
+
+.card button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
