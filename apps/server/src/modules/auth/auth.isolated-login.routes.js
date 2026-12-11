@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { AuthenticationError } from '../../errors/app-error.js';
 import { ERROR_CODES } from '../../errors/error-codes.js';
+import { setSessionCookies } from './auth.controller.js';
 
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
 const completionSchema = z.union([
@@ -21,17 +22,13 @@ function deny() {
 
 /**
  * Test-only login HTTP boundary. Not registered by the live application.
- * Browser cookie issuance is supplied by the existing cookie policy adapter.
+ * Browser cookie issuance reuses the existing cookie policy.
  */
-export async function isolatedLoginRoutes(app, { service, env, integrationTestOnly, setCookies }) {
+export async function isolatedLoginRoutes(app, { service, env, integrationTestOnly }) {
   if (process.env.NODE_ENV !== 'test' || integrationTestOnly !== true || env?.NODE_ENV !== 'test') {
     throw new Error('Isolated login routes require explicit test-only registration.');
   }
-  if (
-    typeof service?.begin !== 'function' ||
-    typeof service?.login !== 'function' ||
-    typeof setCookies !== 'function'
-  ) {
+  if (typeof service?.begin !== 'function' || typeof service?.login !== 'function') {
     throw new TypeError('Coordinated login dependencies are required.');
   }
 
@@ -47,7 +44,8 @@ export async function isolatedLoginRoutes(app, { service, env, integrationTestOn
         typeof result.challengeToken !== 'string' ||
         !/^[A-Za-z0-9_-]{43}$/.test(result.challengeToken) ||
         typeof result.expiresAt !== 'string' ||
-        !Number.isFinite(Date.parse(result.expiresAt))
+        !Number.isFinite(Date.parse(result.expiresAt)) ||
+        Date.parse(result.expiresAt) <= Date.now()
       ) {
         throw deny();
       }
@@ -94,7 +92,7 @@ export async function isolatedLoginRoutes(app, { service, env, integrationTestOn
           refreshExpiresAt: session.refreshExpiresAt.toISOString(),
         });
       }
-      setCookies(reply, session, env);
+      setSessionCookies(reply, session, env);
       return reply.send({ accessToken: session.accessToken });
     };
   }
