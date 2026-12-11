@@ -34,7 +34,7 @@ export function setSessionCookies(reply, session, env) {
   });
 }
 
-function clearSessionCookies(reply, env) {
+export function clearSessionCookies(reply, env) {
   const options = cookieBaseOptions(env);
   reply.clearCookie(AUTH_COOKIES.ACCESS, options);
   reply.clearCookie(AUTH_COOKIES.REFRESH, options);
