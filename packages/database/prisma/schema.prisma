@@ -229,6 +229,7 @@ model User {
   revenueCatSubscriberIdentity RevenueCatSubscriberIdentity?
   authSessions              AuthSession[]
   mfaTotpCredential         MfaTotpCredential?
+  mfaEnrollmentBudget       MfaEnrollmentBudget?
   mfaRecoveryCodes          MfaRecoveryCode[]
   mfaChallenges             MfaChallenge[]
   mfaSessionAssurances      MfaSessionAssurance[]
@@ -1142,4 +1143,15 @@ model AdminInvitation {
   @@index([invitedByUserId, createdAt])
   @@index([email, createdAt])
   @@index([expiresAt])
+}
+
+model MfaEnrollmentBudget {
+  userId          String   @id
+  windowStart     DateTime
+  prepareAttempts Int
+  confirmAttempts Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([windowStart])
 }

@@ -298,6 +298,7 @@ describeDatabase('password budget PostgreSQL maintenance', () => {
           status: 'completed',
           attempts: { scanned: 1, deleted: 1 },
           sources: { scanned: 1, deleted: 1 },
+          enrollment: { scanned: 0, deleted: 0 },
         });
         expect(await cycleB()).toEqual({ status: 'not-due' });
         expect(await first.passwordAttemptBudget.findUnique({ where })).toBeNull();
@@ -316,6 +317,7 @@ describeDatabase('password budget PostgreSQL maintenance', () => {
             status: 'completed',
             attempts: { scanned: 0, deleted: 0 },
             sources: { scanned: 0, deleted: 0 },
+            enrollment: { scanned: 0, deleted: 0 },
           },
         });
         expect(

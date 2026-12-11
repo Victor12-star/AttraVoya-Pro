@@ -12,6 +12,7 @@ import { createMfaDatabaseLoginService } from '../../../apps/server/src/security
 import { createMfaDatabaseRefreshService } from '../../../apps/server/src/security/mfa-database-refresh-service.js';
 import { createMfaFactorVerificationCore } from '../../../apps/server/src/security/mfa-factor-verification-core.js';
 import { createMfaFactorVerificationRepository } from '../../../apps/server/src/security/mfa-factor-verification-repository.js';
+import { createMfaEnrollmentBudgetCleanup } from '../../../apps/server/src/security/mfa-enrollment-budget.js';
 import { createMfaLoginChallengeCore } from '../../../apps/server/src/security/mfa-login-challenge-core.js';
 import { createMfaLoginChallengeRepository } from '../../../apps/server/src/security/mfa-login-challenge-repository.js';
 import { createMfaPrivilegedSessionPolicy } from '../../../apps/server/src/security/mfa-privileged-session-policy.js';
@@ -1279,6 +1280,93 @@ describeDatabase('coordinated password reset issuance', () => {
       const tokens = await prisma.passwordResetToken.findMany({ where: { userId: user.id } });
       expect(tokens).toHaveLength(1);
       expect(tokens[0]).toMatchObject({ tokenHash, usedAt: null });
+    });
+  });
+});
+
+describeDatabase('persistent MFA enrollment attempt budgets', () => {
+  it('limits concurrent password checks and preserves failed submissions', async () => {
+    await withFixture(async ({ user, lock, persist, assignPrivilege, key }) => {
+      await assignPrivilege();
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      const verifyHash = vi.fn(async () => false);
+      const service = createCoordinatedMfaEnrollment({
+        prismaClient: prisma,
+        encryptionKey: key,
+        verifyHash,
+      });
+      const input = {
+        userId: user.id,
+        sessionId: session.id,
+        password: 'fixture-wrong-password',
+      };
+      const results = await Promise.allSettled(
+        Array.from({ length: 8 }, () => service.prepare(input)),
+      );
+      expect(results.every((result) => result.status === 'rejected')).toBe(true);
+      expect(verifyHash).toHaveBeenCalledTimes(5);
+      const where = { userId: user.id };
+      const budget = await prisma.mfaEnrollmentBudget.findUniqueOrThrow({ where });
+      expect(budget.prepareAttempts).toBe(5);
+      expect(budget.confirmAttempts).toBe(0);
+    });
+  });
+
+  it('retains failed code reservations across enrollment restarts', async () => {
+    await withFixture(async ({ user, lock, persist, assignPrivilege, key }) => {
+      await assignPrivilege();
+      const session = await lock.withAccountLock(user.id, (tx) => persist(tx));
+      await prisma.mfaTotpCredential.deleteMany({ where: { userId: user.id } });
+      const service = createCoordinatedMfaEnrollment({
+        prismaClient: prisma,
+        encryptionKey: key,
+        verifyHash: async () => true,
+      });
+      const prepare = { userId: user.id, sessionId: session.id, password: 'fixture-password' };
+      const confirm = { userId: user.id, sessionId: session.id, code: 'invalid' };
+      await service.prepare(prepare);
+      const attempts = await Promise.allSettled(
+        Array.from({ length: 7 }, () => service.confirm(confirm)),
+      );
+      expect(attempts.every((result) => result.status === 'rejected')).toBe(true);
+      await service.prepare(prepare);
+      await expect(service.confirm(confirm)).rejects.toThrow('MFA enrollment is unavailable.');
+      const where = { userId: user.id };
+      const budget = await prisma.mfaEnrollmentBudget.findUniqueOrThrow({ where });
+      expect(budget.prepareAttempts).toBe(2);
+      expect(budget.confirmAttempts).toBe(5);
+      expect(await prisma.mfaRecoveryCode.count({ where })).toBe(0);
+      await prisma.mfaEnrollmentBudget.update({
+        where,
+        data: { windowStart: new Date(Date.now() - 16 * 60_000) },
+      });
+      await expect(service.confirm(confirm)).rejects.toThrow('MFA confirmation failed.');
+      const refreshed = await prisma.mfaEnrollmentBudget.findUniqueOrThrow({ where });
+      expect(refreshed.prepareAttempts).toBe(0);
+      expect(refreshed.confirmAttempts).toBe(1);
+    });
+  });
+
+  it('cleans expired enrollment budgets while preserving current records', async () => {
+    await withFixture(async ({ user }) => {
+      const where = { userId: user.id };
+      await prisma.mfaEnrollmentBudget.create({
+        data: {
+          ...where,
+          windowStart: new Date(),
+          prepareAttempts: 1,
+          confirmAttempts: 0,
+        },
+      });
+      const cleanup = createMfaEnrollmentBudgetCleanup({ prismaClient: prisma, batchSize: 1 });
+      await cleanup();
+      expect(await prisma.mfaEnrollmentBudget.findUnique({ where })).not.toBeNull();
+      await prisma.mfaEnrollmentBudget.update({
+        where,
+        data: { windowStart: new Date(0) },
+      });
+      expect(await cleanup()).toEqual({ scanned: 1, deleted: 1 });
+      expect(await prisma.mfaEnrollmentBudget.findUnique({ where })).toBeNull();
     });
   });
 });

@@ -14,7 +14,16 @@ function fixture() {
   };
   const findUnique = vi.fn(async () => account);
   const findFirst = vi.fn(async () => /** @type {{id: string} | null} */ ({ id: 'session-one' }));
-  const transaction = vi.fn();
+  const tx = {
+    $queryRaw: vi.fn(async () => [{ now: new Date() }]),
+    user: { findUnique },
+    authSession: { findFirst },
+    mfaEnrollmentBudget: {
+      findUnique: vi.fn(async () => null),
+      upsert: vi.fn(async () => ({})),
+    },
+  };
+  const transaction = vi.fn(async (action) => action(tx));
   const verifyHash = vi.fn(async () => false);
   const service = createCoordinatedMfaEnrollment({
     prismaClient: {
@@ -26,7 +35,7 @@ function fixture() {
     verifyHash,
   });
   const input = { userId: 'user-one', sessionId: 'session-one', password: 'fixture-password' };
-  return { service, account, findUnique, findFirst, transaction, verifyHash, input };
+  return { service, account, findUnique, findFirst, transaction, verifyHash, input, tx };
 }
 
 describe('inactive coordinated MFA enrollment', () => {
@@ -44,13 +53,20 @@ describe('inactive coordinated MFA enrollment', () => {
     f.findFirst.mockResolvedValueOnce(null);
     await expect(f.service.prepare(f.input)).rejects.toThrow('MFA enrollment is unavailable.');
     expect(f.verifyHash).not.toHaveBeenCalled();
-    expect(f.transaction).not.toHaveBeenCalled();
+    expect(f.transaction).toHaveBeenCalledOnce();
   });
 
-  it('rejects a wrong password without opening the account transaction', async () => {
+  it('commits admission before rejecting a wrong password', async () => {
     const f = fixture();
     await expect(f.service.prepare(f.input)).rejects.toThrow('MFA enrollment is unavailable.');
     expect(f.verifyHash).toHaveBeenCalledWith('stored-hash', f.input.password);
-    expect(f.transaction).not.toHaveBeenCalled();
+    expect(f.tx.mfaEnrollmentBudget.upsert).toHaveBeenCalledOnce();
+    expect(f.transaction).toHaveBeenCalledOnce();
+  });
+  it('does not verify a password when durable admission fails', async () => {
+    const f = fixture();
+    f.tx.mfaEnrollmentBudget.upsert.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(f.service.prepare(f.input)).rejects.toThrow('database unavailable');
+    expect(f.verifyHash).not.toHaveBeenCalled();
   });
 });
