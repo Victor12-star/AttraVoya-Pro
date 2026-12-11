@@ -21,6 +21,7 @@ function canonicalAddress(value) {
  * Proxy mode requires a verified append/overwrite forwarding contract and
  * restricted ingress; never enable it from unverified deployment assumptions.
  * Read the actual socket peer and raw header lines, not Fastify's request.ip.
+ * @param {{ mode: 'direct' | 'proxy', trustedProxies?: string[] }} options
  */
 export function createTrustedPasswordSourceResolver({ mode, trustedProxies = [] }) {
   if (
