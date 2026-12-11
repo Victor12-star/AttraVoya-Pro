@@ -35,7 +35,7 @@ function fixture() {
     verifyHash,
   });
   const input = { userId: 'user-one', sessionId: 'session-one', password: 'fixture-password' };
-  return { service, account, findUnique, findFirst, transaction, verifyHash, input };
+  return { service, account, findUnique, findFirst, transaction, verifyHash, input, tx };
 }
 
 describe('inactive coordinated MFA enrollment', () => {
@@ -60,6 +60,13 @@ describe('inactive coordinated MFA enrollment', () => {
     const f = fixture();
     await expect(f.service.prepare(f.input)).rejects.toThrow('MFA enrollment is unavailable.');
     expect(f.verifyHash).toHaveBeenCalledWith('stored-hash', f.input.password);
+    expect(f.tx.mfaEnrollmentBudget.upsert).toHaveBeenCalledOnce();
     expect(f.transaction).toHaveBeenCalledOnce();
+  });
+  it('does not verify a password when durable admission fails', async () => {
+    const f = fixture();
+    f.tx.mfaEnrollmentBudget.upsert.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(f.service.prepare(f.input)).rejects.toThrow('database unavailable');
+    expect(f.verifyHash).not.toHaveBeenCalled();
   });
 });
