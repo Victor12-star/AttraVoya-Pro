@@ -74,7 +74,8 @@ describe('isolated coordinated refresh HTTP routes', () => {
           }),
         ]),
       );
-      expect(f.refresh).toHaveBeenCalledExactlyOnceWith(currentToken);
+      expect(f.refresh).toHaveBeenCalledOnce();
+      expect(f.refresh).toHaveBeenCalledWith(currentToken);
     } finally {
       await f.app.close();
     }
@@ -99,7 +100,8 @@ describe('isolated coordinated refresh HTTP routes', () => {
         refreshToken: nextToken,
         refreshExpiresAt: session.refreshExpiresAt.toISOString(),
       });
-      expect(f.refresh).toHaveBeenCalledExactlyOnceWith(currentToken);
+      expect(f.refresh).toHaveBeenCalledOnce();
+      expect(f.refresh).toHaveBeenCalledWith(currentToken);
     } finally {
       await f.app.close();
     }
@@ -137,7 +139,8 @@ describe('isolated coordinated refresh HTTP routes', () => {
       expect(result.statusCode).toBe(401);
       expect(result.headers['cache-control']).toBe('private, no-store');
       expect(result.headers['set-cookie']).toBeUndefined();
-      expect(f.refresh).toHaveBeenCalledExactlyOnceWith(currentToken);
+      expect(f.refresh).toHaveBeenCalledOnce();
+      expect(f.refresh).toHaveBeenCalledWith(currentToken);
     } finally {
       await f.app.close();
     }
@@ -161,6 +164,53 @@ describe('isolated coordinated refresh HTTP routes', () => {
         expect(result.headers['set-cookie']).toBeUndefined();
         expect(result.json()).not.toHaveProperty('refreshToken');
       }
+    } finally {
+      await f.app.close();
+    }
+  });
+  it('does not overwrite replacement cookies when a concurrent refresh loses', async () => {
+    const f = await fixture();
+    try {
+      // Model the database service allowing exactly one committed rotation.
+      f.refresh.mockResolvedValueOnce(issuedSession());
+      const responses = await Promise.all(
+        Array.from({ length: 2 }, () =>
+          f.app.inject({ method: 'POST', url: '/refresh', headers: browserCookie }),
+        ),
+      );
+      const winner = responses.find((response) => response.statusCode === 200);
+      const loser = responses.find((response) => response.statusCode === 401);
+      if (!winner || !loser) throw new Error('Expected one successful rotation.');
+      expect(winner.cookies).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name: 'attravoya_refresh', value: nextToken }),
+        ]),
+      );
+      expect(loser.headers['set-cookie']).toBeUndefined();
+      expect(loser.headers['cache-control']).toBe('private, no-store');
+      expect(f.refresh).toHaveBeenCalledTimes(2);
+      expect(f.refresh).toHaveBeenNthCalledWith(1, currentToken);
+      expect(f.refresh).toHaveBeenNthCalledWith(2, currentToken);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('does not expose session credentials or private details on service failure', async () => {
+    const f = await fixture();
+    try {
+      f.refresh.mockRejectedValueOnce(new Error('private database fixture details'));
+      const result = await f.app.inject({
+        method: 'POST',
+        url: '/refresh',
+        headers: browserCookie,
+      });
+      expect(result.statusCode).toBe(500);
+      expect(result.headers['cache-control']).toBe('private, no-store');
+      expect(result.headers['set-cookie']).toBeUndefined();
+      expect(result.body).not.toContain('private database fixture details');
+      expect(result.json()).not.toHaveProperty('accessToken');
+      expect(result.json()).not.toHaveProperty('refreshToken');
     } finally {
       await f.app.close();
     }
