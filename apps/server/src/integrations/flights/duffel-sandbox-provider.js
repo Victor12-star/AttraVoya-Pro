@@ -69,7 +69,7 @@ export function createDuffelSandboxProvider({ token, fetchImpl = globalThis.fetc
       }
       const offers = data.offers
         .slice(0, 100)
-        .map((offer) => normalizeSandboxOffer(offer, slices.length, now()))
+        .map((offer) => normalizeSandboxOffer(offer, slices, now()))
         .filter((offer) => offer !== null);
       return { provider: 'duffel', mode: 'TEST', bookable: false, offers };
     },
