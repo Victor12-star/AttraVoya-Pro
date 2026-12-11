@@ -9,6 +9,8 @@ import { createMfaPasswordAuthenticator } from './mfa-password-authenticator.js'
 import { createMfaPrivilegedSessionPolicy } from './mfa-privileged-session-policy.js';
 import { createMfaSessionTokenIssuer } from './mfa-session-token-issuer.js';
 
+/** @typedef {(input: {request: unknown, email: unknown}) => Promise<boolean>} PasswordAdmission */
+
 /**
  * Route-free login composition using one supplied database client.
  * The signer must enforce configured issuer, audience and expiry.
@@ -18,9 +20,7 @@ export function createMfaDatabaseLoginService({
   prismaClient,
   encryptionKey,
   signAccessToken,
-  admitPassword = /** @type {((input: { request: unknown, email: unknown }) => Promise<boolean>) | undefined} */ (
-    undefined
-  ),
+  admitPassword = /** @type {PasswordAdmission | undefined} */ (undefined),
   enabled = false,
   refreshSessionDays = 30,
 }) {
