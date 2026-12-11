@@ -145,13 +145,37 @@ export function normalizeSandboxRooms(result, query, expected, now) {
   };
 }
 
+function matchingGuests(guests, query) {
+  if (!Array.isArray(guests) || guests.length !== query.adults + query.childAges.length) {
+    return false;
+  }
+  const children = [];
+  let adults = 0;
+  for (const guest of guests) {
+    if (guest?.type === 'adult') {
+      adults += 1;
+    } else if (guest?.type === 'child' && Number.isInteger(guest.age)) {
+      children.push(guest.age);
+    } else {
+      return false;
+    }
+  }
+  const expectedAges = [...query.childAges].sort((a, b) => a - b);
+  children.sort((a, b) => a - b);
+  return (
+    adults === query.adults &&
+    children.length === expectedAges.length &&
+    children.every((age, index) => age === expectedAges[index])
+  );
+}
+
 function optionalCharge(quote, amountKey, currencyKey) {
   const amount = quote[amountKey];
   const currency = quote[currencyKey];
   if (amount == null) return null;
   if (
     typeof amount !== 'string' ||
-    (!validAmount(amount) && !/^0(?:\.0{1,3})?$/.test(amount)) ||
+    (!validAmount(amount) && !['0', '0.0', '0.00', '0.000'].includes(amount)) ||
     typeof currency !== 'string' ||
     !/^[A-Z]{3}$/.test(currency)
   ) {
@@ -170,6 +194,7 @@ export function normalizeSandboxQuote(quote, snapshot, now) {
     quote.check_in_date !== query.checkIn ||
     quote.check_out_date !== query.checkOut ||
     quote.rooms !== query.rooms ||
+    !matchingGuests(quote.guests, query) ||
     !validAmount(quote.total_amount) ||
     quote.total_currency !== rate.currency ||
     !Array.isArray(quote.accommodation.rooms)
@@ -207,8 +232,8 @@ export function normalizeSandboxQuote(quote, snapshot, now) {
       rooms: query.rooms,
       totalAmount: quote.total_amount,
       currency: quote.total_currency,
-      priceChanged: quote.total_amount !== rate.totalAmount,
-      // Rate expiry is an upper bound for reuse, not a provider quote guarantee.
+      priceChanged: Number(quote.total_amount) !== Number(rate.totalAmount),
+      // Rate expiry is not a provider quote guarantee.
       rateExpiresAt: matched.expires_at,
       taxes: optionalCharge(quote, 'tax_amount', 'tax_currency'),
       fees: optionalCharge(quote, 'fee_amount', 'fee_currency'),

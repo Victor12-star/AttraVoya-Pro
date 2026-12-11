@@ -251,6 +251,7 @@ describe('isolated Duffel accommodation search', () => {
     });
     const data = {
       id: 'quo_fixture123',
+      guests: [{ type: 'adult' }, { type: 'adult' }, { type: 'child', age: 5 }],
       check_in_date: input.checkIn,
       check_out_date: input.checkOut,
       rooms: 1,
@@ -285,9 +286,17 @@ describe('isolated Duffel accommodation search', () => {
       }),
     );
 
-    f.fetchImpl.mockResolvedValueOnce(Response.json({ data: { ...data, rooms: 2 } }));
-    await expect(f.provider.createQuote(rate)).rejects.toMatchObject({
-      code: 'PROVIDER_RESPONSE_ERROR',
-    });
+    for (const invalid of [
+      { ...data, rooms: 2 },
+      { ...data, guests: [{ type: 'adult' }] },
+      { ...data, guests: [{ type: 'adult' }, { type: 'adult' }, { type: 'child', age: 6 }] },
+      { ...data, tax_amount: 'invalid' },
+      { ...data, total_currency: 'USD' },
+    ]) {
+      f.fetchImpl.mockResolvedValueOnce(Response.json({ data: invalid }));
+      await expect(f.provider.createQuote(rate)).rejects.toMatchObject({
+        code: 'PROVIDER_RESPONSE_ERROR',
+      });
+    }
   });
 });

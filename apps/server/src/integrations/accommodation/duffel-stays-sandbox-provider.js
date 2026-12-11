@@ -109,7 +109,12 @@ export function createDuffelStaysSandboxProvider({
         headers: { Authorization: `Bearer ${token}`, 'Duffel-Version': 'v2' },
         retry: false,
       });
-      const result = normalizeSandboxRooms(response?.data, snapshot.query, snapshot.expected, now());
+      const result = normalizeSandboxRooms(
+        response?.data,
+        snapshot.query,
+        snapshot.expected,
+        now(),
+      );
       if (!result) throw new ProviderResponseError('Unexpected accommodation rate response.');
       for (const room of result.roomOptions) {
         for (const rate of room.rates) {
