@@ -64,7 +64,21 @@ export function TravelSearchDraftForm({ kind, locale = 'en' }) {
 
   function submit(event) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const data = new FormData(event.currentTarget);
+    const read = (name) => String(data.get(name) ?? '');
+    const values = {
+      origin: read('origin'),
+      destination: read('destination'),
+      departure: read('departure'),
+      returnDate: read('returnDate'),
+      adults: read('adults'),
+      children: read('children'),
+      cabin: read('cabin'),
+      city: read('city'),
+      checkIn: read('checkIn'),
+      checkOut: read('checkOut'),
+      rooms: read('rooms'),
+    };
     const today = new Date().toISOString().slice(0, 10);
     const parsed = flight ? parseFlightDraft(values, today) : parseStayDraft(values, today);
     setStatus(parsed ? 'valid' : 'invalid');
@@ -115,7 +129,14 @@ export function TravelSearchDraftForm({ kind, locale = 'en' }) {
         )}
         <label>
           {copy.adults}
-          <input name="adults" type="number" min={1} max={flight ? 9 : 8} defaultValue={1} required />
+          <input
+            name="adults"
+            type="number"
+            min={1}
+            max={flight ? 9 : 8}
+            defaultValue={1}
+            required
+          />
         </label>
         <label>
           {copy.children}
