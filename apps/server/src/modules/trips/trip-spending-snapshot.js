@@ -6,8 +6,11 @@ const MAX_EXPENSES = 1000;
 function readAmount(value) {
   if (value == null) return null;
   const text = String(value);
-  if (!/^\d{1,14}(?:\.\d{1,2})?$/.test(text)) return null;
-  const [whole, fraction = ''] = text.split('.');
+  if (text.length > 17) return null;
+  const parts = text.split('.');
+  const [whole, fraction = ''] = parts;
+  if (parts.length > 2 || !/^\d{1,14}$/.test(whole)) return null;
+  if (parts.length === 2 && !/^\d{1,2}$/.test(fraction)) return null;
   const cents = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
   return cents <= MAX_CENTS ? cents : null;
 }
