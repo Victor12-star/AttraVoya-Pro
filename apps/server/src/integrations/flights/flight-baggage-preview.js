@@ -104,10 +104,18 @@ export function buildBaggagePricePreview(offer, selection, now) {
 
   let baggage = 0n;
   const seen = new Set();
+  const covered = new Set();
   for (const item of parsed.data) {
     const service = available.get(item.id);
     if (!service || seen.has(item.id) || item.quantity > service.maximum_quantity) {
       return reject();
+    }
+    for (const passenger of service.passenger_ids) {
+      for (const segment of service.segment_ids) {
+        const scope = `${passenger}:${segment}`;
+        if (covered.has(scope)) return reject();
+        covered.add(scope);
+      }
     }
     seen.add(item.id);
     baggage += cents(service.total_amount) * BigInt(item.quantity);

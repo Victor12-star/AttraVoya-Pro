@@ -45,15 +45,13 @@ describe('isolated flight baggage price preview', () => {
   });
 
   it('rejects unknown services, repeated selections and invalid quantities', () => {
+    const duplicate = { id: bag.id, quantity: 1 };
     for (const selection of [
       [{ id: 'ase_unknown', quantity: 1 }],
       [{ id: bag.id, quantity: 3 }],
       [{ id: bag.id, quantity: 0 }],
       [{ id: bag.id, quantity: 1, total_amount: '0.00' }],
-      [
-        { id: bag.id, quantity: 1 },
-        { id: bag.id, quantity: 1 },
-      ],
+      [duplicate, duplicate],
     ]) {
       expect(() => buildBaggagePricePreview(offer, selection, now)).toThrow();
     }
@@ -79,6 +77,16 @@ describe('isolated flight baggage price preview', () => {
     ]) {
       expect(() => buildBaggagePricePreview(invalid, [], now)).toThrow();
     }
+  });
+
+  it('rejects overlapping baggage services for the same passenger and segment', () => {
+    const other = { ...bag, id: 'ase_other123' };
+    const combined = { ...offer, available_services: [bag, other] };
+    const selection = [
+      { id: bag.id, quantity: 1 },
+      { id: other.id, quantity: 1 },
+    ];
+    expect(() => buildBaggagePricePreview(combined, selection, now)).toThrow();
   });
 
   it('refuses totals outside the exact supported amount range', () => {

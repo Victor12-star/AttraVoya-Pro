@@ -2,9 +2,44 @@ import { ProviderResponseError, ValidationError } from '../../errors/app-error.j
 import { flightSearchSchema } from '../../modules/flights/flights.schema.js';
 import { createProviderHttpClient } from '../http/provider-http-client.js';
 import { normalizeSandboxOffer } from './flights-normalizer.js';
+import { buildBaggagePricePreview } from './flight-baggage-preview.js';
 import { validatePassengerDraft } from './flight-passenger-draft.js';
 
 const ENDPOINT = 'https://api.duffel.com/air/offer_requests?return_offers=true';
+const BAGGAGE_TTL_MS = 5 * 60_000;
+
+/** Keep only bounded, validated pricing fields, never raw provider passenger records. */
+function captureBaggageInventory(raw, expectedPassengerCount, time) {
+  if (raw?.passengers?.length !== expectedPassengerCount) return null;
+  try {
+    buildBaggagePricePreview(raw, [], time);
+  } catch (error) {
+    if (error instanceof ValidationError) return null;
+    throw error;
+  }
+
+  return {
+    live_mode: false,
+    total_amount: raw.total_amount,
+    total_currency: raw.total_currency,
+    expires_at: raw.expires_at,
+    passengers: raw.passengers.map((item) => ({ id: item.id })),
+    slices: raw.slices.map((slice) => ({
+      segments: slice.segments.map((item) => ({ id: item.id })),
+    })),
+    available_services: raw.available_services
+      .filter((item) => item?.type === 'baggage')
+      .map((item) => ({
+        id: item.id,
+        type: item.type,
+        total_amount: item.total_amount,
+        total_currency: item.total_currency,
+        maximum_quantity: item.maximum_quantity,
+        passenger_ids: [...item.passenger_ids],
+        segment_ids: [...item.segment_ids],
+      })),
+  };
+}
 
 /**
  * Inactive, test-only adapter. No live token, order creation or public route.
@@ -88,6 +123,7 @@ export function createDuffelSandboxProvider({
           itinerary: JSON.stringify(offer.slices),
           expectedSlices: slices,
           query,
+          baggageGeneration: 0,
         });
         offers.push(offer);
       }
@@ -99,14 +135,15 @@ export function createDuffelSandboxProvider({
       if (!snapshot || Date.parse(snapshot.expiresAt) <= now()) {
         throw new ValidationError('A current server-owned flight offer is required.');
       }
-      const response = await client.requestJson(
-        `https://api.duffel.com/air/offers/${snapshot.id}`,
-        {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${token}`, 'Duffel-Version': 'v2' },
-          retry: false,
-        },
-      );
+      // A new refresh invalidates optional-service prices from any earlier refresh.
+      snapshot.baggageGeneration += 1;
+      const generation = snapshot.baggageGeneration;
+      const url = `https://api.duffel.com/air/offers/${snapshot.id}?return_available_services=true`;
+      const response = await client.requestJson(url, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}`, 'Duffel-Version': 'v2' },
+        retry: false,
+      });
       const refreshed = normalizeSandboxOffer(response?.data, snapshot.expectedSlices, now());
       if (
         !refreshed ||
@@ -123,8 +160,36 @@ export function createDuffelSandboxProvider({
         priceChanged: Number(refreshed.totalAmount) !== Number(snapshot.totalAmount),
         availabilityGuaranteed: false,
       };
-      refreshedOffers.set(review, { query: snapshot.query, expiresAt: refreshed.expiresAt });
+      const time = now();
+      const expectedPassengerCount = snapshot.query.adults + snapshot.query.childAges.length;
+      const baggage = captureBaggageInventory(response?.data, expectedPassengerCount, time);
+      const baggageExpiresAt = Math.min(
+        Date.parse(snapshot.expiresAt),
+        Date.parse(refreshed.expiresAt),
+        time + BAGGAGE_TTL_MS,
+      );
+      refreshedOffers.set(review, {
+        query: snapshot.query,
+        expiresAt: refreshed.expiresAt,
+        baggage,
+        baggageExpiresAt,
+        original: snapshot,
+        generation,
+      });
       return review;
+    },
+
+    previewBaggage(review, selection) {
+      const snapshot = refreshedOffers.get(review);
+      const time = now();
+      if (
+        !snapshot?.baggage ||
+        snapshot.baggageExpiresAt <= time ||
+        snapshot.generation !== snapshot.original.baggageGeneration
+      ) {
+        throw new ValidationError('A current server-owned baggage inventory is required.');
+      }
+      return buildBaggagePricePreview(snapshot.baggage, selection, time);
     },
 
     validatePassengers(review, input) {
