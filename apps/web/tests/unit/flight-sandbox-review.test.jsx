@@ -137,6 +137,14 @@ it.each(['140.00', '155.25'])(
       ...sandbox,
       validationStatus: 'DRAFT_VALIDATED',
       passengerCount: 1,
+      budgetPreview: {
+        basis: 'HYPOTHETICAL_TEST_FLIGHT',
+        currency: 'GBP',
+        flightTotal: '155.25',
+        remainingSpendable: '0.00',
+        aboveSpendable: '12.50',
+        aboveTotal: '0.00',
+      },
       baggagePreview: {
         ...sandbox,
         availabilityGuaranteed: false,
@@ -158,9 +166,12 @@ it.each(['140.00', '155.25'])(
     if (previewTotal === '155.25') {
       expect(await screen.findByText('Test total verified.')).toBeInTheDocument();
       expect(screen.getByRole('combobox')).toBeDisabled();
+      expect(screen.getByText('Above spendable budget: 12.50 GBP')).toBeInTheDocument();
+      expect(screen.queryByText(/Above total budget/)).not.toBeInTheDocument();
       return;
     }
     expect(await screen.findByRole('alert')).toHaveTextContent('Refresh the flight price.');
+    expect(screen.queryByText(/Above spendable budget/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
   },
 );
