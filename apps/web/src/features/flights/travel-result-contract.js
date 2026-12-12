@@ -6,6 +6,7 @@ const provider = z.literal('duffel');
 const name = z.string().trim().min(1).max(200);
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const airport = z.string().regex(/^[A-Z]{3}$/);
+
 function isPositiveAmount(value) {
   const parts = value.split('.');
   return (
@@ -30,6 +31,8 @@ const segment = z.object({
   departingAt: localTime,
   arrivingAt: localTime,
 });
+const segments = z.array(segment).min(1).max(8);
+const slice = z.object({ segments });
 const flightOffer = z.object({
   provider,
   mode,
@@ -38,7 +41,7 @@ const flightOffer = z.object({
   totalAmount: amount,
   currency,
   expiresAt: expiry,
-  slices: z.array(z.object({ segments: z.array(segment).min(1).max(8) })).min(1).max(2),
+  slices: z.array(slice).min(1).max(2),
 });
 const flightEnvelope = z.object({
   provider,
@@ -59,6 +62,7 @@ const room = z.object({
   roomPhotos: z.array(z.string().max(2048)).max(20),
   rates: z.array(rate).max(50),
 });
+const reference = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const stay = z.object({
   provider,
   mode,
@@ -73,7 +77,7 @@ const stay = z.object({
   expiresAt: expiry,
   propertyPhotos: z.array(z.string().max(2048)).max(20),
   roomsVerified: z.literal(false),
-  reference: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
+  reference: reference.optional(),
   referenceExpiresAt: expiry.optional(),
   roomOptions: z.array(room).max(50).optional(),
 });
@@ -123,22 +127,17 @@ export function parseSandboxFlights(input, now = Date.now()) {
 export function parseSandboxStays(input, now = Date.now()) {
   const parsed = stayEnvelope.safeParse(input);
   if (!parsed.success || !Number.isFinite(now)) return null;
-  return parsed.data.results
-    .filter(
-      (item) =>
-        Date.parse(item.expiresAt) > now &&
-        item.checkOut > item.checkIn &&
-        (!item.referenceExpiresAt || Date.parse(item.referenceExpiresAt) > now),
-    )
-    .map((item) => ({
-      ...item,
-      propertyPhotos: photos(item.propertyPhotos),
-      roomOptions: (item.roomOptions ?? [])
-        .map((option) => ({
-          ...option,
-          roomPhotos: photos(option.roomPhotos),
-          rates: option.rates.filter((value) => Date.parse(value.expiresAt) > now),
-        }))
-        .filter((option) => option.rates.length > 0),
-    }));
+  const results = [];
+  for (const item of parsed.data.results) {
+    if (Date.parse(item.expiresAt) <= now || item.checkOut <= item.checkIn) continue;
+    if (item.referenceExpiresAt && Date.parse(item.referenceExpiresAt) <= now) continue;
+    const roomOptions = [];
+    for (const option of item.roomOptions ?? []) {
+      const rates = option.rates.filter((value) => Date.parse(value.expiresAt) > now);
+      if (rates.length === 0) continue;
+      roomOptions.push({ ...option, roomPhotos: photos(option.roomPhotos), rates });
+    }
+    results.push({ ...item, propertyPhotos: photos(item.propertyPhotos), roomOptions });
+  }
+  return results;
 }
