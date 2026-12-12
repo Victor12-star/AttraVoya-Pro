@@ -19,12 +19,8 @@ const serviceSchema = z.object({
   segment_ids: z.array(segmentId).min(1).max(16),
 });
 
-const selectionSchema = z
-  .object({
-    id: serviceId,
-    quantity: z.number().int().min(1).max(20),
-  })
-  .strict();
+const quantity = z.number().int().min(1).max(20);
+const selectionSchema = z.object({ id: serviceId, quantity }).strict();
 const selectionsSchema = z.array(selectionSchema).max(40);
 
 function cents(value) {
@@ -73,7 +69,8 @@ export function buildBaggagePricePreview(offer, selection, now) {
   if (!passengers.success || !slices.success) return reject();
 
   const passengerIds = passengers.data.map((item) => item.id);
-  const segmentIds = slices.data.flatMap((slice) => slice.segments.map((item) => item.id));
+  const segments = slices.data.flatMap((slice) => slice.segments);
+  const segmentIds = segments.map((item) => item.id);
   const passengerSet = new Set(passengerIds);
   const segmentSet = new Set(segmentIds);
   if (passengerSet.size !== passengerIds.length || segmentSet.size !== segmentIds.length) {

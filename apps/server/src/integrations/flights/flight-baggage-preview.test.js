@@ -50,7 +50,10 @@ describe('isolated flight baggage price preview', () => {
       [{ id: bag.id, quantity: 3 }],
       [{ id: bag.id, quantity: 0 }],
       [{ id: bag.id, quantity: 1, total_amount: '0.00' }],
-      [{ id: bag.id, quantity: 1 }, { id: bag.id, quantity: 1 }],
+      [
+        { id: bag.id, quantity: 1 },
+        { id: bag.id, quantity: 1 },
+      ],
     ]) {
       expect(() => buildBaggagePricePreview(offer, selection, now)).toThrow();
     }

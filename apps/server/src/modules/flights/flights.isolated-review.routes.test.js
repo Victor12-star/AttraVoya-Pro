@@ -74,6 +74,30 @@ async function fixture() {
     });
   }
 
+  const passenger = {
+    givenName: 'Fixture',
+    familyName: 'Traveller',
+    birthDate: '1990-01-01',
+    type: 'adult',
+  };
+
+  async function validate(reference, auth = headers(), passengers = [passenger]) {
+    return app.inject({
+      method: 'POST',
+      url: '/passengers/validate',
+      headers: auth,
+      payload: { reference, passengers },
+    });
+  }
+
+  async function refreshedSelection() {
+    const reference = (await search()).json().offers[0].reference;
+    fetchImpl.mockResolvedValueOnce(refreshedResponse());
+    const response = await review(reference);
+    expect(response.statusCode).toBe(200);
+    return response.json().reviewReference;
+  }
+
   function refreshedResponse() {
     return Response.json({ data: { ...offer, total_amount: '140.00' } });
   }
@@ -87,6 +111,9 @@ async function fixture() {
     admitSearch,
     fetchImpl,
     refreshedResponse,
+    refreshedSelection,
+    validate,
+    passenger,
     advance: (ms) => {
       time += ms;
     },
@@ -179,6 +206,78 @@ describe('isolated session-bound flight review', () => {
       expect(result.body).not.toContain('140.00');
       f.isActive.mockResolvedValue(true);
       expect((await f.review(reference)).statusCode).toBe(404);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('validates passengers once without retaining or returning personal data', async () => {
+    const f = await fixture();
+    try {
+      const reference = await f.refreshedSelection();
+      expect(reference).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      const responses = await Promise.all([f.validate(reference), f.validate(reference)]);
+      expect(responses.map((response) => response.statusCode).sort()).toEqual([200, 404]);
+      const success = responses.find((response) => response.statusCode === 200);
+      expect(success?.json()).toEqual({
+        mode: 'TEST',
+        bookable: false,
+        validationStatus: 'DRAFT_VALIDATED',
+        adults: 1,
+        children: 0,
+        passengerCount: 1,
+      });
+      expect(success?.body).not.toContain(f.passenger.birthDate);
+      expect(success?.body).not.toContain(f.passenger.familyName);
+      expect(success?.headers['cache-control']).toBe('private, no-store');
+      expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('requires an owned review rather than an offer or another session reference', async () => {
+    const f = await fixture();
+    try {
+      const offerReference = (await f.search()).json().offers[0].reference;
+      expect((await f.validate(offerReference)).statusCode).toBe(404);
+      const reference = await f.refreshedSelection();
+      expect((await f.review(reference)).statusCode).toBe(404);
+      expect((await f.validate(reference, f.headers('user-b'))).statusCode).toBe(404);
+      const otherSession = f.headers('user-a', 'session-b');
+      expect((await f.validate(reference, otherSession)).statusCode).toBe(404);
+      f.advance(300_001);
+      expect((await f.validate(reference)).statusCode).toBe(404);
+      expect(f.fetchImpl).toHaveBeenCalledTimes(3);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('rejects mismatched passenger ages without leaking the submitted details', async () => {
+    const f = await fixture();
+    try {
+      const reference = await f.refreshedSelection();
+      const invalid = [{ ...f.passenger, birthDate: '2025-01-01' }];
+      const response = await f.validate(reference, f.headers(), invalid);
+      expect(response.statusCode).toBe(400);
+      expect(response.body).not.toContain(invalid[0].birthDate);
+      expect((await f.validate(reference)).statusCode).toBe(404);
+      expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('withholds passenger validation when the active session is revoked', async () => {
+    const f = await fixture();
+    try {
+      const reference = await f.refreshedSelection();
+      f.isActive.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      const response = await f.validate(reference);
+      expect(response.statusCode).toBe(401);
+      expect(response.body).not.toContain('DRAFT_VALIDATED');
+      expect((await f.validate(reference)).statusCode).toBe(404);
     } finally {
       await f.app.close();
     }
