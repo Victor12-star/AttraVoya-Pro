@@ -158,6 +158,7 @@ describe('isolated session-bound flight review', () => {
       expect(responses.map((response) => response.statusCode).sort()).toEqual([200, 404]);
       const success = responses.find((response) => response.statusCode === 200);
       expect(success?.json()).toMatchObject({
+        comparisonGroup: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
         totalAmount: '140.00',
         previousTotalAmount: '123.45',
         priceChanged: true,

@@ -153,10 +153,12 @@ export async function isolatedFlightReviewRoutes(
         return { offer, view, expiresAt };
       });
       assertCapacity(identity, candidates.length);
+      const comparisonGroup = randomBytes(32).toString('base64url');
       const offers = candidates.map(({ offer, view, expiresAt }) => {
         const reference = randomBytes(32).toString('base64url');
         references.set(reference, {
           kind: 'OFFER',
+          comparisonGroup,
           identity,
           offer,
           expiresAt,
@@ -229,6 +231,7 @@ export async function isolatedFlightReviewRoutes(
         ...view,
         reviewReference,
         reviewReferenceExpiresAt: new Date(reviewExpiresAt).toISOString(),
+        comparisonGroup: entry.comparisonGroup,
         passengerCount: entry.passengerCount,
         baggageOptions,
         priceStatus: 'REFRESHED_TEST',

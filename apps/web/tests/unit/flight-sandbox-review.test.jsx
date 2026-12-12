@@ -400,3 +400,101 @@ it('removes expired room details and then the fare without a parent render', () 
     vi.useRealTimers();
   }
 });
+
+function comparisonFixture() {
+  const comparisonGroup = 'g'.repeat(43);
+  const review = { ...response, comparisonGroup, passengerCount: 1, baggageOptions: [bag] };
+  const stay = linkedStay();
+  Object.assign(stay.response, {
+    comparisonGroup,
+    propertyName: stay.selected.propertyName,
+    roomName: stay.selected.roomName,
+  });
+  const flight = {
+    selected,
+    response: { ...review, totalAmount: '110.09', reviewReference: 'c'.repeat(43) },
+  };
+  function room(name, totalAmount) {
+    const change = { propertyName: name, totalAmount };
+    return {
+      ...stay,
+      selected: { ...stay.selected, ...change },
+      response: { ...stay.response, ...change },
+    };
+  }
+  return {
+    response: review,
+    selected,
+    now,
+    stay,
+    alternatives: {
+      flights: [flight],
+      stays: [
+        room('Hill', '370.00'),
+        room('Beach', '300.01'),
+        room('Beach', '310.00'),
+        room('Costly', '500.00'),
+      ],
+    },
+  };
+}
+
+it('ranks distinct cheaper quotes and only marks a stay as fitting after budget validation', async () => {
+  const props = comparisonFixture();
+  const validateDraft = async () => ({
+    ...sandbox,
+    passengerCount: 1,
+    validationStatus: 'DRAFT_VALIDATED',
+    baggagePreview: {
+      ...sandbox,
+      availabilityGuaranteed: false,
+      selectedServiceCount: 0,
+      currency: 'GBP',
+      fareTotal: '140.00',
+      selectedBaggageTotal: '0.00',
+      previewTotal: '140.00',
+    },
+    budgetPreview: {
+      basis: 'RECORDED_SPEND_PLUS_TEST_FLIGHT',
+      currency: 'GBP',
+      flightTotal: '140.00',
+      remainingSpendable: '300.01',
+      aboveSpendable: '0.00',
+      aboveTotal: '0.00',
+      stayAllowance: { protectedReserve: '100.00' },
+    },
+  });
+  const { rerender } = render(<SandboxFlightReview {...props} validateDraft={validateDraft} />);
+  const rows = screen.getAllByRole('listitem');
+  expect(rows).toHaveLength(3);
+  expect(rows[0]).toHaveTextContent('Price difference 29.91 GBP');
+  expect(rows[1]).toHaveTextContent('Beach · Twin · 300.01 GBP · Price difference 100.22 GBP');
+  expect(rows[2]).toHaveTextContent('Hill');
+  expect(screen.queryByText(/Fits remaining/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Check total' }));
+  expect(await screen.findByText(/Fits remaining/)).toBeInTheDocument();
+  expect(rows[2]).not.toHaveTextContent('Fits remaining');
+  expect(screen.getByText('Lake House')).toBeInTheDocument();
+  rerender(<SandboxFlightReview {...props} now={now + 121000} validateDraft={validateDraft} />);
+  expect(screen.queryByText(/Beach/)).not.toBeInTheDocument();
+});
+
+it('ignores mismatched searches, passenger counts, expired fares and stale room links', () => {
+  const props = comparisonFixture();
+  const flight = props.alternatives.flights[0];
+  const flights = [
+    { comparisonGroup: 'x'.repeat(43) },
+    { passengerCount: 2 },
+    { reviewReferenceExpiresAt: '2030-01-01T11:59:00Z' },
+    { totalAmount: '111.009' },
+    { bookable: true },
+  ].map((change) => ({ ...flight, response: { ...flight.response, ...change } }));
+  const room = props.alternatives.stays[0];
+  const stays = [
+    { ...room, reviewReference: 'old' },
+    { ...room, response: { ...room.response, comparisonGroup: 'x'.repeat(43) } },
+    { ...room, response: { ...room.response, roomName: 'different' } },
+  ];
+  render(<SandboxFlightReview {...props} alternatives={{ flights, stays }} />);
+  expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+});

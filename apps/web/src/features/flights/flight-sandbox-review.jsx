@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { parseSandboxFlightReview } from './flight-sandbox-review-contract.js';
 import { parseSandboxStayReview } from './stay-quote-review-contract.js';
 import { SandboxStayBookingReview } from './stay-sandbox-booking-review.jsx';
+import { TravelAlternatives } from './travel-alternatives.jsx';
 import styles from './travel-sandbox-results.module.css';
 
 const COPY = {
@@ -64,6 +65,7 @@ export function SandboxFlightReview({
   now,
   locale = 'en',
   validateDraft,
+  alternatives = /** @type {{ flights?: unknown[], stays?: unknown[] } | null} */ (null),
   stay = /** @type {{ response: unknown, selected: unknown, reviewReference: string } | null} */ (
     null
   ),
@@ -128,6 +130,7 @@ export function SandboxFlightReview({
         ))}
       <Baggage
         key={review.reviewReference}
+        comparison={{ alternatives, now: current, flight: response, stay: quote ? stay : null }}
         review={review}
         passengerCount={response.passengerCount}
         quote={quote}
@@ -289,12 +292,16 @@ function StaySubtotal({ quote, total, sv, budget, baseOnly = false }) {
   );
 }
 
-function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote }) {
+function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote, comparison }) {
   const [budget, setBudget] = useState(
     /** @type {import('zod').infer<typeof projection> | null} */ (null),
   );
   const [status, setStatus] = useState('idle');
   const [quantities, setQuantities] = useState({});
+  const choices = (
+    <TravelAlternatives {...comparison} sv={sv} budget={status === 'verified' ? budget : null} />
+  );
+  if (!quote && (options == null || (Array.isArray(options) && !options.length))) return choices;
   if (
     quote &&
     money.safeParse(review.totalAmount).success &&
@@ -310,6 +317,7 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
           budget={null}
           baseOnly
         />
+        {choices}
       </>
     );
   }
@@ -438,6 +446,7 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
           sv={sv}
         />
       )}
+      {choices}
       {typeof validateDraft === 'function' && status === 'idle' && (
         <button type="button" onClick={checkDraft}>
           {sv ? 'Kontrollera totalpris' : 'Check total'}
