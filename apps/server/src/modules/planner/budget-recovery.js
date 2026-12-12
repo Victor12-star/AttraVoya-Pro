@@ -30,10 +30,11 @@ function readCandidate(entry) {
     return null;
   }
 
+  const categories = gate.evidence.required.map((item) => item.category);
   return {
     destinationId: entry.destinationId,
     comparisonKey: entry.comparisonKey,
-    categories: gate.evidence.required.map((item) => item.category).sort().join('|'),
+    categories: categories.sort().join('|'),
     currencyCode: policy.currencyCode,
     spendable: cents(policy.spendableBudget),
     min: cents(policy.totalEvidenceRange.amountMin),
