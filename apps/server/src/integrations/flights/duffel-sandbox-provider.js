@@ -11,6 +11,51 @@ import { validatePassengerDraft } from './flight-passenger-draft.js';
 const ENDPOINT = 'https://api.duffel.com/air/offer_requests?return_offers=true';
 const BAGGAGE_TTL_MS = 5 * 60_000;
 
+// Assign anonymous slots once at search. Equal ages keep distinct supplier IDs.
+// Positions follow the draft contract: adults first, then children in query order.
+function passengerSlots(rows, query) {
+  const count = query.adults + query.childAges.length;
+  if (!Array.isArray(rows) || rows.length !== count) return null;
+  const remaining = [...rows];
+  const ids = [];
+  for (let i = 0; i < count; i++) {
+    const index = remaining.findIndex((row) =>
+      i < query.adults
+        ? row?.type === 'adult' && row.age == null
+        : row?.age === query.childAges[i - query.adults] &&
+          (row.type == null || row.type === 'child'),
+    );
+    if (index < 0) return null;
+    const [row] = remaining.splice(index, 1);
+    if (
+      typeof row.id !== 'string' ||
+      !/^pas_[A-Za-z0-9]{1,100}$/.test(row.id) ||
+      ids.includes(row.id)
+    ) {
+      return null;
+    }
+    ids.push(row.id);
+  }
+  return ids;
+}
+
+function assignedIds(snapshot, raw, baggage) {
+  if (!baggage) return null;
+  if (baggage.passengers.length === 1) return [baggage.passengers[0].id];
+  const initial = snapshot.passengerIds;
+  const refreshed = passengerSlots(raw.passengers, snapshot.query);
+  if (!initial || !refreshed) return null;
+  const category = (index) =>
+    index < snapshot.query.adults
+      ? 'adult'
+      : snapshot.query.childAges[index - snapshot.query.adults];
+  return initial.every(
+    (id, i) => refreshed.includes(id) && category(i) === category(refreshed.indexOf(id)),
+  )
+    ? initial
+    : null;
+}
+
 /** Keep only bounded, validated pricing fields, never raw provider passenger records. */
 function captureBaggageInventory(raw, expectedPassengerCount, time) {
   if (raw?.passengers?.length !== expectedPassengerCount) return null;
@@ -140,6 +185,7 @@ export function createDuffelSandboxProvider({
           itinerary: JSON.stringify(offer.slices),
           expectedSlices: slices,
           query,
+          passengerIds: passengerSlots(raw.passengers, query),
           baggageGeneration: 0,
         });
         offers.push(offer);
@@ -189,6 +235,7 @@ export function createDuffelSandboxProvider({
         query: snapshot.query,
         expiresAt: refreshed.expiresAt,
         baggage,
+        passengerIds: assignedIds(snapshot, response.data, baggage),
         baggageExpiresAt,
         original: snapshot,
         generation,
@@ -211,9 +258,8 @@ export function createDuffelSandboxProvider({
       }
 
       const inventory = snapshot.baggage;
-      // Group validation currently checks ages without binding individual supplier slots.
-      if (inventory.passengers.length !== 1) return null;
-      const passengers = inventory.passengers.map((item) => item.id);
+      const passengers = snapshot.passengerIds;
+      if (!passengers) return null;
       const segments = inventory.slices.flatMap((slice) => slice.segments);
       const segmentIds = segments.map((item) => item.id);
       return inventory.available_services.map((service, optionIndex) => ({
@@ -226,12 +272,15 @@ export function createDuffelSandboxProvider({
       }));
     },
 
-    previewBaggageOptions(review, selection) {
+    previewBaggageOptions(review, selection, draft) {
       const snapshot = currentBaggage(review);
       const parsed = baggageOptionSelectionsSchema.safeParse(selection);
       if (!parsed.success) throw new ValidationError('Invalid baggage selection.');
-      if (snapshot.baggage.passengers.length !== 1) {
+      if (!snapshot.passengerIds) {
         throw new ValidationError('Passenger assignment unavailable.');
+      }
+      if (snapshot.passengerIds.length > 1) {
+        validatePassengerDraft(draft, snapshot.query, now(), true);
       }
       const services = snapshot.baggage.available_services;
       const selected = parsed.data.map(({ optionIndex, quantity }) => {

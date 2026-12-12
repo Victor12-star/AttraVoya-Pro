@@ -35,7 +35,7 @@ const offer = {
   ],
 };
 
-async function fixture() {
+async function fixture(searchOffer = offer) {
   let time = Date.parse('2030-01-01T12:00:00Z');
   const now = () => time;
   const app = Fastify({ logger: false, trustProxy: false });
@@ -43,7 +43,7 @@ async function fixture() {
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandler(app);
   await app.register(jwt, { secret: 'isolated-flight-review-test-key-not-for-production' });
-  const searchPayload = { data: { live_mode: false, offers: [offer] } };
+  const searchPayload = { data: { live_mode: false, offers: [searchOffer] } };
   const fetchImpl = vi.fn(async () => Response.json(searchPayload));
   const provider = createDuffelSandboxProvider({ token: 'duffel_test_fixture', fetchImpl, now });
   const isActive = vi.fn(async () => true);
@@ -379,3 +379,81 @@ describe('isolated session-bound flight review', () => {
     }
   });
 });
+
+it.each(['valid', 'duplicate', 'missing', 'wrong type', 'changed ID'])(
+  'checks family positions with reordered twins: %s',
+  async (scenario) => {
+    const twins = [
+      { id: 'pas_first', age: 5 },
+      { id: 'pas_second', age: 5 },
+    ];
+    const adult = { id: 'pas_parent', type: 'adult' };
+    const f = await fixture({ ...offer, passengers: [twins[0], adult, twins[1]] });
+    try {
+      const search = await f.app.inject({
+        method: 'POST',
+        url: '/search',
+        headers: f.headers(),
+        payload: { ...input, childAges: [5, 5] },
+      });
+      const second = scenario === 'changed ID' ? { id: 'pas_other', age: 5 } : twins[1];
+      const data = {
+        ...offer,
+        passengers: [second, twins[0], adult],
+        slices: [{ segments: [{ ...offer.slices[0].segments[0], id: 'seg_one' }] }],
+        available_services: [second, twins[0]].map((person, index) => ({
+          id: `ase_bag${index}`,
+          type: 'baggage',
+          total_amount: '10.00',
+          total_currency: 'GBP',
+          maximum_quantity: 1,
+          passenger_ids: [person.id],
+          segment_ids: ['seg_one'],
+        })),
+      };
+      f.fetchImpl.mockResolvedValueOnce(Response.json({ data }));
+      const reviewed = await f.review(search.json().offers[0].reference);
+      const view = reviewed.json();
+      expect(view.passengerCount).toBe(3);
+      expect(reviewed.body).not.toContain('pas_');
+      if (scenario === 'changed ID') {
+        expect(view.baggageOptions).toBeNull();
+      } else {
+        expect(view.baggageOptions.map((item) => item.passengerPositions)).toEqual([[3], [2]]);
+      }
+      const child = { ...f.passenger, type: 'child', birthDate: '2024-06-01' };
+      const passengers = [
+        {
+          ...child,
+          givenName: 'Second',
+          ...(scenario === 'missing' ? {} : { passengerPosition: 3 }),
+        },
+        { ...f.passenger, passengerPosition: 1 },
+        { ...child, givenName: 'First', passengerPosition: 2 },
+      ];
+      if (scenario === 'duplicate') passengers[2].passengerPosition = 3;
+      if (scenario === 'wrong type') {
+        passengers[1].passengerPosition = 2;
+        passengers[2].passengerPosition = 1;
+      }
+      const result = await f.app.inject({
+        method: 'POST',
+        url: '/passengers/validate',
+        headers: f.headers(),
+        payload: {
+          reference: view.reviewReference,
+          passengers,
+          baggageSelections: [
+            { optionIndex: 0, quantity: 1 },
+            { optionIndex: 1, quantity: 1 },
+          ],
+        },
+      });
+      expect(result.statusCode).toBe(scenario === 'valid' ? 200 : 400);
+      if (scenario === 'valid') expect(result.json().baggagePreview.previewTotal).toBe('143.45');
+      else expect(result.body).not.toContain('previewTotal');
+    } finally {
+      await f.app.close();
+    }
+  },
+);

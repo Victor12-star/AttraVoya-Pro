@@ -164,3 +164,30 @@ it.each(['140.00', '155.25'])(
     expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
   },
 );
+
+it('allows separate bags on one leg while excluding overlapping family options', () => {
+  const baggageOptions = [
+    bag,
+    { ...bag, optionIndex: 1, passengerPositions: [2] },
+    { ...bag, optionIndex: 2, passengerPositions: [1, 2] },
+  ];
+  const review = { ...response, passengerCount: 2, baggageOptions };
+  render(<SandboxFlightReview response={review} selected={selected} now={now} />);
+  const [first, second, shared] = screen.getAllByRole('combobox');
+  expect(second).toHaveAccessibleName(/Passenger 2/);
+  fireEvent.change(first, { target: { value: '1' } });
+  expect(second).toBeEnabled();
+  expect(shared).toBeDisabled();
+  fireEvent.change(second, { target: { value: '2' } });
+  expect(screen.getByText('Estimated total: 185.75 GBP')).toBeInTheDocument();
+});
+
+it('hides choices outside the reviewed family', () => {
+  const review = {
+    ...response,
+    passengerCount: 2,
+    baggageOptions: [{ ...bag, passengerPositions: [3] }],
+  };
+  render(<SandboxFlightReview response={review} selected={selected} now={now} />);
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+});

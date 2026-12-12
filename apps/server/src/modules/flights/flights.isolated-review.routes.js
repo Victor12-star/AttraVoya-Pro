@@ -141,7 +141,13 @@ export async function isolatedFlightReviewRoutes(
       assertCapacity(identity, candidates.length);
       const offers = candidates.map(({ offer, view, expiresAt }) => {
         const reference = randomBytes(32).toString('base64url');
-        references.set(reference, { kind: 'OFFER', identity, offer, expiresAt });
+        references.set(reference, {
+          kind: 'OFFER',
+          identity,
+          offer,
+          expiresAt,
+          passengerCount: request.body.adults + request.body.childAges.length,
+        });
         return { ...view, reference, referenceExpiresAt: new Date(expiresAt).toISOString() };
       });
       return reply.send({ provider: 'duffel', mode: 'TEST', bookable: false, offers });
@@ -199,6 +205,7 @@ export async function isolatedFlightReviewRoutes(
         ...view,
         reviewReference,
         reviewReferenceExpiresAt: new Date(reviewExpiresAt).toISOString(),
+        passengerCount: entry.passengerCount,
         baggageOptions,
         priceStatus: 'REFRESHED_TEST',
         previousTotalAmount: result.previousTotalAmount,
@@ -244,7 +251,7 @@ export async function isolatedFlightReviewRoutes(
       const baggagePreview =
         baggageSelections === undefined
           ? null
-          : provider.previewBaggageOptions(entry.review, baggageSelections);
+          : provider.previewBaggageOptions(entry.review, baggageSelections, { passengers });
 
       await recheck(request, identity);
       if (entry.expiresAt <= now()) throw new NotFoundError();
