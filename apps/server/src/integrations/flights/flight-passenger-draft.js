@@ -19,7 +19,8 @@ const passenger = z
   })
   .strict();
 
-const draftSchema = z.object({ passengers: z.array(passenger).min(1).max(9) }).strict();
+const passengers = z.array(passenger).min(1).max(9);
+export const passengerDraftSchema = z.object({ passengers }).strict();
 
 function ageAt(birthDate, date) {
   const birthYear = Number(birthDate.slice(0, 4));
@@ -33,7 +34,7 @@ function ageAt(birthDate, date) {
  * Provider passenger IDs, identity documents and booking remain separate gates.
  */
 export function validatePassengerDraft(input, query, now) {
-  const parsed = draftSchema.safeParse(input);
+  const parsed = passengerDraftSchema.safeParse(input);
   const reject = () => {
     throw new ValidationError('Passenger details do not match the selected flight.');
   };
