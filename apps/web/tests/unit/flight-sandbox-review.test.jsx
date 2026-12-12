@@ -138,7 +138,7 @@ it.each(['140.00', '155.25'])(
       validationStatus: 'DRAFT_VALIDATED',
       passengerCount: 1,
       budgetPreview: {
-        basis: 'HYPOTHETICAL_TEST_FLIGHT',
+        basis: 'RECORDED_SPEND_PLUS_TEST_FLIGHT',
         currency: 'GBP',
         flightTotal: '155.25',
         remainingSpendable: '0.00',
@@ -166,6 +166,7 @@ it.each(['140.00', '155.25'])(
     if (previewTotal === '155.25') {
       expect(await screen.findByText('Test total verified.')).toBeInTheDocument();
       expect(screen.getByRole('combobox')).toBeDisabled();
+      expect(screen.getByText(/Outstanding commitments are excluded/)).toBeInTheDocument();
       expect(screen.getByText('Above spendable budget: 12.50 GBP')).toBeInTheDocument();
       expect(screen.queryByText(/Above total budget/)).not.toBeInTheDocument();
       return;
@@ -201,4 +202,46 @@ it('hides choices outside the reviewed family', () => {
   };
   render(<SandboxFlightReview response={review} selected={selected} now={now} />);
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+});
+
+it('combines current same-currency quotes without adding a deposit or duplicating baggage', () => {
+  const review = { ...response, baggageOptions: [bag] };
+  const room = {
+    propertyName: 'Hotel',
+    roomName: 'Double',
+    checkIn: '2030-02-01',
+    checkOut: '2030-02-04',
+    rooms: 1,
+    totalAmount: '400.23',
+    currency: 'GBP',
+  };
+  const quote = {
+    ...room,
+    ...sandbox,
+    priceStatus: 'QUOTED_TEST',
+    priceChanged: false,
+    rateExpiresAt: '2030-01-01T12:02:00Z',
+    taxes: null,
+    fees: null,
+    deposit: { amount: '100.00', currency: 'GBP' },
+    dueAtAccommodation: null,
+  };
+  const stay = { selected: room, response: quote, reviewReference: review.reviewReference };
+  const props = { response: review, selected, now, stay };
+  const { rerender } = render(<SandboxFlightReview {...props} />);
+  expect(screen.getByText('Flight, selected bags and stay: 540.23 GBP')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } });
+  expect(screen.getByText('Flight, selected bags and stay: 570.73 GBP')).toBeInTheDocument();
+  for (const change of [
+    { currency: 'EUR' },
+    { checkIn: '2030-02-02' },
+    { totalAmount: '400.231' },
+    { rateExpiresAt: '2030-01-01T11:59:00Z' },
+  ]) {
+    const bad = { ...stay, response: { ...quote, ...change }, selected: { ...room, ...change } };
+    rerender(<SandboxFlightReview {...props} stay={bad} />);
+    expect(screen.queryByText(/Flight, selected bags and stay/)).not.toBeInTheDocument();
+  }
+  rerender(<SandboxFlightReview {...props} stay={{ ...stay, reviewReference: 'stale' }} />);
+  expect(screen.queryByText(/Flight, selected bags and stay/)).not.toBeInTheDocument();
 });

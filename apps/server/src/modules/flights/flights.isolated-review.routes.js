@@ -12,7 +12,9 @@ import { createSessionBoundIdentity } from '../../hooks/session-bound-identity.j
 import { baggageOptionSelectionsSchema } from '../../integrations/flights/flight-baggage-preview.js';
 import { passengerDraftSchema } from '../../integrations/flights/flight-passenger-draft.js';
 
-import { previewFlightBudget } from '../planner/flight-budget-preview.js';
+import { createTripSpendingSnapshotService } from '../trips/trip-spending-snapshot.js';
+import { createTripSpendingSnapshotRepository } from '../trips/trip-spending-snapshot.repository.js';
+import { previewFlightBudget, previewSavedTripFlight } from '../planner/flight-budget-preview.js';
 import { flightSearchSchema } from './flights.schema.js';
 
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
@@ -67,6 +69,7 @@ export async function isolatedFlightReviewRoutes(
     sessionRepository,
     admitSearch,
     integrationTestOnly,
+    tripClient = undefined,
     resolveBudget = /** @type {Function | undefined} */ (undefined),
     now = Date.now,
   },
@@ -86,6 +89,9 @@ export async function isolatedFlightReviewRoutes(
     throw new TypeError('Flight review dependencies are required.');
   }
 
+  const readTrip = tripClient
+    ? createTripSpendingSnapshotService(createTripSpendingSnapshotRepository(tripClient))
+    : null;
   const verifyIdentity = createSessionBoundIdentity({ sessionRepository });
   const references = new Map();
 
@@ -164,7 +170,16 @@ export async function isolatedFlightReviewRoutes(
 
   app.post('/review', {
     onRequest: [noStore],
-    schema: { body: referenceSchema },
+    schema: {
+      body: referenceSchema
+        .extend({
+          tripId: z
+            .string()
+            .regex(/^[A-Za-z0-9_-]{1,128}$/)
+            .optional(),
+        })
+        .strict(),
+    },
     config: { rateLimit: RATE_LIMIT },
     async handler(request, reply) {
       const identity = await authorize(request);
@@ -204,6 +219,7 @@ export async function isolatedFlightReviewRoutes(
       const reviewReference = randomBytes(32).toString('base64url');
       references.set(reviewReference, {
         kind: 'REVIEW',
+        tripId: request.body.tripId,
         identity,
         review: result,
         expiresAt: reviewExpiresAt,
@@ -262,7 +278,11 @@ export async function isolatedFlightReviewRoutes(
           : provider.previewBaggageOptions(entry.review, baggageSelections, { passengers });
 
       let budgetPreview = null;
-      if (baggagePreview && typeof resolveBudget === 'function') {
+      if (baggagePreview && entry.tripId) {
+        if (!readTrip) throw new NotFoundError();
+        const snapshot = await readTrip({ userId: identity.userId, tripId: entry.tripId });
+        budgetPreview = previewSavedTripFlight(snapshot, baggagePreview);
+      } else if (baggagePreview && typeof resolveBudget === 'function') {
         const context = await resolveBudget({
           userId: identity.userId,
           sessionId: identity.sessionId,

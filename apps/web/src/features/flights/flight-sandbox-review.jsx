@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { z } from 'zod';
 
 import { parseSandboxFlightReview } from './flight-sandbox-review-contract.js';
+import { parseSandboxStayReview } from './stay-quote-review-contract.js';
 import styles from './travel-sandbox-results.module.css';
 
 const COPY = {
@@ -36,7 +37,14 @@ const COPY = {
 };
 
 /** Unmounted sandbox component; no passenger collection or checkout. */
-export function SandboxFlightReview({ response, selected, now, locale = 'en', validateDraft }) {
+export function SandboxFlightReview({
+  response,
+  selected,
+  now,
+  locale = 'en',
+  validateDraft,
+  stay = null,
+}) {
   const copy = locale === 'sv' ? COPY.sv : COPY.en;
   const review = parseSandboxFlightReview(response, selected, now);
   if (!review) return <p role="status">{copy.invalid}</p>;
@@ -75,6 +83,8 @@ export function SandboxFlightReview({ response, selected, now, locale = 'en', va
         key={review.reviewReference}
         review={review}
         passengerCount={response.passengerCount}
+        stay={stay}
+        now={now}
         options={response.baggageOptions}
         validateDraft={validateDraft}
         sv={locale === 'sv'}
@@ -102,7 +112,7 @@ function price(cents) {
 }
 
 const projection = z.object({
-  basis: z.literal('HYPOTHETICAL_TEST_FLIGHT'),
+  basis: z.enum(['HYPOTHETICAL_TEST_FLIGHT', 'RECORDED_SPEND_PLUS_TEST_FLIGHT']),
   currency: z.string(),
   flightTotal: money,
   remainingSpendable: money,
@@ -116,7 +126,48 @@ function scopes(item) {
   );
 }
 
-function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
+function StaySubtotal({ stay, review, now, total, sv }) {
+  const parsed = parseSandboxStayReview(stay.response, stay.selected, now);
+  const quote = parsed?.quote;
+  const arrival = review.slices[0].segments.at(-1).arrivingAt.slice(0, 10);
+  const departure = review.slices[1]?.segments[0].departingAt.slice(0, 10);
+  if (
+    !quote ||
+    stay.reviewReference !== review.reviewReference ||
+    quote.currency !== review.currency ||
+    quote.checkIn !== arrival ||
+    (departure && quote.checkOut !== departure) ||
+    !money.safeParse(quote.totalAmount).success
+  ) {
+    return (
+      <p>
+        {sv
+          ? 'Kontrollera boendets pris, valuta och datum.'
+          : 'Check the stay price, currency and dates before combining costs.'}
+      </p>
+    );
+  }
+  const combined = total + BigInt(quote.totalAmount.replace('.', ''));
+  if (combined > 9007199254740991n) return null;
+  return (
+    <div aria-live="polite">
+      <p>
+        {sv ? 'Boende' : 'Stay'}: {quote.totalAmount} {quote.currency}
+      </p>
+      <strong>
+        {sv ? 'Flyg, valt bagage och boende' : 'Flight, selected bags and stay'}: {price(combined)}{' '}
+        {quote.currency}
+      </strong>
+      <p>
+        {sv
+          ? 'Delsumma för två testpriser. Kontrollera avgifter och depositioner separat.'
+          : 'Subtotal of two test quotes. Check fees and deposits separately.'}
+      </p>
+    </div>
+  );
+}
+
+function Baggage({ review, options, sv, validateDraft, passengerCount = 1, stay, now }) {
   const [budget, setBudget] = useState(
     /** @type {import('zod').infer<typeof projection> | null} */ (null),
   );
@@ -239,6 +290,7 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
           {sv ? 'Beräknat totalpris' : 'Estimated total'}: {price(total)} {review.currency}
         </strong>
       </div>
+      {stay && <StaySubtotal stay={stay} review={review} total={total} now={now} sv={sv} />}
       {typeof validateDraft === 'function' && status === 'idle' && (
         <button type="button" onClick={checkDraft}>
           {sv ? 'Kontrollera totalpris' : 'Check total'}
@@ -247,7 +299,18 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
       {status === 'checking' && <p role="status">{sv ? 'Kontrollerar…' : 'Checking…'}</p>}
       {status === 'verified' && budget && (
         <div aria-live="polite">
-          <h3>{sv ? 'Om du väljer flyget' : 'If you choose this flight'}</h3>
+          {budget.basis === 'RECORDED_SPEND_PLUS_TEST_FLIGHT' && (
+            <p>
+              {sv
+                ? 'Baserat på registrerade utgifter. Obetalda kostnader ingår inte.'
+                : 'Based on recorded spending. Outstanding commitments are excluded.'}
+            </p>
+          )}
+          <h3>
+            {sv
+              ? 'Budget för flyg och valt bagage'
+              : 'Budget impact of flight and selected bags only'}
+          </h3>
           <p>
             {sv ? 'Kvar efter reserv' : 'Remaining after reserve'}: {budget.remainingSpendable}{' '}
             {budget.currency}

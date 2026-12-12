@@ -24,7 +24,7 @@ export function createTripSpendingSnapshotRepository(prismaClient) {
           expenses: {
             take: 1001,
             orderBy: { id: 'asc' },
-            select: { amount: true, currency: { select: { code: true } } },
+            select: { category: true, amount: true, currency: { select: { code: true } } },
           },
         },
       });
