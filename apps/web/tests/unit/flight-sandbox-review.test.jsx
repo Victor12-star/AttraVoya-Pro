@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SandboxFlightReview } from '../../src/features/flights/flight-sandbox-review.jsx';
 import { SandboxFlightResults } from '../../src/features/flights/travel-sandbox-results.jsx';
@@ -124,4 +124,32 @@ it('withholds baggage totals for mismatched currency or unknown segments', () =>
     expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
     view.unmount();
   }
+});
+
+it('sends review positions only and discards an inconsistent server total', async () => {
+  const review = { ...response, baggageOptions: [bag] };
+  const validateDraft = vi.fn().mockResolvedValue({
+    ...sandbox,
+    validationStatus: 'DRAFT_VALIDATED',
+    passengerCount: 1,
+    baggagePreview: {
+      ...sandbox,
+      availabilityGuaranteed: false,
+      currency: 'GBP',
+      fareTotal: '140.00',
+      selectedServiceCount: 1,
+      selectedBaggageTotal: '15.25',
+      previewTotal: '140.00',
+    },
+  });
+  const props = { response: review, selected, now, validateDraft };
+  render(<SandboxFlightReview {...props} />);
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Check total' }));
+  expect(validateDraft).toHaveBeenCalledWith({
+    reference: review.reviewReference,
+    baggageSelections: [{ optionIndex: 0, quantity: 1 }],
+  });
+  expect(await screen.findByRole('alert')).toHaveTextContent('Refresh the flight price.');
+  expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
 });
