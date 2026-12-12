@@ -12,6 +12,7 @@ const passengerName = z
 
 const passenger = z
   .object({
+    passengerPosition: z.number().int().min(1).max(9).optional(),
     givenName: passengerName,
     familyName: passengerName,
     birthDate: z.iso.date(),
@@ -33,7 +34,7 @@ function ageAt(birthDate, date) {
  * Do not retain, log or return passenger names or birth dates.
  * Provider passenger IDs, identity documents and booking remain separate gates.
  */
-export function validatePassengerDraft(input, query, now) {
+export function validatePassengerDraft(input, query, now, requirePositions = false) {
   const parsed = passengerDraftSchema.safeParse(input);
   const reject = () => {
     throw new ValidationError('Passenger details do not match the selected flight.');
@@ -45,6 +46,9 @@ export function validatePassengerDraft(input, query, now) {
   const expectedCount = query.adults + query.childAges.length;
   if (parsed.data.passengers.length !== expectedCount) return reject();
 
+  const positions = new Set();
+  const positioned =
+    requirePositions || parsed.data.passengers.some((p) => p.passengerPosition !== undefined);
   let adults = 0;
   const children = [];
   for (const item of parsed.data.passengers) {
@@ -52,6 +56,16 @@ export function validatePassengerDraft(input, query, now) {
     const age = ageAt(item.birthDate, query.departureDate);
     const returnAge = ageAt(item.birthDate, query.returnDate ?? query.departureDate);
     if (age < 0 || age > 120 || returnAge > 120) return reject();
+    if (positioned) {
+      const position = item.passengerPosition;
+      if (!position || position > expectedCount || positions.has(position)) return reject();
+      positions.add(position);
+      if (position <= query.adults) {
+        if (item.type !== 'adult') return reject();
+      } else if (item.type !== 'child' || age !== query.childAges[position - query.adults - 1]) {
+        return reject();
+      }
+    }
     if (item.type === 'adult') {
       if (age < 18) return reject();
       adults += 1;

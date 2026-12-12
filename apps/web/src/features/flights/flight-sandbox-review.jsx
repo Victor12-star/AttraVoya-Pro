@@ -74,6 +74,7 @@ export function SandboxFlightReview({ response, selected, now, locale = 'en', va
       <Baggage
         key={review.reviewReference}
         review={review}
+        passengerCount={response.passengerCount}
         options={response.baggageOptions}
         validateDraft={validateDraft}
         sv={locale === 'sv'}
@@ -92,7 +93,7 @@ const option = z.object({
   unitAmount: money,
   currency: z.enum(['GBP', 'EUR', 'SEK', 'USD']),
   maximumQuantity: z.number().int().min(1).max(20),
-  passengerPositions: z.tuple([z.literal(1)]),
+  passengerPositions: z.array(z.number().int().min(1).max(9)).min(1).max(9),
   segmentPositions: z.array(z.number().int().positive()).min(1).max(16),
 });
 
@@ -100,18 +101,27 @@ function price(cents) {
   return `${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`;
 }
 
-function Baggage({ review, options, sv, validateDraft }) {
+function scopes(item) {
+  return item.passengerPositions.flatMap((person) =>
+    item.segmentPositions.map((leg) => [person, leg].join(':')),
+  );
+}
+
+function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
   const [status, setStatus] = useState('idle');
   const [quantities, setQuantities] = useState({});
   const parsed = z.array(option).min(1).max(200).safeParse(options);
   const legs = review.slices.flatMap((slice) => slice.segments);
   if (!parsed.success || !money.safeParse(review.totalAmount).success) return null;
+  if (!Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 9) return null;
   const covered = new Set();
   const baggageSelections = [];
   let extra = 0n;
   for (const [index, item] of parsed.data.entries()) {
     const positions = item.segmentPositions;
     if (
+      item.passengerPositions.some((position) => position > passengerCount) ||
+      new Set(item.passengerPositions).size !== item.passengerPositions.length ||
       item.optionIndex !== index ||
       item.currency !== review.currency ||
       positions.some((position) => position > legs.length) ||
@@ -121,9 +131,9 @@ function Baggage({ review, options, sv, validateDraft }) {
     }
     const count = quantities[index] ?? 0;
     if (!count) continue;
-    if (count > item.maximumQuantity || positions.some((p) => covered.has(p))) return null;
+    if (count > item.maximumQuantity || scopes(item).some((p) => covered.has(p))) return null;
     baggageSelections.push({ optionIndex: index, quantity: count });
-    positions.forEach((p) => covered.add(p));
+    scopes(item).forEach((p) => covered.add(p));
     extra += BigInt(item.unitAmount.replace('.', '')) * BigInt(count);
   }
   const total = BigInt(review.totalAmount.replace('.', '')) + extra;
@@ -139,7 +149,7 @@ function Baggage({ review, options, sv, validateDraft }) {
       const valid =
         result?.mode === 'TEST' &&
         result.bookable === false &&
-        result.passengerCount === 1 &&
+        result.passengerCount === passengerCount &&
         result.validationStatus === 'DRAFT_VALIDATED' &&
         preview?.mode === 'TEST' &&
         preview.bookable === false &&
@@ -159,7 +169,7 @@ function Baggage({ review, options, sv, validateDraft }) {
   }
   return (
     <fieldset disabled={status !== 'idle'}>
-      <legend>{sv ? 'Extra bagage för resenär 1' : 'Extra baggage for passenger 1'}</legend>
+      <legend>{sv ? 'Extra bagage' : 'Extra baggage'}</legend>
       {parsed.data.map((item, index) => {
         const count = quantities[index] ?? 0;
         const routes = item.segmentPositions.map((p) => {
@@ -169,6 +179,9 @@ function Baggage({ review, options, sv, validateDraft }) {
         return (
           <label key={index} className={styles.group}>
             <span>
+              {sv ? 'Resenär' : 'Passenger'} {item.passengerPositions.join(', ')}
+            </span>
+            <span>
               {sv ? 'Alternativ' : 'Option'} {index + 1} · {routes.join(', ')}
             </span>
             <span>
@@ -176,7 +189,10 @@ function Baggage({ review, options, sv, validateDraft }) {
             </span>
             <select
               value={count}
-              disabled={!count && item.segmentPositions.some((p) => covered.has(p))}
+              disabled={
+                !count &&
+                (baggageSelections.length >= 40 || scopes(item).some((p) => covered.has(p)))
+              }
               onChange={(event) => {
                 const next = Number(event.target.value);
                 setQuantities((prev) => ({ ...prev, [index]: next }));
