@@ -42,7 +42,7 @@ function cheaper(items, current, read) {
     .slice(0, 3);
 }
 
-export function TravelAlternatives({ alternatives, flight, stay, now, budget, sv }) {
+export function TravelAlternatives({ alternatives, flight, stay, now, budget, sv, onChoose }) {
   if (!alternatives || !['GBP', 'USD', 'EUR', 'SEK'].includes(flight.currency)) return null;
   const flights = cheaper(alternatives.flights, flight.totalAmount, (item) => {
     if (
@@ -70,7 +70,7 @@ export function TravelAlternatives({ alternatives, flight, stay, now, budget, sv
           .join(', '),
       )
       .join(' / ');
-    return { label, totalAmount: candidate.totalAmount };
+    return { label, item, totalAmount: candidate.totalAmount };
   });
   const stays = cheaper(alternatives.stays, stay?.response?.totalAmount, (item) => {
     const original = stay.response;
@@ -94,6 +94,7 @@ export function TravelAlternatives({ alternatives, flight, stay, now, budget, sv
       return null;
     }
     return {
+      item,
       label: [selection.propertyName, selection.roomName].join(' · '),
       totalAmount: quote.totalAmount,
     };
@@ -117,6 +118,12 @@ export function TravelAlternatives({ alternatives, flight, stay, now, budget, sv
                   ? 'Ryms i återstående budget före tillägg'
                   : 'Fits remaining budget before extras'}
               </strong>
+            )}
+            {typeof onChoose === 'function' && (
+              <button type="button" onClick={() => onChoose(hotel ? 'stay' : 'flight', row.item)}>
+                {hotel ? (sv ? 'Välj boende' : 'Choose stay') : sv ? 'Välj flyg' : 'Choose flight'}{' '}
+                · {row.label}
+              </button>
             )}
           </li>
         ))}
