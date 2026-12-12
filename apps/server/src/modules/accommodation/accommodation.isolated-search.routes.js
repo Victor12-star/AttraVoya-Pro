@@ -109,9 +109,10 @@ export async function isolatedStaySearchRoutes(
         throw new ServiceUnavailableError();
       }
 
+      const comparisonGroup = randomBytes(32).toString('base64url');
       const results = candidates.map(({ stay, view, expiresAt }) => {
         const reference = randomBytes(32).toString('base64url');
-        references.set(reference, { kind: 'SEARCH', identity, stay, expiresAt });
+        references.set(reference, { kind: 'SEARCH', comparisonGroup, identity, stay, expiresAt });
         return { ...view, reference, referenceExpiresAt: new Date(expiresAt).toISOString() };
       });
       return reply.send({ provider: 'duffel', mode: 'TEST', bookable: false, results });
@@ -169,7 +170,15 @@ export async function isolatedStaySearchRoutes(
         roomPhotos: room.roomPhotos,
         rates: room.rates.map(({ rate, expiresAt }) => {
           const reference = randomBytes(32).toString('base64url');
-          references.set(reference, { kind: 'RATE', identity, rate, expiresAt });
+          references.set(reference, {
+            kind: 'RATE',
+            comparisonGroup: entry.comparisonGroup,
+            propertyName: view.name,
+            roomName: room.name,
+            identity,
+            rate,
+            expiresAt,
+          });
           return {
             totalAmount: rate.totalAmount,
             currency: rate.currency,
@@ -211,6 +220,8 @@ export async function isolatedStaySearchRoutes(
       if (entry.expiresAt <= now()) throw new NotFoundError();
       if (
         quote.priceStatus !== 'QUOTED_TEST' ||
+        !Number.isFinite(Date.parse(quote.rateExpiresAt)) ||
+        Date.parse(quote.rateExpiresAt) <= now() ||
         quote.rateId !== entry.rate.rateId ||
         quote.currency !== entry.rate.currency
       ) {
@@ -221,13 +232,18 @@ export async function isolatedStaySearchRoutes(
         mode: 'TEST',
         bookable: false,
         priceStatus: 'QUOTED_TEST',
+        comparisonGroup: entry.comparisonGroup,
+        propertyName: entry.propertyName,
+        roomName: entry.roomName,
         checkIn: quote.checkIn,
         checkOut: quote.checkOut,
         rooms: quote.rooms,
         totalAmount: quote.totalAmount,
         currency: quote.currency,
         priceChanged: quote.priceChanged,
-        rateExpiresAt: quote.rateExpiresAt,
+        rateExpiresAt: new Date(
+          Math.min(entry.expiresAt, Date.parse(quote.rateExpiresAt)),
+        ).toISOString(),
         taxes: quote.taxes,
         fees: quote.fees,
         deposit: quote.deposit,

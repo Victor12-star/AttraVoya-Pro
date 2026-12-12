@@ -227,6 +227,9 @@ describe('isolated accommodation search HTTP bridge', () => {
       expect(success?.json()).toMatchObject({
         mode: 'TEST',
         bookable: false,
+        comparisonGroup: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
+        propertyName: 'Fixture hotel',
+        roomName: 'Double',
         priceStatus: 'QUOTED_TEST',
         totalAmount: '850.00',
         priceChanged: true,
