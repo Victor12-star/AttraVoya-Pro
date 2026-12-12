@@ -423,12 +423,15 @@ it.each(['valid', 'duplicate', 'missing', 'wrong type', 'changed ID'])(
       }
       const child = { ...f.passenger, type: 'child', birthDate: '2024-06-01' };
       const passengers = [
-        { ...child, givenName: 'Second', passengerPosition: 3 },
+        {
+          ...child,
+          givenName: 'Second',
+          ...(scenario === 'missing' ? {} : { passengerPosition: 3 }),
+        },
         { ...f.passenger, passengerPosition: 1 },
         { ...child, givenName: 'First', passengerPosition: 2 },
       ];
       if (scenario === 'duplicate') passengers[2].passengerPosition = 3;
-      if (scenario === 'missing') delete passengers[0].passengerPosition;
       if (scenario === 'wrong type') {
         passengers[1].passengerPosition = 2;
         passengers[2].passengerPosition = 1;
