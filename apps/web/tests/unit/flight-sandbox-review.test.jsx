@@ -245,3 +245,85 @@ it('combines current same-currency quotes without adding a deposit or duplicatin
   rerender(<SandboxFlightReview {...props} stay={{ ...stay, reviewReference: 'stale' }} />);
   expect(screen.queryByText(/Flight, selected bags and stay/)).not.toBeInTheDocument();
 });
+
+it.each([
+  ['500.00', '0.00', '0.00', '99.77', true],
+  ['400.23', '0.00', '0.00', '0.00', true],
+  ['350.00', '0.00', '0.00', '0.00', true],
+  ['0.00', '15.00', '0.00', '0.00', true],
+  ['0.00', '150.00', '50.00', '0.00', true],
+  ['350.00', '0.00', '0.00', '0.00', false],
+])(
+  'checks combined budget with %s available and %s above spendable',
+  async (remainingSpendable, aboveSpendable, aboveTotal, left, allowed) => {
+    const review = { ...response, baggageOptions: [bag] };
+    const room = {
+      propertyName: 'Hotel',
+      roomName: 'Double',
+      checkIn: '2030-02-01',
+      checkOut: '2030-02-04',
+      rooms: 1,
+      totalAmount: '400.23',
+      currency: 'GBP',
+    };
+    const stay = {
+      selected: room,
+      reviewReference: review.reviewReference,
+      response: {
+        ...room,
+        ...sandbox,
+        priceStatus: 'QUOTED_TEST',
+        priceChanged: false,
+        rateExpiresAt: '2030-01-01T12:02:00Z',
+        taxes: null,
+        fees: null,
+        deposit: null,
+        dueAtAccommodation: null,
+      },
+    };
+    const validateDraft = async () => ({
+      ...sandbox,
+      passengerCount: 1,
+      validationStatus: 'DRAFT_VALIDATED',
+      baggagePreview: {
+        ...sandbox,
+        availabilityGuaranteed: false,
+        selectedServiceCount: 0,
+        currency: 'GBP',
+        fareTotal: '140.00',
+        selectedBaggageTotal: '0.00',
+        previewTotal: '140.00',
+      },
+      budgetPreview: {
+        basis: 'RECORDED_SPEND_PLUS_TEST_FLIGHT',
+        currency: 'GBP',
+        flightTotal: '140.00',
+        remainingSpendable,
+        aboveSpendable,
+        aboveTotal,
+        ...(allowed ? { stayAllowance: { protectedReserve: '100.00' } } : {}),
+      },
+    });
+    const props = { response: review, selected, now, stay, validateDraft };
+    const { rerender } = render(<SandboxFlightReview {...props} />);
+    expect(screen.queryByText(/Remaining after reserve and stay/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Check total' }));
+    await screen.findByText('Test total verified.');
+    if (!allowed) {
+      expect(screen.getByText(/Check recorded accommodation/)).toBeInTheDocument();
+      expect(screen.queryByText(/Remaining after reserve and stay/)).not.toBeInTheDocument();
+      return;
+    }
+    expect(screen.getByText(`Remaining after reserve and stay: ${left} GBP`)).toBeInTheDocument();
+    if (remainingSpendable === '350.00') {
+      expect(screen.getByText(/Reduce costs by at least 50.23 GBP/)).toBeInTheDocument();
+      expect(screen.getByText(/at most 350.00 GBP/)).toBeInTheDocument();
+    } else if (remainingSpendable === '0.00') {
+      expect(screen.getByText(/Compare flight dates/)).toBeInTheDocument();
+      const excess = aboveTotal === '50.00' ? '450.23' : '315.23';
+      expect(screen.getByText(`Above total budget with stay: ${excess} GBP`)).toBeInTheDocument();
+    } else expect(screen.queryByText(/Reduce costs by/)).not.toBeInTheDocument();
+    rerender(<SandboxFlightReview {...props} now={now + 121000} />);
+    expect(screen.queryByText(/Remaining after reserve and stay/)).not.toBeInTheDocument();
+  },
+);

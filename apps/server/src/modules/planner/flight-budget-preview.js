@@ -64,7 +64,7 @@ export function previewSavedTripFlight(snapshot, preview) {
   if (spendable < 0n || cost !== cents(preview.fareTotal) + cents(preview.selectedBaggageTotal)) {
     return null;
   }
-  return project(
+  const result = project(
     {
       currencyCode: snapshot.currencyCode,
       allocatedTotal: snapshot.recordedSpend,
@@ -75,6 +75,8 @@ export function previewSavedTripFlight(snapshot, preview) {
     preview,
     'RECORDED_SPEND_PLUS_TEST_FLIGHT',
   );
+  if (!result || snapshot.hasAccommodationExpense !== false) return result;
+  return { ...result, stayAllowance: { protectedReserve: snapshot.protectedReserve } };
 }
 
 function project(guard, cost, preview, basis) {

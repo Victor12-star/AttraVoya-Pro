@@ -487,7 +487,7 @@ it.each(['valid', 'duplicate', 'missing', 'wrong type', 'changed ID'])(
   },
 );
 
-it.each(['valid', 'foreign', 'flight', 'unknown', 'currency', 'expired'])(
+it.each(['valid', 'foreign', 'hotel', 'flight', 'unknown', 'currency', 'expired'])(
   'uses owned recorded expenses for a saved flight preview: %s',
   async (scenario) => {
     const findFirst = vi.fn(async () => ({
@@ -498,7 +498,14 @@ it.each(['valid', 'foreign', 'flight', 'unknown', 'currency', 'expired'])(
       budgetPlans: [{ reserveAmount: '103.27' }],
       expenses: [
         {
-          category: scenario === 'flight' ? 'FLIGHTS' : scenario === 'unknown' ? 'OTHER' : 'FOOD',
+          category:
+            scenario === 'hotel'
+              ? 'ACCOMMODATION'
+              : scenario === 'flight'
+                ? 'FLIGHTS'
+                : scenario === 'unknown'
+                  ? 'OTHER'
+                  : 'FOOD',
           amount: '100.10',
           currency: { code: scenario === 'currency' ? 'SEK' : 'GBP' },
         },
@@ -555,11 +562,15 @@ it.each(['valid', 'foreign', 'flight', 'unknown', 'currency', 'expired'])(
         expect.objectContaining({ where: { id: 'trip-a', userId: 'user-a' } }),
       );
       expect(result.statusCode).toBe(scenario === 'foreign' ? 404 : 200);
-      if (scenario === 'valid') {
+      if (scenario === 'hotel') {
+        expect(result.json().budgetPreview.remainingSpendable).toBe('642.68');
+        expect(result.json().budgetPreview.stayAllowance).toBeUndefined();
+      } else if (scenario === 'valid') {
         expect(result.json().budgetPreview).toMatchObject({
           basis: 'RECORDED_SPEND_PLUS_TEST_FLIGHT',
           flightTotal: '153.95',
           remainingSpendable: '642.68',
+          stayAllowance: { protectedReserve: '103.27' },
         });
       } else expect(result.json().budgetPreview).toBeUndefined();
       expect(result.body).not.toContain('trip-a');
