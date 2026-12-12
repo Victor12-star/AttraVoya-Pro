@@ -1,0 +1,130 @@
+import { z } from 'zod';
+
+import { ValidationError } from '../../errors/app-error.js';
+
+const MAX_AMOUNT = 9007199254740991n;
+const currency = z.enum(['GBP', 'EUR', 'SEK', 'USD']);
+const money = z.string().regex(/^[0-9]{1,14}\.[0-9]{2}$/);
+const serviceId = z.string().regex(/^ase_[A-Za-z0-9]{1,100}$/);
+const passengerId = z.string().regex(/^pas_[A-Za-z0-9]{1,100}$/);
+const segmentId = z.string().regex(/^seg_[A-Za-z0-9]{1,100}$/);
+
+const serviceSchema = z.object({
+  id: serviceId,
+  type: z.literal('baggage'),
+  total_amount: money,
+  total_currency: currency,
+  maximum_quantity: z.number().int().min(1).max(20),
+  passenger_ids: z.array(passengerId).min(1).max(9),
+  segment_ids: z.array(segmentId).min(1).max(16),
+});
+
+const selectionSchema = z
+  .object({
+    id: serviceId,
+    quantity: z.number().int().min(1).max(20),
+  })
+  .strict();
+const selectionsSchema = z.array(selectionSchema).max(40);
+
+function cents(value) {
+  return BigInt(value.replace('.', ''));
+}
+
+function amount(value) {
+  return `${value / 100n}.${String(value % 100n).padStart(2, '0')}`;
+}
+
+function reject() {
+  throw new ValidationError('Invalid baggage price preview.');
+}
+
+/**
+ * Pure sandbox preview of a server-owned, freshly retrieved raw offer.
+ * Caller must establish offer ownership, current passenger/segment scope,
+ * response freshness and currency precision before invoking.
+ * Not an order, a quote guarantee, or a customer-facing service-ID contract.
+ */
+export function buildBaggagePricePreview(offer, selection, now) {
+  if (
+    offer?.live_mode !== false ||
+    !money.safeParse(offer.total_amount).success ||
+    !currency.safeParse(offer.total_currency).success ||
+    !Number.isFinite(now) ||
+    !Number.isFinite(Date.parse(offer.expires_at)) ||
+    Date.parse(offer.expires_at) <= now
+  ) {
+    return reject();
+  }
+
+  const parsed = selectionsSchema.safeParse(selection);
+  if (!parsed.success) return reject();
+  const base = cents(offer.total_amount);
+  if (base > MAX_AMOUNT) return reject();
+
+  const services = offer.available_services;
+  // Missing inventory is different from an explicitly empty list.
+  if (!Array.isArray(services) || services.length > 200) return reject();
+  const passengerList = z.array(z.object({ id: passengerId })).min(1).max(9);
+  const segmentList = z.array(z.object({ id: segmentId })).min(1).max(8);
+  const sliceList = z.array(z.object({ segments: segmentList })).min(1).max(2);
+  const passengers = passengerList.safeParse(offer.passengers);
+  const slices = sliceList.safeParse(offer.slices);
+  if (!passengers.success || !slices.success) return reject();
+
+  const passengerIds = passengers.data.map((item) => item.id);
+  const segmentIds = slices.data.flatMap((slice) => slice.segments.map((item) => item.id));
+  const passengerSet = new Set(passengerIds);
+  const segmentSet = new Set(segmentIds);
+  if (passengerSet.size !== passengerIds.length || segmentSet.size !== segmentIds.length) {
+    return reject();
+  }
+
+  const available = new Map();
+  for (const service of services) {
+    const checked = serviceSchema.safeParse(service);
+    // Unsupported service types are not selectable by this preview.
+    if (!checked.success) {
+      if (service?.type === 'baggage') return reject();
+      continue;
+    }
+    const item = checked.data;
+    const validPassengers = item.passenger_ids.every((id) => passengerSet.has(id));
+    const validSegments = item.segment_ids.every((id) => segmentSet.has(id));
+    if (
+      available.has(item.id) ||
+      item.total_currency !== offer.total_currency ||
+      cents(item.total_amount) > MAX_AMOUNT ||
+      !validPassengers ||
+      !validSegments ||
+      new Set(item.passenger_ids).size !== item.passenger_ids.length ||
+      new Set(item.segment_ids).size !== item.segment_ids.length
+    ) {
+      return reject();
+    }
+    available.set(item.id, item);
+  }
+
+  let baggage = 0n;
+  const seen = new Set();
+  for (const item of parsed.data) {
+    const service = available.get(item.id);
+    if (!service || seen.has(item.id) || item.quantity > service.maximum_quantity) {
+      return reject();
+    }
+    seen.add(item.id);
+    baggage += cents(service.total_amount) * BigInt(item.quantity);
+  }
+  if (base + baggage > MAX_AMOUNT) return reject();
+
+  return {
+    mode: 'TEST',
+    bookable: false,
+    availabilityGuaranteed: false,
+    currency: offer.total_currency,
+    fareTotal: amount(base),
+    selectedBaggageTotal: amount(baggage),
+    previewTotal: amount(base + baggage),
+    selectedServiceCount: seen.size,
+  };
+}
