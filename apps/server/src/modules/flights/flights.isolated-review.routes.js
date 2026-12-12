@@ -6,13 +6,16 @@ import {
   NotFoundError,
   ProviderResponseError,
   ServiceUnavailableError,
+  ValidationError,
 } from '../../errors/app-error.js';
 import { createSessionBoundIdentity } from '../../hooks/session-bound-identity.js';
+import { passengerDraftSchema } from '../../integrations/flights/flight-passenger-draft.js';
 
 import { flightSearchSchema } from './flights.schema.js';
 
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
 const referenceSchema = z.object({ reference: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
+const passengerRequestSchema = passengerDraftSchema.extend(referenceSchema.shape).strict();
 const MAX_REFERENCES = 1000;
 const MAX_SESSION_REFERENCES = 40;
 const MAX_RESULTS = 20;
@@ -49,7 +52,7 @@ function publicOffer(offer) {
   };
 }
 
-/** Test-only, process-local bridge. No booking, payment or passenger data collection. */
+/** Test-only, process-local bridge. No booking, payment or passenger data retention. */
 export async function isolatedFlightReviewRoutes(
   app,
   { provider, sessionRepository, admitSearch, integrationTestOnly, now = Date.now },
@@ -60,6 +63,7 @@ export async function isolatedFlightReviewRoutes(
   if (
     typeof provider?.search !== 'function' ||
     typeof provider?.refreshOffer !== 'function' ||
+    typeof provider?.validatePassengers !== 'function' ||
     typeof admitSearch !== 'function' ||
     typeof now !== 'function'
   ) {
@@ -129,7 +133,7 @@ export async function isolatedFlightReviewRoutes(
       assertCapacity(identity, candidates.length);
       const offers = candidates.map(({ offer, view, expiresAt }) => {
         const reference = randomBytes(32).toString('base64url');
-        references.set(reference, { identity, offer, expiresAt });
+        references.set(reference, { kind: 'OFFER', identity, offer, expiresAt });
         return { ...view, reference, referenceExpiresAt: new Date(expiresAt).toISOString() };
       });
       return reply.send({ provider: 'duffel', mode: 'TEST', bookable: false, offers });
@@ -145,7 +149,9 @@ export async function isolatedFlightReviewRoutes(
       prune(now());
       const reference = request.body.reference;
       const entry = references.get(reference);
-      if (!entry || !sameIdentity(entry.identity, identity)) throw new NotFoundError();
+      if (!entry || entry.kind !== 'OFFER' || !sameIdentity(entry.identity, identity)) {
+        throw new NotFoundError();
+      }
 
       // Consume before calling the provider, so concurrent refreshes cannot reuse it.
       references.delete(reference);
@@ -168,12 +174,72 @@ export async function isolatedFlightReviewRoutes(
         throw new ProviderResponseError('Unexpected flight review result.');
       }
 
+      const view = publicOffer(result);
+      const reviewExpiresAt = Math.min(expiry, entry.expiresAt);
+      prune(time);
+      assertCapacity(identity, 1);
+      const reviewReference = randomBytes(32).toString('base64url');
+      references.set(reviewReference, {
+        kind: 'REVIEW',
+        identity,
+        review: result,
+        expiresAt: reviewExpiresAt,
+      });
+
       return reply.send({
-        ...publicOffer(result),
+        ...view,
+        reviewReference,
+        reviewReferenceExpiresAt: new Date(reviewExpiresAt).toISOString(),
         priceStatus: 'REFRESHED_TEST',
         previousTotalAmount: result.previousTotalAmount,
         priceChanged: result.priceChanged,
         availabilityGuaranteed: false,
+      });
+    },
+  });
+
+  app.post('/passengers/validate', {
+    onRequest: [noStore],
+    bodyLimit: 8192,
+    config: { rateLimit: RATE_LIMIT },
+    async handler(request, reply) {
+      const identity = await authorize(request);
+      const parsed = passengerRequestSchema.safeParse(request.body);
+      if (!parsed.success) throw new ValidationError('Invalid passenger draft.');
+
+      const { reference, passengers } = parsed.data;
+      prune(now());
+      const entry = references.get(reference);
+      if (!entry || entry.kind !== 'REVIEW' || !sameIdentity(entry.identity, identity)) {
+        throw new NotFoundError();
+      }
+
+      // Consume before validation. A semantic failure requires a new review.
+      // No passenger data is added to the reference store or sent upstream.
+      references.delete(reference);
+      const result = provider.validatePassengers(entry.review, { passengers });
+      const adults = passengers.filter((passenger) => passenger.type === 'adult').length;
+      const children = passengers.length - adults;
+      if (
+        result?.mode !== 'TEST' ||
+        result.bookable !== false ||
+        result.validationStatus !== 'DRAFT_VALIDATED' ||
+        result.adults !== adults ||
+        result.children !== children ||
+        result.passengerCount !== passengers.length
+      ) {
+        throw new ProviderResponseError('Unexpected passenger validation result.');
+      }
+
+      await recheck(request, identity);
+      if (entry.expiresAt <= now()) throw new NotFoundError();
+      return reply.send({
+        mode: 'TEST',
+        bookable: false,
+        validationStatus: 'DRAFT_VALIDATED',
+        adults,
+        children,
+        passengerCount: passengers.length,
       });
     },
   });
