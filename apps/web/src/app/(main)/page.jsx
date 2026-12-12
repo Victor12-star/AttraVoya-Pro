@@ -1,4 +1,3 @@
-import styles from '../../features/home/guest.module.css';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -48,7 +47,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className={`hero-section ${styles.hero}`}>
+      <section className="hero-section">
         <div className="hero-section__image" aria-hidden="true" />
         <div className="hero-section__veil" aria-hidden="true" />
         <div className="shell hero-section__content">
@@ -69,7 +68,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={`section ${styles.ideas}`}>
+      <section className="section ideas">
         <div className="shell section-heading">
           <div>
             <span className="eyebrow">AttraVoya Pro</span>
@@ -102,7 +101,7 @@ export default async function HomePage() {
             </Link>
           ))}
           <Link className="destination-card" href="/stays">
-            <span className={`destination-card__image ${styles.hotel}`} aria-hidden="true" />
+            <span className="destination-card__image hotel-photo" aria-hidden="true" />
             <span className="destination-card__scrim" aria-hidden="true" />
             <span className="destination-card__content">
               <strong>{messages.navigation.stays}</strong>
@@ -113,7 +112,7 @@ export default async function HomePage() {
             </span>
           </Link>
         </div>
-        <div className={`shell ${styles.member}`}>
+        <div className="shell guest-account">
           <WalletCards aria-hidden="true" />
           <span>
             {locale === 'sv'

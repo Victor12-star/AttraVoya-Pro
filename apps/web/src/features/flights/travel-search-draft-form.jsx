@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import { parseFlightDraft, parseStayDraft } from './travel-search-draft.js';
-import styles from './travel-search-draft-form.module.css';
 
 const COPY = {
   en: {
@@ -95,15 +94,15 @@ export function TravelSearchDraftForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} onChange={() => setStatus('')}>
-      <p className={styles.notice}>
+    <form className="travel-draft" onSubmit={submit} onChange={() => setStatus('')}>
+      <p className="travel-draft__notice">
         {sandbox
           ? locale === 'sv'
             ? 'Testresa. Ingen bokning eller betalning.'
             : 'Test trip only. No bookings or payments.'
           : copy.notice}
       </p>
-      <div className={styles.grid}>
+      <div className="travel-draft__fields">
         {flight ? (
           <>
             <label>

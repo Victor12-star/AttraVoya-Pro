@@ -1,3 +1,4 @@
+import './auth.css';
 import Link from 'next/link';
 
 import { Brand } from '../../components/common/brand.jsx';

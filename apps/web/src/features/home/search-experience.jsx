@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { BedDouble, Compass, Plane, Search } from 'lucide-react';
 
 import { TravelSearchDraftForm } from '../flights/travel-search-draft-form.jsx';
-import styles from './guest.module.css';
 import { rememberRecentSearch } from '../../lib/recent-searches.js';
 
 const TAB_ICONS = {
@@ -44,7 +43,7 @@ export function SearchExperience({ messages, locale = 'en' }) {
   }
 
   return (
-    <div className={`travel-search ${styles.panel}`} id="travel-search">
+    <div className="travel-search" id="travel-search">
       <div
         className="travel-search__tabs"
         role="group"
