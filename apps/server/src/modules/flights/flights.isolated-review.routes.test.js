@@ -282,4 +282,100 @@ describe('isolated session-bound flight review', () => {
       await f.app.close();
     }
   });
+
+  it('exposes review-scoped baggage positions and combines prices without provider IDs', async () => {
+    const f = await fixture();
+    try {
+      const reference = (await f.search()).json().offers[0].reference;
+      const bag = {
+        id: 'ase_fixture123',
+        type: 'baggage',
+        total_amount: '15.25',
+        total_currency: 'GBP',
+        maximum_quantity: 2,
+        passenger_ids: ['pas_fixture123'],
+        segment_ids: ['seg_fixture123'],
+      };
+      const segments = [{ ...offer.slices[0].segments[0], id: 'seg_fixture123' }];
+      const data = {
+        ...offer,
+        total_amount: '140.00',
+        passengers: [{ id: 'pas_fixture123' }],
+        slices: [{ segments }],
+        available_services: [bag],
+      };
+      f.fetchImpl.mockResolvedValueOnce(Response.json({ data }));
+      const reviewed = await f.review(reference);
+      expect(reviewed.statusCode).toBe(200);
+      const review = reviewed.json();
+      expect(review.baggageOptions).toEqual([
+        {
+          optionIndex: 0,
+          unitAmount: '15.25',
+          currency: 'GBP',
+          maximumQuantity: 2,
+          passengerPositions: [1],
+          segmentPositions: [1],
+        },
+      ]);
+      for (const id of [bag.id, 'pas_fixture123', 'seg_fixture123']) {
+        expect(reviewed.body).not.toContain(id);
+      }
+      const payload = {
+        reference: review.reviewReference,
+        passengers: [f.passenger],
+        baggageSelections: [{ optionIndex: 0, quantity: 2 }],
+      };
+      const request = {
+        method: /** @type {const} */ ('POST'),
+        url: '/passengers/validate',
+        payload,
+      };
+      const denied = await f.app.inject({ ...request, headers: f.headers('other') });
+      expect(denied.statusCode).toBe(404);
+      const validated = await f.app.inject({ ...request, headers: f.headers() });
+      expect(validated.statusCode).toBe(200);
+      expect(validated.json()).toMatchObject({
+        validationStatus: 'DRAFT_VALIDATED',
+        bookable: false,
+        baggagePreview: {
+          fareTotal: '140.00',
+          selectedBaggageTotal: '30.50',
+          previewTotal: '170.50',
+          availabilityGuaranteed: false,
+        },
+      });
+      expect(validated.body).not.toContain(f.passenger.birthDate);
+      expect(validated.body).not.toContain(bag.id);
+      expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+      expect((await f.app.inject({ ...request, headers: f.headers() })).statusCode).toBe(404);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('does not present absent baggage inventory as a verified zero charge', async () => {
+    const f = await fixture();
+    try {
+      const reference = (await f.search()).json().offers[0].reference;
+      f.fetchImpl.mockResolvedValueOnce(f.refreshedResponse());
+      const reviewed = await f.review(reference);
+      expect(reviewed.json().baggageOptions).toBeNull();
+      const response = await f.app.inject({
+        method: 'POST',
+        url: '/passengers/validate',
+        headers: f.headers(),
+        payload: {
+          reference: reviewed.json().reviewReference,
+          passengers: [f.passenger],
+          baggageSelections: [],
+        },
+      });
+      expect(response.statusCode).toBe(400);
+      expect(response.body).not.toContain('previewTotal');
+      expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+    } finally {
+      await f.app.close();
+    }
+  });
 });

@@ -9,13 +9,19 @@ import {
   ValidationError,
 } from '../../errors/app-error.js';
 import { createSessionBoundIdentity } from '../../hooks/session-bound-identity.js';
+import { baggageOptionSelectionsSchema } from '../../integrations/flights/flight-baggage-preview.js';
 import { passengerDraftSchema } from '../../integrations/flights/flight-passenger-draft.js';
 
 import { flightSearchSchema } from './flights.schema.js';
 
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
 const referenceSchema = z.object({ reference: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
-const passengerRequestSchema = passengerDraftSchema.extend(referenceSchema.shape).strict();
+const passengerRequestSchema = passengerDraftSchema
+  .extend({
+    ...referenceSchema.shape,
+    baggageSelections: baggageOptionSelectionsSchema.optional(),
+  })
+  .strict();
 const MAX_REFERENCES = 1000;
 const MAX_SESSION_REFERENCES = 40;
 const MAX_RESULTS = 20;
@@ -64,6 +70,8 @@ export async function isolatedFlightReviewRoutes(
     typeof provider?.search !== 'function' ||
     typeof provider?.refreshOffer !== 'function' ||
     typeof provider?.validatePassengers !== 'function' ||
+    typeof provider?.listBaggageOptions !== 'function' ||
+    typeof provider?.previewBaggageOptions !== 'function' ||
     typeof admitSearch !== 'function' ||
     typeof now !== 'function'
   ) {
@@ -175,6 +183,7 @@ export async function isolatedFlightReviewRoutes(
       }
 
       const view = publicOffer(result);
+      const baggageOptions = provider.listBaggageOptions(result);
       const reviewExpiresAt = Math.min(expiry, entry.expiresAt);
       prune(time);
       assertCapacity(identity, 1);
@@ -190,6 +199,7 @@ export async function isolatedFlightReviewRoutes(
         ...view,
         reviewReference,
         reviewReferenceExpiresAt: new Date(reviewExpiresAt).toISOString(),
+        baggageOptions,
         priceStatus: 'REFRESHED_TEST',
         previousTotalAmount: result.previousTotalAmount,
         priceChanged: result.priceChanged,
@@ -207,7 +217,7 @@ export async function isolatedFlightReviewRoutes(
       const parsed = passengerRequestSchema.safeParse(request.body);
       if (!parsed.success) throw new ValidationError('Invalid passenger draft.');
 
-      const { reference, passengers } = parsed.data;
+      const { reference, passengers, baggageSelections } = parsed.data;
       prune(now());
       const entry = references.get(reference);
       if (!entry || entry.kind !== 'REVIEW' || !sameIdentity(entry.identity, identity)) {
@@ -231,6 +241,11 @@ export async function isolatedFlightReviewRoutes(
         throw new ProviderResponseError('Unexpected passenger validation result.');
       }
 
+      const baggagePreview =
+        baggageSelections === undefined
+          ? null
+          : provider.previewBaggageOptions(entry.review, baggageSelections);
+
       await recheck(request, identity);
       if (entry.expiresAt <= now()) throw new NotFoundError();
       return reply.send({
@@ -240,6 +255,7 @@ export async function isolatedFlightReviewRoutes(
         adults,
         children,
         passengerCount: passengers.length,
+        ...(baggagePreview ? { baggagePreview } : {}),
       });
     },
   });

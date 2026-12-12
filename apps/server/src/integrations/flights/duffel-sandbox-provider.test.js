@@ -181,9 +181,48 @@ describe('isolated Duffel flight search', () => {
       availabilityGuaranteed: false,
     });
     expect(f.fetchImpl).toHaveBeenLastCalledWith(
-      'https://api.duffel.com/air/offers/off_fixture123',
+      'https://api.duffel.com/air/offers/off_fixture123?return_available_services=true',
       expect.objectContaining({ method: 'GET', redirect: 'error' }),
     );
+  });
+
+  it('previews baggage from only the latest server-owned refreshed inventory', async () => {
+    const f = fixture();
+    const selected = (await f.provider.search(input)).offers[0];
+    const raw = offer();
+    const segments = [{ ...raw.slices[0].segments[0], id: 'seg_fixture123' }];
+    const service = {
+      id: 'ase_fixture123',
+      type: 'baggage',
+      total_amount: '15.25',
+      total_currency: 'GBP',
+      maximum_quantity: 2,
+      passenger_ids: ['pas_fixture123'],
+      segment_ids: ['seg_fixture123'],
+    };
+    const data = {
+      ...raw,
+      passengers: [{ id: 'pas_fixture123' }, { id: 'pas_fixture456' }],
+      slices: [{ segments }],
+      available_services: [service],
+    };
+    f.fetchImpl.mockResolvedValueOnce(Response.json({ data }));
+    const review = await f.provider.refreshOffer(selected);
+    const selection = [{ id: service.id, quantity: 2 }];
+    expect(f.provider.previewBaggage(review, selection)).toMatchObject({
+      fareTotal: '123.45',
+      selectedBaggageTotal: '30.50',
+      previewTotal: '153.95',
+      bookable: false,
+    });
+    expect(() => f.provider.previewBaggage({ ...review }, selection)).toThrow();
+    expect(JSON.stringify(review)).not.toContain(service.id);
+    expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+
+    f.fetchImpl.mockResolvedValueOnce(Response.json({ data: raw }));
+    const withoutInventory = await f.provider.refreshOffer(selected);
+    expect(() => f.provider.previewBaggage(withoutInventory, [])).toThrow();
+    expect(() => f.provider.previewBaggage(review, selection)).toThrow();
   });
 
   it('rejects changed identity, itinerary, currency, expiry and live-mode refreshes', async () => {
