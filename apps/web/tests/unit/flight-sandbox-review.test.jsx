@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { SandboxFlightReview } from '../../src/features/flights/flight-sandbox-review.jsx';
@@ -90,4 +90,38 @@ describe('isolated flight review display', () => {
     render(<SandboxFlightReview response={unchanged} selected={selected} now={now} locale="sv" />);
     expect(screen.getByText('Priset har inte ändrats.')).toBeInTheDocument();
   });
+});
+
+const bag = {
+  optionIndex: 0,
+  unitAmount: '15.25',
+  currency: 'GBP',
+  maximumQuantity: 2,
+  passengerPositions: [1],
+  segmentPositions: [1],
+};
+
+it('starts empty, blocks overlapping services and resets on refresh', () => {
+  const baggageOptions = [bag, { ...bag, optionIndex: 1 }];
+  const props = { selected, now, response: { ...response, baggageOptions } };
+  const { rerender } = render(<SandboxFlightReview {...props} />);
+  const [first, second] = screen.getAllByRole('combobox');
+  expect(first).toHaveValue('0');
+  fireEvent.change(first, { target: { value: '2' } });
+  expect(second).toBeDisabled();
+  expect(screen.getByText('Estimated total: 170.50 GBP')).toBeInTheDocument();
+  const updated = { ...props.response, reviewReference: 'c'.repeat(43) };
+  rerender(<SandboxFlightReview {...props} response={updated} />);
+  expect(screen.getByText('Estimated total: 140.00 GBP')).toBeInTheDocument();
+});
+
+it('withholds baggage totals for mismatched currency or unknown segments', () => {
+  const bad = [{ ...bag, currency: 'USD' }, { ...bag, segmentPositions: [2] }];
+  for (const item of bad) {
+    const review = { ...response, baggageOptions: [item] };
+    const view = render(<SandboxFlightReview response={review} selected={selected} now={now} />);
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
+    view.unmount();
+  }
 });

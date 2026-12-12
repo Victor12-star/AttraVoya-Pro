@@ -208,6 +208,9 @@ describe('isolated Duffel flight search', () => {
     };
     f.fetchImpl.mockResolvedValueOnce(Response.json({ data }));
     const review = await f.provider.refreshOffer(selected);
+    expect(f.provider.listBaggageOptions(review)).toBeNull();
+    const options = [{ optionIndex: 0, quantity: 1 }];
+    expect(() => f.provider.previewBaggageOptions(review, options)).toThrow();
     const selection = [{ id: service.id, quantity: 2 }];
     expect(f.provider.previewBaggage(review, selection)).toMatchObject({
       fareTotal: '123.45',
