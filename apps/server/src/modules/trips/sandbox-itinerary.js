@@ -9,6 +9,74 @@ export function createSandboxItinerary(client, now = Date.now) {
     throw new Error('Test trip store required.');
   }
   const entries = new Map();
+  const notice = 'Test estimate only. No reservation or payment.';
+  const scope = { provider: 'SANDBOX', category: { in: ['FLIGHT', 'ACCOMMODATION'] } };
+  async function manage(identity, input, recheck) {
+    const { tripId, action } = input;
+    return client.$transaction(
+      async (tx) => {
+        const trip = await tx.trip.findFirst({
+          where: { id: tripId, userId: identity.userId, status: { in: ['DRAFT', 'PLANNED'] } },
+          select: { id: true, userId: true },
+        });
+        if (!trip || trip.id !== tripId || trip.userId !== identity.userId) {
+          throw new NotFoundError();
+        }
+        const where = { ...scope, tripId };
+        await recheck();
+        if (action !== 'list') {
+          const filter = { ...where, id: input.itemId, updatedAt: new Date(input.version) };
+          const original = await tx.tripItem.findFirst({ where: filter, select: { notes: true } });
+          if (!original) throw new ConflictError('Refresh the itinerary.');
+          const header = original.notes?.split('\n')[0] ?? notice;
+          const result =
+            action === 'remove'
+              ? await tx.tripItem.deleteMany({ where: filter })
+              : await tx.tripItem.updateMany({
+                  where: filter,
+                  data: {
+                    notes: [header, input.note].join('\n'),
+                    updatedAt: new Date(Math.max(now(), filter.updatedAt.getTime() + 1)),
+                  },
+                });
+          if (result.count !== 1) throw new ConflictError('Refresh the itinerary.');
+        }
+        const rows = await tx.tripItem.findMany({
+          where,
+          orderBy: [{ date: 'asc' }, { id: 'asc' }],
+          take: 50,
+          select: {
+            id: true,
+            title: true,
+            date: true,
+            category: true,
+            notes: true,
+            estimatedCost: true,
+            updatedAt: true,
+          },
+        });
+        const items = rows.map((row) => {
+          const [header, note = ''] = (row.notes ?? '').split('\n');
+          const currency = header.startsWith(`${notice} `) ? header.slice(notice.length + 1) : null;
+          return {
+            id: row.id,
+            title: row.title,
+            category: row.category,
+            date: row.date?.toISOString().slice(0, 10),
+            version: row.updatedAt.toISOString(),
+            note,
+            amount:
+              currency && /^[A-Z]{3}$/.test(currency) && row.estimatedCost != null
+                ? Number(row.estimatedCost).toFixed(2)
+                : null,
+            currency,
+          };
+        });
+        return { mode: 'TEST', bookable: false, items };
+      },
+      { isolationLevel: 'Serializable' },
+    );
+  }
   function issue(identity, expiresAt, data) {
     const time = now();
     for (const [key, item] of entries) if (item.expiresAt <= time) entries.delete(key);
@@ -45,10 +113,11 @@ export function createSandboxItinerary(client, now = Date.now) {
       date: new Date(`${day}T00:00:00Z`),
       estimatedCost,
       provider: 'SANDBOX',
-      notes: 'Test estimate only. No reservation or payment.',
+      notes: notice,
     };
   }
   return {
+    manage,
     flight(identity, entry, preview) {
       if (!entry.tripId) return undefined;
       const { slices, currency, totalAmount } = entry.review;
@@ -144,7 +213,11 @@ export function createSandboxItinerary(client, now = Date.now) {
             throw new NotFoundError();
           }
           const result = await tx.tripItem.createMany({
-            data: rows.map((row) => ({ ...row, tripId: trip.id })),
+            data: rows.map((row) => ({
+              ...row,
+              notes: [notice, flight.currency].join(' '),
+              tripId: trip.id,
+            })),
           });
           if (result.count !== rows.length) throw new ConflictError('Incomplete itinerary.');
           return { mode: 'TEST', bookable: false, status: 'DRAFT_SAVED', itemCount: rows.length };

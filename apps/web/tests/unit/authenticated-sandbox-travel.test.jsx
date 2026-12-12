@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { sandboxFlightServer } from '../../../server/tests/fixtures/sandbox-flight-server.js';
@@ -203,10 +203,27 @@ it('takes a typed draft through authenticated room and passenger review and rese
     ]);
     expect(JSON.stringify(server.saved)).not.toContain('1990-01-01');
     expect(JSON.stringify(server.saved)).not.toContain('Fixture Traveler');
+    fireEvent.click(screen.getByText('Load saved drafts'));
+    await screen.findByText('2030-02-01 · 153.95 GBP');
+    fireEvent.change(screen.getAllByLabelText('Trip note')[0], {
+      target: { value: 'Arrive early' },
+    });
+    fireEvent.click(screen.getAllByText('Save note')[0]);
+    await screen.findByDisplayValue('Arrive early');
+    await waitFor(() => expect(server.saved[0].notes).toContain('Arrive early'));
+    fireEvent.click(screen.getAllByText('Remove draft')[1]);
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(server.saved).toHaveLength(2);
+    fireEvent.click(screen.getAllByText('Remove draft')[1]);
+    fireEvent.click(screen.getByText('Confirm removal'));
+    await waitFor(() =>
+      expect(screen.queryByText('2030-02-01 · 850.00 GBP')).not.toBeInTheDocument(),
+    );
+    expect(server.saved).toHaveLength(1);
     fireEvent.click(screen.getByText('New search'));
     expect(screen.getByLabelText('Arrival airport code')).toHaveValue('');
     expect(screen.queryByText(/1003.95/)).not.toBeInTheDocument();
-    expect(requests).toHaveLength(7);
+    expect(requests).toHaveLength(10);
   } finally {
     await server.close();
   }

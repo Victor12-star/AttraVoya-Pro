@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { SavedSandboxItinerary } from './saved-sandbox-itinerary.jsx';
 import { SandboxTravelFlow } from './sandbox-travel-flow.jsx';
 
 // Host supplies the current session on demand. Never put tokens in component
@@ -42,6 +43,7 @@ export function AuthenticatedSandboxTravel({
 
 function SessionFlow({ scope, getSession, query, now, locale, tripId, stays, stayQuery }) {
   const sv = locale === 'sv';
+  const [revision, setRevision] = useState(0);
   const [search, setSearch] = useState(null);
   const [status, setStatus] = useState('idle');
   const active = useRef(new Set());
@@ -120,24 +122,43 @@ function SessionFlow({ scope, getSession, query, now, locale, tripId, stays, sta
       <p role="alert">{sv ? 'Logga in igen för att fortsätta.' : 'Sign in again to continue.'}</p>
     );
   }
+  const drafts = tripId ? (
+    <SavedSandboxItinerary
+      key={revision}
+      sv={sv}
+      request={(payload) => post('itinerary/drafts', { ...payload, tripId })}
+    />
+  ) : null;
   if (search) {
     return (
-      <SandboxTravelFlow
-        search={search}
-        sessionScope={scope}
-        now={now}
-        locale={locale}
-        stays={stays}
-        stayQuery={stayQuery}
-        saveItinerary={tripId ? (payload) => post('itinerary', payload) : undefined}
-        requestStay={(action, payload) => post(action, payload, 'stays')}
-        reviewFlight={({ reference }) => post('review', { reference, tripId })}
-        validateDraft={(payload) => post('passengers/validate', payload)}
-      />
+      <>
+        {drafts}
+        <SandboxTravelFlow
+          search={search}
+          sessionScope={scope}
+          now={now}
+          locale={locale}
+          stays={stays}
+          stayQuery={stayQuery}
+          saveItinerary={
+            tripId
+              ? async (payload) => {
+                  const result = await post('itinerary', payload);
+                  setRevision((value) => value + 1);
+                  return result;
+                }
+              : undefined
+          }
+          requestStay={(action, payload) => post(action, payload, 'stays')}
+          reviewFlight={({ reference }) => post('review', { reference, tripId })}
+          validateDraft={(payload) => post('passengers/validate', payload)}
+        />
+      </>
     );
   }
   return (
     <>
+      {drafts}
       <button type="button" disabled={status === 'loading'} onClick={start}>
         {sv ? 'Sök testflyg' : 'Search test flights'}
       </button>
