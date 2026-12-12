@@ -247,6 +247,36 @@ export async function isolatedFlightReviewRoutes(
   });
 
   if (itinerary) {
+    const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
+    const change = { tripId: id, itemId: id, version: z.iso.datetime() };
+    const body = z.discriminatedUnion('action', [
+      z.object({ action: z.literal('list'), tripId: id }).strict(),
+      z
+        .object({
+          action: z.literal('note'),
+          ...change,
+          note: z
+            .string()
+            .trim()
+            .max(250)
+            .regex(/^[^\p{C}\p{Zl}\p{Zp}]*$/u),
+        })
+        .strict(),
+      z.object({ action: z.literal('remove'), ...change }).strict(),
+    ]);
+    app.post('/itinerary/drafts', {
+      onRequest: [noStore],
+      config: { rateLimit: RATE_LIMIT },
+      bodyLimit: 2048,
+      schema: { body },
+      async handler(request, reply) {
+        const identity = await authorize(request);
+        const result = await itinerary.manage(identity, request.body, () =>
+          recheck(request, identity),
+        );
+        return reply.send(result);
+      },
+    });
     app.post('/itinerary', {
       onRequest: [noStore],
       config: { rateLimit: RATE_LIMIT },

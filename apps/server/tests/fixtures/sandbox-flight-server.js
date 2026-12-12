@@ -94,6 +94,15 @@ export async function sandboxFlightServer(now, bags = false) {
     },
   });
   const saved = [];
+  let sequence = 0;
+  function matches(row, where) {
+    return (
+      row.tripId === where.tripId &&
+      row.provider === where.provider &&
+      where.category.in.includes(row.category) &&
+      (!where.id || (row.id === where.id && row.updatedAt.getTime() === where.updatedAt.getTime()))
+    );
+  }
   const tripClient = {
     trip: {
       findFirst: async ({ where }) =>
@@ -112,8 +121,22 @@ export async function sandboxFlightServer(now, bags = false) {
           : null,
     },
     tripItem: {
+      findMany: async ({ where }) => saved.filter((row) => matches(row, where)),
+      findFirst: async ({ where }) => saved.find((row) => matches(row, where)),
+      updateMany: async ({ where, data }) => {
+        const row = saved.find((item) => matches(item, where));
+        if (row) Object.assign(row, data);
+        return { count: row ? 1 : 0 };
+      },
+      deleteMany: async ({ where }) => {
+        const index = saved.findIndex((row) => matches(row, where));
+        if (index >= 0) saved.splice(index, 1);
+        return { count: index >= 0 ? 1 : 0 };
+      },
       createMany: async ({ data }) => {
-        saved.push(...data);
+        for (const row of data) {
+          saved.push({ ...row, id: String(++sequence), updatedAt: new Date(now) });
+        }
         return { count: data.length };
       },
     },
