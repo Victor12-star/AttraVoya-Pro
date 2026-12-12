@@ -44,6 +44,10 @@ const COPY = {
   },
 };
 
+function flightKey(offer) {
+  return 'reference' in offer ? offer.reference : offer.offerId;
+}
+
 function Price({ value, copy }) {
   return (
     <p className={styles.price}>
@@ -85,7 +89,7 @@ export function SandboxFlightResults({ response, locale = 'en', now }) {
       {!offers ? <p role="status">{copy.invalid}</p> : null}
       {offers?.length === 0 ? <p role="status">{copy.empty}</p> : null}
       {offers?.map((offer) => (
-        <article className={styles.card} key={'reference' in offer ? offer.reference : offer.offerId}>
+        <article className={styles.card} key={flightKey(offer)}>
           <Price value={offer} copy={copy} />
           {offer.slices.map((slice, index) => (
             <div className={styles.group} key={index}>
