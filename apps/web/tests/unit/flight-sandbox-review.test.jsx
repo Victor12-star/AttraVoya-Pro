@@ -1,0 +1,93 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { SandboxFlightReview } from '../../src/features/flights/flight-sandbox-review.jsx';
+import { SandboxFlightResults } from '../../src/features/flights/travel-sandbox-results.jsx';
+
+const now = Date.parse('2030-01-01T12:00:00Z');
+const sandbox = { provider: 'duffel', mode: 'TEST', bookable: false };
+const view = {
+  ...sandbox,
+  currency: 'GBP',
+  totalAmount: '123.45',
+  expiresAt: '2030-01-01T13:00:00Z',
+  slices: [
+    {
+      segments: [
+        {
+          origin: 'ARN',
+          destination: 'LHR',
+          operatingCarrier: 'Fixture airline',
+          departingAt: '2030-02-01T10:00:00',
+          arrivingAt: '2030-02-01T12:00:00',
+        },
+      ],
+    },
+  ],
+};
+const selected = {
+  ...view,
+  reference: 'a'.repeat(43),
+  referenceExpiresAt: '2030-01-01T12:05:00Z',
+};
+const response = {
+  ...view,
+  totalAmount: '140.00',
+  previousTotalAmount: '123.45',
+  priceStatus: 'REFRESHED_TEST',
+  priceChanged: true,
+  availabilityGuaranteed: false,
+  reviewReference: 'b'.repeat(43),
+  reviewReferenceExpiresAt: selected.referenceExpiresAt,
+};
+
+describe('isolated flight review display', () => {
+  it('renders secure search results without provider identifiers', () => {
+    render(<SandboxFlightResults response={{ ...sandbox, offers: [selected] }} now={now} />);
+    expect(screen.getByText('123.45 GBP')).toBeInTheDocument();
+    expect(screen.queryByText(selected.reference)).not.toBeInTheDocument();
+  });
+
+  it('filters a selection whose reference has expired before the offer', () => {
+    const later = now + 300_001;
+    render(<SandboxFlightResults response={{ ...sandbox, offers: [selected] }} now={later} />);
+    expect(screen.getByText('No current test results.')).toBeInTheDocument();
+  });
+
+  it('displays the refreshed fare and clearly excludes optional services', () => {
+    render(<SandboxFlightReview response={response} selected={selected} now={now} />);
+    expect(screen.getByText('140.00 GBP')).toBeInTheDocument();
+    expect(screen.getByText(/Previously selected test fare: 123.45 GBP/)).toBeInTheDocument();
+    expect(screen.getByText('The fare has changed since selection.')).toBeInTheDocument();
+    const optional = screen.getByText(/Additional baggage and other services are not included/);
+    expect(optional).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('rejects mismatched prices, currency, itinerary, expiry and live status', () => {
+    const invalid = [
+      { ...response, bookable: true },
+      { ...response, currency: 'USD' },
+      { ...response, previousTotalAmount: '100.00' },
+      { ...response, priceChanged: false },
+      { ...response, reviewReference: selected.reference },
+      { ...response, reviewReferenceExpiresAt: '2030-01-01T12:06:00Z' },
+      { ...response, reviewReferenceExpiresAt: '2030-01-01T11:59:00Z' },
+      { ...response, slices: [] },
+    ];
+    const { rerender } = render(
+      <SandboxFlightReview response={response} selected={selected} now={now} />,
+    );
+    for (const value of invalid) {
+      rerender(<SandboxFlightReview response={value} selected={selected} now={now} />);
+      expect(screen.getByRole('status')).toHaveTextContent('review is unavailable');
+      expect(screen.queryByText('140.00 GBP')).not.toBeInTheDocument();
+    }
+  });
+
+  it('displays Swedish text for unchanged prices', () => {
+    const unchanged = { ...response, totalAmount: '123.45', priceChanged: false };
+    render(<SandboxFlightReview response={unchanged} selected={selected} now={now} locale="sv" />);
+    expect(screen.getByText('Priset har inte ändrats.')).toBeInTheDocument();
+  });
+});

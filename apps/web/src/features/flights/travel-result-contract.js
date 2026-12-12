@@ -33,15 +33,31 @@ const segment = z.object({
 });
 const segments = z.array(segment).min(1).max(8);
 const slice = z.object({ segments });
-const flightOffer = z.object({
+const reference = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+const flightView = z.object({
   provider,
   mode,
   bookable,
-  offerId: z.string().regex(/^off_[A-Za-z0-9]{1,100}$/),
   totalAmount: amount,
   currency,
   expiresAt: expiry,
   slices: z.array(slice).min(1).max(2),
+});
+const legacyFlightOffer = flightView.extend({
+  offerId: z.string().regex(/^off_[A-Za-z0-9]{1,100}$/),
+});
+export const secureFlightOfferSchema = flightView.extend({
+  reference,
+  referenceExpiresAt: expiry,
+});
+const flightOffer = z.union([secureFlightOfferSchema, legacyFlightOffer]);
+export const flightReviewSchema = flightView.extend({
+  priceStatus: z.literal('REFRESHED_TEST'),
+  previousTotalAmount: amount,
+  priceChanged: z.boolean(),
+  availabilityGuaranteed: z.literal(false),
+  reviewReference: reference,
+  reviewReferenceExpiresAt: expiry,
 });
 const flightEnvelope = z.object({
   provider,
@@ -62,7 +78,6 @@ const room = z.object({
   roomPhotos: z.array(z.string().max(2048)).max(20),
   rates: z.array(rate).max(50),
 });
-const reference = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const stay = z.object({
   provider,
   mode,
@@ -118,8 +133,13 @@ export function parseSandboxFlights(input, now = Date.now()) {
   if (!parsed.success || !Number.isFinite(now)) return null;
   const seen = new Set();
   return parsed.data.offers.filter((offer) => {
-    if (Date.parse(offer.expiresAt) <= now || seen.has(offer.offerId)) return false;
-    seen.add(offer.offerId);
+    const key = 'reference' in offer ? offer.reference : offer.offerId;
+    if (Date.parse(offer.expiresAt) <= now || seen.has(key)) return false;
+    if ('reference' in offer) {
+      const expires = Date.parse(offer.referenceExpiresAt);
+      if (expires <= now || expires > Date.parse(offer.expiresAt)) return false;
+    }
+    seen.add(key);
     return true;
   });
 }
