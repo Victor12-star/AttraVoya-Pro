@@ -88,9 +88,8 @@ describe('isolated flight passenger draft validation', () => {
     };
     let time = now;
     const fetchImpl = vi.fn(async () => Response.json({ data: raw }));
-    fetchImpl.mockResolvedValueOnce(
-      Response.json({ data: { live_mode: false, offers: [raw] } }),
-    );
+    const searchResponse = Response.json({ data: { live_mode: false, offers: [raw] } });
+    fetchImpl.mockResolvedValueOnce(searchResponse);
     const provider = createDuffelSandboxProvider({
       token: 'duffel_test_fixture',
       fetchImpl,
