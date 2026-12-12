@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SandboxFlightReview } from '../../src/features/flights/flight-sandbox-review.jsx';
@@ -327,3 +327,76 @@ it.each([
     expect(screen.queryByText(/Remaining after reserve and stay/)).not.toBeInTheDocument();
   },
 );
+
+function linkedStay() {
+  const selectedRoom = {
+    propertyName: 'Lake House',
+    roomName: 'Twin',
+    checkIn: '2030-02-01',
+    checkOut: '2030-02-04',
+    rooms: 1,
+    totalAmount: '400.23',
+    currency: 'GBP',
+  };
+  return {
+    selected: selectedRoom,
+    reviewReference: response.reviewReference,
+    response: {
+      ...selectedRoom,
+      ...sandbox,
+      priceStatus: 'QUOTED_TEST',
+      priceChanged: false,
+      rateExpiresAt: '2030-01-01T12:02:00Z',
+      taxes: null,
+      fees: null,
+      deposit: { amount: '30.00', currency: 'GBP' },
+      dueAtAccommodation: null,
+    },
+  };
+}
+
+it('shows linked room details and deposits separately when optional baggage is unavailable', () => {
+  const stay = linkedStay();
+  const props = { response: { ...response, passengerCount: 2 }, selected, now, stay };
+  const { rerender } = render(<SandboxFlightReview {...props} />);
+  expect(screen.getByText('Lake House')).toBeInTheDocument();
+  expect(screen.getByText('Travelers: 2')).toBeInTheDocument();
+  expect(screen.getByText('30.00 GBP')).toBeInTheDocument();
+  expect(
+    screen.getByText('Flight and stay excluding extra baggage: 540.23 GBP'),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  rerender(<SandboxFlightReview {...props} stay={{ ...stay, reviewReference: 'old' }} />);
+  expect(screen.queryByText('Lake House')).not.toBeInTheDocument();
+  expect(screen.queryByText(/540.23/)).not.toBeInTheDocument();
+});
+
+it('removes expired room details and then the fare without a parent render', () => {
+  vi.useFakeTimers();
+  try {
+    render(
+      <SandboxFlightReview
+        response={{ ...response, baggageOptions: [bag] }}
+        selected={selected}
+        now={now}
+        stay={linkedStay()}
+        locale="sv"
+      />,
+    );
+    expect(screen.getByText('Granska boendebokning')).toBeInTheDocument();
+    expect(screen.getByText(/540.23 GBP/)).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(120000);
+    });
+    expect(screen.queryByText('Lake House')).not.toBeInTheDocument();
+    expect(screen.queryByText(/540.23 GBP/)).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(180000);
+    });
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/inte tillgänglig/);
+  } finally {
+    vi.useRealTimers();
+  }
+});
