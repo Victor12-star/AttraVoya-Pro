@@ -85,9 +85,7 @@ export function SandboxStayBookingReview({ response, selected, now, locale = 'en
           {CHARGES.map((key) => (
             <div key={key}>
               <dt>{copy[key]}</dt>
-              <dd>
-                {quote[key] ? `${quote[key].amount} ${quote[key].currency}` : copy.unknown}
-              </dd>
+              <dd>{quote[key] ? `${quote[key].amount} ${quote[key].currency}` : copy.unknown}</dd>
             </div>
           ))}
         </dl>

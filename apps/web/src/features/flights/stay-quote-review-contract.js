@@ -1,18 +1,21 @@
 import { z } from 'zod';
 
 const currency = z.string().regex(/^[A-Z]{3}$/);
-const amount = z
-  .string()
-  .max(14)
-  .refine((value) => {
-    const parts = value.split('.');
-    return (
-      parts.length <= 2 &&
-      /^[0-9]{1,10}$/.test(parts[0]) &&
-      (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1]))
-    );
-  });
-const expiry = z.string().max(40).refine((value) => Number.isFinite(Date.parse(value)));
+function isAmount(value) {
+  const parts = value.split('.');
+  return (
+    parts.length <= 2 &&
+    /^[0-9]{1,10}$/.test(parts[0]) &&
+    (parts.length === 1 || /^[0-9]{1,3}$/.test(parts[1]))
+  );
+}
+
+function isParseableTime(value) {
+  return Number.isFinite(Date.parse(value));
+}
+
+const amount = z.string().max(14).refine(isAmount);
+const expiry = z.string().max(40).refine(isParseableTime);
 const charge = z.object({ amount, currency }).nullable();
 const quoteSchema = z.object({
   provider: z.literal('duffel'),
