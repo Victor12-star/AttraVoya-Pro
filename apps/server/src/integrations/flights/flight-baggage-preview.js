@@ -23,6 +23,10 @@ const quantity = z.number().int().min(1).max(20);
 const selectionSchema = z.object({ id: serviceId, quantity }).strict();
 const selectionsSchema = z.array(selectionSchema).max(40);
 
+const optionIndex = z.number().int().min(0).max(199);
+const optionSelection = z.object({ optionIndex, quantity }).strict();
+export const baggageOptionSelectionsSchema = z.array(optionSelection).max(40);
+
 function cents(value) {
   return BigInt(value.replace('.', ''));
 }

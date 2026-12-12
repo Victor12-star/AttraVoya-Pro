@@ -2,7 +2,10 @@ import { ProviderResponseError, ValidationError } from '../../errors/app-error.j
 import { flightSearchSchema } from '../../modules/flights/flights.schema.js';
 import { createProviderHttpClient } from '../http/provider-http-client.js';
 import { normalizeSandboxOffer } from './flights-normalizer.js';
-import { buildBaggagePricePreview } from './flight-baggage-preview.js';
+import {
+  baggageOptionSelectionsSchema,
+  buildBaggagePricePreview,
+} from './flight-baggage-preview.js';
 import { validatePassengerDraft } from './flight-passenger-draft.js';
 
 const ENDPOINT = 'https://api.duffel.com/air/offer_requests?return_offers=true';
@@ -73,6 +76,20 @@ export function createDuffelSandboxProvider({
 
   const issued = new WeakMap();
   const refreshedOffers = new WeakMap();
+
+  function currentBaggage(review) {
+    const snapshot = refreshedOffers.get(review);
+    const time = now();
+    if (
+      !snapshot?.baggage ||
+      snapshot.baggageExpiresAt <= time ||
+      snapshot.generation !== snapshot.original.baggageGeneration
+    ) {
+      throw new ValidationError('A current server-owned baggage inventory is required.');
+    }
+    return snapshot;
+  }
+
   return Object.freeze({
     async search(input) {
       const parsed = flightSearchSchema.safeParse(input);
@@ -180,16 +197,44 @@ export function createDuffelSandboxProvider({
     },
 
     previewBaggage(review, selection) {
-      const snapshot = refreshedOffers.get(review);
-      const time = now();
-      if (
-        !snapshot?.baggage ||
-        snapshot.baggageExpiresAt <= time ||
-        snapshot.generation !== snapshot.original.baggageGeneration
-      ) {
-        throw new ValidationError('A current server-owned baggage inventory is required.');
+      const snapshot = currentBaggage(review);
+      return buildBaggagePricePreview(snapshot.baggage, selection, now());
+    },
+
+    listBaggageOptions(review) {
+      let snapshot;
+      try {
+        snapshot = currentBaggage(review);
+      } catch (error) {
+        if (error instanceof ValidationError) return null;
+        throw error;
       }
-      return buildBaggagePricePreview(snapshot.baggage, selection, time);
+
+      const inventory = snapshot.baggage;
+      const passengers = inventory.passengers.map((item) => item.id);
+      const segments = inventory.slices.flatMap((slice) => slice.segments);
+      const segmentIds = segments.map((item) => item.id);
+      return inventory.available_services.map((service, optionIndex) => ({
+        optionIndex,
+        unitAmount: service.total_amount,
+        currency: service.total_currency,
+        maximumQuantity: service.maximum_quantity,
+        passengerPositions: service.passenger_ids.map((id) => passengers.indexOf(id) + 1),
+        segmentPositions: service.segment_ids.map((id) => segmentIds.indexOf(id) + 1),
+      }));
+    },
+
+    previewBaggageOptions(review, selection) {
+      const snapshot = currentBaggage(review);
+      const parsed = baggageOptionSelectionsSchema.safeParse(selection);
+      if (!parsed.success) throw new ValidationError('Invalid baggage selection.');
+      const services = snapshot.baggage.available_services;
+      const selected = parsed.data.map(({ optionIndex, quantity }) => {
+        const service = services[optionIndex];
+        if (!service) throw new ValidationError('Invalid baggage selection.');
+        return { id: service.id, quantity };
+      });
+      return buildBaggagePricePreview(snapshot.baggage, selected, now());
     },
 
     validatePassengers(review, input) {
