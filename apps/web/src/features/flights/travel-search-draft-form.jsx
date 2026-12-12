@@ -56,10 +56,16 @@ const COPY = {
 
 const CABINS = ['economy', 'premium_economy', 'business', 'first'];
 
-/** Local-only draft form: no provider calls, persistence or payment collection. */
-export function TravelSearchDraftForm({ kind, locale = 'en' }) {
+/** Draft validation stays local. A sandbox host can receive a validated flight query. */
+export function TravelSearchDraftForm({
+  kind,
+  locale = 'en',
+  onFlightDraft = /** @type {Function | undefined} */ (undefined),
+  now = /** @type {number|undefined} */ (undefined),
+}) {
   const copy = locale === 'sv' ? COPY.sv : COPY.en;
   const flight = kind === 'flight';
+  const sandbox = flight && typeof onFlightDraft === 'function';
   const [status, setStatus] = useState('');
 
   function submit(event) {
@@ -79,14 +85,24 @@ export function TravelSearchDraftForm({ kind, locale = 'en' }) {
       checkOut: read('checkOut'),
       rooms: read('rooms'),
     };
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date(now ?? Date.now()).toISOString().slice(0, 10);
     const parsed = flight ? parseFlightDraft(values, today) : parseStayDraft(values, today);
+    if (sandbox && parsed) {
+      onFlightDraft(parsed);
+      return;
+    }
     setStatus(parsed ? 'valid' : 'invalid');
   }
 
   return (
     <form className={styles.form} onSubmit={submit} onChange={() => setStatus('')}>
-      <p className={styles.notice}>{copy.notice}</p>
+      <p className={styles.notice}>
+        {sandbox
+          ? locale === 'sv'
+            ? 'Testresa. Ingen bokning eller betalning.'
+            : 'Test trip only. No bookings or payments.'
+          : copy.notice}
+      </p>
       <div className={styles.grid}>
         {flight ? (
           <>
@@ -157,7 +173,7 @@ export function TravelSearchDraftForm({ kind, locale = 'en' }) {
         ) : null}
       </div>
       <button className="button button--dark" type="submit">
-        {copy.check}
+        {sandbox ? (locale === 'sv' ? 'Granska resan' : 'Review trip details') : copy.check}
       </button>
       <p role="status" aria-live="polite">
         {status ? copy[status] : ''}
