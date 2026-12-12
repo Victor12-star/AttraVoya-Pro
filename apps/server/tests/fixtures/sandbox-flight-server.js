@@ -2,9 +2,39 @@ import jwt from '@fastify/jwt';
 import Fastify from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 
+import { createDuffelStaysSandboxProvider } from '../../src/integrations/accommodation/duffel-stays-sandbox-provider.js';
+import { isolatedStaySearchRoutes } from '../../src/modules/accommodation/accommodation.isolated-search.routes.js';
 import { registerErrorHandler } from '../../src/errors/error-handler.js';
 import { createDuffelSandboxProvider } from '../../src/integrations/flights/duffel-sandbox-provider.js';
 import { isolatedFlightReviewRoutes } from '../../src/modules/flights/flights.isolated-review.routes.js';
+
+const stay = {
+  id: 'srr_fixture123',
+  check_in_date: '2030-02-01',
+  check_out_date: '2030-02-05',
+  rooms: 1,
+  expires_at: '2030-01-01T13:00:00Z',
+  cheapest_rate_total_amount: '799.00',
+  cheapest_rate_currency: 'GBP',
+  accommodation: {
+    id: 'acc_fixture123',
+    name: 'Fixture hotel',
+    rooms: [
+      {
+        name: 'Double',
+        rates: [
+          {
+            id: 'rat_fixture123',
+            total_amount: '820.00',
+            total_currency: 'GBP',
+            expires_at: '2030-01-01T12:30:00Z',
+            quantity_available: 1,
+          },
+        ],
+      },
+    ],
+  },
+};
 
 export async function sandboxFlightServer(now, bags = false) {
   const app = Fastify({ logger: false });
@@ -70,9 +100,55 @@ export async function sandboxFlightServer(now, bags = false) {
     integrationTestOnly: true,
     now: () => now,
   });
+  let stayCalls = 0;
+  let revokeOnQuote = false;
+  const stays = createDuffelStaysSandboxProvider({
+    token: 'duffel_test_fixture',
+    now: () => now,
+    fetchImpl: async () => {
+      stayCalls++;
+      if (stayCalls === 1) return Response.json({ data: { results: [stay] } });
+      if (stayCalls === 2) return Response.json({ data: stay });
+      if (revokeOnQuote) valid = false;
+      return Response.json({
+        data: {
+          id: 'quo_fixture123',
+          check_in_date: stay.check_in_date,
+          check_out_date: stay.check_out_date,
+          rooms: 1,
+          guests: [{ type: 'adult' }],
+          total_amount: '850.00',
+          total_currency: 'GBP',
+          tax_amount: '25.00',
+          tax_currency: 'GBP',
+          accommodation: {
+            ...stay.accommodation,
+            rooms: [
+              {
+                name: 'Double',
+                rates: [{ ...stay.accommodation.rooms[0].rates[0], total_amount: '850.00' }],
+              },
+            ],
+          },
+        },
+      });
+    },
+  });
+  await app.register(isolatedStaySearchRoutes, {
+    prefix: '/api/sandbox/stays',
+    provider: stays,
+    sessionRepository: { isActive: async () => valid },
+    admitSearch: async () => true,
+    integrationTestOnly: true,
+    now: () => now,
+  });
   const origin = await app.listen({ host: '127.0.0.1', port: 0 });
   return {
     origin,
+    stayCalls: () => stayCalls,
+    revokeOnQuote: () => {
+      revokeOnQuote = true;
+    },
     close: () => app.close(),
     revoke: () => {
       valid = false;

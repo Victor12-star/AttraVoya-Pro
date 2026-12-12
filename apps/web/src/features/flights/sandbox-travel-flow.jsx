@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 
 import { parseSandboxFlightReview } from './flight-sandbox-review-contract.js';
 import { matchedStay, SandboxFlightReview, useReviewClock } from './flight-sandbox-review.jsx';
+import { SandboxStayPicker } from './sandbox-stay-picker.jsx';
 import { parseSandboxFlights } from './travel-result-contract.js';
 import { SandboxFlightResults } from './travel-sandbox-results.jsx';
 
@@ -16,6 +17,8 @@ export function SandboxTravelFlow({
   locale = 'en',
   reviewFlight,
   validateDraft,
+  requestStay = /** @type {Function|undefined} */ (undefined),
+  stayQuery = /** @type {object|undefined} */ (undefined),
   stays = /** @type {unknown[]} */ ([]),
 }) {
   const initial = parseSandboxFlights(search, now);
@@ -40,11 +43,13 @@ export function SandboxTravelFlow({
       reviewFlight={reviewFlight}
       validateDraft={validateDraft}
       stays={stays}
+      requestStay={requestStay}
+      stayQuery={stayQuery}
     />
   );
 }
 
-function Flow({ search, now, locale, reviewFlight, validateDraft, stays }) {
+function Flow({ search, now, locale, reviewFlight, validateDraft, stays, requestStay, stayQuery }) {
   const current = useReviewClock(now);
   const sv = locale === 'sv';
   const [history, setHistory] = useState(() => new Map());
@@ -56,8 +61,11 @@ function Flow({ search, now, locale, reviewFlight, validateDraft, stays }) {
   const busy = useRef(false);
   const [consumed, setConsumed] = useState(() => new Set());
   const selected = history.get(active);
+  const [quoted, setQuoted] = useState(/** @type {any[]} */ ([]));
   const rooms = Array.isArray(stays)
-    ? stays.filter((item) => item?.reviewReference === selected?.response.reviewReference)
+    ? [...stays, ...quoted].filter(
+        (item) => item?.reviewReference === selected?.response.reviewReference,
+      )
     : [];
   function show(reference) {
     setActive(reference);
@@ -160,6 +168,30 @@ function Flow({ search, now, locale, reviewFlight, validateDraft, stays }) {
       <button type="button" onClick={() => show('')}>
         {sv ? 'Tillbaka till flygen' : 'Back to flights'}
       </button>
+      {reviewed && stayQuery && requestStay && (
+        <SandboxStayPicker
+          key={reviewed.reviewReference}
+          review={reviewed}
+          party={selected.response.party}
+          query={stayQuery}
+          now={current}
+          sv={sv}
+          request={requestStay}
+          onQuote={(item) => {
+            setQuoted((items) => [
+              ...items
+                .filter(
+                  (previous) =>
+                    Date.parse(previous.response.rateExpiresAt) > current &&
+                    roomKey(previous) !== roomKey(item),
+                )
+                .slice(-19),
+              item,
+            ]);
+            setRoom(roomKey(item));
+          }}
+        />
+      )}
       {available.length > 0 && (
         <details>
           <summary>{sv ? 'Välj boende' : 'Select accommodation'}</summary>

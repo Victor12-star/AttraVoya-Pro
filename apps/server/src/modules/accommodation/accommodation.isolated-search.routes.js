@@ -81,6 +81,13 @@ export async function isolatedStaySearchRoutes(
     return identity;
   }
 
+  async function recheck(request, identity) {
+    const current = await verifyIdentity(request);
+    if (current.userId !== identity.userId || current.sessionId !== identity.sessionId) {
+      throw new AuthenticationError();
+    }
+  }
+
   app.post('/search', {
     onRequest: [noStore],
     schema: { body: staysSearchSchema },
@@ -90,6 +97,7 @@ export async function isolatedStaySearchRoutes(
       prune(now());
       if (references.size >= MAX_REFERENCES) throw new ServiceUnavailableError();
       const result = await provider.search(request.body);
+      await recheck(request, identity);
       assertSandbox(result);
       if (!Array.isArray(result.results) || result.results.length > 100) {
         throw new ProviderResponseError('Unexpected accommodation search result.');
@@ -137,6 +145,7 @@ export async function isolatedStaySearchRoutes(
       }
 
       const result = await provider.fetchRates(entry.stay);
+      await recheck(request, identity);
       const view = publicStay(result);
       if (
         result.searchResultId !== entry.stay.searchResultId ||
@@ -216,6 +225,7 @@ export async function isolatedStaySearchRoutes(
       // An unsuccessful or ambiguous request requires fresh room-rate selection.
       references.delete(reference);
       const quote = await provider.createQuote(entry.rate);
+      await recheck(request, identity);
       assertSandbox(quote);
       if (entry.expiresAt <= now()) throw new NotFoundError();
       if (
