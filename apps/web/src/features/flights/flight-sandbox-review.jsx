@@ -101,6 +101,15 @@ function price(cents) {
   return `${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`;
 }
 
+const projection = z.object({
+  basis: z.literal('HYPOTHETICAL_TEST_FLIGHT'),
+  currency: z.string(),
+  flightTotal: money,
+  remainingSpendable: money,
+  aboveSpendable: money,
+  aboveTotal: money,
+});
+
 function scopes(item) {
   return item.passengerPositions.flatMap((person) =>
     item.segmentPositions.map((leg) => [person, leg].join(':')),
@@ -108,6 +117,9 @@ function scopes(item) {
 }
 
 function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
+  const [budget, setBudget] = useState(
+    /** @type {import('zod').infer<typeof projection> | null} */ (null),
+  );
   const [status, setStatus] = useState('idle');
   const [quantities, setQuantities] = useState({});
   const parsed = z.array(option).min(1).max(200).safeParse(options);
@@ -159,6 +171,18 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
         preview.selectedServiceCount === baggageSelections.length &&
         preview.selectedBaggageTotal === price(extra) &&
         preview.previewTotal === price(total);
+      const impact = projection.safeParse(result?.budgetPreview);
+      if (
+        valid &&
+        impact.success &&
+        impact.data.currency === review.currency &&
+        impact.data.flightTotal === price(total) &&
+        BigInt(impact.data.aboveTotal.replace('.', '')) <=
+          BigInt(impact.data.aboveSpendable.replace('.', '')) &&
+        (impact.data.aboveSpendable === '0.00' || impact.data.remainingSpendable === '0.00')
+      ) {
+        setBudget(impact.data);
+      }
       setStatus(valid ? 'verified' : 'failed');
     } catch {
       setStatus('failed');
@@ -221,6 +245,32 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1 }) {
         </button>
       )}
       {status === 'checking' && <p role="status">{sv ? 'Kontrollerar…' : 'Checking…'}</p>}
+      {status === 'verified' && budget && (
+        <div aria-live="polite">
+          <h3>{sv ? 'Om du väljer flyget' : 'If you choose this flight'}</h3>
+          <p>
+            {sv ? 'Kvar efter reserv' : 'Remaining after reserve'}: {budget.remainingSpendable}{' '}
+            {budget.currency}
+          </p>
+          {budget.aboveSpendable !== '0.00' && (
+            <p>
+              {sv ? 'Över disponibel budget' : 'Above spendable budget'}: {budget.aboveSpendable}{' '}
+              {budget.currency}
+            </p>
+          )}
+          {budget.aboveTotal !== '0.00' && (
+            <p>
+              {sv ? 'Över totalbudgeten' : 'Above total budget'}: {budget.aboveTotal}{' '}
+              {budget.currency}
+            </p>
+          )}
+          <p>
+            {sv
+              ? 'Beräkningen ändrar inte din sparade budget.'
+              : 'This estimate leaves your saved budget unchanged.'}
+          </p>
+        </div>
+      )}
       {status === 'verified' && (
         <p role="status">{sv ? 'Testpriset har kontrollerats.' : 'Test total verified.'}</p>
       )}

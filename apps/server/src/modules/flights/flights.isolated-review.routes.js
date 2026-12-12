@@ -12,6 +12,7 @@ import { createSessionBoundIdentity } from '../../hooks/session-bound-identity.j
 import { baggageOptionSelectionsSchema } from '../../integrations/flights/flight-baggage-preview.js';
 import { passengerDraftSchema } from '../../integrations/flights/flight-passenger-draft.js';
 
+import { previewFlightBudget } from '../planner/flight-budget-preview.js';
 import { flightSearchSchema } from './flights.schema.js';
 
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
@@ -61,7 +62,14 @@ function publicOffer(offer) {
 /** Test-only, process-local bridge. No booking, payment or passenger data retention. */
 export async function isolatedFlightReviewRoutes(
   app,
-  { provider, sessionRepository, admitSearch, integrationTestOnly, now = Date.now },
+  {
+    provider,
+    sessionRepository,
+    admitSearch,
+    integrationTestOnly,
+    resolveBudget = /** @type {Function | undefined} */ (undefined),
+    now = Date.now,
+  },
 ) {
   if (process.env.NODE_ENV !== 'test' || integrationTestOnly !== true) {
     throw new Error('Flight review requires explicit test-only registration.');
@@ -253,6 +261,15 @@ export async function isolatedFlightReviewRoutes(
           ? null
           : provider.previewBaggageOptions(entry.review, baggageSelections, { passengers });
 
+      let budgetPreview = null;
+      if (baggagePreview && typeof resolveBudget === 'function') {
+        const context = await resolveBudget({
+          userId: identity.userId,
+          sessionId: identity.sessionId,
+          reviewReference: reference,
+        });
+        budgetPreview = previewFlightBudget(context, identity, reference, baggagePreview);
+      }
       await recheck(request, identity);
       if (entry.expiresAt <= now()) throw new NotFoundError();
       return reply.send({
@@ -262,6 +279,7 @@ export async function isolatedFlightReviewRoutes(
         adults,
         children,
         passengerCount: passengers.length,
+        ...(budgetPreview ? { budgetPreview } : {}),
         ...(baggagePreview ? { baggagePreview } : {}),
       });
     },

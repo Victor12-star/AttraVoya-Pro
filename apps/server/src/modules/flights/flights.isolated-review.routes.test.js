@@ -35,7 +35,11 @@ const offer = {
   ],
 };
 
-async function fixture(searchOffer = offer) {
+/**
+ * @param {typeof offer} [searchOffer]
+ * @param {Function} [resolveBudget]
+ */
+async function fixture(searchOffer = offer, resolveBudget = undefined) {
   let time = Date.parse('2030-01-01T12:00:00Z');
   const now = () => time;
   const app = Fastify({ logger: false, trustProxy: false });
@@ -53,6 +57,7 @@ async function fixture(searchOffer = offer) {
     sessionRepository: { isActive },
     admitSearch,
     integrationTestOnly: true,
+    resolveBudget,
     now,
   });
   await app.ready();
@@ -284,7 +289,23 @@ describe('isolated session-bound flight review', () => {
   });
 
   it('exposes review-scoped baggage positions and combines prices without provider IDs', async () => {
-    const f = await fixture();
+    const resolveBudget = vi.fn(async (scope) => ({
+      ...scope,
+      excludesReviewedFlight: true,
+      record: {
+        id: 'plan',
+        budgetAmount: '1000.00',
+        safetyReservePercent: '10.00',
+        budgetCurrency: { code: 'GBP' },
+      },
+      spending: {
+        currencyCode: 'GBP',
+        recordedSpend: '500.00',
+        outstandingCommittedCost: '100.00',
+        remainingDays: 2,
+      },
+    }));
+    const f = await fixture(offer, resolveBudget);
     try {
       const reference = (await f.search()).json().offers[0].reference;
       const bag = {
@@ -338,12 +359,18 @@ describe('isolated session-bound flight review', () => {
       expect(validated.json()).toMatchObject({
         validationStatus: 'DRAFT_VALIDATED',
         bookable: false,
+        budgetPreview: { flightTotal: '170.50', remainingSpendable: '129.50' },
         baggagePreview: {
           fareTotal: '140.00',
           selectedBaggageTotal: '30.50',
           previewTotal: '170.50',
           availabilityGuaranteed: false,
         },
+      });
+      expect(resolveBudget).toHaveBeenCalledExactlyOnceWith({
+        userId: 'user-a',
+        sessionId: 'session-a',
+        reviewReference: review.reviewReference,
       });
       expect(validated.body).not.toContain(f.passenger.birthDate);
       expect(validated.body).not.toContain(bag.id);
