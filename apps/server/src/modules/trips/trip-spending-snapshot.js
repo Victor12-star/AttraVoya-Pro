@@ -81,6 +81,20 @@ export function createTripSpendingSnapshotService(repository) {
       remainingBeforeOutstandingCosts: ready ? formatAmount(remaining) : null,
       recordedReserveBreach: ready ? spent > spendable : null,
       recordedTotalBreach: ready ? spent > total : null,
+      excludesFlightExpenses:
+        ready &&
+        record.expenses.every((expense) =>
+          [
+            'ACCOMMODATION',
+            'FOOD',
+            'LOCAL_TRANSPORT',
+            'ACTIVITIES',
+            'CHILDREN_ACTIVITIES',
+            'AIRPORT_TRANSFER',
+            'TRAVEL_INSURANCE',
+            'SAFETY_RESERVE',
+          ].includes(expense.category),
+        ),
       outstandingCommittedCost: null,
       dailyUnallocatedAllowance: null,
       completeTripCostVerified: false,

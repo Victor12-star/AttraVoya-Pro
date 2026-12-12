@@ -34,12 +34,56 @@ export function previewFlightBudget(context, identity, reference, preview) {
   const cost = cents(preview.previewTotal);
   if (cost !== cents(preview.fareTotal) + cents(preview.selectedBaggageTotal)) return null;
   const guard = buildBudgetGuard(context.record, context.spending);
+  return project(guard, cost, preview, 'HYPOTHETICAL_TEST_FLIGHT');
+}
+
+// Preserve the saved monetary reserve exactly, including fractional cents in percentage terms.
+// Recorded expenses alone cannot establish the value of outstanding commitments.
+export function previewSavedTripFlight(snapshot, preview) {
+  if (
+    snapshot?.status !== 'RECORDED_SPEND_ONLY' ||
+    snapshot.excludesFlightExpenses !== true ||
+    preview?.mode !== 'TEST' ||
+    preview.bookable !== false ||
+    preview.availabilityGuaranteed !== false ||
+    snapshot.currencyCode !== preview.currency ||
+    !['GBP', 'USD', 'EUR', 'SEK'].includes(preview.currency) ||
+    ![
+      snapshot.totalBudget,
+      snapshot.protectedReserve,
+      snapshot.recordedSpend,
+      preview.fareTotal,
+      preview.selectedBaggageTotal,
+      preview.previewTotal,
+    ].every((v) => typeof v === 'string' && amount.test(v))
+  ) {
+    return null;
+  }
+  const cost = cents(preview.previewTotal);
+  const spendable = cents(snapshot.totalBudget) - cents(snapshot.protectedReserve);
+  if (spendable < 0n || cost !== cents(preview.fareTotal) + cents(preview.selectedBaggageTotal)) {
+    return null;
+  }
+  return project(
+    {
+      currencyCode: snapshot.currencyCode,
+      allocatedTotal: snapshot.recordedSpend,
+      totalBudget: snapshot.totalBudget,
+      spendableBudget: format(spendable),
+    },
+    cost,
+    preview,
+    'RECORDED_SPEND_PLUS_TEST_FLIGHT',
+  );
+}
+
+function project(guard, cost, preview, basis) {
   const projected = cents(guard.allocatedTotal) + cost;
   if (projected > BigInt(Number.MAX_SAFE_INTEGER)) return null;
   const room = cents(guard.spendableBudget) - projected;
   const excess = projected - cents(guard.totalBudget);
   return {
-    basis: 'HYPOTHETICAL_TEST_FLIGHT',
+    basis,
     currency: guard.currencyCode,
     flightTotal: preview.previewTotal,
     remainingSpendable: format(room > 0n ? room : 0n),

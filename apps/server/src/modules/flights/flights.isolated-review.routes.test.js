@@ -38,8 +38,9 @@ const offer = {
 /**
  * @param {typeof offer} [searchOffer]
  * @param {Function} [resolveBudget]
+ * @param {object} [tripClient]
  */
-async function fixture(searchOffer = offer, resolveBudget = undefined) {
+async function fixture(searchOffer = offer, resolveBudget = undefined, tripClient = undefined) {
   let time = Date.parse('2030-01-01T12:00:00Z');
   const now = () => time;
   const app = Fastify({ logger: false, trustProxy: false });
@@ -58,6 +59,7 @@ async function fixture(searchOffer = offer, resolveBudget = undefined) {
     admitSearch,
     integrationTestOnly: true,
     resolveBudget,
+    tripClient,
     now,
   });
   await app.ready();
@@ -479,6 +481,88 @@ it.each(['valid', 'duplicate', 'missing', 'wrong type', 'changed ID'])(
       expect(result.statusCode).toBe(scenario === 'valid' ? 200 : 400);
       if (scenario === 'valid') expect(result.json().baggagePreview.previewTotal).toBe('143.45');
       else expect(result.body).not.toContain('previewTotal');
+    } finally {
+      await f.app.close();
+    }
+  },
+);
+
+it.each(['valid', 'foreign', 'flight', 'unknown', 'currency', 'expired'])(
+  'uses owned recorded expenses for a saved flight preview: %s',
+  async (scenario) => {
+    const findFirst = vi.fn(async () => ({
+      id: 'trip-a',
+      userId: scenario === 'foreign' ? 'other' : 'user-a',
+      budgetLimit: '1000.00',
+      budgetCurrency: { code: scenario === 'currency' ? 'SEK' : 'GBP' },
+      budgetPlans: [{ reserveAmount: '103.27' }],
+      expenses: [
+        {
+          category: scenario === 'flight' ? 'FLIGHTS' : scenario === 'unknown' ? 'OTHER' : 'FOOD',
+          amount: '100.10',
+          currency: { code: scenario === 'currency' ? 'SEK' : 'GBP' },
+        },
+      ],
+    }));
+    const f = await fixture(offer, undefined, { trip: { findFirst } });
+    try {
+      const reference = (await f.search()).json().offers[0].reference;
+      const segments = [{ ...offer.slices[0].segments[0], id: 'seg_one' }];
+      f.fetchImpl.mockResolvedValueOnce(
+        Response.json({
+          data: {
+            ...offer,
+            passengers: [{ id: 'pas_one' }],
+            slices: [{ segments }],
+            available_services: [
+              {
+                id: 'ase_one',
+                type: 'baggage',
+                total_amount: '15.25',
+                total_currency: 'GBP',
+                maximum_quantity: 2,
+                passenger_ids: ['pas_one'],
+                segment_ids: ['seg_one'],
+              },
+            ],
+          },
+        }),
+      );
+      const review = await f.app.inject({
+        method: 'POST',
+        url: '/review',
+        headers: f.headers(),
+        payload: { reference, tripId: 'trip-a' },
+      });
+      expect(review.statusCode).toBe(200);
+      if (scenario === 'expired') f.advance(310000);
+      const result = await f.app.inject({
+        method: 'POST',
+        url: '/passengers/validate',
+        headers: f.headers(),
+        payload: {
+          reference: review.json().reviewReference,
+          passengers: [f.passenger],
+          baggageSelections: [{ optionIndex: 0, quantity: 2 }],
+        },
+      });
+      if (scenario === 'expired') {
+        expect(result.statusCode).toBe(404);
+        expect(findFirst).not.toHaveBeenCalled();
+        return;
+      }
+      expect(findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 'trip-a', userId: 'user-a' } }),
+      );
+      expect(result.statusCode).toBe(scenario === 'foreign' ? 404 : 200);
+      if (scenario === 'valid') {
+        expect(result.json().budgetPreview).toMatchObject({
+          basis: 'RECORDED_SPEND_PLUS_TEST_FLIGHT',
+          flightTotal: '153.95',
+          remainingSpendable: '642.68',
+        });
+      } else expect(result.json().budgetPreview).toBeUndefined();
+      expect(result.body).not.toContain('trip-a');
     } finally {
       await f.app.close();
     }
