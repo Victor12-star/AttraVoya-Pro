@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 
 import { parseSandboxFlightReview } from './flight-sandbox-review-contract.js';
 import { parseSandboxStayReview } from './stay-quote-review-contract.js';
+import { SandboxStayBookingReview } from './stay-sandbox-booking-review.jsx';
 import styles from './travel-sandbox-results.module.css';
 
 const COPY = {
@@ -36,6 +37,26 @@ const COPY = {
   },
 };
 
+// Use elapsed time so a review left open cannot keep displaying expired quotes.
+function useReviewClock(now) {
+  const [clock, setClock] = useState(() => ({ start: Date.now(), initial: now, current: now }));
+  useEffect(() => {
+    function tick() {
+      setClock((previous) => ({
+        ...previous,
+        current: Math.max(previous.current, previous.initial + Date.now() - previous.start),
+      }));
+    }
+    const timer = setInterval(tick, 1000);
+    window.addEventListener('focus', tick);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', tick);
+    };
+  }, []);
+  return Number.isFinite(now) ? Math.max(now, clock.current) : NaN;
+}
+
 /** Unmounted sandbox component; no passenger collection or checkout. */
 export function SandboxFlightReview({
   response,
@@ -43,10 +64,14 @@ export function SandboxFlightReview({
   now,
   locale = 'en',
   validateDraft,
-  stay = null,
+  stay = /** @type {{ response: unknown, selected: unknown, reviewReference: string } | null} */ (
+    null
+  ),
 }) {
   const copy = locale === 'sv' ? COPY.sv : COPY.en;
-  const review = parseSandboxFlightReview(response, selected, now);
+  const current = useReviewClock(now);
+  const review = parseSandboxFlightReview(response, selected, current);
+  const quote = matchedStay(stay, review, current);
   if (!review) return <p role="status">{copy.invalid}</p>;
 
   return (
@@ -79,12 +104,33 @@ export function SandboxFlightReview({
       </p>
       <p role="status">{review.priceChanged ? copy.changed : copy.unchanged}</p>
       <p>{copy.optional}</p>
+      {Number.isInteger(response.passengerCount) &&
+        response.passengerCount >= 1 &&
+        response.passengerCount <= 9 && (
+          <p>
+            {locale === 'sv' ? 'Resenärer' : 'Travelers'}: {response.passengerCount}
+          </p>
+        )}
+      {stay &&
+        (quote ? (
+          <SandboxStayBookingReview
+            response={stay.response}
+            selected={stay.selected}
+            now={current}
+            locale={locale}
+          />
+        ) : (
+          <p role="status">
+            {locale === 'sv'
+              ? 'Välj ett aktuellt boende med samma valuta och resedatum.'
+              : 'Select a current stay matching this flight, currency and travel dates.'}
+          </p>
+        ))}
       <Baggage
         key={review.reviewReference}
         review={review}
         passengerCount={response.passengerCount}
-        stay={stay}
-        now={now}
+        quote={quote}
         options={response.baggageOptions}
         validateDraft={validateDraft}
         sv={locale === 'sv'}
@@ -196,7 +242,8 @@ function StayBudget({ budget, quote, sv }) {
   );
 }
 
-function StaySubtotal({ stay, review, now, total, sv, budget }) {
+function matchedStay(stay, review, now) {
+  if (!stay || !review) return null;
   const parsed = parseSandboxStayReview(stay.response, stay.selected, now);
   const quote = parsed?.quote;
   const arrival = review.slices[0].segments.at(-1).arrivingAt.slice(0, 10);
@@ -209,14 +256,12 @@ function StaySubtotal({ stay, review, now, total, sv, budget }) {
     (departure && quote.checkOut !== departure) ||
     !money.safeParse(quote.totalAmount).success
   ) {
-    return (
-      <p>
-        {sv
-          ? 'Kontrollera boendets pris, valuta och datum.'
-          : 'Check the stay price, currency and dates before combining costs.'}
-      </p>
-    );
+    return null;
   }
+  return quote;
+}
+
+function StaySubtotal({ quote, total, sv, budget, baseOnly = false }) {
   const combined = total + BigInt(quote.totalAmount.replace('.', ''));
   if (combined > 9007199254740991n) return null;
   return (
@@ -225,8 +270,14 @@ function StaySubtotal({ stay, review, now, total, sv, budget }) {
         {sv ? 'Boende' : 'Stay'}: {quote.totalAmount} {quote.currency}
       </p>
       <strong>
-        {sv ? 'Flyg, valt bagage och boende' : 'Flight, selected bags and stay'}: {price(combined)}{' '}
-        {quote.currency}
+        {baseOnly
+          ? sv
+            ? 'Flyg och boende utan extra bagage'
+            : 'Flight and stay excluding extra baggage'
+          : sv
+            ? 'Flyg, valt bagage och boende'
+            : 'Flight, selected bags and stay'}
+        : {price(combined)} {quote.currency}
       </strong>
       <p>
         {sv
@@ -238,12 +289,30 @@ function StaySubtotal({ stay, review, now, total, sv, budget }) {
   );
 }
 
-function Baggage({ review, options, sv, validateDraft, passengerCount = 1, stay, now }) {
+function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote }) {
   const [budget, setBudget] = useState(
     /** @type {import('zod').infer<typeof projection> | null} */ (null),
   );
   const [status, setStatus] = useState('idle');
   const [quantities, setQuantities] = useState({});
+  if (
+    quote &&
+    money.safeParse(review.totalAmount).success &&
+    (options == null || (Array.isArray(options) && !options.length))
+  ) {
+    return (
+      <>
+        <p>{sv ? 'Priser för extra bagage saknas.' : 'Extra baggage prices are unavailable.'}</p>
+        <StaySubtotal
+          quote={quote}
+          total={BigInt(review.totalAmount.replace('.', ''))}
+          sv={sv}
+          budget={null}
+          baseOnly
+        />
+      </>
+    );
+  }
   const parsed = z.array(option).min(1).max(200).safeParse(options);
   const legs = review.slices.flatMap((slice) => slice.segments);
   if (!parsed.success || !money.safeParse(review.totalAmount).success) return null;
@@ -361,13 +430,11 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, stay,
           {sv ? 'Beräknat totalpris' : 'Estimated total'}: {price(total)} {review.currency}
         </strong>
       </div>
-      {stay && (
+      {quote && (
         <StaySubtotal
           budget={status === 'verified' ? budget : null}
-          stay={stay}
-          review={review}
+          quote={quote}
           total={total}
-          now={now}
           sv={sv}
         />
       )}
