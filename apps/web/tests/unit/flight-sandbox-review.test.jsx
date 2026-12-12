@@ -116,7 +116,10 @@ it('starts empty, blocks overlapping services and resets on refresh', () => {
 });
 
 it('withholds baggage totals for mismatched currency or unknown segments', () => {
-  const bad = [{ ...bag, currency: 'USD' }, { ...bag, segmentPositions: [2] }];
+  const bad = [
+    { ...bag, currency: 'USD' },
+    { ...bag, segmentPositions: [2] },
+  ];
   for (const item of bad) {
     const review = { ...response, baggageOptions: [item] };
     const view = render(<SandboxFlightReview response={review} selected={selected} now={now} />);
@@ -126,30 +129,38 @@ it('withholds baggage totals for mismatched currency or unknown segments', () =>
   }
 });
 
-it('sends review positions only and discards an inconsistent server total', async () => {
-  const review = { ...response, baggageOptions: [bag] };
-  const validateDraft = vi.fn().mockResolvedValue({
-    ...sandbox,
-    validationStatus: 'DRAFT_VALIDATED',
-    passengerCount: 1,
-    baggagePreview: {
+it.each(['140.00', '155.25'])(
+  'checks the server total %s against selected positions',
+  async (previewTotal) => {
+    const review = { ...response, baggageOptions: [bag] };
+    const validateDraft = vi.fn().mockResolvedValue({
       ...sandbox,
-      availabilityGuaranteed: false,
-      currency: 'GBP',
-      fareTotal: '140.00',
-      selectedServiceCount: 1,
-      selectedBaggageTotal: '15.25',
-      previewTotal: '140.00',
-    },
-  });
-  const props = { response: review, selected, now, validateDraft };
-  render(<SandboxFlightReview {...props} />);
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Check total' }));
-  expect(validateDraft).toHaveBeenCalledWith({
-    reference: review.reviewReference,
-    baggageSelections: [{ optionIndex: 0, quantity: 1 }],
-  });
-  expect(await screen.findByRole('alert')).toHaveTextContent('Refresh the flight price.');
-  expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
-});
+      validationStatus: 'DRAFT_VALIDATED',
+      passengerCount: 1,
+      baggagePreview: {
+        ...sandbox,
+        availabilityGuaranteed: false,
+        currency: 'GBP',
+        fareTotal: '140.00',
+        selectedServiceCount: 1,
+        selectedBaggageTotal: '15.25',
+        previewTotal,
+      },
+    });
+    const props = { response: review, selected, now, validateDraft };
+    render(<SandboxFlightReview {...props} />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Check total' }));
+    expect(validateDraft).toHaveBeenCalledWith({
+      reference: review.reviewReference,
+      baggageSelections: [{ optionIndex: 0, quantity: 1 }],
+    });
+    if (previewTotal === '155.25') {
+      expect(await screen.findByText('Test total verified.')).toBeInTheDocument();
+      expect(screen.getByRole('combobox')).toBeDisabled();
+      return;
+    }
+    expect(await screen.findByRole('alert')).toHaveTextContent('Refresh the flight price.');
+    expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
+  },
+);
