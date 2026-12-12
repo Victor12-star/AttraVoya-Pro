@@ -1,3 +1,4 @@
+import styles from '../../features/home/guest.module.css';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -47,7 +48,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="hero-section">
+      <section className={`hero-section ${styles.hero}`}>
         <div className="hero-section__image" aria-hidden="true" />
         <div className="hero-section__veil" aria-hidden="true" />
         <div className="shell hero-section__content">
@@ -58,30 +59,17 @@ export default async function HomePage() {
               <Link className="button button--accent" href="/plan-by-budget">
                 <WalletCards size={18} /> {messages.home.budgetCta}
               </Link>
-              <a className="button button--glass" href="#travel-search">
+              <Link className="button button--glass" href="/explore">
                 {messages.home.exploreCta} <ArrowUpRight size={17} />
-              </a>
+              </Link>
             </div>
           </div>
-          <SearchExperience messages={messages} />
+          <SearchExperience locale={locale} messages={messages} />
           <RecentSearches messages={messages.common} />
         </div>
       </section>
 
-      <section className="section section--budget">
-        <div className="shell split-heading">
-          <div>
-            <span className="eyebrow">{messages.budget.title}</span>
-            <h2>{messages.home.budgetTitle}</h2>
-          </div>
-          <p>{messages.home.budgetDescription}</p>
-        </div>
-        <div className="shell">
-          <BudgetQuickForm messages={messages} />
-        </div>
-      </section>
-
-      <section className="section">
+      <section className={`section ${styles.ideas}`}>
         <div className="shell section-heading">
           <div>
             <span className="eyebrow">AttraVoya Pro</span>
@@ -113,6 +101,41 @@ export default async function HomePage() {
               </span>
             </Link>
           ))}
+          <Link className="destination-card" href="/stays">
+            <span className={`destination-card__image ${styles.hotel}`} aria-hidden="true" />
+            <span className="destination-card__scrim" aria-hidden="true" />
+            <span className="destination-card__content">
+              <strong>{messages.navigation.stays}</strong>
+              <span>{locale === 'sv' ? 'Planera din vistelse' : 'Plan your stay'}</span>
+            </span>
+            <span className="destination-card__action" aria-hidden="true">
+              <BedDouble size={18} />
+            </span>
+          </Link>
+        </div>
+        <div className={`shell ${styles.member}`}>
+          <WalletCards aria-hidden="true" />
+          <span>
+            {locale === 'sv'
+              ? 'Planera utan konto. Logga in för att hantera ditt konto.'
+              : 'Plan as a guest. Sign in to manage your account.'}
+          </span>
+          <Link href="/login">
+            {messages.navigation.signIn} <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      </section>
+
+      <section className="section section--budget">
+        <div className="shell split-heading">
+          <div>
+            <span className="eyebrow">{messages.budget.title}</span>
+            <h2>{messages.home.budgetTitle}</h2>
+          </div>
+          <p>{messages.home.budgetDescription}</p>
+        </div>
+        <div className="shell">
+          <BudgetQuickForm messages={messages} />
         </div>
       </section>
 
