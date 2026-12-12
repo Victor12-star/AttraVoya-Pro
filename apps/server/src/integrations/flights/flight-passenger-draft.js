@@ -19,7 +19,8 @@ const passenger = z
   })
   .strict();
 
-export const passengerDraftSchema = z.object({ passengers: z.array(passenger).min(1).max(9) }).strict();
+const passengers = z.array(passenger).min(1).max(9);
+export const passengerDraftSchema = z.object({ passengers }).strict();
 
 function ageAt(birthDate, date) {
   const birthYear = Number(birthDate.slice(0, 4));
