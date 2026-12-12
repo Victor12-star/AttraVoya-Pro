@@ -162,6 +162,7 @@ export async function isolatedFlightReviewRoutes(
           identity,
           offer,
           expiresAt,
+          party: { adults: request.body.adults, childAges: request.body.childAges },
           passengerCount: request.body.adults + request.body.childAges.length,
         });
         return { ...view, reference, referenceExpiresAt: new Date(expiresAt).toISOString() };
@@ -232,6 +233,7 @@ export async function isolatedFlightReviewRoutes(
         reviewReference,
         reviewReferenceExpiresAt: new Date(reviewExpiresAt).toISOString(),
         comparisonGroup: entry.comparisonGroup,
+        party: entry.party,
         passengerCount: entry.passengerCount,
         baggageOptions,
         priceStatus: 'REFRESHED_TEST',

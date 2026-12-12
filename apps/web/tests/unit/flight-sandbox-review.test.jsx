@@ -606,3 +606,133 @@ it('requires an explicit room choice and allows removing it without another flig
   expect(screen.queryByText(/Flight, selected bags and stay/)).not.toBeInTheDocument();
   expect(reviewFlight).toHaveBeenCalledOnce();
 });
+
+function enterTraveler(position, birthDate) {
+  for (const [field, value] of [
+    ['Given name', ' Test '],
+    ['Family name', 'Traveler'],
+    ['Date of birth', birthDate],
+  ]) {
+    fireEvent.change(screen.getByLabelText([field, position].join(' ')), { target: { value } });
+  }
+}
+
+it('checks ages before consuming a family draft and preserves child baggage positions', async () => {
+  const reviewFlight = vi.fn(async () => ({
+    ...response,
+    party: { adults: 1, childAges: [5] },
+    passengerCount: 2,
+    baggageOptions: [{ ...bag, passengerPositions: [2] }],
+  }));
+  const validateDraft = vi.fn(async () => ({
+    ...sandbox,
+    passengerCount: 2,
+    adults: 1,
+    children: 1,
+    validationStatus: 'DRAFT_VALIDATED',
+    baggagePreview: {
+      ...sandbox,
+      availabilityGuaranteed: false,
+      selectedServiceCount: 1,
+      currency: 'GBP',
+      fareTotal: '140.00',
+      selectedBaggageTotal: '15.25',
+      previewTotal: '155.25',
+    },
+  }));
+  const props = {
+    now,
+    sessionScope: 'one',
+    search: { ...sandbox, offers: [selected] },
+    reviewFlight,
+    validateDraft,
+  };
+  render(<SandboxTravelFlow {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: /Review flight/ }));
+  await screen.findByText('Passenger details');
+  enterTraveler(1, '1990-02-01');
+  enterTraveler(2, '2021-06-01');
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+  fireEvent.click(screen.getByText('Validate passengers'));
+  expect(screen.getByRole('alert')).toHaveTextContent(/Check names and age/);
+  expect(validateDraft).not.toHaveBeenCalled();
+  enterTraveler(2, '2024-06-01');
+  fireEvent.click(screen.getByText('Validate passengers'));
+  await screen.findByText('Test total verified.');
+  expect(validateDraft).toHaveBeenCalledExactlyOnceWith({
+    reference: response.reviewReference,
+    baggageSelections: [{ optionIndex: 0, quantity: 1 }],
+    passengers: [
+      {
+        passengerPosition: 1,
+        type: 'adult',
+        givenName: 'Test',
+        familyName: 'Traveler',
+        birthDate: '1990-02-01',
+      },
+      {
+        passengerPosition: 2,
+        type: 'child',
+        givenName: 'Test',
+        familyName: 'Traveler',
+        birthDate: '2024-06-01',
+      },
+    ],
+  });
+  expect(screen.queryByLabelText('Given name 1')).not.toBeInTheDocument();
+});
+
+it('validates passengers without inventing a baggage price', async () => {
+  const validateDraft = vi.fn(async () => ({
+    ...sandbox,
+    passengerCount: 1,
+    adults: 1,
+    children: 0,
+    validationStatus: 'DRAFT_VALIDATED',
+  }));
+  const props = {
+    now,
+    selected,
+    response: {
+      ...response,
+      passengerCount: 1,
+      party: { adults: 1, childAges: [] },
+      baggageOptions: null,
+    },
+    validateDraft,
+  };
+  render(<SandboxFlightReview {...props} />);
+  enterTraveler(1, '1990-02-01');
+  fireEvent.click(screen.getByText('Validate passengers'));
+  await screen.findByText('Passengers validated.');
+  expect(validateDraft.mock.calls[0]).toEqual([
+    expect.not.objectContaining({ baggageSelections: expect.anything() }),
+  ]);
+  expect(screen.queryByText(/Estimated total/)).not.toBeInTheDocument();
+});
+
+it('drops passenger details on flight and session changes', async () => {
+  const reviewFlight = vi.fn(async () => ({
+    ...response,
+    party: { adults: 1, childAges: [] },
+    passengerCount: 1,
+  }));
+  const props = {
+    now,
+    sessionScope: 'one',
+    search: { ...sandbox, offers: [selected] },
+    reviewFlight,
+    validateDraft: vi.fn(),
+  };
+  const { rerender } = render(<SandboxTravelFlow {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: /Review flight/ }));
+  await screen.findByText('Passenger details');
+  enterTraveler(1, '1990-02-01');
+  fireEvent.click(screen.getByText('Back to flights'));
+  fireEvent.click(screen.getByRole('button', { name: /Review flight/ }));
+  expect(screen.getByLabelText('Given name 1')).toHaveValue('');
+  enterTraveler(1, '1990-02-01');
+  rerender(<SandboxTravelFlow {...props} sessionScope="two" />);
+  expect(screen.queryByLabelText('Given name 1')).not.toBeInTheDocument();
+  expect(props.validateDraft).not.toHaveBeenCalled();
+});

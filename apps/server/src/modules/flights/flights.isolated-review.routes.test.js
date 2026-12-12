@@ -445,6 +445,7 @@ it.each(['valid', 'duplicate', 'missing', 'wrong type', 'changed ID'])(
       const reviewed = await f.review(search.json().offers[0].reference);
       const view = reviewed.json();
       expect(view.passengerCount).toBe(3);
+      expect(view.party).toEqual({ adults: 1, childAges: [5, 5] });
       expect(reviewed.body).not.toContain('pas_');
       if (scenario === 'changed ID') {
         expect(view.baggageOptions).toBeNull();
