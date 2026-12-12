@@ -211,6 +211,8 @@ export function createDuffelSandboxProvider({
       }
 
       const inventory = snapshot.baggage;
+      // Group validation currently checks ages without binding individual supplier slots.
+      if (inventory.passengers.length !== 1) return null;
       const passengers = inventory.passengers.map((item) => item.id);
       const segments = inventory.slices.flatMap((slice) => slice.segments);
       const segmentIds = segments.map((item) => item.id);
@@ -228,6 +230,9 @@ export function createDuffelSandboxProvider({
       const snapshot = currentBaggage(review);
       const parsed = baggageOptionSelectionsSchema.safeParse(selection);
       if (!parsed.success) throw new ValidationError('Invalid baggage selection.');
+      if (snapshot.baggage.passengers.length !== 1) {
+        throw new ValidationError('Passenger assignment unavailable.');
+      }
       const services = snapshot.baggage.available_services;
       const selected = parsed.data.map(({ optionIndex, quantity }) => {
         const service = services[optionIndex];
