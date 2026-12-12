@@ -165,6 +165,7 @@ it('takes a typed draft through authenticated room and passenger review and rese
         sessionScope="one"
         now={now}
         getSession={getSession}
+        tripId="trip-test"
         destinations={destinations}
       />,
     );
@@ -193,10 +194,19 @@ it('takes a typed draft through authenticated room and passenger review and rese
     fireEvent.click(screen.getByText('Validate passengers'));
     await screen.findByText('Test total verified.');
     expect(screen.getByText('Flight, selected bags and stay: 1003.95 GBP')).toBeInTheDocument();
+    expect(server.saved).toHaveLength(0);
+    fireEvent.click(screen.getByText('Save flight and stay as drafts'));
+    await screen.findByText('Flight and stay saved as drafts. No reservation made.');
+    expect(server.saved).toMatchObject([
+      { tripId: 'trip-test', category: 'FLIGHT', estimatedCost: '153.95' },
+      { tripId: 'trip-test', category: 'ACCOMMODATION', estimatedCost: '850.00' },
+    ]);
+    expect(JSON.stringify(server.saved)).not.toContain('1990-01-01');
+    expect(JSON.stringify(server.saved)).not.toContain('Fixture Traveler');
     fireEvent.click(screen.getByText('New search'));
     expect(screen.getByLabelText('Arrival airport code')).toHaveValue('');
     expect(screen.queryByText(/1003.95/)).not.toBeInTheDocument();
-    expect(requests).toHaveLength(6);
+    expect(requests).toHaveLength(7);
   } finally {
     await server.close();
   }

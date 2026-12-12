@@ -129,6 +129,7 @@ function SessionFlow({ scope, getSession, query, now, locale, tripId, stays, sta
         locale={locale}
         stays={stays}
         stayQuery={stayQuery}
+        saveItinerary={tripId ? (payload) => post('itinerary', payload) : undefined}
         requestStay={(action, payload) => post(action, payload, 'stays')}
         reviewFlight={({ reference }) => post('review', { reference, tripId })}
         validateDraft={(payload) => post('passengers/validate', payload)}

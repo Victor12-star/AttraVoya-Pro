@@ -47,7 +47,14 @@ function publicStay(stay) {
  */
 export async function isolatedStaySearchRoutes(
   app,
-  { provider, sessionRepository, admitSearch, integrationTestOnly, now = Date.now },
+  {
+    provider,
+    sessionRepository,
+    admitSearch,
+    integrationTestOnly,
+    itinerary = /** @type {any} */ (undefined),
+    now = Date.now,
+  },
 ) {
   if (process.env.NODE_ENV !== 'test' || integrationTestOnly !== true) {
     throw new Error('Accommodation search requires explicit test-only registration.');
@@ -120,7 +127,14 @@ export async function isolatedStaySearchRoutes(
       const comparisonGroup = randomBytes(32).toString('base64url');
       const results = candidates.map(({ stay, view, expiresAt }) => {
         const reference = randomBytes(32).toString('base64url');
-        references.set(reference, { kind: 'SEARCH', comparisonGroup, identity, stay, expiresAt });
+        references.set(reference, {
+          kind: 'SEARCH',
+          party: { adults: request.body.adults, childAges: request.body.childAges },
+          comparisonGroup,
+          identity,
+          stay,
+          expiresAt,
+        });
         return { ...view, reference, referenceExpiresAt: new Date(expiresAt).toISOString() };
       });
       return reply.send({ provider: 'duffel', mode: 'TEST', bookable: false, results });
@@ -181,6 +195,7 @@ export async function isolatedStaySearchRoutes(
           const reference = randomBytes(32).toString('base64url');
           references.set(reference, {
             kind: 'RATE',
+            party: entry.party,
             comparisonGroup: entry.comparisonGroup,
             propertyName: view.name,
             roomName: room.name,
@@ -242,6 +257,7 @@ export async function isolatedStaySearchRoutes(
         mode: 'TEST',
         bookable: false,
         priceStatus: 'QUOTED_TEST',
+        itineraryReference: itinerary?.stay(identity, entry, quote),
         comparisonGroup: entry.comparisonGroup,
         propertyName: entry.propertyName,
         roomName: entry.roomName,

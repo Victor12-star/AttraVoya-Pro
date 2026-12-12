@@ -6,6 +6,7 @@ import { createDuffelStaysSandboxProvider } from '../../src/integrations/accommo
 import { isolatedStaySearchRoutes } from '../../src/modules/accommodation/accommodation.isolated-search.routes.js';
 import { registerErrorHandler } from '../../src/errors/error-handler.js';
 import { createDuffelSandboxProvider } from '../../src/integrations/flights/duffel-sandbox-provider.js';
+import { createSandboxItinerary } from '../../src/modules/trips/sandbox-itinerary.js';
 import { isolatedFlightReviewRoutes } from '../../src/modules/flights/flights.isolated-review.routes.js';
 
 const stay = {
@@ -92,12 +93,41 @@ export async function sandboxFlightServer(now, bags = false) {
       });
     },
   });
+  const saved = [];
+  const tripClient = {
+    trip: {
+      findFirst: async ({ where }) =>
+        where.id === 'trip-test' && where.userId === 'user-a'
+          ? {
+              id: 'trip-test',
+              userId: 'user-a',
+              startDate: new Date('2030-02-01'),
+              endDate: new Date('2030-02-05'),
+              budgetCurrency: { code: 'GBP' },
+              budgetLimit: '2000.00',
+              budgetPlans: [{ reserveAmount: '200.00' }],
+              expenses: [],
+              items: saved,
+            }
+          : null,
+    },
+    tripItem: {
+      createMany: async ({ data }) => {
+        saved.push(...data);
+        return { count: data.length };
+      },
+    },
+    $transaction: async (run) => run(tripClient),
+  };
+  const itinerary = createSandboxItinerary(tripClient, () => now);
   await app.register(isolatedFlightReviewRoutes, {
+    tripClient,
     prefix: '/api/sandbox/flights',
     provider,
     sessionRepository: { isActive: async () => valid },
     admitSearch: async () => true,
     integrationTestOnly: true,
+    itinerary,
     now: () => now,
   });
   let stayCalls = 0;
@@ -140,11 +170,13 @@ export async function sandboxFlightServer(now, bags = false) {
     sessionRepository: { isActive: async () => valid },
     admitSearch: async () => true,
     integrationTestOnly: true,
+    itinerary,
     now: () => now,
   });
   const origin = await app.listen({ host: '127.0.0.1', port: 0 });
   return {
     origin,
+    saved,
     stayCalls: () => stayCalls,
     revokeOnQuote: () => {
       revokeOnQuote = true;
