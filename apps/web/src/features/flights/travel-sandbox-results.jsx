@@ -80,7 +80,14 @@ function Photo({ urls, label, name, copy }) {
 }
 
 /** Isolated renderers. No page mounts these until the search integration is approved. */
-export function SandboxFlightResults({ response, locale = 'en', now }) {
+export function SandboxFlightResults({
+  response,
+  locale = 'en',
+  now,
+  onReview = /** @type {Function | undefined} */ (undefined),
+  disabledReferences = /** @type {string[]} */ ([]),
+  pending = false,
+}) {
   const copy = locale === 'sv' ? COPY.sv : COPY.en;
   const offers = parseSandboxFlights(response, now);
   return (
@@ -114,6 +121,17 @@ export function SandboxFlightResults({ response, locale = 'en', now }) {
           <p className={styles.muted}>
             {copy.expires}: {offer.expiresAt}
           </p>
+          {'reference' in offer && typeof onReview === 'function' && (
+            <button
+              type="button"
+              className="button button--dark"
+              disabled={pending || disabledReferences.includes(offer.reference)}
+              onClick={() => onReview(offer)}
+            >
+              {locale === 'sv' ? 'Granska flyg' : 'Review flight'} · {offer.totalAmount}{' '}
+              {offer.currency}
+            </button>
+          )}
         </article>
       ))}
     </section>

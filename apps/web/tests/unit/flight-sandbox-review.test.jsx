@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SandboxFlightReview } from '../../src/features/flights/flight-sandbox-review.jsx';
+import { SandboxTravelFlow } from '../../src/features/flights/sandbox-travel-flow.jsx';
 import { SandboxFlightResults } from '../../src/features/flights/travel-sandbox-results.jsx';
 
 const now = Date.parse('2030-01-01T12:00:00Z');
@@ -497,4 +498,111 @@ it('ignores mismatched searches, passenger counts, expired fares and stale room 
   ];
   render(<SandboxFlightReview {...props} alternatives={{ flights, stays }} />);
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+});
+
+it('reviews secure results once and clears bags and the prior budget on a flight switch', async () => {
+  const data = comparisonFixture();
+  const cheaper = { ...selected, reference: 'd'.repeat(43) };
+  const reviewFlight = vi.fn(async ({ reference }) =>
+    reference === selected.reference ? data.response : data.alternatives.flights[0].response,
+  );
+  const validateDraft = async () => ({
+    ...sandbox,
+    passengerCount: 1,
+    validationStatus: 'DRAFT_VALIDATED',
+    baggagePreview: {
+      ...sandbox,
+      availabilityGuaranteed: false,
+      selectedServiceCount: 1,
+      currency: 'GBP',
+      fareTotal: '140.00',
+      selectedBaggageTotal: '15.25',
+      previewTotal: '155.25',
+    },
+    budgetPreview: {
+      basis: 'RECORDED_SPEND_PLUS_TEST_FLIGHT',
+      currency: 'GBP',
+      flightTotal: '155.25',
+      remainingSpendable: '300.01',
+      aboveSpendable: '0.00',
+      aboveTotal: '0.00',
+      stayAllowance: { protectedReserve: '100.00' },
+    },
+  });
+  const props = {
+    now,
+    sessionScope: 'one',
+    search: { ...sandbox, offers: [selected, cheaper] },
+    reviewFlight,
+    validateDraft,
+    stays: [{ ...data.stay, selectedByTraveler: true }, ...data.alternatives.stays],
+  };
+  render(<SandboxTravelFlow {...props} />);
+  fireEvent.click(screen.getAllByRole('button', { name: /Review flight/ })[1]);
+  await screen.findByText('110.09 GBP');
+  fireEvent.click(screen.getByText('Back to flights'));
+  fireEvent.click(screen.getAllByRole('button', { name: /Review flight/ })[0]);
+  await screen.findByText('Lake House');
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+  fireEvent.click(screen.getByText('Check total'));
+  await screen.findByText('Test total verified.');
+  fireEvent.click(screen.getByRole('button', { name: /Choose stay · Beach/ }));
+  expect(screen.getByText('Beach')).toBeInTheDocument();
+  expect(screen.getByText(/Flight, selected bags and stay: 455.26 GBP/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Choose flight/ }));
+  expect(screen.getByRole('combobox')).toHaveValue('0');
+  expect(screen.queryByText(/Remaining after reserve/)).not.toBeInTheDocument();
+  expect(screen.queryByText('Beach')).not.toBeInTheDocument();
+  expect(screen.getByText('110.09 GBP')).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Back to flights'));
+  expect(screen.getAllByRole('button', { name: /Review flight/ })[0]).toBeDisabled();
+  expect(reviewFlight).toHaveBeenCalledTimes(2);
+  expect(reviewFlight).toHaveBeenCalledWith({ reference: cheaper.reference });
+});
+
+it('discards late refreshes across sessions and blocks retry of a failed reference', async () => {
+  let finish;
+  const reviewFlight = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    )
+    .mockRejectedValueOnce(new Error('private'));
+  const props = { now, search: { ...sandbox, offers: [selected] }, reviewFlight };
+  const { rerender } = render(<SandboxTravelFlow {...props} sessionScope="one" />);
+  fireEvent.click(screen.getByRole('button', { name: /Review flight/ }));
+  expect(screen.getByRole('button')).toBeDisabled();
+  rerender(<SandboxTravelFlow {...props} sessionScope="two" />);
+  await act(async () => {
+    finish(response);
+  });
+  expect(screen.queryByText('Flight price review')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Search again');
+  expect(screen.queryByText(/private/)).not.toBeInTheDocument();
+  expect(screen.getByRole('button')).toBeDisabled();
+});
+
+it('requires an explicit room choice and allows removing it without another flight refresh', async () => {
+  const data = comparisonFixture();
+  const reviewFlight = vi.fn(async () => data.response);
+  const props = {
+    now,
+    sessionScope: 'one',
+    search: { ...sandbox, offers: [selected] },
+    reviewFlight,
+    stays: [data.stay],
+  };
+  render(<SandboxTravelFlow {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: /Review flight/ }));
+  fireEvent.click(await screen.findByText('Select accommodation'));
+  expect(screen.queryByText('Accommodation booking review')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Lake House/ }));
+  expect(screen.getByText('Accommodation booking review')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove stay' }));
+  expect(screen.queryByText(/Flight, selected bags and stay/)).not.toBeInTheDocument();
+  expect(reviewFlight).toHaveBeenCalledOnce();
 });

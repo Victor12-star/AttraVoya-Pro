@@ -39,7 +39,7 @@ const COPY = {
 };
 
 // Use elapsed time so a review left open cannot keep displaying expired quotes.
-function useReviewClock(now) {
+export function useReviewClock(now) {
   const [clock, setClock] = useState(() => ({ start: Date.now(), initial: now, current: now }));
   useEffect(() => {
     function tick() {
@@ -65,6 +65,7 @@ export function SandboxFlightReview({
   now,
   locale = 'en',
   validateDraft,
+  onChoose = /** @type {Function | undefined} */ (undefined),
   alternatives = /** @type {{ flights?: unknown[], stays?: unknown[] } | null} */ (null),
   stay = /** @type {{ response: unknown, selected: unknown, reviewReference: string } | null} */ (
     null
@@ -130,7 +131,13 @@ export function SandboxFlightReview({
         ))}
       <Baggage
         key={review.reviewReference}
-        comparison={{ alternatives, now: current, flight: response, stay: quote ? stay : null }}
+        comparison={{
+          onChoose,
+          alternatives,
+          now: current,
+          flight: response,
+          stay: quote ? stay : null,
+        }}
         review={review}
         passengerCount={response.passengerCount}
         quote={quote}
@@ -245,7 +252,7 @@ function StayBudget({ budget, quote, sv }) {
   );
 }
 
-function matchedStay(stay, review, now) {
+export function matchedStay(stay, review, now) {
   if (!stay || !review) return null;
   const parsed = parseSandboxStayReview(stay.response, stay.selected, now);
   const quote = parsed?.quote;
@@ -391,108 +398,111 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
     return <p role="alert">{sv ? 'Uppdatera flygpriset.' : 'Refresh the flight price.'}</p>;
   }
   return (
-    <fieldset disabled={status !== 'idle'}>
-      <legend>{sv ? 'Extra bagage' : 'Extra baggage'}</legend>
-      {parsed.data.map((item, index) => {
-        const count = quantities[index] ?? 0;
-        const routes = item.segmentPositions.map((p) => {
-          const leg = legs[p - 1];
-          return `${p}. ${leg.origin} → ${leg.destination}`;
-        });
-        return (
-          <label key={index} className={styles.group}>
-            <span>
-              {sv ? 'Resenär' : 'Passenger'} {item.passengerPositions.join(', ')}
-            </span>
-            <span>
-              {sv ? 'Alternativ' : 'Option'} {index + 1} · {routes.join(', ')}
-            </span>
-            <span>
-              {item.unitAmount} {item.currency} {sv ? 'per styck' : 'each'}
-            </span>
-            <select
-              value={count}
-              disabled={
-                !count &&
-                (baggageSelections.length >= 40 || scopes(item).some((p) => covered.has(p)))
-              }
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setQuantities((prev) => ({ ...prev, [index]: next }));
-              }}
-            >
-              {Array.from({ length: item.maximumQuantity + 1 }, (_, n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-        );
-      })}
-      <div aria-live="polite">
-        <p>
-          {sv ? 'Valt bagage' : 'Selected baggage'}: {price(extra)} {review.currency}
-        </p>
-        <strong>
-          {sv ? 'Beräknat totalpris' : 'Estimated total'}: {price(total)} {review.currency}
-        </strong>
-      </div>
-      {quote && (
-        <StaySubtotal
-          budget={status === 'verified' ? budget : null}
-          quote={quote}
-          total={total}
-          sv={sv}
-        />
-      )}
-      {choices}
-      {typeof validateDraft === 'function' && status === 'idle' && (
-        <button type="button" onClick={checkDraft}>
-          {sv ? 'Kontrollera totalpris' : 'Check total'}
-        </button>
-      )}
-      {status === 'checking' && <p role="status">{sv ? 'Kontrollerar…' : 'Checking…'}</p>}
-      {status === 'verified' && budget && (
+    <>
+      {' '}
+      <fieldset disabled={status !== 'idle'}>
+        <legend>{sv ? 'Extra bagage' : 'Extra baggage'}</legend>
+        {parsed.data.map((item, index) => {
+          const count = quantities[index] ?? 0;
+          const routes = item.segmentPositions.map((p) => {
+            const leg = legs[p - 1];
+            return `${p}. ${leg.origin} → ${leg.destination}`;
+          });
+          return (
+            <label key={index} className={styles.group}>
+              <span>
+                {sv ? 'Resenär' : 'Passenger'} {item.passengerPositions.join(', ')}
+              </span>
+              <span>
+                {sv ? 'Alternativ' : 'Option'} {index + 1} · {routes.join(', ')}
+              </span>
+              <span>
+                {item.unitAmount} {item.currency} {sv ? 'per styck' : 'each'}
+              </span>
+              <select
+                value={count}
+                disabled={
+                  !count &&
+                  (baggageSelections.length >= 40 || scopes(item).some((p) => covered.has(p)))
+                }
+                onChange={(event) => {
+                  const next = Number(event.target.value);
+                  setQuantities((prev) => ({ ...prev, [index]: next }));
+                }}
+              >
+                {Array.from({ length: item.maximumQuantity + 1 }, (_, n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        })}
         <div aria-live="polite">
-          {budget.basis === 'RECORDED_SPEND_PLUS_TEST_FLIGHT' && (
+          <p>
+            {sv ? 'Valt bagage' : 'Selected baggage'}: {price(extra)} {review.currency}
+          </p>
+          <strong>
+            {sv ? 'Beräknat totalpris' : 'Estimated total'}: {price(total)} {review.currency}
+          </strong>
+        </div>
+        {quote && (
+          <StaySubtotal
+            budget={status === 'verified' ? budget : null}
+            quote={quote}
+            total={total}
+            sv={sv}
+          />
+        )}
+        {typeof validateDraft === 'function' && status === 'idle' && (
+          <button type="button" onClick={checkDraft}>
+            {sv ? 'Kontrollera totalpris' : 'Check total'}
+          </button>
+        )}
+        {status === 'checking' && <p role="status">{sv ? 'Kontrollerar…' : 'Checking…'}</p>}
+        {status === 'verified' && budget && (
+          <div aria-live="polite">
+            {budget.basis === 'RECORDED_SPEND_PLUS_TEST_FLIGHT' && (
+              <p>
+                {sv
+                  ? 'Baserat på registrerade utgifter. Obetalda kostnader ingår inte.'
+                  : 'Based on recorded spending. Outstanding commitments are excluded.'}
+              </p>
+            )}
+            <h3>
+              {sv
+                ? 'Budget för flyg och valt bagage'
+                : 'Budget impact of flight and selected bags only'}
+            </h3>
+            <p>
+              {sv ? 'Kvar efter reserv' : 'Remaining after reserve'}: {budget.remainingSpendable}{' '}
+              {budget.currency}
+            </p>
+            {budget.aboveSpendable !== '0.00' && (
+              <p>
+                {sv ? 'Över disponibel budget' : 'Above spendable budget'}: {budget.aboveSpendable}{' '}
+                {budget.currency}
+              </p>
+            )}
+            {budget.aboveTotal !== '0.00' && (
+              <p>
+                {sv ? 'Över totalbudgeten' : 'Above total budget'}: {budget.aboveTotal}{' '}
+                {budget.currency}
+              </p>
+            )}
             <p>
               {sv
-                ? 'Baserat på registrerade utgifter. Obetalda kostnader ingår inte.'
-                : 'Based on recorded spending. Outstanding commitments are excluded.'}
+                ? 'Beräkningen ändrar inte din sparade budget.'
+                : 'This estimate leaves your saved budget unchanged.'}
             </p>
-          )}
-          <h3>
-            {sv
-              ? 'Budget för flyg och valt bagage'
-              : 'Budget impact of flight and selected bags only'}
-          </h3>
-          <p>
-            {sv ? 'Kvar efter reserv' : 'Remaining after reserve'}: {budget.remainingSpendable}{' '}
-            {budget.currency}
-          </p>
-          {budget.aboveSpendable !== '0.00' && (
-            <p>
-              {sv ? 'Över disponibel budget' : 'Above spendable budget'}: {budget.aboveSpendable}{' '}
-              {budget.currency}
-            </p>
-          )}
-          {budget.aboveTotal !== '0.00' && (
-            <p>
-              {sv ? 'Över totalbudgeten' : 'Above total budget'}: {budget.aboveTotal}{' '}
-              {budget.currency}
-            </p>
-          )}
-          <p>
-            {sv
-              ? 'Beräkningen ändrar inte din sparade budget.'
-              : 'This estimate leaves your saved budget unchanged.'}
-          </p>
-        </div>
-      )}
-      {status === 'verified' && (
-        <p role="status">{sv ? 'Testpriset har kontrollerats.' : 'Test total verified.'}</p>
-      )}
-    </fieldset>
+          </div>
+        )}
+        {status === 'verified' && (
+          <p role="status">{sv ? 'Testpriset har kontrollerats.' : 'Test total verified.'}</p>
+        )}
+      </fieldset>
+      {status !== 'checking' && choices}
+    </>
   );
 }
