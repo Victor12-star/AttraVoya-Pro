@@ -81,6 +81,8 @@ export function createTripSpendingSnapshotService(repository) {
       remainingBeforeOutstandingCosts: ready ? formatAmount(remaining) : null,
       recordedReserveBreach: ready ? spent > spendable : null,
       recordedTotalBreach: ready ? spent > total : null,
+      hasAccommodationExpense:
+        ready && record.expenses.some((expense) => expense.category === 'ACCOMMODATION'),
       excludesFlightExpenses:
         ready &&
         record.expenses.every((expense) =>

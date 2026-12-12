@@ -115,6 +115,7 @@ const projection = z.object({
   basis: z.enum(['HYPOTHETICAL_TEST_FLIGHT', 'RECORDED_SPEND_PLUS_TEST_FLIGHT']),
   currency: z.string(),
   flightTotal: money,
+  stayAllowance: z.object({ protectedReserve: money }).optional(),
   remainingSpendable: money,
   aboveSpendable: money,
   aboveTotal: money,
@@ -126,7 +127,76 @@ function scopes(item) {
   );
 }
 
-function StaySubtotal({ stay, review, now, total, sv }) {
+function StayBudget({ budget, quote, sv }) {
+  if (!budget || budget.basis !== 'RECORDED_SPEND_PLUS_TEST_FLIGHT') return null;
+  if (!budget.stayAllowance) {
+    return (
+      <p>
+        {sv
+          ? 'Kontrollera registrerade boendekostnader innan du lägger till boendet.'
+          : 'Check recorded accommodation expenses before adding this stay to the budget.'}
+      </p>
+    );
+  }
+  const cents = (value) => BigInt(value.replace('.', ''));
+  const reserve = cents(budget.stayAllowance.protectedReserve);
+  const previousGap = cents(budget.aboveSpendable);
+  const available = cents(budget.remainingSpendable);
+  if (cents(budget.aboveTotal) !== (previousGap > reserve ? previousGap - reserve : 0n)) {
+    return null;
+  }
+  const balance = available - previousGap - cents(quote.totalAmount);
+  if (balance < -9007199254740991n) return null;
+  const currency = quote.currency;
+  return (
+    <section>
+      <h3>
+        {sv
+          ? 'Budget med flyg, valt bagage och boende'
+          : 'Budget with flight, selected bags and stay'}
+      </h3>
+      <p>
+        {sv ? 'Kvar efter reserv och boende' : 'Remaining after reserve and stay'}:{' '}
+        {price(balance > 0n ? balance : 0n)} {currency}
+      </p>
+      {balance < 0n && (
+        <>
+          <p>
+            {sv ? 'Minska kostnaderna med minst' : 'Reduce costs by at least'} {price(-balance)}{' '}
+            {currency} {sv ? 'för att skydda reserven.' : 'to protect the reserve.'}
+          </p>
+          {-balance > reserve && (
+            <p>
+              {sv ? 'Över totalbudgeten med boende' : 'Above total budget with stay'}:{' '}
+              {price(-balance - reserve)} {currency}
+            </p>
+          )}
+          {available > 0n ? (
+            <p>
+              {sv
+                ? 'Jämför boenden med ett totalpris på högst'
+                : 'Compare stays with a full-stay price of at most'}{' '}
+              {price(available)} {currency}.
+            </p>
+          ) : (
+            <p>
+              {sv
+                ? 'Jämför andra flygdatum och se över bagagevalet innan du väljer boende.'
+                : 'Compare flight dates and review optional bags before choosing a stay.'}
+            </p>
+          )}
+        </>
+      )}
+      <p>
+        {sv
+          ? 'Endast registrerade utgifter och testpriser ingår. Obetalda kostnader och eventuella tillägg ingår inte.'
+          : 'Includes recorded spending and test quotes only. Outstanding commitments and extra charges are excluded.'}
+      </p>
+    </section>
+  );
+}
+
+function StaySubtotal({ stay, review, now, total, sv, budget }) {
   const parsed = parseSandboxStayReview(stay.response, stay.selected, now);
   const quote = parsed?.quote;
   const arrival = review.slices[0].segments.at(-1).arrivingAt.slice(0, 10);
@@ -163,6 +233,7 @@ function StaySubtotal({ stay, review, now, total, sv }) {
           ? 'Delsumma för två testpriser. Kontrollera avgifter och depositioner separat.'
           : 'Subtotal of two test quotes. Check fees and deposits separately.'}
       </p>
+      <StayBudget budget={budget} quote={quote} sv={sv} />
     </div>
   );
 }
@@ -290,7 +361,16 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, stay,
           {sv ? 'Beräknat totalpris' : 'Estimated total'}: {price(total)} {review.currency}
         </strong>
       </div>
-      {stay && <StaySubtotal stay={stay} review={review} total={total} now={now} sv={sv} />}
+      {stay && (
+        <StaySubtotal
+          budget={status === 'verified' ? budget : null}
+          stay={stay}
+          review={review}
+          total={total}
+          now={now}
+          sv={sv}
+        />
+      )}
       {typeof validateDraft === 'function' && status === 'idle' && (
         <button type="button" onClick={checkDraft}>
           {sv ? 'Kontrollera totalpris' : 'Check total'}
