@@ -16,6 +16,7 @@ const trip = {
   ],
 };
 
+/** @param {(Omit<typeof trip, 'budgetLimit'> & {budgetLimit: string | null}) | null} record */
 function fixture(record = trip) {
   const findFirst = vi.fn(async () => record);
   const repository = createTripSpendingSnapshotRepository({ trip: { findFirst } });

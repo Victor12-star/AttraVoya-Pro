@@ -4,6 +4,7 @@ const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
 const MAX_EXPENSES = 1000;
 
 function readAmount(value) {
+  if (value == null) return null;
   const text = String(value);
   if (!/^\d{1,14}(?:\.\d{1,2})?$/.test(text)) return null;
   const [whole, fraction = ''] = text.split('.');
