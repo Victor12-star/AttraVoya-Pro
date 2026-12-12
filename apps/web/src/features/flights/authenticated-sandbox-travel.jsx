@@ -12,6 +12,7 @@ export function AuthenticatedSandboxTravel({
   query,
   now,
   locale = 'en',
+  stayQuery = /** @type {object | undefined} */ (undefined),
   tripId = /** @type {string | undefined} */ (undefined),
   stays = /** @type {unknown[]} */ ([]),
 }) {
@@ -23,7 +24,7 @@ export function AuthenticatedSandboxTravel({
   ) {
     return null;
   }
-  const key = JSON.stringify([sessionScope, query, tripId]);
+  const key = JSON.stringify([sessionScope, query, tripId, stayQuery]);
   return (
     <SessionFlow
       key={key}
@@ -32,13 +33,14 @@ export function AuthenticatedSandboxTravel({
       query={query}
       now={now}
       locale={locale}
+      stayQuery={stayQuery}
       tripId={tripId}
       stays={stays}
     />
   );
 }
 
-function SessionFlow({ scope, getSession, query, now, locale, tripId, stays }) {
+function SessionFlow({ scope, getSession, query, now, locale, tripId, stays, stayQuery }) {
   const sv = locale === 'sv';
   const [search, setSearch] = useState(null);
   const [status, setStatus] = useState('idle');
@@ -57,7 +59,7 @@ function SessionFlow({ scope, getSession, query, now, locale, tripId, stays }) {
     setStatus('expired');
     throw new Error('Session unavailable');
   }
-  async function post(action, payload) {
+  async function post(action, payload, service = 'flights') {
     const controller = new AbortController();
     active.current.add(controller);
     const timer = setTimeout(() => controller.abort(), 15000);
@@ -76,7 +78,7 @@ function SessionFlow({ scope, getSession, query, now, locale, tripId, stays }) {
       ) {
         return expired();
       }
-      const response = await fetch(`/api/sandbox/flights/${action}`, {
+      const response = await fetch(`/api/sandbox/${service}/${action}`, {
         method: 'POST',
         credentials: 'omit',
         mode: 'same-origin',
@@ -126,6 +128,8 @@ function SessionFlow({ scope, getSession, query, now, locale, tripId, stays }) {
         now={now}
         locale={locale}
         stays={stays}
+        stayQuery={stayQuery}
+        requestStay={(action, payload) => post(action, payload, 'stays')}
         reviewFlight={({ reference }) => post('review', { reference, tripId })}
         validateDraft={(payload) => post('passengers/validate', payload)}
       />

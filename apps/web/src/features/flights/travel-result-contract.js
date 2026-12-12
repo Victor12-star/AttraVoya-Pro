@@ -67,6 +67,8 @@ const flightEnvelope = z.object({
 });
 
 const rate = z.object({
+  reference: reference.optional(),
+  referenceExpiresAt: expiry.optional(),
   totalAmount: amount,
   currency,
   expiresAt: expiry,
