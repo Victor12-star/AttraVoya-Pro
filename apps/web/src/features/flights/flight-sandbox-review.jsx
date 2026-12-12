@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { z } from 'zod';
 
 import { parseSandboxFlightReview } from './flight-sandbox-review-contract.js';
+import { SandboxPassengerForm } from './sandbox-passenger-form.jsx';
 import { parseSandboxStayReview } from './stay-quote-review-contract.js';
 import { SandboxStayBookingReview } from './stay-sandbox-booking-review.jsx';
 import { TravelAlternatives } from './travel-alternatives.jsx';
@@ -58,7 +59,7 @@ export function useReviewClock(now) {
   return Number.isFinite(now) ? Math.max(now, clock.current) : NaN;
 }
 
-/** Unmounted sandbox component; no passenger collection or checkout. */
+/** Isolated sandbox review. No checkout or durable passenger storage. */
 export function SandboxFlightReview({
   response,
   selected,
@@ -308,22 +309,44 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
   const choices = (
     <TravelAlternatives {...comparison} sv={sv} budget={status === 'verified' ? budget : null} />
   );
-  if (!quote && (options == null || (Array.isArray(options) && !options.length))) return choices;
-  if (
-    quote &&
-    money.safeParse(review.totalAmount).success &&
-    (options == null || (Array.isArray(options) && !options.length))
-  ) {
+  const absent = options == null || (Array.isArray(options) && !options.length);
+  const party = comparison.flight.party;
+  const form =
+    party !== undefined && typeof validateDraft === 'function' && status === 'idle' ? (
+      <SandboxPassengerForm
+        party={party}
+        count={passengerCount}
+        review={review}
+        now={comparison.now}
+        sv={sv}
+        onValidate={checkDraft}
+      />
+    ) : null;
+  if (absent) {
     return (
       <>
-        <p>{sv ? 'Priser för extra bagage saknas.' : 'Extra baggage prices are unavailable.'}</p>
-        <StaySubtotal
-          quote={quote}
-          total={BigInt(review.totalAmount.replace('.', ''))}
-          sv={sv}
-          budget={null}
-          baseOnly
-        />
+        {quote && money.safeParse(review.totalAmount).success && (
+          <>
+            <p>
+              {sv ? 'Priser för extra bagage saknas.' : 'Extra baggage prices are unavailable.'}
+            </p>
+            <StaySubtotal
+              quote={quote}
+              total={BigInt(review.totalAmount.replace('.', ''))}
+              sv={sv}
+              budget={null}
+              baseOnly
+            />
+          </>
+        )}
+        {form}
+        {status === 'checking' && <p role="status">{sv ? 'Kontrollerar…' : 'Checking…'}</p>}
+        {status === 'verified' && (
+          <p role="status">{sv ? 'Resenärer kontrollerade.' : 'Passengers validated.'}</p>
+        )}
+        {status === 'failed' && (
+          <p role="alert">{sv ? 'Uppdatera flygpriset.' : 'Refresh the flight price.'}</p>
+        )}
         {choices}
       </>
     );
@@ -333,7 +356,7 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
   if (!parsed.success || !money.safeParse(review.totalAmount).success) return null;
   if (!Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 9) return null;
   const covered = new Set();
-  const baggageSelections = [];
+  const baggageSelections = /** @type {{optionIndex:number,quantity:number}[]} */ ([]);
   let extra = 0n;
   for (const [index, item] of parsed.data.entries()) {
     const positions = item.segmentPositions;
@@ -357,18 +380,30 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
   const total = BigInt(review.totalAmount.replace('.', '')) + extra;
   if (total > 9007199254740991n) return null;
 
-  // The host binds passenger details and authentication. Reviews are single use.
-  async function checkDraft() {
+  // The host supplies the authenticated request. Reviews are single use.
+  async function checkDraft(passengers = undefined) {
     if (status !== 'idle') return;
     setStatus('checking');
     try {
-      const result = await validateDraft({ reference: review.reviewReference, baggageSelections });
+      const result = await validateDraft({
+        reference: review.reviewReference,
+        ...(passengers ? { passengers } : {}),
+        ...(absent ? {} : { baggageSelections }),
+      });
       const preview = result?.baggagePreview;
-      const valid =
+      const accepted =
         result?.mode === 'TEST' &&
         result.bookable === false &&
         result.passengerCount === passengerCount &&
         result.validationStatus === 'DRAFT_VALIDATED' &&
+        (!passengers ||
+          (result.adults === party.adults && result.children === party.childAges.length));
+      if (absent) {
+        setStatus(accepted && !preview ? 'verified' : 'failed');
+        return;
+      }
+      const valid =
+        accepted &&
         preview?.mode === 'TEST' &&
         preview.bookable === false &&
         preview.availabilityGuaranteed === false &&
@@ -455,8 +490,9 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
             sv={sv}
           />
         )}
-        {typeof validateDraft === 'function' && status === 'idle' && (
-          <button type="button" onClick={checkDraft}>
+        {form}
+        {party === undefined && typeof validateDraft === 'function' && status === 'idle' && (
+          <button type="button" onClick={() => checkDraft()}>
             {sv ? 'Kontrollera totalpris' : 'Check total'}
           </button>
         )}
