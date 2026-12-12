@@ -17,6 +17,7 @@ export function SandboxTravelFlow({
   locale = 'en',
   reviewFlight,
   validateDraft,
+  saveItinerary = /** @type {Function|undefined} */ (undefined),
   requestStay = /** @type {Function|undefined} */ (undefined),
   stayQuery = /** @type {object|undefined} */ (undefined),
   stays = /** @type {unknown[]} */ ([]),
@@ -43,13 +44,24 @@ export function SandboxTravelFlow({
       reviewFlight={reviewFlight}
       validateDraft={validateDraft}
       stays={stays}
+      saveItinerary={saveItinerary}
       requestStay={requestStay}
       stayQuery={stayQuery}
     />
   );
 }
 
-function Flow({ search, now, locale, reviewFlight, validateDraft, stays, requestStay, stayQuery }) {
+function Flow({
+  search,
+  now,
+  locale,
+  reviewFlight,
+  validateDraft,
+  stays,
+  requestStay,
+  stayQuery,
+  saveItinerary,
+}) {
   const current = useReviewClock(now);
   const sv = locale === 'sv';
   const [history, setHistory] = useState(() => new Map());
@@ -219,6 +231,7 @@ function Flow({ search, now, locale, reviewFlight, validateDraft, stays, request
         locale={locale}
         stay={chosen ?? null}
         alternatives={{ flights, stays: rooms }}
+        saveItinerary={room && room !== 'none' && !chosen ? undefined : saveItinerary}
         onChoose={choose}
         validateDraft={typeof validateDraft === 'function' ? validate : undefined}
       />

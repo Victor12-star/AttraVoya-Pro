@@ -69,6 +69,7 @@ export async function isolatedFlightReviewRoutes(
     sessionRepository,
     admitSearch,
     integrationTestOnly,
+    itinerary = /** @type {any} */ (undefined),
     tripClient = undefined,
     resolveBudget = /** @type {Function | undefined} */ (undefined),
     now = Date.now,
@@ -223,6 +224,7 @@ export async function isolatedFlightReviewRoutes(
       references.set(reviewReference, {
         kind: 'REVIEW',
         tripId: request.body.tripId,
+        party: entry.party,
         identity,
         review: result,
         expiresAt: reviewExpiresAt,
@@ -244,6 +246,24 @@ export async function isolatedFlightReviewRoutes(
     },
   });
 
+  if (itinerary) {
+    app.post('/itinerary', {
+      onRequest: [noStore],
+      config: { rateLimit: RATE_LIMIT },
+      schema: {
+        body: referenceSchema
+          .extend({ stayReference: referenceSchema.shape.reference.optional() })
+          .strict(),
+      },
+      async handler(request, reply) {
+        const identity = await authorize(request);
+        const saved = await itinerary.save(identity, request.body, () =>
+          recheck(request, identity),
+        );
+        return reply.send(saved);
+      },
+    });
+  }
   app.post('/passengers/validate', {
     onRequest: [noStore],
     bodyLimit: 8192,
@@ -301,6 +321,7 @@ export async function isolatedFlightReviewRoutes(
         mode: 'TEST',
         bookable: false,
         validationStatus: 'DRAFT_VALIDATED',
+        itineraryReference: itinerary?.flight(identity, entry, baggagePreview),
         adults,
         children,
         passengerCount: passengers.length,

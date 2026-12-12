@@ -66,6 +66,7 @@ export function SandboxFlightReview({
   now,
   locale = 'en',
   validateDraft,
+  saveItinerary = /** @type {Function|undefined} */ (undefined),
   onChoose = /** @type {Function | undefined} */ (undefined),
   alternatives = /** @type {{ flights?: unknown[], stays?: unknown[] } | null} */ (null),
   stay = /** @type {{ response: unknown, selected: unknown, reviewReference: string } | null} */ (
@@ -134,6 +135,7 @@ export function SandboxFlightReview({
         key={review.reviewReference}
         comparison={{
           onChoose,
+          saveItinerary,
           alternatives,
           now: current,
           flight: response,
@@ -305,10 +307,63 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
     /** @type {import('zod').infer<typeof projection> | null} */ (null),
   );
   const [status, setStatus] = useState('idle');
+  const [saveReference, setSaveReference] = useState('');
+  const [receipt, setReceipt] = useState('');
   const [quantities, setQuantities] = useState({});
   const choices = (
     <TravelAlternatives {...comparison} sv={sv} budget={status === 'verified' ? budget : null} />
   );
+  const stayReference = comparison.stay?.response.itineraryReference;
+  async function save() {
+    if (receipt || !saveReference || status !== 'verified') return;
+    setReceipt('pending');
+    try {
+      const result = await comparison.saveItinerary({ reference: saveReference, stayReference });
+      if (
+        result?.status !== 'DRAFT_SAVED' ||
+        result.mode !== 'TEST' ||
+        result.bookable !== false ||
+        result.itemCount !== (stayReference ? 2 : 1)
+      ) {
+        throw new Error('Save unavailable');
+      }
+      setReceipt(stayReference ? 'both' : 'flight');
+    } catch {
+      setReceipt('failed');
+    }
+  }
+  const action = receipt ? (
+    <p role="status">
+      {receipt === 'pending'
+        ? sv
+          ? 'Sparar…'
+          : 'Saving…'
+        : receipt === 'failed'
+          ? sv
+            ? 'Kontrollera resan innan du försöker igen.'
+            : 'Check your itinerary before trying again.'
+          : receipt === 'both'
+            ? sv
+              ? 'Flyg och boende sparades som utkast. Ingen bokning.'
+              : 'Flight and stay saved as drafts. No reservation made.'
+            : sv
+              ? 'Flyget sparades som utkast. Ingen bokning.'
+              : 'Flight saved as a draft. No reservation made.'}
+    </p>
+  ) : status === 'verified' &&
+    saveReference &&
+    typeof comparison.saveItinerary === 'function' &&
+    (!quote || stayReference) ? (
+    <button type="button" onClick={save}>
+      {quote
+        ? sv
+          ? 'Spara flyg och boende som utkast'
+          : 'Save flight and stay as drafts'
+        : sv
+          ? 'Spara flyg som utkast'
+          : 'Save flight as draft'}
+    </button>
+  ) : null;
   const absent = options == null || (Array.isArray(options) && !options.length);
   const party = comparison.flight.party;
   const form =
@@ -347,6 +402,7 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
         {status === 'failed' && (
           <p role="alert">{sv ? 'Uppdatera flygpriset.' : 'Refresh the flight price.'}</p>
         )}
+        {action}
         {choices}
       </>
     );
@@ -390,6 +446,12 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
         ...(passengers ? { passengers } : {}),
         ...(absent ? {} : { baggageSelections }),
       });
+      if (
+        typeof result?.itineraryReference === 'string' &&
+        /^[A-Za-z0-9_-]{43}$/.test(result.itineraryReference)
+      ) {
+        setSaveReference(result.itineraryReference);
+      }
       const preview = result?.baggagePreview;
       const accepted =
         result?.mode === 'TEST' &&
@@ -538,6 +600,7 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
           <p role="status">{sv ? 'Testpriset har kontrollerats.' : 'Test total verified.'}</p>
         )}
       </fieldset>
+      {action}
       {status !== 'checking' && choices}
     </>
   );
