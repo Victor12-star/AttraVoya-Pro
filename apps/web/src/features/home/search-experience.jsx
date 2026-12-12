@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BedDouble, Compass, Plane, Search } from 'lucide-react';
 
+import { TravelSearchDraftForm } from '../flights/travel-search-draft-form.jsx';
 import { rememberRecentSearch } from '../../lib/recent-searches.js';
 
 const TAB_ICONS = {
@@ -12,16 +13,16 @@ const TAB_ICONS = {
   stays: BedDouble,
 };
 
-export function SearchExperience({ messages }) {
+export function SearchExperience({ messages, locale = 'en' }) {
   const router = useRouter();
-  const [mode, setMode] = useState('explore');
+  const [mode, setMode] = useState('flights');
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
 
   const tabs = [
-    ['explore', messages.navigation.explore],
     ['flights', messages.navigation.flights],
     ['stays', messages.navigation.stays],
+    ['explore', messages.navigation.explore],
   ];
 
   function submit(event) {
@@ -43,7 +44,11 @@ export function SearchExperience({ messages }) {
 
   return (
     <div className="travel-search" id="travel-search">
-      <div className="travel-search__tabs" role="tablist" aria-label="Travel search type">
+      <div
+        className="travel-search__tabs"
+        role="group"
+        aria-label={locale === 'sv' ? 'Reseval' : 'Travel options'}
+      >
         {tabs.map(([id, label]) => {
           const Icon = TAB_ICONS[id];
           return (
@@ -51,8 +56,7 @@ export function SearchExperience({ messages }) {
               key={id}
               className={mode === id ? 'is-active' : ''}
               type="button"
-              role="tab"
-              aria-selected={mode === id}
+              aria-pressed={mode === id}
               onClick={() => setMode(id)}
             >
               <Icon size={17} />
@@ -62,29 +66,36 @@ export function SearchExperience({ messages }) {
         })}
       </div>
 
-      <form className="travel-search__form" onSubmit={submit} noValidate>
-        <label className="travel-search__field">
-          <span>{messages.search.destinationQuestion}</span>
-          <div className="travel-search__input-wrap">
-            <Search size={19} aria-hidden="true" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={messages.search.destinationPlaceholder}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'search-error' : undefined}
-            />
-          </div>
-        </label>
-        <button className="button button--accent button--search" type="submit">
-          {messages.common.search}
-        </button>
-      </form>
-      {error ? (
-        <p className="field-error" id="search-error">
-          {error}
-        </p>
-      ) : null}
+      {['flights', 'stays'].map((id) => (
+        <div key={id} hidden={mode !== id}>
+          <TravelSearchDraftForm kind={id === 'flights' ? 'flight' : 'stay'} locale={locale} />
+        </div>
+      ))}
+      <div hidden={mode !== 'explore'}>
+        <form className="travel-search__form" onSubmit={submit} noValidate>
+          <label className="travel-search__field">
+            <span>{messages.search.destinationQuestion}</span>
+            <div className="travel-search__input-wrap">
+              <Search size={19} aria-hidden="true" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={messages.search.destinationPlaceholder}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'search-error' : undefined}
+              />
+            </div>
+          </label>
+          <button className="button button--accent button--search" type="submit">
+            {messages.common.search}
+          </button>
+        </form>
+        {error ? (
+          <p className="field-error" id="search-error">
+            {error}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

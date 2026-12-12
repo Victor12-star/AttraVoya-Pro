@@ -1,7 +1,10 @@
-import { z } from 'zod';
+const airport = /^[A-Z]{3}$/;
 
-const airport = z.string().regex(/^[A-Z]{3}$/);
-const date = z.iso.date();
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 function ages(value, min) {
   const entries = value.trim() ? value.split(',').map((age) => age.trim()) : [];
@@ -21,13 +24,13 @@ export function parseFlightDraft(values, today) {
   const destination = values.destination.trim().toUpperCase();
   const childAges = ages(values.children, 2);
   if (
-    !airport.safeParse(origin).success ||
-    !airport.safeParse(destination).success ||
+    !airport.test(origin) ||
+    !airport.test(destination) ||
     origin === destination ||
-    !date.safeParse(values.departure).success ||
+    !validDate(values.departure) ||
     values.departure < today ||
     (values.returnDate &&
-      (!date.safeParse(values.returnDate).success || values.returnDate < values.departure)) ||
+      (!validDate(values.returnDate) || values.returnDate < values.departure)) ||
     !integer(values.adults, 9) ||
     !childAges ||
     Number(values.adults) + childAges.length > 9 ||
@@ -52,8 +55,8 @@ export function parseStayDraft(values, today) {
   if (
     city.length < 2 ||
     city.length > 100 ||
-    !date.safeParse(values.checkIn).success ||
-    !date.safeParse(values.checkOut).success ||
+    !validDate(values.checkIn) ||
+    !validDate(values.checkOut) ||
     values.checkIn < today ||
     values.checkOut <= values.checkIn ||
     !integer(values.adults, 8) ||

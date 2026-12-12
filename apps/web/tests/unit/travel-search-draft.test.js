@@ -77,3 +77,10 @@ describe('local travel search drafts', () => {
     }
   });
 });
+it('validates calendar dates including leap years for both travel modes', () => {
+  expect(parseFlightDraft({ ...flight, departure: '2030-02-29' }, today)).toBeNull();
+  expect(parseFlightDraft({ ...flight, departure: '2032-02-29' }, today)).toBeTruthy();
+  expect(
+    parseStayDraft({ ...stay, checkIn: '2030-02-30', checkOut: '2030-03-05' }, today),
+  ).toBeNull();
+});
