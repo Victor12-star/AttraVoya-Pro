@@ -61,9 +61,12 @@ export function buildBaggagePricePreview(offer, selection, now) {
   const services = offer.available_services;
   // Missing inventory is different from an explicitly empty list.
   if (!Array.isArray(services) || services.length > 200) return reject();
-  const passengerList = z.array(z.object({ id: passengerId })).min(1).max(9);
-  const segmentList = z.array(z.object({ id: segmentId })).min(1).max(8);
-  const sliceList = z.array(z.object({ segments: segmentList })).min(1).max(2);
+  const passenger = z.object({ id: passengerId });
+  const passengerList = z.array(passenger).min(1).max(9);
+  const segment = z.object({ id: segmentId });
+  const segmentList = z.array(segment).min(1).max(8);
+  const slice = z.object({ segments: segmentList });
+  const sliceList = z.array(slice).min(1).max(2);
   const passengers = passengerList.safeParse(offer.passengers);
   const slices = sliceList.safeParse(offer.slices);
   if (!passengers.success || !slices.success) return reject();
