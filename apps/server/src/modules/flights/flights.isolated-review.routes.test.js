@@ -1,0 +1,186 @@
+import jwt from '@fastify/jwt';
+import Fastify from 'fastify';
+import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import { describe, expect, it, vi } from 'vitest';
+
+import { registerErrorHandler } from '../../errors/error-handler.js';
+import { createDuffelSandboxProvider } from '../../integrations/flights/duffel-sandbox-provider.js';
+
+import { isolatedFlightReviewRoutes } from './flights.isolated-review.routes.js';
+
+const input = {
+  origin: 'ARN',
+  destination: 'LHR',
+  departureDate: '2030-02-01',
+  adults: 1,
+};
+const offer = {
+  id: 'off_fixture123',
+  live_mode: false,
+  total_amount: '123.45',
+  total_currency: 'GBP',
+  expires_at: '2030-01-01T13:00:00Z',
+  slices: [
+    {
+      segments: [
+        {
+          origin: { iata_code: 'ARN' },
+          destination: { iata_code: 'LHR' },
+          operating_carrier: { name: 'Fixture airline' },
+          departing_at: '2030-02-01T10:00:00',
+          arriving_at: '2030-02-01T12:00:00',
+        },
+      ],
+    },
+  ],
+};
+
+async function fixture() {
+  let time = Date.parse('2030-01-01T12:00:00Z');
+  const now = () => time;
+  const app = Fastify({ logger: false, trustProxy: false });
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  registerErrorHandler(app);
+  await app.register(jwt, { secret: 'isolated-flight-review-test-key-not-for-production' });
+  const searchPayload = { data: { live_mode: false, offers: [offer] } };
+  const fetchImpl = vi.fn(async () => Response.json(searchPayload));
+  const provider = createDuffelSandboxProvider({ token: 'duffel_test_fixture', fetchImpl, now });
+  const isActive = vi.fn(async () => true);
+  const admitSearch = vi.fn(async () => true);
+  await app.register(isolatedFlightReviewRoutes, {
+    provider,
+    sessionRepository: { isActive },
+    admitSearch,
+    integrationTestOnly: true,
+    now,
+  });
+  await app.ready();
+
+  function headers(userId = 'user-a', sessionId = 'session-a') {
+    return { authorization: `Bearer ${app.jwt.sign({ sub: userId, sid: sessionId })}` };
+  }
+
+  async function search() {
+    return app.inject({ method: 'POST', url: '/search', headers: headers(), payload: input });
+  }
+
+  async function review(reference, auth = headers()) {
+    return app.inject({
+      method: 'POST',
+      url: '/review',
+      headers: auth,
+      payload: { reference },
+    });
+  }
+
+  function refreshedResponse() {
+    return Response.json({ data: { ...offer, total_amount: '140.00' } });
+  }
+
+  return {
+    app,
+    search,
+    review,
+    headers,
+    isActive,
+    admitSearch,
+    fetchImpl,
+    refreshedResponse,
+    advance: (ms) => {
+      time += ms;
+    },
+  };
+}
+
+describe('isolated session-bound flight review', () => {
+  it('refuses registration without test-only approval', async () => {
+    const app = Fastify();
+    try {
+      await expect(
+        isolatedFlightReviewRoutes(app, {
+          provider: {},
+          sessionRepository: {},
+          admitSearch: async () => false,
+          integrationTestOnly: false,
+        }),
+      ).rejects.toThrow('explicit test-only registration');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('uses opaque references, hides provider IDs and consumes a selection once', async () => {
+    const f = await fixture();
+    try {
+      const search = await f.search();
+      expect(search.statusCode).toBe(200);
+      const reference = search.json().offers[0].reference;
+      expect(reference).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(search.body).not.toContain(offer.id);
+      expect(search.headers['cache-control']).toBe('private, no-store');
+      f.fetchImpl.mockResolvedValueOnce(f.refreshedResponse());
+      const responses = await Promise.all([f.review(reference), f.review(reference)]);
+      expect(responses.map((response) => response.statusCode).sort()).toEqual([200, 404]);
+      const success = responses.find((response) => response.statusCode === 200);
+      expect(success?.json()).toMatchObject({
+        totalAmount: '140.00',
+        previousTotalAmount: '123.45',
+        priceChanged: true,
+        bookable: false,
+        availabilityGuaranteed: false,
+      });
+      expect(success?.body).not.toContain(offer.id);
+      expect(success?.headers['cache-control']).toBe('private, no-store');
+      expect(f.fetchImpl).toHaveBeenCalledTimes(2);
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('rejects forged, cross-user, cross-session and expired references before refresh', async () => {
+    const f = await fixture();
+    try {
+      const reference = (await f.search()).json().offers[0].reference;
+      expect((await f.review(reference, f.headers('user-b'))).statusCode).toBe(404);
+      expect((await f.review(reference, f.headers('user-a', 'session-b'))).statusCode).toBe(404);
+      expect((await f.review('x'.repeat(43))).statusCode).toBe(404);
+      f.advance(300_001);
+      expect((await f.review(reference)).statusCode).toBe(404);
+      expect(f.fetchImpl).toHaveBeenCalledOnce();
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('rejects inactive sessions and denied admission before upstream access', async () => {
+    const f = await fixture();
+    try {
+      f.isActive.mockResolvedValueOnce(false);
+      expect((await f.search()).statusCode).toBe(401);
+      f.admitSearch.mockResolvedValueOnce(false);
+      expect((await f.search()).statusCode).toBe(401);
+      expect(f.fetchImpl).not.toHaveBeenCalled();
+    } finally {
+      await f.app.close();
+    }
+  });
+
+  it('does not disclose results after session revocation during refresh', async () => {
+    const f = await fixture();
+    try {
+      const reference = (await f.search()).json().offers[0].reference;
+      f.fetchImpl.mockImplementationOnce(async () => {
+        f.isActive.mockResolvedValue(false);
+        return f.refreshedResponse();
+      });
+      const result = await f.review(reference);
+      expect(result.statusCode).toBe(401);
+      expect(result.body).not.toContain('140.00');
+      f.isActive.mockResolvedValue(true);
+      expect((await f.review(reference)).statusCode).toBe(404);
+    } finally {
+      await f.app.close();
+    }
+  });
+});
