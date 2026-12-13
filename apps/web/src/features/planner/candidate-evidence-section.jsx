@@ -261,12 +261,16 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
   const [affordabilityEvidence, setAffordabilityEvidence] = useState(
     /** @type {AffordabilityEvidence|null} */ (null),
   );
+  const [comparisons, setComparisons] = useState(
+    /** @type {Map<string, AffordabilityEvidence>} */ (new Map()),
+  );
   const briefSequence = useRef(0);
   const candidateSequence = useRef(0);
   const evidenceSequence = useRef(0);
 
   const resetEvidence = useCallback(() => {
     evidenceSequence.current += 1;
+    setComparisons(new Map());
     setSelectedDestinationId('');
     setAffordabilityEvidence(null);
     setEvidenceState('idle');
@@ -326,7 +330,14 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
     [resetEvidence],
   );
 
-  const loadEvidence = useCallback(async (requestId, destinationId) => {
+  const selectedBrief = requests.find((request) => request.id === selectedRequestId);
+  const currency = selectedBrief?.budget?.currencyCode;
+  async function loadEvidence(requestId, destinationId) {
+    setComparisons((previous) => {
+      const next = new Map(previous);
+      next.delete(destinationId);
+      return next;
+    });
     const sequence = evidenceSequence.current + 1;
     evidenceSequence.current = sequence;
     setSelectedDestinationId(destinationId);
@@ -339,14 +350,35 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
       if (!isSafeAffordabilityEvidence(result?.affordabilityEvidence, requestId, destinationId)) {
         throw new Error('Unsafe affordability evidence response.');
       }
-      setAffordabilityEvidence(result.affordabilityEvidence);
+      const snapshot = result.affordabilityEvidence;
+      const policy = snapshot.evaluation.evaluationPolicy;
+      if (snapshot.evaluation.budgetFit !== 'NOT_EVALUATED' && policy?.currencyCode !== currency) {
+        throw new Error('Currency does not match the saved brief.');
+      }
+      setComparisons((previous) => {
+        const next = new Map(previous);
+        if (snapshot.evaluation.budgetFit !== 'NOT_EVALUATED') {
+          for (const [id, entry] of previous) {
+            if (
+              entry.evaluation.budgetFit !== 'NOT_EVALUATED' &&
+              entry.evaluation.evaluationPolicy?.spendableBudget !== policy?.spendableBudget
+            ) {
+              next.delete(id);
+            }
+          }
+        }
+        next.set(destinationId, snapshot);
+        return next;
+      });
+      setAffordabilityEvidence(snapshot);
       setEvidenceState('success');
     } catch (error) {
       if (evidenceSequence.current !== sequence) return;
       setAffordabilityEvidence(null);
+      if (error instanceof ApiClientError && error.status === 401) setComparisons(new Map());
       setEvidenceState(error instanceof ApiClientError && error.status === 401 ? 'auth' : 'error');
     }
-  }, []);
+  }
 
   useEffect(() => {
     let active = true;
@@ -383,7 +415,6 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
     void loadCandidates(requestId);
   }
 
-  const selectedBrief = requests.find((request) => request.id === selectedRequestId);
   const selectedDestination = candidateSet?.destinations.find(
     (destination) => destination.id === selectedDestinationId,
   );
@@ -520,6 +551,13 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
                     </div>
                   </div>
 
+                  {candidateSet.destinations.length > 1 && (
+                    <p>
+                      {locale === 'sv'
+                        ? 'Granska flera resmål för att jämföra kostnader för samma resa. Priser kan ändras.'
+                        : 'Inspect multiple destinations to compare costs for this trip. Prices can change.'}
+                    </p>
+                  )}
                   <div className={styles.candidateGrid}>
                     {candidateSet.destinations.map((destination) => (
                       <article className={styles.candidate} key={destination.id}>
@@ -534,6 +572,13 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
                             .join(', ')}
                         </p>
                         {destination.summary ? <p>{destination.summary}</p> : null}
+                        {candidateSet.destinations.length > 1 && (
+                          <CostSnapshot
+                            snapshot={comparisons.get(destination.id)}
+                            locale={locale}
+                            resultCopy={resultCopy}
+                          />
+                        )}
                         <div className={styles.candidateBoundary}>
                           <span>{copy.notRanked}</span>
                         </div>
@@ -688,5 +733,30 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function CostSnapshot({ snapshot, locale, resultCopy }) {
+  if (!snapshot) return null;
+  const { budgetFit, evaluationPolicy: policy } = snapshot.evaluation;
+  if (budgetFit === 'NOT_EVALUATED' || !policy) return <p>{resultCopy.statuses.NOT_EVALUATED}</p>;
+  const oldest = Math.min(
+    ...snapshot.evidence.collected.map((item) => Date.parse(item.sourceFetchedAt)),
+  );
+  return (
+    <div>
+      <strong>{resultCopy.statuses[budgetFit]}</strong>
+      <p>
+        {resultCopy.totalRange} · {formatEvaluationRange(policy, locale)}
+      </p>
+      <p>
+        {resultCopy.spendableBudget} ·{' '}
+        {formatMoneyValue(policy.spendableBudget, policy.currencyCode, locale)}
+      </p>
+      <small>
+        {locale === 'sv' ? 'Äldsta prisuppgift' : 'Oldest price collected'} ·{' '}
+        {formatTimestamp(oldest, locale)}
+      </small>
+    </div>
   );
 }
