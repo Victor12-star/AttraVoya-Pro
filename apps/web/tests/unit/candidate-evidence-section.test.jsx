@@ -425,6 +425,7 @@ describe('CandidateEvidenceSection', () => {
       requests: [
         {
           ...savedRequest(),
+          travellers: { adults: 2, childrenAges: [0, 8] },
           dates: { flexible, fixedDeparture: '2030-01-01', fixedReturn: '2030-01-04' },
         },
       ],
@@ -479,5 +480,10 @@ describe('CandidateEvidenceSection', () => {
     fireEvent.change(await screen.findByRole('textbox'), { target: { value: '125' } });
     expect(screen.getByText('Estimated whole trip · 785.00 EUR – 885.00 EUR')).toBeVisible();
     expect(screen.getByText('At least 15.00 EUR left after the reserve.')).toBeVisible();
+    expect(screen.getByText('Average per traveller · 235.00 EUR – 262.50 EUR')).toBeVisible();
+    expect(screen.getByText('Average per traveller · 196.25 EUR – 221.25 EUR')).toBeVisible();
+    expect(screen.getByText('Budget per person after reserve · 225.00 EUR')).toBeVisible();
+    fireEvent.click(screen.getByText('If one more traveller joins'));
+    expect(screen.getByText(/180.00 EUR per person/)).toBeVisible();
   });
 });

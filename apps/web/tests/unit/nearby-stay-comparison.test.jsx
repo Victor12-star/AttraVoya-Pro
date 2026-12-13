@@ -94,3 +94,33 @@ it('recomputes the full range and removes estimates for cleared or invalid total
   enter(second, '12.001');
   expect(screen.queryByText(/Estimated whole trip/)).toBeNull();
 });
+
+it('rejects invalid party sizes and counts children including infants', async () => {
+  const { partySize } = await import('../../src/features/planner/traveller-costs.jsx');
+  expect(partySize({ adults: 2, childrenAges: [0, 17] })).toBe(4);
+  for (const group of [
+    null,
+    { adults: 1 },
+    { adults: 0, childrenAges: [3] },
+    { adults: 20, childrenAges: [1] },
+    { adults: 1, childrenAges: [18] },
+    { adults: 1, childrenAges: Array(13).fill(2) },
+  ]) {
+    expect(partySize(group)).toBeNull();
+  }
+});
+it('rounds average costs and keeps equal budget shares within available funds', async () => {
+  const { TravellerCosts } = await import('../../src/features/planner/traveller-costs.jsx');
+  render(
+    <TravellerCosts
+      travellers={{ adults: 2, childrenAges: [7] }}
+      low={10000n}
+      high={10001n}
+      spendable={10001n}
+      sv={true}
+      money={(value) => (Number(value) / 100).toFixed(2)}
+    />,
+  );
+  expect(screen.getByText('Genomsnitt per resenär · 33.33 – 33.34')).toBeVisible();
+  expect(screen.getByText('Budget per person efter reserven · 33.33')).toBeVisible();
+});
