@@ -1,29 +1,5 @@
-import { DESTINATIONS } from './featured-cities.js';
+import { catalog, matchIdeas, regions } from './trip-catalog.js';
 import styles from './trip-ideas.module.css';
-
-const themes = {
-  Barcelona: [
-    /beach|strand|food|matlagning|architecture|arkitektur/i,
-    'Beaches and architecture',
-    'Stränder och arkitektur',
-    'Beach walks and colourful parks',
-    'Strandpromenader och färgglada parker',
-  ],
-  Kyoto: [
-    /culture|kultur|temple|tempel|history|historia|garden|trädgård/i,
-    'Temples and gardens',
-    'Tempel och trädgårdar',
-    'Gardens and river walks',
-    'Trädgårdar och flodpromenader',
-  ],
-  'Cape Town': [
-    /outdoors|nature|natur|hiking|vandring|wildlife|djur|mountain|berg/i,
-    'Mountains and coastline',
-    'Berg och kust',
-    'Penguins and seaside walks',
-    'Pingviner och strandpromenader',
-  ],
-};
 
 export function readIdeas(data) {
   const amount = String(data.get('budgetAmount') ?? '');
@@ -49,8 +25,8 @@ export function readIdeas(data) {
   }
   const interests = String(data.get('interests') ?? '');
   const family = ages.length > 0;
-  const matches = DESTINATIONS.filter(({ city }) => themes[city][0].test(interests));
-  const cities = matches.length ? matches : DESTINATIONS;
+  const matches = matchIdeas(interests);
+  const cities = matches.length ? matches : catalog;
   return {
     family,
     matched: matches.length > 0,
@@ -72,6 +48,8 @@ export function TripIdeas({ ideas, locale, currency }) {
       </p>
     );
   }
+  const countries = new Intl.DisplayNames(locale, { type: 'region' });
+  const language = sv ? 1 : 0;
   const money = (n) =>
     new Intl.NumberFormat(locale, {
       style: 'currency',
@@ -100,20 +78,35 @@ export function TripIdeas({ ideas, locale, currency }) {
           ? 'Priser och tillgänglighet har inte kontrollerats.'
           : 'Prices and availability have not been checked against your budget.'}
       </p>
-      <div className={styles.gallery}>
-        {ideas.cities.map(({ city, image }) => (
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            key={city}
-            href={`/search?mode=explore&q=${encodeURIComponent(city)}`}
-          >
-            <span className={styles.photo} style={{ backgroundImage: `url(${image})` }} />
-            <strong>{city} ↗</strong>
-            <span>{themes[city][(ideas.family ? 3 : 1) + (sv ? 1 : 0)]}</span>
-          </a>
-        ))}
-      </div>
+      {Object.entries(regions).map(([region, labels]) => {
+        const places = ideas.cities.filter((place) => place.region === region);
+        if (!places.length) return null;
+        return (
+          <details key={region} open={ideas.matched || region === ideas.cities[0]?.region}>
+            <summary>
+              {labels[language]} ({places.length})
+            </summary>
+            <div className={styles.gallery}>
+              {places.map(({ city, country, image, general, family }) => (
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  key={city}
+                  href={`/search?mode=explore&q=${encodeURIComponent(city)}`}
+                >
+                  {image && (
+                    <span className={styles.photo} style={{ backgroundImage: `url(${image})` }} />
+                  )}
+                  <strong>
+                    {city}, {countries.of(country)} ↗
+                  </strong>
+                  <span>{(ideas.family ? family : general)[language]}</span>
+                </a>
+              ))}
+            </div>
+          </details>
+        );
+      })}
     </section>
   );
 }

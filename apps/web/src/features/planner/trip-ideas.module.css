@@ -36,3 +36,19 @@
 .gallery figcaption {
   padding-inline: 12px;
 }
+.ideas details {
+  border-top: 1px solid var(--border-subtle);
+  padding-block: 8px;
+}
+.ideas summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+}
+.gallery a {
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+.gallery .photo {
+  margin-top: -14px;
+}
