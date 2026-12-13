@@ -18,6 +18,7 @@ import { ApiClientError } from '@attravoya/api-client';
 import { apiClient } from '../../lib/api-client.js';
 import { isSafeAffordabilityEvaluation } from './affordability-result-contract.js';
 import { getAffordabilityResultCopy } from './affordability-result-copy.js';
+import { StayBudgetOptions } from './stay-budget-options.jsx';
 import styles from './candidate-evidence-section.module.css';
 
 const EVIDENCE_CATEGORIES = new Set([
@@ -42,6 +43,7 @@ const CONFIDENCE = new Set(['LOW', 'MEDIUM', 'HIGH']);
 
 /**
  * @typedef {object} PlannerBrief
+ * @property {{flexible?: boolean, fixedDeparture?: string|null, fixedReturn?: string|null}|null|undefined} dates
  * @property {string} id
  * @property {{label?: string|null}|null|undefined} origin
  * @property {{amount?: string|null, currencyCode?: string|null}|null|undefined} budget
@@ -665,6 +667,11 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
                       ) : null}
 
                       <div>
+                        <StayBudgetOptions
+                          snapshot={affordabilityEvidence}
+                          dates={selectedBrief?.dates}
+                          locale={locale}
+                        />
                         <h4>{copy.collectedEvidence}</h4>
                         {affordabilityEvidence.evidence.collected.length === 0 ? (
                           <p className={styles.muted}>{copy.noCollectedEvidence}</p>

@@ -399,4 +399,46 @@ describe('CandidateEvidenceSection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(copy.evidenceUnavailable);
     expect(cards[1].queryByText(/USD/)).toBeNull();
   });
+  async function overBudget(spendable, flexible = false, locale = 'en') {
+    const result = evaluatedEvidence();
+    result.evidence.collected[1].amountMin = '280.00';
+    result.evidence.collected[1].amountMax = '290.00';
+    result.evaluation.evaluationPolicy.totalEvidenceRange = {
+      amountMin: '940.00',
+      amountMax: '1050.00',
+    };
+    result.evaluation.budgetFit = 'OVER_BUDGET';
+    result.evaluation.affordabilityConfirmed = false;
+    result.evaluation.evaluationPolicy.spendableBudget = spendable;
+    mocks.listBudgetPlanRequests.mockResolvedValue({
+      requests: [
+        {
+          ...savedRequest(),
+          dates: { flexible, fixedDeparture: '2030-01-01', fixedReturn: '2030-01-04' },
+        },
+      ],
+    });
+    mocks.getPlannerAffordabilityEvidence.mockResolvedValue({ affordabilityEvidence: result });
+    render(<CandidateEvidenceSection copy={copy} locale={locale} plannerCopy={plannerCopy} />);
+    await selectSavedBrief();
+    fireEvent.click(screen.getByRole('button', { name: copy.inspect }));
+  }
+  it('avoids suggesting lodging alone when other costs already exceed the budget', async () => {
+    await overBudget('700.00');
+    expect(await screen.findByText(/Review flights/)).toBeVisible();
+    expect(screen.queryByText('Explore stays')).toBeNull();
+  });
+  it('protects the reserve and rounds the nightly limit down for both lengths', async () => {
+    await overBudget('900.00');
+    expect(await screen.findByText('40.00 EUR – 150.00 EUR')).toBeVisible();
+    expect(screen.getByText('140.00 EUR')).toBeVisible();
+    expect(screen.getByText('3 nights · 46.66 EUR per night on average')).toBeVisible();
+    expect(screen.getByText('2 nights · 70.00 EUR per night on average')).toBeVisible();
+    expect(screen.getByText('Explore stays')).toHaveAttribute('href', '/stays');
+  });
+  it('avoids inferring a stay duration from a flexible window', async () => {
+    await overBudget('900.00', true, 'sv');
+    expect(await screen.findByText('Utforska boenden')).toBeVisible();
+    expect(screen.queryByText(/per natt/)).toBeNull();
+  });
 });
