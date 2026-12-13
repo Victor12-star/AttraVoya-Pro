@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AverageCost } from './traveller-costs.jsx';
 import { apiClient } from '../../lib/api-client.js';
 
 function parseTotal(value) {
@@ -20,6 +21,7 @@ function TripEstimate({ total, otherCosts, sv, money }) {
         {sv ? 'Beräknad kostnad för hela resan' : 'Estimated whole trip'} · {money(low)} –{' '}
         {money(high)}
       </strong>
+      <AverageCost people={otherCosts.people} low={low} high={high} money={money} sv={sv} />
       <p>
         {high <= budget
           ? sv
@@ -104,7 +106,9 @@ export function NearbyStayComparison({
   currency,
   locale,
   money,
-  otherCosts = /** @type {{low: bigint,high: bigint,spendable: bigint}|undefined} */ (undefined),
+  otherCosts = /** @type {{low: bigint,high: bigint,spendable: bigint,people?:number|null}|undefined} */ (
+    undefined
+  ),
 }) {
   const sv = locale === 'sv';
   const [state, setState] = useState('idle');

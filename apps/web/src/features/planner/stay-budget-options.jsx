@@ -1,3 +1,4 @@
+import { partySize, TravellerCosts } from './traveller-costs.jsx';
 import Link from 'next/link';
 import { NearbyStayComparison } from './nearby-stay-comparison.jsx';
 
@@ -18,7 +19,7 @@ function fixedNights(dates) {
 }
 
 // Only called with validated category totals in the saved brief's currency.
-export function StayBudgetOptions({ snapshot, dates, locale }) {
+export function StayBudgetOptions({ snapshot, dates, locale, travellers }) {
   const { budgetFit, evaluationPolicy: policy } = snapshot.evaluation;
   if (budgetFit === 'NOT_EVALUATED' || !policy) return null;
   const sv = locale === 'sv';
@@ -29,6 +30,7 @@ export function StayBudgetOptions({ snapshot, dates, locale }) {
   if (!stay) return null;
   // Replace the lodging range with each entered total, preserving every other category.
   const otherCosts = {
+    people: partySize(travellers),
     low: cents(policy.totalEvidenceRange.amountMin) - cents(stay.amountMin),
     high: cents(policy.totalEvidenceRange.amountMax) - cents(stay.amountMax),
     spendable: cents(policy.spendableBudget),
@@ -68,6 +70,14 @@ export function StayBudgetOptions({ snapshot, dates, locale }) {
       <p>
         {sv ? 'Tillgänglighet har inte kontrollerats.' : 'Room availability has not been checked.'}
       </p>
+      <TravellerCosts
+        travellers={travellers}
+        low={cents(policy.totalEvidenceRange.amountMin)}
+        high={cents(policy.totalEvidenceRange.amountMax)}
+        spendable={otherCosts.spendable}
+        money={money}
+        sv={sv}
+      />
       {target > 0n ? (
         <>
           <p>

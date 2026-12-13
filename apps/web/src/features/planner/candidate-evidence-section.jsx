@@ -43,6 +43,7 @@ const CONFIDENCE = new Set(['LOW', 'MEDIUM', 'HIGH']);
 
 /**
  * @typedef {object} PlannerBrief
+ * @property {{adults?: number, childrenAges?: number[]}|null|undefined} travellers
  * @property {{flexible?: boolean, fixedDeparture?: string|null, fixedReturn?: string|null}|null|undefined} dates
  * @property {string} id
  * @property {{label?: string|null}|null|undefined} origin
@@ -670,6 +671,7 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
                         <StayBudgetOptions
                           snapshot={affordabilityEvidence}
                           dates={selectedBrief?.dates}
+                          travellers={selectedBrief?.travellers}
                           locale={locale}
                         />
                         <h4>{copy.collectedEvidence}</h4>
