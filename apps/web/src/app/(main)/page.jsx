@@ -155,13 +155,13 @@ export default async function HomePage() {
             {/* Keep the complete family portrait at its original aspect ratio. */}
             <source
               media="(max-width: 500px)"
-              srcSet="https://images.unsplash.com/photo-1568392862895-f949b6a93d60?auto=format&fit=max&w=800&q=82"
+              srcSet="/images/family-beach-780.webp"
             />
             <img
               loading="lazy"
               decoding="async"
               alt=""
-              src="https://images.unsplash.com/photo-1568392862895-f949b6a93d60?auto=format&fit=max&w=1200&q=82"
+              src="/images/family-beach-1200.webp"
             />
           </picture>
           <div className="family-band__content">

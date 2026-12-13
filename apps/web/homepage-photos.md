@@ -12,3 +12,5 @@ These editorial photographs illustrate travel ideas. They do not represent a boo
 | Family at Lake Ontario | [Olivia Bauso](https://unsplash.com/photos/four-people-standing-on-seashore-8qnHYPEKtU0)                      |
 
 The room detail on the Stays card uses the existing [Pexels photograph](https://www.pexels.com/photo/271624/).
+
+The homepage family card uses an AI-generated beach portrait. The Lake Ontario photograph remains in the Stays gallery.
