@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { it, expect } from 'vitest';
 import { readIdeas, TripIdeas } from '../../src/features/planner/trip-ideas.jsx';
 
@@ -70,4 +70,17 @@ it('matches interests across regions and recognises Swedish country names', () =
     'href',
     '/search?mode=explore&q=Lagos',
   );
+});
+it('assigns a distinct photo to every city and keeps links usable if a photo fails', () => {
+  const result = ideas({ interests: '' });
+  const urls = result.cities.map((city) => city.image);
+  expect(new Set(urls).size).toBe(result.cities.length);
+  for (const url of urls) expect(url).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+  render(<TripIdeas ideas={ideas({ interests: 'Lagos' })} locale="en" currency="SEK" />);
+  const link = screen.getByRole('link', { name: /Lagos, Nigeria/ });
+  const photo = link.querySelector('img');
+  expect(photo).toHaveAttribute('loading', 'lazy');
+  fireEvent.error(photo);
+  expect(photo).not.toBeVisible();
+  expect(link).toBeVisible();
 });
