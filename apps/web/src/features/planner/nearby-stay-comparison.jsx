@@ -3,15 +3,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '../../lib/api-client.js';
 
-function EnteredTotal({ stay, target, currency, sv, money }) {
-  const [value, setValue] = useState('');
+function parseTotal(value) {
   const amount = value.trim().replace(',', '.');
   const valid = /^\d{1,12}(?:\.\d{1,2})?$/.test(amount);
   const [whole, fraction = ''] = amount.split('.');
-  const total = valid ? BigInt(whole + fraction.padEnd(2, '0')) : 0n;
+  return valid ? BigInt(whole + fraction.padEnd(2, '0')) : 0n;
+}
+function EnteredTotal({ stay, target, currency, sv, money, value, setValue }) {
+  const total = parseTotal(value);
   return (
     <li>
       <strong>{stay.name}</strong>
+      <p>
+        {sv ? 'Tillgänglighet ej kontrollerad' : 'Availability not checked'} ·{' '}
+        {value && total > 0n
+          ? sv
+            ? 'Ditt pris'
+            : 'Your entered price'
+          : sv
+            ? 'Pris saknas'
+            : 'Price unknown'}
+      </p>
       {stay.formattedAddress && <p>{stay.formattedAddress}</p>}
       {stay.website?.startsWith('https://') && (
         <a className="text-link" href={stay.website} target="_blank" rel="noopener noreferrer">
@@ -61,6 +73,11 @@ export function NearbyStayComparison({ destination, target, currency, locale, mo
   const sv = locale === 'sv';
   const [state, setState] = useState('idle');
   const [stays, setStays] = useState(/** @type {any[]} */ ([]));
+  const [entries, setEntries] = useState(/** @type {Map<string,string>} */ (new Map()));
+  const priced = stays
+    .map((stay) => ({ stay, total: parseTotal(entries.get(stay.key) ?? '') }))
+    .filter((row) => row.total > 0n)
+    .sort((a, b) => (a.total < b.total ? -1 : a.total > b.total ? 1 : 0));
   const active = useRef(/** @type {AbortController|null} */ (null));
   useEffect(() => () => active.current?.abort(), []);
   async function search() {
@@ -140,6 +157,25 @@ export function NearbyStayComparison({ destination, target, currency, locale, mo
               ? 'Kontrollera tillgänglighet hos boendet. Ange priset för alla rum och resenärer inklusive skatter och avgifter. Dina belopp är privata och ändrar inte den sparade resan.'
               : 'Check availability with each property. Enter the total for all rooms and travellers including taxes and fees. These are your own figures and do not change the saved trip.'}
           </p>
+          {priced.length > 1 && (
+            <div>
+              <h5>{sv ? 'Dina priser, lägst först' : 'Your entered prices, lowest first'}</h5>
+              <ol>
+                {priced.map(({ stay, total }) => (
+                  <li key={stay.key}>
+                    {stay.name} · {money(total)} ·{' '}
+                    {total <= target
+                      ? sv
+                        ? 'Inom målet'
+                        : 'Within target'
+                      : sv
+                        ? 'Över målet'
+                        : 'Exceeds target'}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
           <ul
             style={{
               display: 'grid',
@@ -153,6 +189,10 @@ export function NearbyStayComparison({ destination, target, currency, locale, mo
               <EnteredTotal
                 key={stay.key}
                 stay={stay}
+                value={entries.get(stay.key) ?? ''}
+                setValue={(value) =>
+                  setEntries((previous) => new Map(previous).set(stay.key, value))
+                }
                 target={target}
                 currency={currency}
                 sv={sv}

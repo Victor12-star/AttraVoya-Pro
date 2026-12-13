@@ -20,13 +20,14 @@ function fixedNights(dates) {
 // Only called with validated category totals in the saved brief's currency.
 export function StayBudgetOptions({ snapshot, dates, locale }) {
   const { budgetFit, evaluationPolicy: policy } = snapshot.evaluation;
-  if (budgetFit !== 'OVER_BUDGET' || !policy) return null;
+  if (budgetFit === 'NOT_EVALUATED' || !policy) return null;
   const sv = locale === 'sv';
   const cents = (value) => BigInt(value.replace('.', ''));
   const gap = cents(policy.totalEvidenceRange.amountMax) - cents(policy.spendableBudget);
   const minimum = cents(policy.totalEvidenceRange.amountMin) - cents(policy.spendableBudget);
   const stay = snapshot.evidence.collected.find((item) => item.category === 'ACCOMMODATION');
-  const target = stay ? cents(stay.amountMax) - gap : 0n;
+  if (!stay) return null;
+  const target = cents(stay.amountMax) - gap;
   const nights = fixedNights(dates);
   const formatter = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
@@ -41,12 +42,25 @@ export function StayBudgetOptions({ snapshot, dates, locale }) {
       .join('')} ${policy.currencyCode}`;
   return (
     <section>
-      <h4>{sv ? 'Så kan du minska kostnaden' : 'Ways to reduce your trip cost'}</h4>
+      {budgetFit === 'OVER_BUDGET' ? (
+        <>
+          <h4>{sv ? 'Så kan du minska kostnaden' : 'Ways to reduce your trip cost'}</h4>
+          <p>
+            {sv ? 'Över disponibel budget' : 'Above your spendable budget'} ·{' '}
+            <strong>
+              {money(minimum)} – {money(gap)}
+            </strong>
+          </p>
+        </>
+      ) : (
+        <h4>{sv ? 'Jämför boenden' : 'Compare stays'}</h4>
+      )}
       <p>
-        {sv ? 'Över disponibel budget' : 'Above your spendable budget'} ·{' '}
-        <strong>
-          {money(minimum)} – {money(gap)}
-        </strong>
+        {sv ? 'Prisintervall för boende på resmålet' : 'Destination accommodation range'} ·{' '}
+        {money(cents(stay.amountMin))} – {money(cents(stay.amountMax))}
+      </p>
+      <p>
+        {sv ? 'Tillgänglighet har inte kontrollerats.' : 'Room availability has not been checked.'}
       </p>
       {target > 0n ? (
         <>
