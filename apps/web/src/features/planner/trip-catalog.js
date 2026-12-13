@@ -17,8 +17,42 @@ const topics = {
   music: /music|musik/i,
 };
 
+const photos = {
+  Stockholm: 'photo-1630772006786-ea65e7c97a1f',
+  Lagos: 'photo-1640475167390-619167cd944d',
+  Accra: 'photo-1671609037931-57698ec12b7f',
+  Nairobi: 'photo-1741991109902-98bf764fb35d',
+  'Zanzibar City': 'photo-1632751334597-b26a1435ac2d',
+  Marrakech: 'photo-1561642769-1bca263542e0',
+  Cairo: 'photo-1634154955201-e7c93fd2a180',
+  Dakar: 'photo-1583495506658-50a3587f792e',
+  Bergen: 'photo-1793281920421-f739764a6883',
+  Copenhagen: 'photo-1718083012399-1bce947402c2',
+  Helsinki: 'photo-1593157327119-955f18c0ee4d',
+  London: 'photo-1682191077970-17aa348f4d50',
+  Paris: 'photo-1774084930616-fce8eba59264',
+  Rome: 'photo-1763682671972-745b97b9133d',
+  Lisbon: 'photo-1775478525301-3effd5baadc7',
+  Bangkok: 'photo-1681895032466-accb87e42b41',
+  Singapore: 'photo-1735896649070-daf437cbf736',
+  Denpasar: 'photo-1651133291221-93753ab7beb0',
+  Dubai: 'photo-1768069794857-9306ac167c6e',
+  Jaipur: 'photo-1636083282214-6458f2829379',
+  'New York': 'photo-1767749505538-23e71d1af2c5',
+  Vancouver: 'photo-1763241287143-047ab2696b1e',
+  'Rio de Janeiro': 'photo-1581827089368-369c62de2cf6',
+  'Mexico City': 'photo-1740286812386-19d316ba3f5b',
+  'Buenos Aires': 'photo-1774186184438-b022bf266766',
+  Sydney: 'photo-1776405727320-1f8e7061d2a3',
+  Auckland: 'photo-1741737325137-cc63cf8d54e1',
+};
+
 function idea(region, country, city, tags, en, sv, familyEn, familySv) {
-  const image = DESTINATIONS.find((item) => item.country === country && item.city === city)?.image;
+  const image =
+    DESTINATIONS.find((item) => item.country === country && item.city === city)?.image ??
+    (photos[city]
+      ? `https://images.unsplash.com/${photos[city]}?auto=format&fit=crop&w=640&h=420&q=80`
+      : undefined);
   return {
     region,
     country,

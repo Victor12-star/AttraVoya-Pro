@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { catalog, matchIdeas, regions } from './trip-catalog.js';
 import styles from './trip-ideas.module.css';
 
@@ -95,7 +96,18 @@ export function TripIdeas({ ideas, locale, currency }) {
                   href={`/search?mode=explore&q=${encodeURIComponent(city)}`}
                 >
                   {image && (
-                    <span className={styles.photo} style={{ backgroundImage: `url(${image})` }} />
+                    <Image
+                      className={styles.photo}
+                      src={image}
+                      alt=""
+                      width={640}
+                      height={420}
+                      loading="lazy"
+                      unoptimized
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none';
+                      }}
+                    />
                   )}
                   <strong>
                     {city}, {countries.of(country)} ↗

@@ -13,6 +13,7 @@
 .gallery figure {
   display: grid;
   align-content: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -28,7 +29,10 @@
 }
 .photo {
   display: block;
-  background: center/cover no-repeat #18365d;
+  width: 100%;
+  min-width: 0;
+  object-fit: cover;
+  background: #18365d;
   height: 150px;
 }
 .gallery strong,
