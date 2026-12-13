@@ -35,12 +35,16 @@ export default async function Page() {
               sv ? 'Pool bland palmer' : 'A pool among the palms',
             ],
             [
-              'https://images.unsplash.com/photo-1568392862895-f949b6a93d60?auto=format&fit=max&w=800&q=82',
+              '/images/family-beach-780.webp',
               sv ? 'Familjesemester vid stranden' : 'A family beach break',
+              'center 15%',
             ],
-          ].map(([image, label]) => (
+          ].map(([image, label, backgroundPosition]) => (
             <figure key={image}>
-              <span className={styles.photo} style={{ backgroundImage: `url(${image})` }} />
+              <span
+                className={styles.photo}
+                style={{ backgroundImage: `url(${image})`, backgroundPosition }}
+              />
               <figcaption>{label}</figcaption>
             </figure>
           ))}
