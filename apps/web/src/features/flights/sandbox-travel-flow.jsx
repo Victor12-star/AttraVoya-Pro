@@ -73,6 +73,7 @@ function Flow({
   const busy = useRef(false);
   const [consumed, setConsumed] = useState(() => new Set());
   const selected = history.get(active);
+  const [stayPrices, setStayPrices] = useState(/** @type {any[]} */ ([]));
   const [quoted, setQuoted] = useState(/** @type {any[]} */ ([]));
   const rooms = Array.isArray(stays)
     ? [...stays, ...quoted].filter(
@@ -80,6 +81,7 @@ function Flow({
       )
     : [];
   function show(reference) {
+    setStayPrices([]);
     setActive(reference);
     setRoom('');
     setFailed(false);
@@ -189,6 +191,7 @@ function Flow({
           now={current}
           sv={sv}
           request={requestStay}
+          onPrices={setStayPrices}
           onQuote={(item) => {
             setQuoted((items) => [
               ...items
@@ -230,7 +233,7 @@ function Flow({
         now={current}
         locale={locale}
         stay={chosen ?? null}
-        alternatives={{ flights, stays: rooms }}
+        alternatives={{ flights, stays: rooms, stayPrices }}
         saveItinerary={room && room !== 'none' && !chosen ? undefined : saveItinerary}
         onChoose={choose}
         validateDraft={typeof validateDraft === 'function' ? validate : undefined}

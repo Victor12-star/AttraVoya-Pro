@@ -12,7 +12,16 @@ function currentReference(item, now) {
   );
 }
 
-export function SandboxStayPicker({ review, party, query, now, sv, request, onQuote }) {
+export function SandboxStayPicker({
+  review,
+  party,
+  query,
+  now,
+  sv,
+  request,
+  onQuote,
+  onPrices = /** @type {Function|undefined} */ (undefined),
+}) {
   const [results, setResults] = useState(/** @type {any[]} */ ([]));
   const [rates, setRates] = useState(/** @type {any[]} */ ([]));
   const [used, setUsed] = useState(() => new Set());
@@ -45,6 +54,7 @@ export function SandboxStayPicker({ review, party, query, now, sv, request, onQu
   async function load(action, entry) {
     if (pending) return;
     setStatus('loading');
+    onPrices?.([]);
     try {
       if (action === 'search') {
         setRates([]);
@@ -61,9 +71,12 @@ export function SandboxStayPicker({ review, party, query, now, sv, request, onQu
         });
         const matches =
           parseSandboxStays(response, now)?.filter(
-            (item) => compatible(item) && currentReference(item, now),
+            (item) =>
+              item.priceStatus === 'SEARCH_ONLY' && compatible(item) && currentReference(item, now),
           ) ?? [];
+        if (!mounted.current) return;
         setResults(matches);
+        onPrices?.(matches);
         setStatus(matches.length ? 'ready' : 'empty');
         return;
       }
@@ -74,7 +87,12 @@ export function SandboxStayPicker({ review, party, query, now, sv, request, onQu
           { provider: 'duffel', mode: 'TEST', bookable: false, results: [response] },
           now,
         )?.[0];
-        if (!result || !compatible(result) || result.name !== entry.name) {
+        if (
+          !result ||
+          result.priceStatus !== 'RATE_ONLY' ||
+          !compatible(result) ||
+          result.name !== entry.name
+        ) {
           throw new Error('Invalid rates');
         }
         const choices = result.roomOptions.flatMap((room) =>
@@ -89,7 +107,9 @@ export function SandboxStayPicker({ review, party, query, now, sv, request, onQu
               rooms,
             })),
         );
+        if (!mounted.current) return;
         setRates(choices);
+        onPrices?.(choices);
         setStatus(choices.length ? 'ready' : 'empty');
         return;
       }
@@ -125,6 +145,13 @@ export function SandboxStayPicker({ review, party, query, now, sv, request, onQu
       <button type="button" disabled={pending} onClick={() => load('search', null)}>
         {sv ? 'Sök boende' : 'Search stays'}
       </button>
+      {results.some((item) => currentReference(item, now)) && (
+        <p>
+          {sv
+            ? 'Preliminära testpriser för hela vistelsen. Tillgänglighet och tillägg är inte bekräftade.'
+            : 'Preliminary test totals for the whole stay. Availability and extra charges are unconfirmed.'}
+        </p>
+      )}
       {results
         .filter((item) => currentReference(item, now))
         .map((item) => (
@@ -134,7 +161,8 @@ export function SandboxStayPicker({ review, party, query, now, sv, request, onQu
             disabled={pending}
             onClick={() => load('rates', item)}
           >
-            {sv ? 'Visa rum' : 'View rooms'} · {item.name}
+            {sv ? 'Visa rum' : 'View rooms'} · {item.name} · {sv ? 'från' : 'from'}{' '}
+            {item.totalAmount} {item.currency}
           </button>
         ))}
       {rates.length > 0 && (
