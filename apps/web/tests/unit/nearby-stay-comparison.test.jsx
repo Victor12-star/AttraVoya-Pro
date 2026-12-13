@@ -63,3 +63,17 @@ it.each([[city, city], [{ ...city, countryCode: 'US' }], [{ ...city, latitude: 9
     expect(api.getNearbyAccommodation).not.toHaveBeenCalled();
   },
 );
+it('sorts only valid entered totals without moving fields or assuming availability', async () => {
+  start();
+  const [first, second] = await screen.findAllByRole('textbox');
+  expect(screen.getAllByText(/Price unknown/)).toHaveLength(2);
+  fireEvent.change(first, { target: { value: '141' } });
+  fireEvent.change(second, { target: { value: '139,50' } });
+  const summary = screen.getByRole('heading').nextElementSibling;
+  expect(summary.firstElementChild).toHaveTextContent('Park Inn · 139.50 · Within target');
+  expect(summary.lastElementChild).toHaveTextContent('Harbour Hotel · 141.00 · Exceeds target');
+  expect(screen.getAllByRole('textbox')[0]).toBe(first);
+  fireEvent.change(second, { target: { value: '' } });
+  expect(screen.queryByRole('heading')).toBeNull();
+  expect(screen.getAllByText(/Availability not checked/)).toHaveLength(2);
+});

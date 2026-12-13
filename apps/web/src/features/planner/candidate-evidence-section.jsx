@@ -747,6 +747,7 @@ function CostSnapshot({ snapshot, locale, resultCopy }) {
   if (!snapshot) return null;
   const { budgetFit, evaluationPolicy: policy } = snapshot.evaluation;
   if (budgetFit === 'NOT_EVALUATED' || !policy) return <p>{resultCopy.statuses.NOT_EVALUATED}</p>;
+  const lodging = snapshot.evidence.collected.find((item) => item.category === 'ACCOMMODATION');
   const oldest = Math.min(
     ...snapshot.evidence.collected.map((item) => Date.parse(item.sourceFetchedAt)),
   );
@@ -760,6 +761,15 @@ function CostSnapshot({ snapshot, locale, resultCopy }) {
         {resultCopy.spendableBudget} ·{' '}
         {formatMoneyValue(policy.spendableBudget, policy.currencyCode, locale)}
       </p>
+      {lodging && (
+        <p>
+          {locale === 'sv' ? 'Boende' : 'Accommodation'} · {formatMoneyRange(lodging, locale)}
+          <br />
+          <small>
+            {locale === 'sv' ? 'Tillgänglighet ej kontrollerad' : 'Availability not checked'}
+          </small>
+        </p>
+      )}
       <small>
         {locale === 'sv' ? 'Äldsta prisuppgift' : 'Oldest price collected'} ·{' '}
         {formatTimestamp(oldest, locale)}

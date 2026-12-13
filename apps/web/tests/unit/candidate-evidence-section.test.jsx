@@ -281,6 +281,11 @@ describe('CandidateEvidenceSection', () => {
     expect(await screen.findByText('Within spendable budget')).toBeInTheDocument();
     expect(screen.getByText('740.00–850.00 EUR')).toBeInTheDocument();
     expect(screen.getByText('900.00 EUR')).toBeInTheDocument();
+    expect(screen.getByText('140.00 EUR')).toBeVisible();
+    expect(screen.getByText('Find stays near Lisbon')).toBeVisible();
+    expect(screen.getByText(/Destination accommodation range/)).toHaveTextContent(
+      '80.00 EUR – 90.00 EUR',
+    );
     expect(screen.getAllByText(copy.notRanked).length).toBeGreaterThan(0);
     expect(
       screen.queryByText(/book now|best destination|recommended for you/i),
@@ -369,6 +374,8 @@ describe('CandidateEvidenceSection', () => {
   it('compares inspected destinations and clears results on refresh', async () => {
     const cards = await compare(evaluatedEvidence());
     await cards[1].findByText(/Oldest price collected/);
+    expect(cards[1].getByText(/Accommodation · 80.00–90.00 EUR/)).toBeVisible();
+    expect(cards[0].getByText('Availability not checked')).toBeVisible();
     expect(cards[0].getByText(/740.00–850.00 EUR/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: copy.refresh }));
     await screen.findByText('Porto');
@@ -440,5 +447,17 @@ describe('CandidateEvidenceSection', () => {
     await overBudget('900.00', true, 'sv');
     expect(await screen.findByText('Utforska boenden')).toBeVisible();
     expect(screen.queryByText(/per natt/)).toBeNull();
+  });
+  it('protects the reserve when the range straddles the spending limit', async () => {
+    const snapshot = evaluatedEvidence();
+    snapshot.evaluation.budgetFit = 'TIGHT';
+    snapshot.evaluation.affordabilityConfirmed = false;
+    snapshot.evaluation.evaluationPolicy.spendableBudget = '800.00';
+    mocks.getPlannerAffordabilityEvidence.mockResolvedValue({ affordabilityEvidence: snapshot });
+    render(<CandidateEvidenceSection copy={copy} locale="en" plannerCopy={plannerCopy} />);
+    await selectSavedBrief();
+    fireEvent.click(screen.getByRole('button', { name: copy.inspect }));
+    expect(await screen.findByText('40.00 EUR')).toBeVisible();
+    expect(screen.getByText('Room availability has not been checked.')).toBeVisible();
   });
 });
