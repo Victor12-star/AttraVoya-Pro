@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { catalog, matchIdeas, regions } from './trip-catalog.js';
+import { catalog, matchIdeas, regions, normalizePlace } from './trip-catalog.js';
 import styles from './trip-ideas.module.css';
 
 export function readIdeas(data) {
@@ -25,15 +25,28 @@ export function readIdeas(data) {
     return null;
   }
   const interests = String(data.get('interests') ?? '');
-  const family = ages.length > 0;
+  const family = ages.length > 0 || data.get('familyIdeas') === 'yes';
   const matches = matchIdeas(interests);
-  const cities = matches.length ? matches : catalog;
+  const origin = normalizePlace(String(data.get('originLabel') ?? '').split(',')[0]);
+  const mode = data.get('destinationMode') || 'OPEN';
+  const country = data.get('ideaCountry');
+  const city = normalizePlace(String(data.get('ideaCity') ?? ''));
+  const specific = mode !== 'OPEN';
+  const cities = specific
+    ? catalog.filter(
+        (place) =>
+          place.country === country && (mode === 'COUNTRY' || normalizePlace(place.city) === city),
+      )
+    : (matches.length ? matches : catalog).filter((place) => normalizePlace(place.city) !== origin);
+  const people = adults + ages.length;
+  const availableCents = Math.floor((cents * (200 - Number(reserve) * 2)) / 200);
   return {
     family,
-    matched: matches.length > 0,
+    matched: !specific && matches.length > 0,
     cities,
-    available: Math.floor((cents * (200 - Number(reserve) * 2)) / 200) / 100,
-    people: adults + ages.length,
+    available: availableCents / 100,
+    perPerson: Math.floor(availableCents / people) / 100,
+    people,
   };
 }
 
@@ -65,6 +78,19 @@ export function TripIdeas({ ideas, locale, currency }) {
         <strong>{money(ideas.available)}</strong> {sv ? 'för hela resan' : 'for the whole trip'} (
         {ideas.people} {sv ? 'resenärer' : 'travellers'})
       </p>
+      {ideas.people > 1 && (
+        <p>
+          {sv ? 'Per resenär vid lika fördelning' : 'Per traveller if split equally'} ·{' '}
+          <strong>{money(ideas.perPerson)}</strong>
+        </p>
+      )}
+      {ideas.cities.length === 0 && (
+        <p role="status">
+          {sv
+            ? 'Inga reseidéer för detta val. Prova en annan destination.'
+            : 'No trip ideas for this selection. Try another destination.'}
+        </p>
+      )}
       <h3>
         {ideas.matched
           ? sv
@@ -83,7 +109,10 @@ export function TripIdeas({ ideas, locale, currency }) {
         const places = ideas.cities.filter((place) => place.region === region);
         if (!places.length) return null;
         return (
-          <details key={region} open={ideas.matched || region === ideas.cities[0]?.region}>
+          <details
+            key={region}
+            open={ideas.cities.length <= 12 || region === ideas.cities[0]?.region}
+          >
             <summary>
               {labels[language]} ({places.length})
             </summary>

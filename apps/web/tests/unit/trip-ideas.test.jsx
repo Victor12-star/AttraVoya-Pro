@@ -40,6 +40,7 @@ it('recognizes Swedish interests', () => {
       locale="sv"
     />,
   );
+  fireEvent.click(screen.getByText(/^Asien /));
   expect(screen.getByText('Tempel och trädgårdar')).toBeVisible();
 });
 it('rejects invalid budgets, ages and reserves', () => {
@@ -51,9 +52,9 @@ it('rejects invalid budgets, ages and reserves', () => {
     expect(ideas(invalid)).toBeNull();
   }
 });
-it('offers 30 distinct countries with bilingual family and general ideas', () => {
+it('offers 102 distinct countries with bilingual family and general ideas', () => {
   const { cities } = ideas({ interests: '' });
-  expect(new Set(cities.map((city) => city.country)).size).toBe(30);
+  expect(new Set(cities.map((city) => city.country)).size).toBe(102);
   for (const city of cities) {
     expect([...city.general, ...city.family].every(Boolean)).toBe(true);
     expect(ideas({ interests: city.city }).cities).toEqual([city]);
@@ -83,4 +84,18 @@ it('assigns a distinct photo to every city and keeps links usable if a photo fai
   fireEvent.error(photo);
   expect(photo).not.toBeVisible();
   expect(link).toBeVisible();
+});
+it('respects specific country and city choices even when interests differ', () => {
+  const country = { destinationMode: 'COUNTRY', ideaCountry: 'SE' };
+  expect(ideas(country).cities.map((c) => c.city)).toEqual(['Stockholm']);
+  expect(ideas({ ...country, destinationMode: 'CITY', ideaCity: 'Malmö' }).cities).toEqual([]);
+  expect(ideas({ ...country, destinationMode: 'CITY', ideaCity: 'Stockholm' }).cities).toHaveLength(
+    1,
+  );
+});
+it('excludes the origin in open searches and splits after the reserve without rounding up', () => {
+  const result = ideas({ originLabel: 'Nairobi, Kenya', childrenAges: '4' });
+  expect(result.cities.some((c) => c.city === 'Nairobi')).toBe(false);
+  expect(result.perPerson).toBe(308.33);
+  expect(ideas({ interests: 'San Jose' }).cities.map((c) => c.country)).toEqual(['CR']);
 });
