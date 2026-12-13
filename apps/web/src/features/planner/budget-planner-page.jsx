@@ -598,6 +598,7 @@ export function BudgetPlannerPage({
                               type="button"
                               onClick={() => {
                                 setSelectedCountry(country.code);
+                                setIdeas(undefined);
                                 setCountrySearch(country.name);
                                 setSelectedCity('');
                                 setSelectedRealCity('');
@@ -665,6 +666,7 @@ export function BudgetPlannerPage({
                                 }}
                                 onClick={() => {
                                   setSelectedCity(city.id);
+                                  setIdeas(undefined);
                                   setSelectedRealCity('');
                                   setCitySearch(city.name);
                                 }}
@@ -697,6 +699,7 @@ export function BudgetPlannerPage({
                                   onClick={() => {
                                     setSelectedCity('');
                                     setSelectedRealCity(city.name);
+                                    setIdeas(undefined);
                                     setCitySearch(city.name);
                                   }}
                                 >
@@ -1032,14 +1035,22 @@ export function BudgetPlannerPage({
               </p>
             </fieldset>
 
-            {destinationMode === 'OPEN' && (
+            {(destinationMode === 'OPEN' ||
+              (selectedCountry &&
+                (destinationMode === 'COUNTRY' || selectedCity || selectedRealCity))) && (
               <div>
                 <button
                   className="button button--secondary"
                   type="button"
                   onClick={(event) => {
                     const form = event.currentTarget.form;
-                    if (form) setIdeas(readIdeas(new FormData(form)));
+                    if (form) {
+                      const data = new FormData(form);
+                      if (familyFriendly) data.set('familyIdeas', 'yes');
+                      if (destinationMode !== 'OPEN') data.set('ideaCountry', selectedCountry);
+                      if (destinationMode === 'CITY') data.set('ideaCity', citySearch);
+                      setIdeas(readIdeas(data));
+                    }
                   }}
                 >
                   {locale === 'sv' ? 'Visa reseidéer' : 'Show trip ideas'}
