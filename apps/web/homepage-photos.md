@@ -76,7 +76,7 @@ Stockholm, Barcelona, Kyoto and Cape Town reuse the photographs above.
 | Istanbul       | [Daniel Seßler](https://unsplash.com/photos/a-view-of-a-city-at-night-from-the-top-of-a-building-MYKwrY2lO-M)                            |
 | Seoul          | [Herry Sutanto](https://unsplash.com/photos/n-seoul-tower-plaza-at-night-WlrrY_MApHs)                                                    |
 | Shanghai       | [Yifan Cong](https://unsplash.com/photos/a-view-of-a-city-at-sunset-from-the-top-of-a-skyscraper-GszVE92a5Rs)                            |
-| Hanoi          | [Bernd 📷 Dittrich](https://unsplash.com/photos/a-view-of-a-city-at-night-from-across-the-water-ksd1PD55n34)                             |
+| Hanoi          | [Bernd Dittrich](https://unsplash.com/photos/a-view-of-a-city-at-night-from-across-the-water-ksd1PD55n34)                                |
 | Kuala Lumpur   | [ANNIE HATUANH](https://unsplash.com/photos/petronas-towers-at-night-in-kuala-lumpur-JLlz55bUgIw)                                        |
 | Manila         | [Josh Dueñas](https://unsplash.com/photos/the-sun-is-setting-over-a-city-skyline-Of0pBv7Z4HU)                                            |
 | Siem Reap      | [Kevin Charit](https://unsplash.com/photos/silhouetted-ancient-temple-towers-against-an-orange-sunset-sky-GBRnZXCHrhc)                   |
