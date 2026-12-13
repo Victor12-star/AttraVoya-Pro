@@ -298,6 +298,12 @@ test.describe('public home page', () => {
     await page.goto('/');
 
     const menuButton = page.getByRole('button', { name: 'Open navigation' });
+    const icon = menuButton.locator('svg');
+    await expect(icon).toBeVisible();
+    const background = await menuButton.evaluate(
+      (button) => getComputedStyle(button).backgroundColor,
+    );
+    await expect(icon).not.toHaveCSS('stroke', background);
     await menuButton.focus();
     await expect(menuButton).toBeFocused();
 

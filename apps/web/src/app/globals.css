@@ -167,8 +167,7 @@ img {
   color: #ffffff;
 }
 :root:not([data-theme='dark']) .site-header .desktop-nav,
-:root:not([data-theme='dark']) .site-header .desktop-nav a,
-:root:not([data-theme='dark']) .site-header .mobile-menu-button {
+:root:not([data-theme='dark']) .site-header .desktop-nav a {
   color: #ffffff;
 }
 :root:not([data-theme='dark']) .site-header .desktop-nav a::after {
@@ -1093,7 +1092,14 @@ img {
   .editorial-copy {
     padding: 32px 24px 38px;
   }
+  .hero-section__content {
+    padding-top: 145px;
+  }
+  .hero-section__veil {
+    background: linear-gradient(transparent 65px, #0b2548 165px);
+  }
   .hero-section__image {
+    height: 165px;
     background-image: url('https://images.unsplash.com/photo-1630772006786-ea65e7c97a1f?auto=format&fit=max&w=900&q=82');
   }
   .tool-grid {
