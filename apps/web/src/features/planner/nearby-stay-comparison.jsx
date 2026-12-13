@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { AverageCost } from './traveller-costs.jsx';
 import { apiClient } from '../../lib/api-client.js';
 
-function parseTotal(value) {
+export function parseTotal(value) {
   const amount = value.trim().replace(',', '.');
   const valid = /^\d{1,12}(?:\.\d{1,2})?$/.test(amount);
   const [whole, fraction = ''] = amount.split('.');
   return valid ? BigInt(whole + fraction.padEnd(2, '0')) : 0n;
 }
-function TripEstimate({ total, otherCosts, sv, money }) {
+export function TripEstimate({ total, otherCosts, sv, money }) {
   if (!otherCosts || total <= 0n) return null;
   const low = otherCosts.low + total;
   const high = otherCosts.high + total;

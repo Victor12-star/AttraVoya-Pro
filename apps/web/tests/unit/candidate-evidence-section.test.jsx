@@ -375,6 +375,23 @@ describe('CandidateEvidenceSection', () => {
     fireEvent.click(cards[1].getByRole('button'));
     return cards;
   }
+  it('replaces both group totals without mixing quotes between destinations', async () => {
+    const cards = await compare(evaluatedEvidence());
+    await cards[1].findByText(/Flights and stay/);
+    expect(cards[0].getByText(/Aim for at most 360.00 EUR/)).toBeVisible();
+    fireEvent.click(cards[0].getByText('Check your own quotes'));
+    const fare = cards[0].getByLabelText('All flights (EUR)');
+    const room = cards[0].getByLabelText('All rooms and nights (EUR)');
+    fireEvent.change(fare, { target: { value: '260,00' } });
+    expect(cards[0].queryByText(/Estimated whole trip/)).toBeNull();
+    fireEvent.change(room, { target: { value: '100' } });
+    expect(cards[0].getByText(/840.00 EUR – 900.00 EUR/)).toBeVisible();
+    expect(cards[1].queryByText(/Estimated whole trip/)).toBeNull();
+    fireEvent.change(room, { target: { value: '100.01' } });
+    expect(cards[0].getByText(/up to 0.01 EUR/)).toBeVisible();
+    fireEvent.change(room, { target: { value: '0' } });
+    expect(cards[0].queryByText(/Estimated whole trip/)).toBeNull();
+  });
   it('compares inspected destinations and clears results on refresh', async () => {
     const cards = await compare(evaluatedEvidence());
     await cards[1].findByText(/Oldest price collected/);
@@ -435,6 +452,12 @@ describe('CandidateEvidenceSection', () => {
     await selectSavedBrief();
     fireEvent.click(screen.getByRole('button', { name: copy.inspect }));
   }
+  it('uses the saved dates and ages to explain group quote requirements', async () => {
+    await overBudget('900.00');
+    fireEvent.click(await screen.findByText('Check your own quotes'));
+    expect(screen.getByText(/2030-01-01 – 2030-01-04 · 3 nights/)).toBeVisible();
+    expect(screen.getByText(/Check infant fees and seating too/)).toHaveTextContent('0, 8');
+  });
   it('avoids suggesting lodging alone when other costs already exceed the budget', async () => {
     await overBudget('700.00');
     expect(await screen.findByText(/Review flights/)).toBeVisible();
@@ -477,7 +500,12 @@ describe('CandidateEvidenceSection', () => {
     });
     await overBudget('900.00');
     fireEvent.click(await screen.findByText('Find stays near Lisbon'));
-    fireEvent.change(await screen.findByRole('textbox'), { target: { value: '125' } });
+    fireEvent.change(
+      await screen.findByLabelText(/Your total for the whole stay/, {}, { timeout: 4000 }),
+      {
+        target: { value: '125' },
+      },
+    );
     expect(screen.getByText('Estimated whole trip · 785.00 EUR – 885.00 EUR')).toBeVisible();
     expect(screen.getByText('At least 15.00 EUR left after the reserve.')).toBeVisible();
     expect(screen.getByText('Average per traveller · 235.00 EUR – 262.50 EUR')).toBeVisible();

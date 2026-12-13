@@ -18,6 +18,7 @@ import { ApiClientError } from '@attravoya/api-client';
 import { apiClient } from '../../lib/api-client.js';
 import { isSafeAffordabilityEvaluation } from './affordability-result-contract.js';
 import { getAffordabilityResultCopy } from './affordability-result-copy.js';
+import { TripComparison } from './trip-comparison.jsx';
 import { StayBudgetOptions } from './stay-budget-options.jsx';
 import styles from './candidate-evidence-section.module.css';
 
@@ -582,6 +583,14 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
                             resultCopy={resultCopy}
                           />
                         )}
+                        {candidateSet.destinations.length > 1 &&
+                          comparisons.has(destination.id) && (
+                            <TripComparison
+                              snapshot={comparisons.get(destination.id)}
+                              brief={selectedBrief}
+                              locale={locale}
+                            />
+                          )}
                         <div className={styles.candidateBoundary}>
                           <span>{copy.notRanked}</span>
                         </div>
@@ -668,6 +677,13 @@ export function CandidateEvidenceSection({ copy, locale, plannerCopy }) {
                       ) : null}
 
                       <div>
+                        {candidateSet?.destinations.length === 1 && (
+                          <TripComparison
+                            snapshot={affordabilityEvidence}
+                            brief={selectedBrief}
+                            locale={locale}
+                          />
+                        )}
                         <StayBudgetOptions
                           snapshot={affordabilityEvidence}
                           dates={selectedBrief?.dates}

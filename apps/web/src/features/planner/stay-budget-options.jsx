@@ -2,7 +2,21 @@ import { partySize, TravellerCosts } from './traveller-costs.jsx';
 import Link from 'next/link';
 import { NearbyStayComparison } from './nearby-stay-comparison.jsx';
 
-function fixedNights(dates) {
+export function tripMoney(locale, currencyCode) {
+  const formatter = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return (value) =>
+    `${formatter
+      .formatToParts(value / 100n)
+      .map((part) =>
+        part.type === 'fraction' ? String(value % 100n).padStart(2, '0') : part.value,
+      )
+      .join('')} ${currencyCode}`;
+}
+
+export function fixedNights(dates) {
   if (!dates || dates.flexible !== false) return null;
   const days = [dates.fixedDeparture, dates.fixedReturn].map((value) => {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T00:00:00(?:\.000)?Z)?$/.test(value)) {
@@ -37,17 +51,7 @@ export function StayBudgetOptions({ snapshot, dates, locale, travellers }) {
   };
   const target = otherCosts.spendable - otherCosts.high;
   const nights = fixedNights(dates);
-  const formatter = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  const money = (value) =>
-    `${formatter
-      .formatToParts(value / 100n)
-      .map((part) =>
-        part.type === 'fraction' ? String(value % 100n).padStart(2, '0') : part.value,
-      )
-      .join('')} ${policy.currencyCode}`;
+  const money = tripMoney(locale, policy.currencyCode);
   return (
     <section>
       {budgetFit === 'OVER_BUDGET' ? (
