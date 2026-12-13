@@ -13,4 +13,4 @@ These editorial photographs illustrate travel ideas. They do not represent a boo
 
 The room detail on the Stays card uses the existing [Pexels photograph](https://www.pexels.com/photo/271624/).
 
-The homepage family card uses an AI-generated beach portrait. The Lake Ontario photograph remains in the Stays gallery.
+OpenAI's image model created the beach portrait for the homepage family card. The Lake Ontario photograph remains in the Stays gallery.

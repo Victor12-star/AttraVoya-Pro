@@ -153,16 +153,8 @@ export default async function HomePage() {
         <div className="shell family-band">
           <picture className="family-band__image">
             {/* Keep the complete family portrait at its original aspect ratio. */}
-            <source
-              media="(max-width: 500px)"
-              srcSet="/images/family-beach-780.webp"
-            />
-            <img
-              loading="lazy"
-              decoding="async"
-              alt=""
-              src="/images/family-beach-1200.webp"
-            />
+            <source media="(max-width: 500px)" srcSet="/images/family-beach-780.webp" />
+            <img loading="lazy" decoding="async" alt="" src="/images/family-beach-1200.webp" />
           </picture>
           <div className="family-band__content">
             <div className="family-band__numbers">
