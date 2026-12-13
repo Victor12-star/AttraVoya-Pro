@@ -21,7 +21,10 @@ it('reserves the requested share before suggesting family outings', () => {
   expect(result).toMatchObject({ available: 925, people: 4 });
   render(<TripIdeas ideas={result} currency="SEK" locale="en" />);
   expect(screen.getByText('Penguins and seaside walks')).toBeVisible();
-  expect(screen.getByRole('link')).toHaveAttribute('href', '/search?mode=explore&q=Cape%20Town');
+  expect(screen.getByRole('link', { name: /Cape Town/ })).toHaveAttribute(
+    'href',
+    '/search?mode=explore&q=Cape%20Town',
+  );
 });
 it('keeps unmatched suggestions general and rounds remaining funds down', () => {
   expect(ideas({ interests: '', budgetAmount: '1.01' })).toMatchObject({
@@ -47,4 +50,24 @@ it('rejects invalid budgets, ages and reserves', () => {
   ]) {
     expect(ideas(invalid)).toBeNull();
   }
+});
+it('offers 30 distinct countries with bilingual family and general ideas', () => {
+  const { cities } = ideas({ interests: '' });
+  expect(new Set(cities.map((city) => city.country)).size).toBe(30);
+  for (const city of cities) {
+    expect([...city.general, ...city.family].every(Boolean)).toBe(true);
+    expect(ideas({ interests: city.city }).cities).toEqual([city]);
+  }
+});
+it('matches interests across regions and recognises Swedish country names', () => {
+  expect(ideas({ interests: 'historia' }).cities.map((c) => c.city)).toContain('Kyoto');
+  expect(ideas({ interests: 'nature' }).cities.map((c) => c.city)).toEqual(
+    expect.arrayContaining(['Cape Town', 'Nairobi', 'Bergen']),
+  );
+  expect(ideas({ interests: 'Sverige' }).cities.map((c) => c.city)).toEqual(['Stockholm']);
+  render(<TripIdeas ideas={ideas({ interests: 'Nigeria' })} locale="en" currency="SEK" />);
+  expect(screen.getByRole('link', { name: /Lagos, Nigeria/ })).toHaveAttribute(
+    'href',
+    '/search?mode=explore&q=Lagos',
+  );
 });
