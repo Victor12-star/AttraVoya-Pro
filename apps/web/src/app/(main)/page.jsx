@@ -25,19 +25,19 @@ const DESTINATIONS = [
     city: 'Barcelona',
     country: 'ES',
     image:
-      'https://images.pexels.com/photos/1388030/pexels-photo-1388030.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      'https://images.unsplash.com/photo-1656699209135-f43c750ce4f5?auto=format&fit=max&w=850&q=82',
   },
   {
     city: 'Kyoto',
     country: 'JP',
     image:
-      'https://images.pexels.com/photos/402028/pexels-photo-402028.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      'https://images.unsplash.com/photo-1696810506799-dc35b4a1cbed?auto=format&fit=max&w=850&q=82',
   },
   {
     city: 'Cape Town',
     country: 'ZA',
     image:
-      'https://images.pexels.com/photos/259447/pexels-photo-259447.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      'https://images.unsplash.com/photo-1679128991312-2681b085903e?auto=format&fit=max&w=850&q=82',
   },
 ];
 
@@ -170,7 +170,19 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="shell family-band">
-          <div className="family-band__image" aria-hidden="true" />
+          <picture className="family-band__image">
+            {/* Keep the complete family portrait at its original aspect ratio. */}
+            <source
+              media="(max-width: 500px)"
+              srcSet="https://images.unsplash.com/photo-1568392862895-f949b6a93d60?auto=format&fit=max&w=800&q=82"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              alt=""
+              src="https://images.unsplash.com/photo-1568392862895-f949b6a93d60?auto=format&fit=max&w=1200&q=82"
+            />
+          </picture>
           <div className="family-band__content">
             <div className="family-band__numbers">
               <span>0–3</span>
