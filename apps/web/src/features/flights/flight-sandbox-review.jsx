@@ -7,6 +7,7 @@ import { parseSandboxFlightReview } from './flight-sandbox-review-contract.js';
 import { SandboxPassengerForm } from './sandbox-passenger-form.jsx';
 import { parseSandboxStayReview } from './stay-quote-review-contract.js';
 import { SandboxStayBookingReview } from './stay-sandbox-booking-review.jsx';
+import { StayPriceComparison } from './stay-price-comparison.jsx';
 import { TravelAlternatives } from './travel-alternatives.jsx';
 import styles from './travel-sandbox-results.module.css';
 
@@ -68,7 +69,9 @@ export function SandboxFlightReview({
   validateDraft,
   saveItinerary = /** @type {Function|undefined} */ (undefined),
   onChoose = /** @type {Function | undefined} */ (undefined),
-  alternatives = /** @type {{ flights?: unknown[], stays?: unknown[] } | null} */ (null),
+  alternatives = /** @type {{ flights?: unknown[], stays?: unknown[], stayPrices?: unknown[] } | null} */ (
+    null
+  ),
   stay = /** @type {{ response: unknown, selected: unknown, reviewReference: string } | null} */ (
     null
   ),
@@ -311,7 +314,17 @@ function Baggage({ review, options, sv, validateDraft, passengerCount = 1, quote
   const [receipt, setReceipt] = useState('');
   const [quantities, setQuantities] = useState({});
   const choices = (
-    <TravelAlternatives {...comparison} sv={sv} budget={status === 'verified' ? budget : null} />
+    <>
+      {status === 'verified' && !receipt && (
+        <StayPriceComparison
+          rows={comparison.alternatives?.stayPrices}
+          budget={budget}
+          now={comparison.now}
+          sv={sv}
+        />
+      )}
+      <TravelAlternatives {...comparison} sv={sv} budget={status === 'verified' ? budget : null} />
+    </>
   );
   const stayReference = comparison.stay?.response.itineraryReference;
   async function save() {
