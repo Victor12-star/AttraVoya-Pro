@@ -1,3 +1,4 @@
+import styles from '../../../features/planner/trip-ideas.module.css';
 import { FeaturePage } from '../../../components/common/feature-page.jsx';
 import { TravelSearchDraftForm } from '../../../features/flights/travel-search-draft-form.jsx';
 import { getRequestLocale } from '../../../i18n/request-locale.js';
@@ -5,6 +6,7 @@ import { loadMessages } from '../../../i18n/messages.js';
 
 export default async function Page() {
   const locale = await getRequestLocale();
+  const sv = locale === 'sv';
   const messages = await loadMessages(locale);
 
   return (
@@ -15,6 +17,35 @@ export default async function Page() {
       backLabel={messages.navigation.explore}
     >
       <TravelSearchDraftForm kind="stay" locale={locale} />
+      <section className={styles.ideas}>
+        <h2>{sv ? 'Hitta din semesterstil' : 'Find your holiday style'}</h2>
+        <p>
+          {sv
+            ? 'Inspirationsbilder. Inga specifika boenden visas.'
+            : 'These photos illustrate stay ideas. They do not show specific offers.'}
+        </p>
+        <div className={styles.gallery}>
+          {[
+            [
+              'https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=800',
+              sv ? 'Ett lugnt hotellrum' : 'A quiet hotel room',
+            ],
+            [
+              'https://images.unsplash.com/photo-1558618084-89c9d1e5690a?auto=format&fit=max&w=850&q=82',
+              sv ? 'Pool bland palmer' : 'A pool among the palms',
+            ],
+            [
+              'https://images.unsplash.com/photo-1568392862895-f949b6a93d60?auto=format&fit=max&w=800&q=82',
+              sv ? 'Familjesemester vid stranden' : 'A family beach break',
+            ],
+          ].map(([image, label]) => (
+            <figure key={image}>
+              <span className={styles.photo} style={{ backgroundImage: `url(${image})` }} />
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
     </FeaturePage>
   );
 }

@@ -21,6 +21,7 @@ import { createBudgetPlanRequestSchema } from '@attravoya/validation';
 import { apiClient } from '../../lib/api-client.js';
 import { getBudgetAccommodationCopy } from './budget-accommodation-copy.js';
 import { suggestCountries } from './country-autocomplete.js';
+import { TripIdeas, readIdeas } from './trip-ideas.jsx';
 import styles from './budget-planner-page.module.css';
 
 /**
@@ -211,6 +212,9 @@ export function BudgetPlannerPage({
   }, [originSearch, originSelected]);
 
   const [dateMode, setDateMode] = useState('flexible');
+  const [ideas, setIdeas] = useState(
+    /** @type {ReturnType<typeof readIdeas> | undefined} */ (undefined),
+  );
   const [currency, setCurrency] = useState(defaultCurrency);
   const [lodgingStrategy, setLodgingStrategy] = useState('CUSTOM');
   const [lodgingTypes, setLodgingTypes] = useState(DEFAULT_LODGING);
@@ -527,7 +531,13 @@ export function BudgetPlannerPage({
         </header>
 
         <div className={styles.layout}>
-          <form className={styles.formCard} onSubmit={submit} noValidate aria-busy={submitting}>
+          <form
+            onChange={() => setIdeas(undefined)}
+            className={styles.formCard}
+            onSubmit={submit}
+            noValidate
+            aria-busy={submitting}
+          >
             <div className={styles.sectionHeading}>
               <FileText size={20} aria-hidden="true" />
               <div>
@@ -1022,6 +1032,21 @@ export function BudgetPlannerPage({
               </p>
             </fieldset>
 
+            {destinationMode === 'OPEN' && (
+              <div>
+                <button
+                  className="button button--secondary"
+                  type="button"
+                  onClick={(event) => {
+                    const form = event.currentTarget.form;
+                    if (form) setIdeas(readIdeas(new FormData(form)));
+                  }}
+                >
+                  {locale === 'sv' ? 'Visa reseidéer' : 'Show trip ideas'}
+                </button>
+                <TripIdeas ideas={ideas} locale={locale} currency={currency} />
+              </div>
+            )}
             {submitState.message ? (
               <div
                 className={submitState.type === 'success' ? styles.success : styles.error}

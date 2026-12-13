@@ -1,0 +1,38 @@
+.ideas {
+  margin-block: 20px;
+  text-align: start;
+  color: var(--text-primary);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.gallery a,
+.gallery figure {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  margin: 0;
+  padding-bottom: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.gallery a:hover,
+.gallery a:focus-visible {
+  border-color: var(--brand-primary);
+}
+.photo {
+  display: block;
+  background: center/cover no-repeat #18365d;
+  height: 150px;
+}
+.gallery strong,
+.gallery span:not(.photo),
+.gallery figcaption {
+  padding-inline: 12px;
+}
