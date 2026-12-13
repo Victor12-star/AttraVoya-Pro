@@ -181,12 +181,12 @@ function normalizeAccommodationPlaces(rows) {
 /**
  * Fetch accommodation location data through the dedicated backend API.
  * Provider credentials and inventory assumptions never enter the browser.
- * @param {AccommodationDestination} destination
+ * @param {Pick<AccommodationDestination, 'latitude'|'longitude'>} destination
  * @param {string} locale
  * @param {string|null} accommodationType
  * @returns {Promise<AccommodationState>}
  */
-async function requestAccommodation(destination, locale, accommodationType) {
+export async function requestAccommodation(destination, locale, accommodationType) {
   try {
     const response = /** @type {any} */ (
       await apiClient.getNearbyAccommodation({

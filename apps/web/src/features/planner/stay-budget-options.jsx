@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NearbyStayComparison } from './nearby-stay-comparison.jsx';
 
 function fixedNights(dates) {
   if (!dates || dates.flexible !== false) return null;
@@ -70,6 +71,20 @@ export function StayBudgetOptions({ snapshot, dates, locale }) {
               ? 'Detta är budgetmål. Kontrollera alla priser igen om du ändrar datumen.'
               : 'These are spending targets. Check all prices again if you change dates.'}
           </p>
+          <NearbyStayComparison
+            key={JSON.stringify([
+              snapshot.requestId,
+              snapshot.destination.id,
+              policy.currencyCode,
+              String(target),
+              locale,
+            ])}
+            destination={snapshot.destination}
+            target={target}
+            currency={policy.currencyCode}
+            locale={locale}
+            money={money}
+          />
           <Link className="button button--secondary" href="/stays">
             {sv ? 'Utforska boenden' : 'Explore stays'}
           </Link>
