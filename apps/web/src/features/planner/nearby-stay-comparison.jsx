@@ -1,0 +1,167 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { apiClient } from '../../lib/api-client.js';
+
+function EnteredTotal({ stay, target, currency, sv, money }) {
+  const [value, setValue] = useState('');
+  const amount = value.trim().replace(',', '.');
+  const valid = /^\d{1,12}(?:\.\d{1,2})?$/.test(amount);
+  const [whole, fraction = ''] = amount.split('.');
+  const total = valid ? BigInt(whole + fraction.padEnd(2, '0')) : 0n;
+  return (
+    <li>
+      <strong>{stay.name}</strong>
+      {stay.formattedAddress && <p>{stay.formattedAddress}</p>}
+      {stay.website?.startsWith('https://') && (
+        <a className="text-link" href={stay.website} target="_blank" rel="noopener noreferrer">
+          {sv ? 'Boendets webbplats' : 'Property website'} ↗
+        </a>
+      )}
+      <label style={{ display: 'grid', gap: 6, marginBlock: 12 }}>
+        {sv ? 'Ditt totalpris för hela vistelsen' : 'Your total for the whole stay'} · {stay.name} (
+        {currency})
+        <input
+          type="text"
+          inputMode="decimal"
+          maxLength={15}
+          autoComplete="off"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          style={{
+            minWidth: 0,
+            padding: 12,
+            border: '1px solid var(--border-strong)',
+            borderRadius: 10,
+            background: 'var(--surface)',
+            color: 'var(--text-primary)',
+          }}
+        />
+      </label>
+      <p role="status">
+        {!value
+          ? ''
+          : total === 0n
+            ? sv
+              ? 'Ange ett positivt belopp med högst två decimaler.'
+              : 'Enter a positive amount with up to two decimals.'
+            : total === target
+              ? sv
+                ? 'Exakt på budgetmålet'
+                : 'Exactly on target'
+              : total < target
+                ? `${money(target - total)} ${sv ? 'under målet' : 'below target'}`
+                : `${money(total - target)} ${sv ? 'över målet' : 'above target'}`}
+      </p>
+    </li>
+  );
+}
+
+export function NearbyStayComparison({ destination, target, currency, locale, money }) {
+  const sv = locale === 'sv';
+  const [state, setState] = useState('idle');
+  const [stays, setStays] = useState(/** @type {any[]} */ ([]));
+  const active = useRef(/** @type {AbortController|null} */ (null));
+  useEffect(() => () => active.current?.abort(), []);
+  async function search() {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setState('loading');
+    try {
+      const response = await apiClient.searchDestinations(
+        { query: destination.name, language: locale, limit: 8 },
+        { signal: controller.signal },
+      );
+      if (controller.signal.aborted) return;
+      const rows = /** @type {any} */ (response)?.destinations?.results;
+      const matches = Array.isArray(rows)
+        ? rows.filter(
+            (row) =>
+              typeof row?.name === 'string' &&
+              row.name.trim().toLowerCase() === destination.name.trim().toLowerCase() &&
+              row.countryCode === destination.country.code &&
+              Number.isFinite(row.latitude) &&
+              Math.abs(row.latitude) <= 90 &&
+              Number.isFinite(row.longitude) &&
+              Math.abs(row.longitude) <= 180,
+          )
+        : [];
+      if (matches.length !== 1) {
+        setState('unresolved');
+        return;
+      }
+      const { requestAccommodation } = await import('../destinations/accommodation-page.jsx');
+      if (controller.signal.aborted) return;
+      const result = await requestAccommodation(matches[0], locale, null);
+      if (controller.signal.aborted) return;
+      setStays(result.data?.stays?.slice(0, 5) ?? []);
+      setState(result.status);
+    } catch {
+      if (!controller.signal.aborted) setState('error');
+    } finally {
+      active.current = null;
+    }
+  }
+  return (
+    <div style={{ marginBlock: 18 }}>
+      {state !== 'success' && (
+        <button
+          className="button button--dark"
+          type="button"
+          disabled={state === 'loading'}
+          onClick={search}
+        >
+          {sv ? 'Hitta boenden nära' : 'Find stays near'} {destination.name}
+        </button>
+      )}
+      {state === 'loading' && <p role="status">{sv ? 'Söker…' : 'Searching…'}</p>}
+      {state === 'error' && (
+        <p role="alert">
+          {sv ? 'Sökningen misslyckades. Försök igen.' : 'Search failed. Please try again.'}
+        </p>
+      )}
+      {state === 'unresolved' && (
+        <p role="status">
+          {sv
+            ? 'Vi kunde inte identifiera orten säkert.'
+            : 'We could not uniquely identify this destination.'}
+        </p>
+      )}
+      {state === 'empty' && (
+        <p role="status">
+          {sv ? 'Inga boenden hittades i närheten.' : 'No nearby properties found.'}
+        </p>
+      )}
+      {state === 'success' && (
+        <>
+          <p>
+            {sv
+              ? 'Kontrollera tillgänglighet hos boendet. Ange priset för alla rum och resenärer inklusive skatter och avgifter. Dina belopp är privata och ändrar inte den sparade resan.'
+              : 'Check availability with each property. Enter the total for all rooms and travellers including taxes and fees. These are your own figures and do not change the saved trip.'}
+          </p>
+          <ul
+            style={{
+              display: 'grid',
+              gap: 16,
+              listStyle: 'none',
+              padding: 0,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {stays.map((stay) => (
+              <EnteredTotal
+                key={stay.key}
+                stay={stay}
+                target={target}
+                currency={currency}
+                sv={sv}
+                money={money}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
