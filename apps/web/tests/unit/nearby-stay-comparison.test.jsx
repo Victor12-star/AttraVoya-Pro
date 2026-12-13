@@ -13,6 +13,7 @@ function start(locale = 'en') {
       currency="EUR"
       locale={locale}
       target={14000n}
+      otherCosts={{ low: 66000n, high: 76000n, spendable: 90000n }}
       money={(value) => (Number(value) / 100).toFixed(2)}
     />,
   );
@@ -76,4 +77,20 @@ it('sorts only valid entered totals without moving fields or assuming availabili
   fireEvent.change(second, { target: { value: '' } });
   expect(screen.queryByRole('heading')).toBeNull();
   expect(screen.getAllByText(/Availability not checked/)).toHaveLength(2);
+});
+
+it('recomputes the full range and removes estimates for cleared or invalid totals', async () => {
+  start();
+  const [first, second] = await screen.findAllByRole('textbox');
+  const enter = (field, value) => fireEvent.change(field, { target: { value } });
+  enter(first, '139.99');
+  expect(screen.getByText('Estimated whole trip · 799.99 – 899.99')).toBeVisible();
+  expect(screen.getByText('At least 0.01 left after the reserve.')).toBeVisible();
+  enter(second, '140.01');
+  expect(screen.getByText('Could exceed the spendable budget by up to 0.01.')).toBeVisible();
+  enter(first, '240.01');
+  expect(screen.getByText('At least 0.01 over the spendable budget.')).toBeVisible();
+  enter(first, '');
+  enter(second, '12.001');
+  expect(screen.queryByText(/Estimated whole trip/)).toBeNull();
 });

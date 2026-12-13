@@ -27,7 +27,13 @@ export function StayBudgetOptions({ snapshot, dates, locale }) {
   const minimum = cents(policy.totalEvidenceRange.amountMin) - cents(policy.spendableBudget);
   const stay = snapshot.evidence.collected.find((item) => item.category === 'ACCOMMODATION');
   if (!stay) return null;
-  const target = cents(stay.amountMax) - gap;
+  // Replace the lodging range with each entered total, preserving every other category.
+  const otherCosts = {
+    low: cents(policy.totalEvidenceRange.amountMin) - cents(stay.amountMin),
+    high: cents(policy.totalEvidenceRange.amountMax) - cents(stay.amountMax),
+    spendable: cents(policy.spendableBudget),
+  };
+  const target = otherCosts.spendable - otherCosts.high;
   const nights = fixedNights(dates);
   const formatter = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
@@ -95,6 +101,7 @@ export function StayBudgetOptions({ snapshot, dates, locale }) {
             ])}
             destination={snapshot.destination}
             target={target}
+            otherCosts={otherCosts}
             currency={policy.currencyCode}
             locale={locale}
             money={money}

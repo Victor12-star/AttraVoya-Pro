@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within, waitFor } from '@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  searchDestinations: vi.fn(),
+  getNearbyAccommodation: vi.fn(),
   getPlannerAffordabilityEvidence: vi.fn(),
   getPlannerDestinationCandidates: vi.fn(),
   listBudgetPlanRequests: vi.fn(),
@@ -9,6 +11,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../src/lib/api-client.js', () => ({
   apiClient: {
+    searchDestinations: mocks.searchDestinations,
+    getNearbyAccommodation: mocks.getNearbyAccommodation,
     getPlannerAffordabilityEvidence: mocks.getPlannerAffordabilityEvidence,
     getPlannerDestinationCandidates: mocks.getPlannerDestinationCandidates,
     listBudgetPlanRequests: mocks.listBudgetPlanRequests,
@@ -459,5 +463,21 @@ describe('CandidateEvidenceSection', () => {
     fireEvent.click(screen.getByRole('button', { name: copy.inspect }));
     expect(await screen.findByText('40.00 EUR')).toBeVisible();
     expect(screen.getByText('Room availability has not been checked.')).toBeVisible();
+  });
+
+  it('replaces both original lodging endpoints with one entered total', async () => {
+    mocks.searchDestinations.mockResolvedValue({
+      destinations: {
+        results: [{ name: 'Lisbon', countryCode: 'PT', latitude: 38.7, longitude: -9.1 }],
+      },
+    });
+    mocks.getNearbyAccommodation.mockResolvedValue({
+      accommodation: { results: [{ name: 'Hotel' }] },
+    });
+    await overBudget('900.00');
+    fireEvent.click(await screen.findByText('Find stays near Lisbon'));
+    fireEvent.change(await screen.findByRole('textbox'), { target: { value: '125' } });
+    expect(screen.getByText('Estimated whole trip · 785.00 EUR – 885.00 EUR')).toBeVisible();
+    expect(screen.getByText('At least 15.00 EUR left after the reserve.')).toBeVisible();
   });
 });
