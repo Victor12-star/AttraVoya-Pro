@@ -120,6 +120,8 @@ const environmentSchema = z.object({
   IMAGE_PROVIDER: z.string().trim().min(1).default('pexels'),
   EMAIL_PROVIDER: z.string().trim().min(1).default('resend'),
   FLIGHT_PROVIDER: z.string().trim().min(1).default('none'),
+  PLANNER_QUOTE_URL: z.string().trim().optional(),
+  PLANNER_QUOTE_TOKEN: optionalSecret(32, 512),
 
   GEOAPIFY_API_KEY: z.string().trim().optional(),
   TICKETMASTER_API_KEY: z.string().trim().optional(),

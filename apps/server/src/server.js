@@ -1,3 +1,4 @@
+import { supplierPricing } from './modules/planner/supplier-pricing.js';
 import { env } from './config/env.js';
 import { resolveSupportedReplicaTopology } from './config/replica-topology.js';
 import { buildApp } from './app.js';
@@ -14,7 +15,12 @@ const replicaTopology = resolveSupportedReplicaTopology({
 const { replicaCount } = replicaTopology;
 
 const readinessState = createReadinessState();
-const app = await buildApp({ readinessState, replicaCount, replicaTopology });
+const app = await buildApp({
+  readinessState,
+  replicaCount,
+  replicaTopology,
+  ...supplierPricing(env),
+});
 registerDatabaseLifecycle(app);
 
 const shutdown = createShutdownHandler({
