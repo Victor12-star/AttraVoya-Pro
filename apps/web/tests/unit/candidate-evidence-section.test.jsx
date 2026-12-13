@@ -483,7 +483,7 @@ describe('CandidateEvidenceSection', () => {
     expect(screen.getByText('Average per traveller · 235.00 EUR – 262.50 EUR')).toBeVisible();
     expect(screen.getByText('Average per traveller · 196.25 EUR – 221.25 EUR')).toBeVisible();
     expect(screen.getByText('Budget per person after reserve · 225.00 EUR')).toBeVisible();
-    fireEvent.click(screen.getByText('If one more traveller joins'));
+    fireEvent.click(screen.getByText('Compare group sizes'));
     expect(screen.getByText(/180.00 EUR per person/)).toBeVisible();
   });
 });

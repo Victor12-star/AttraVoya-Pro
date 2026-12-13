@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+
 export function partySize(travellers) {
   const adults = travellers?.adults;
   const ages = travellers?.childrenAges;
@@ -49,22 +53,63 @@ export function TravellerCosts({ travellers, low, high, spendable, sv, money }) 
             : 'The average splits costs equally. Actual child and adult prices may differ.'}
         </p>
       )}
-      {people < 20 && (
-        <details>
-          <summary>{sv ? 'Om en person till följer med' : 'If one more traveller joins'}</summary>
-          <p>
-            {sv
-              ? 'Samma budget fördelad på den större gruppen'
-              : 'Same budget split across the larger group'}{' '}
-            · {money(spendable / BigInt(people + 1))} {sv ? 'per person' : 'per person'}
-          </p>
-          <p>
-            {sv
-              ? 'Kontrollera nya priser och rumskapacitet för gruppen.'
-              : 'Check new fares and room capacity for the larger group.'}
-          </p>
-        </details>
-      )}
+      <GroupPreview key={people} people={people} spendable={spendable} money={money} sv={sv} />
     </div>
+  );
+}
+
+function GroupPreview({ people, spendable, money, sv }) {
+  const [size, setSize] = useState(people === 20 ? 19 : people + 1);
+  const share = spendable / BigInt(size);
+  const original = spendable / BigInt(people);
+  const difference = share - original;
+  return (
+    <details>
+      <summary>{sv ? 'Jämför gruppstorlekar' : 'Compare group sizes'}</summary>
+      <label>
+        {sv ? 'Antal resenärer i jämförelsen' : 'Travellers in comparison'}
+        <select
+          value={size}
+          onChange={(event) => setSize(Number(event.target.value))}
+          style={{
+            padding: 10,
+            marginInlineStart: 8,
+            font: 'inherit',
+            color: 'var(--text-primary)',
+            background: 'var(--surface)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 8,
+          }}
+        >
+          {Array.from({ length: 20 }, (_, index) => (
+            <option key={index + 1} value={index + 1}>
+              {index + 1}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div role="status">
+        <p>{money(share)} per person</p>
+        {difference === 0n ? (
+          <p>{sv ? 'Oförändrad budget per person.' : 'Same budget per person.'}</p>
+        ) : (
+          <p>
+            {difference > 0n
+              ? sv
+                ? 'Mer per person'
+                : 'More per person'
+              : sv
+                ? 'Mindre per person'
+                : 'Less per person'}{' '}
+            · {money(difference > 0n ? difference : -difference)}
+          </p>
+        )}
+      </div>
+      <p>
+        {sv
+          ? 'Jämförelsen delar samma budget efter reserven. Din sparade resa ändras inte. Kontrollera priser och rumskapacitet för den nya gruppen.'
+          : 'This splits the same budget after the reserve. Your saved trip stays unchanged. Check fares and room capacity for the new group.'}
+      </p>
+    </details>
   );
 }
