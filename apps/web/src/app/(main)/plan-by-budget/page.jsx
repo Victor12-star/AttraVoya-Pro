@@ -4,6 +4,12 @@ import { BudgetPlannerPage } from '../../../features/planner/budget-planner-page
 import { getBudgetPlannerCopy } from '../../../features/planner/budget-planner-copy.js';
 import { getRequestLocale } from '../../../i18n/request-locale.js';
 
+function count(value, min, max, fallback) {
+  if (typeof value !== 'string' || !/^\d{1,2}$/.test(value)) return fallback;
+  const number = Number(value);
+  return number >= min && number <= max ? number : fallback;
+}
+
 export default async function PlanByBudgetPage({ searchParams }) {
   const [params, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const copy = getBudgetPlannerCopy(locale);
@@ -23,6 +29,8 @@ export default async function PlanByBudgetPage({ searchParams }) {
       defaultCurrency={defaultCurrency}
       initialBudget={initialBudget}
       initialOrigin={origin}
+      initialAdults={count(params?.adults, 1, 20, 1)}
+      initialChildren={count(params?.children, 0, 12, 0)}
       locale={locale}
     />
   );

@@ -434,4 +434,30 @@ describe('BudgetPlannerPage', () => {
     expect(await screen.findByText('25000 SEK')).toBeInTheDocument();
     expect(mocks.listBudgetPlanRequests).toHaveBeenCalledTimes(2);
   });
+  it('preserves the homepage party and waits for every age before calculating or saving', async () => {
+    render(
+      <BudgetPlannerPage
+        copy={copy}
+        initialAdults={2}
+        initialChildren={2}
+        initialBudget="3000"
+        defaultCurrency="EUR"
+      />,
+    );
+    expect(screen.getByLabelText('Adults')).toHaveValue(2);
+    const show = screen.getByRole('button', { name: 'Show trip ideas' });
+    fireEvent.change(screen.getByLabelText('Age of child 1'), { target: { value: '0' } });
+    fireEvent.click(show);
+    expect(screen.getByText(/Enter an age from/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: copy.save }));
+    expect(mocks.createBudgetPlanRequest).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Age of child 2'), { target: { value: '8' } });
+    fireEvent.click(show);
+    expect(screen.getByText(/4 travellers/)).toBeVisible();
+    expect(screen.getByText(/693.75/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Number of children'), { target: { value: '1' } });
+    expect(screen.queryByText(/4 travellers/)).toBeNull();
+    fireEvent.click(show);
+    expect(screen.getByText(/3 travellers/)).toBeVisible();
+  });
 });

@@ -132,8 +132,39 @@ export function BudgetPlannerPage({
   defaultCurrency = 'SEK',
   initialBudget = '',
   initialOrigin = '',
+  initialAdults = 1,
+  initialChildren = 0,
   locale = 'en',
 }) {
+  const [childCount, setChildCount] = useState(initialChildren);
+  const [partyError, setPartyError] = useState('');
+  function prepareParty(data) {
+    const ages =
+      initialChildren > 0
+        ? data.getAll('childAge').map(String)
+        : splitList(data.get('childrenAges'));
+    if (
+      (initialChildren > 0 && ages.length !== childCount) ||
+      ages.length > 12 ||
+      ages.some((age) => !/^\d{1,2}$/.test(age) || Number(age) > 17)
+    ) {
+      setPartyError(
+        locale === 'sv'
+          ? 'Ange ålder för varje barn (0–17 år). Högst 12 barn.'
+          : 'Enter an age from 0 to 17 for each child. Up to 12 children are supported.',
+      );
+      return false;
+    }
+    if (Number(data.get('adults')) + ages.length > 20) {
+      setPartyError(
+        locale === 'sv' ? 'Välj högst 20 resenärer.' : 'Choose up to 20 travellers in total.',
+      );
+      return false;
+    }
+    data.set('childrenAges', ages.join(','));
+    setPartyError('');
+    return true;
+  }
   const accommodationCopy = getBudgetAccommodationCopy(locale);
   const [destinationMode, setDestinationMode] = useState('OPEN');
   const [selectedCountry, setSelectedCountry] = useState('');
@@ -399,6 +430,7 @@ export function BudgetPlannerPage({
       return;
     }
     const form = new FormData(event.currentTarget);
+    if (!prepareParty(form)) return;
     const maxNightlyAmount = String(form.get('maxNightlyAmount') ?? '').trim();
     const maxTotalStayAmount = String(form.get('maxTotalStayAmount') ?? '').trim();
 
@@ -532,7 +564,10 @@ export function BudgetPlannerPage({
 
         <div className={styles.layout}>
           <form
-            onChange={() => setIdeas(undefined)}
+            onChange={() => {
+              setIdeas(undefined);
+              setPartyError('');
+            }}
             className={styles.formCard}
             onSubmit={submit}
             noValidate
@@ -940,17 +975,57 @@ export function BudgetPlannerPage({
               <div className={styles.gridTwo}>
                 <label>
                   <span>{copy.adults}</span>
-                  <input name="adults" type="number" min="1" max="20" defaultValue="1" required />
-                </label>
-                <label>
-                  <span>{copy.children}</span>
                   <input
-                    name="childrenAges"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder={copy.childrenHint}
+                    name="adults"
+                    type="number"
+                    min="1"
+                    max="20"
+                    defaultValue={initialAdults}
+                    required
                   />
                 </label>
+                {initialChildren > 0 ? (
+                  <>
+                    <label>
+                      <span>{locale === 'sv' ? 'Antal barn' : 'Number of children'}</span>
+                      <select
+                        value={childCount}
+                        onChange={(event) => setChildCount(Number(event.target.value))}
+                      >
+                        {Array.from({ length: 13 }, (_, n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {Array.from({ length: childCount }, (_, i) => (
+                      <label key={i}>
+                        <span>
+                          {locale === 'sv' ? `Ålder för barn ${i + 1}` : `Age of child ${i + 1}`}
+                        </span>
+                        <select name="childAge" defaultValue="" required>
+                          <option value="">{locale === 'sv' ? 'Välj ålder' : 'Select age'}</option>
+                          {Array.from({ length: 18 }, (_, age) => (
+                            <option key={age} value={age}>
+                              {age}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                  </>
+                ) : (
+                  <label>
+                    <span>{copy.children}</span>
+                    <input
+                      name="childrenAges"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder={copy.childrenHint}
+                    />
+                  </label>
+                )}
               </div>
             </fieldset>
 
@@ -1046,6 +1121,7 @@ export function BudgetPlannerPage({
                     const form = event.currentTarget.form;
                     if (form) {
                       const data = new FormData(form);
+                      if (!prepareParty(data)) return;
                       if (familyFriendly) data.set('familyIdeas', 'yes');
                       if (destinationMode !== 'OPEN') data.set('ideaCountry', selectedCountry);
                       if (destinationMode === 'CITY') data.set('ideaCity', citySearch);
@@ -1057,6 +1133,11 @@ export function BudgetPlannerPage({
                 </button>
                 <TripIdeas ideas={ideas} locale={locale} currency={currency} />
               </div>
+            )}
+            {partyError && (
+              <p role="alert" className={styles.error}>
+                {partyError}
+              </p>
             )}
             {submitState.message ? (
               <div
