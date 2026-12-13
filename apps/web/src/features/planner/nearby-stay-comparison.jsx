@@ -9,7 +9,35 @@ function parseTotal(value) {
   const [whole, fraction = ''] = amount.split('.');
   return valid ? BigInt(whole + fraction.padEnd(2, '0')) : 0n;
 }
-function EnteredTotal({ stay, target, currency, sv, money, value, setValue }) {
+function TripEstimate({ total, otherCosts, sv, money }) {
+  if (!otherCosts || total <= 0n) return null;
+  const low = otherCosts.low + total;
+  const high = otherCosts.high + total;
+  const budget = otherCosts.spendable;
+  return (
+    <div>
+      <strong>
+        {sv ? 'Beräknad kostnad för hela resan' : 'Estimated whole trip'} · {money(low)} –{' '}
+        {money(high)}
+      </strong>
+      <p>
+        {high <= budget
+          ? sv
+            ? `Minst ${money(budget - high)} kvar efter reserven.`
+            : `At least ${money(budget - high)} left after the reserve.`
+          : low > budget
+            ? sv
+              ? `Minst ${money(low - budget)} över disponibel budget.`
+              : `At least ${money(low - budget)} over the spendable budget.`
+            : sv
+              ? `Kan överskrida disponibel budget med upp till ${money(high - budget)}.`
+              : `Could exceed the spendable budget by up to ${money(high - budget)}.`}
+      </p>
+    </div>
+  );
+}
+
+function EnteredTotal({ stay, target, currency, sv, money, value, setValue, otherCosts }) {
   const total = parseTotal(value);
   return (
     <li>
@@ -65,11 +93,19 @@ function EnteredTotal({ stay, target, currency, sv, money, value, setValue }) {
                 ? `${money(target - total)} ${sv ? 'under målet' : 'below target'}`
                 : `${money(total - target)} ${sv ? 'över målet' : 'above target'}`}
       </p>
+      <TripEstimate total={total} otherCosts={otherCosts} sv={sv} money={money} />
     </li>
   );
 }
 
-export function NearbyStayComparison({ destination, target, currency, locale, money }) {
+export function NearbyStayComparison({
+  destination,
+  target,
+  currency,
+  locale,
+  money,
+  otherCosts = /** @type {{low: bigint,high: bigint,spendable: bigint}|undefined} */ (undefined),
+}) {
   const sv = locale === 'sv';
   const [state, setState] = useState('idle');
   const [stays, setStays] = useState(/** @type {any[]} */ ([]));
@@ -157,6 +193,13 @@ export function NearbyStayComparison({ destination, target, currency, locale, mo
               ? 'Kontrollera tillgänglighet hos boendet. Ange priset för alla rum och resenärer inklusive skatter och avgifter. Dina belopp är privata och ändrar inte den sparade resan.'
               : 'Check availability with each property. Enter the total for all rooms and travellers including taxes and fees. These are your own figures and do not change the saved trip.'}
           </p>
+          {otherCosts && priced.length > 0 && (
+            <p>
+              {sv
+                ? 'I uppskattningen ersätter ditt pris det tidigare boendebeloppet. Använd samma datum och resenärer som i din sparade resa.'
+                : 'The estimate replaces the original accommodation cost with your price. Use the same dates and travellers as your saved trip.'}
+            </p>
+          )}
           {priced.length > 1 && (
             <div>
               <h5>{sv ? 'Dina priser, lägst först' : 'Your entered prices, lowest first'}</h5>
@@ -171,6 +214,7 @@ export function NearbyStayComparison({ destination, target, currency, locale, mo
                       : sv
                         ? 'Över målet'
                         : 'Exceeds target'}
+                    <TripEstimate total={total} otherCosts={otherCosts} sv={sv} money={money} />
                   </li>
                 ))}
               </ol>
@@ -194,6 +238,7 @@ export function NearbyStayComparison({ destination, target, currency, locale, mo
                   setEntries((previous) => new Map(previous).set(stay.key, value))
                 }
                 target={target}
+                otherCosts={priced.length > 1 ? undefined : otherCosts}
                 currency={currency}
                 sv={sv}
                 money={money}
