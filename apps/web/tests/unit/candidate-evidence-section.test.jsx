@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -347,5 +347,56 @@ describe('CandidateEvidenceSection', () => {
     fireEvent.click(screen.getByRole('button', { name: plannerCopy.retry }));
     await waitFor(() => expect(mocks.getPlannerAffordabilityEvidence).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('verified-accommodation-test')).toBeInTheDocument();
+  });
+
+  async function compare(second) {
+    const lisbon = candidateSet().destinations[0];
+    const porto = { ...lisbon, id: 'porto', name: 'Porto' };
+    mocks.getPlannerDestinationCandidates.mockResolvedValue({
+      destinationCandidates: candidateSet({ destinations: [lisbon, porto] }),
+    });
+    mocks.getPlannerAffordabilityEvidence
+      .mockResolvedValueOnce({ affordabilityEvidence: evaluatedEvidence() })
+      .mockResolvedValueOnce({ affordabilityEvidence: { ...second, destination: porto } });
+    render(<CandidateEvidenceSection copy={copy} locale="en" plannerCopy={plannerCopy} />);
+    await selectSavedBrief();
+    const cards = screen.getAllByRole('article').map((el) => within(el));
+    fireEvent.click(cards[0].getByRole('button'));
+    await cards[0].findByText(/740.00–850.00 EUR/);
+    fireEvent.click(cards[1].getByRole('button'));
+    return cards;
+  }
+  it('compares inspected destinations and clears results on refresh', async () => {
+    const cards = await compare(evaluatedEvidence());
+    await cards[1].findByText(/Oldest price collected/);
+    expect(cards[0].getByText(/740.00–850.00 EUR/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: copy.refresh }));
+    await screen.findByText('Porto');
+    expect(screen.queryByText(/Oldest price collected/)).toBeNull();
+  });
+  it('keeps incomplete destinations unpriced and invalidates prior results on reinspection', async () => {
+    const cards = await compare(evidence());
+    await cards[1].findByText('Affordability not evaluated');
+    expect(cards[1].queryByText(/EUR/)).toBeNull();
+    fireEvent.click(cards[0].getByRole('button'));
+    await cards[0].findByText('Affordability not evaluated');
+    expect(cards[0].queryByText(/740.00/)).toBeNull();
+  });
+  it('does not compare different spendable budgets', async () => {
+    const second = evaluatedEvidence();
+    second.evaluation.evaluationPolicy.spendableBudget = '880.00';
+    const cards = await compare(second);
+    await cards[1].findByText(/880.00 EUR/);
+    expect(cards[0].queryByText(/740.00/)).toBeNull();
+  });
+  it('rejects a complete range in another currency', async () => {
+    const second = evaluatedEvidence();
+    second.evaluation.evaluationPolicy.currencyCode = 'USD';
+    second.evidence.collected.forEach((item) => {
+      item.currencyCode = 'USD';
+    });
+    const cards = await compare(second);
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.evidenceUnavailable);
+    expect(cards[1].queryByText(/USD/)).toBeNull();
   });
 });
