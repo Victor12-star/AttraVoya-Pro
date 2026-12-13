@@ -96,7 +96,8 @@ it('does not request flexible dates or unresolved flight origins', async () => {
 function configured() {
   const adapter = supplierPricing(config);
   const { plannerFlightPricingCollector, plannerAccommodationPricingCollector } = adapter;
-  if (!plannerFlightPricingCollector || !plannerAccommodationPricingCollector)
+  if (!plannerFlightPricingCollector || !plannerAccommodationPricingCollector) {
     throw new Error('Collectors missing');
+  }
   return { plannerFlightPricingCollector, plannerAccommodationPricingCollector };
 }
