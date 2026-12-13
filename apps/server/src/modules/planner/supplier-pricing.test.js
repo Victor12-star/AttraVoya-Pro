@@ -45,9 +45,10 @@ it('defaults to no provider and rejects incomplete or insecure configuration', (
 });
 it('binds quotes to dates and party without forwarding the budget or labels', async () => {
   const post = setup();
-  const adapter = supplierPricing(config);
+  const adapter = configured();
   const flight = await adapter.plannerFlightPricingCollector.collect(input);
   const stay = await adapter.plannerAccommodationPricingCollector.collect(input);
+  if (!flight || !stay) throw new Error('Missing test quotes');
   expect(flight.category).toBe('FLIGHTS');
   expect(stay.category).toBe('ACCOMMODATION');
   expect(flight.sourceExternalId).not.toBe(stay.sourceExternalId);
@@ -69,9 +70,7 @@ it.each([
   { amountMax: '100' },
 ])('rejects invalid quote %j', async (changes) => {
   setup(changes);
-  await expect(
-    supplierPricing(config).plannerFlightPricingCollector.collect(input),
-  ).rejects.toThrow();
+  await expect(configured().plannerFlightPricingCollector.collect(input)).rejects.toThrow();
 });
 it.each([
   { amountMin: '0' },
@@ -79,13 +78,11 @@ it.each([
   { sourceFetchedAt: '2020-01-01T00:00:00Z' },
 ])('discards unusable prices %j', async (changes) => {
   setup(changes);
-  expect(
-    await supplierPricing(config).plannerAccommodationPricingCollector.collect(input),
-  ).toBeNull();
+  expect(await configured().plannerAccommodationPricingCollector.collect(input)).toBeNull();
 });
 it('does not request flexible dates or unresolved flight origins', async () => {
   const post = setup();
-  const collector = supplierPricing(config).plannerFlightPricingCollector;
+  const collector = configured().plannerFlightPricingCollector;
   for (const changes of [
     { dates: { ...input.searchContext.dates, flexible: true } },
     { origin: { label: 'Stockholm' } },
@@ -96,3 +93,10 @@ it('does not request flexible dates or unresolved flight origins', async () => {
   }
   expect(post).not.toHaveBeenCalled();
 });
+function configured() {
+  const adapter = supplierPricing(config);
+  const { plannerFlightPricingCollector, plannerAccommodationPricingCollector } = adapter;
+  if (!plannerFlightPricingCollector || !plannerAccommodationPricingCollector)
+    throw new Error('Collectors missing');
+  return { plannerFlightPricingCollector, plannerAccommodationPricingCollector };
+}

@@ -33,6 +33,7 @@ async function readQuote(response) {
 }
 
 // The endpoint is a trusted internal quote gateway, never a URL from a planner request.
+/** @param {{PLANNER_QUOTE_URL?:string, PLANNER_QUOTE_TOKEN?:string}} config */
 export function supplierPricing({ PLANNER_QUOTE_URL: url, PLANNER_QUOTE_TOKEN: token }) {
   if (!url && !token) return {};
   if (!url || !token) throw new Error('Incomplete planner quote configuration.');
