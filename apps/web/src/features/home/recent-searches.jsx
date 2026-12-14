@@ -13,6 +13,16 @@ function getSearchHref(search) {
     if (criteria.originLabel) params.set('origin', criteria.originLabel);
     if (criteria.totalBudget) params.set('budget', String(criteria.totalBudget));
     if (criteria.currencyCode) params.set('currency', criteria.currencyCode);
+    const adults = criteria.adultCount;
+    const children =
+      criteria.childCount ??
+      (Array.isArray(criteria.childAges) ? criteria.childAges.length : undefined);
+    if (Number.isInteger(adults) && adults >= 1 && adults <= 20) {
+      params.set('adults', String(adults));
+    }
+    if (Number.isInteger(children) && children >= 0 && children <= 12) {
+      params.set('children', String(children));
+    }
     return `/plan-by-budget?${params.toString()}`;
   }
 

@@ -29,13 +29,13 @@ export function BudgetQuickForm({ messages, currency = 'EUR' }) {
 
     rememberRecentSearch({
       type: 'BUDGET_TRIP',
-      label: `${cleanOrigin} · ${amount} ${currency}`,
+      label: `${cleanOrigin} · ${amount} ${currency} · ${messages.budget.adults} ${adults} · ${messages.budget.children} ${children}`,
       criteria: {
         originLabel: cleanOrigin,
         totalBudget: amount,
         currencyCode: currency,
         adultCount: Number(adults),
-        childAges: [],
+        childCount: Number(children),
       },
     });
 

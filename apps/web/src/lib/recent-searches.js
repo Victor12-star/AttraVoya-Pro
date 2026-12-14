@@ -23,6 +23,7 @@ const CRITERIA_KEYS = Object.freeze({
     'minNights',
     'maxNights',
     'adultCount',
+    'childCount',
     'childAges',
     'interests',
     'comfortLevel',
