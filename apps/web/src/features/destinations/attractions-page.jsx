@@ -16,7 +16,7 @@ import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 import { apiClient } from '../../lib/api-client.js';
 import { getAttractionsPageCopy } from './attractions-page-copy.js';
 import { buildDestinationHref } from './destination-route.js';
-import { PlacePhoto, VisitLinks } from './place-visit.jsx';
+import { matchLandmark, PlacePhoto, VisitLinks } from './place-visit.jsx';
 import styles from './attractions-page.module.css';
 
 const SEARCH_RADIUS_METERS = 10_000;
@@ -112,11 +112,9 @@ function normalizeAttractions(rows) {
     if (!attraction || seen.has(attraction.key)) return;
     const { name, latitude, longitude } = attraction;
     if (latitude !== null && longitude !== null) {
-      const locationKey = JSON.stringify([
-        name.normalize('NFC').toLowerCase(),
-        latitude,
-        longitude,
-      ]);
+      const locationKey =
+        matchLandmark(attraction) ??
+        JSON.stringify([name.normalize('NFC').toLowerCase(), latitude, longitude]);
       if (locations.has(locationKey)) return;
       locations.add(locationKey);
     }
