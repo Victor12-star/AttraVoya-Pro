@@ -1038,7 +1038,7 @@ function CardImage({
       onError={() => setFailed(true)}
     />
   );
-  if (!commons)
+  if (!commons) {
     return label ? (
       <figure className={styles.figure}>
         {image}
@@ -1047,6 +1047,7 @@ function CardImage({
     ) : (
       image
     );
+  }
   const { author, file, license } = commons;
   const publicDomain = license === 'PD';
   const zero = license.startsWith('zero/');
