@@ -49,8 +49,9 @@ export function TravelPaths({ messages, locale, defaultCurrency }) {
                 event.altKey ||
                 event.shiftKey ||
                 event.button !== 0
-              )
-                {return;}
+              ) {
+                return;
+              }
               event.preventDefault();
               setCurrency(readPreferences().currency ?? defaultCurrency);
               setPlanning(true);
