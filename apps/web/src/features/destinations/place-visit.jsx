@@ -6,6 +6,18 @@ import styles from './place-visit.module.css';
 
 const places = [
   {
+    names: ['Platja del Litoral', 'Platja del Parc del Litoral'],
+    lat: 41.4217,
+    lon: 2.2337,
+    commons: {
+      file: 'Platja_del_Parc_del_Litoral,_panoràmica.jpg',
+      directory: '0/0c',
+      author: 'Isidro Jabato',
+      license: 'by-sa/4.0',
+    },
+  },
+
+  {
     names: ['Platja de Sant Sebastià'],
     lat: 41.37135,
     lon: 2.18926,

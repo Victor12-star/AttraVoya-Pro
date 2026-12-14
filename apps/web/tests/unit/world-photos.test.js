@@ -90,3 +90,37 @@ it('rejects a matching name in a different city even for an article nearby', asy
   );
   expect(results.size).toBe(0);
 });
+
+it('tries another language when the first photo has no credit', async () => {
+  const alternate = { ...article, pageimage: 'Other.jpg' };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(reply([article]))
+    .mockResolvedValueOnce(reply([alternate]))
+    .mockResolvedValueOnce(reply([file({}), { ...file(metadata), title: 'File:Other.jpg' }]));
+  const photos = await findPhotos([place], 'museum', 'sv', 'AU', undefined, request);
+  expect(photos.get(place)?.file).toBe('Other.jpg');
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+it.each([
+  ['', -33.86, 1],
+  ['History', -33.86, 0],
+  ['', -34, 0],
+])('checks redirect fragment %s and latitude %s', async (tofragment, lat, expected) => {
+  const target = 'Sydney Museum';
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        query: {
+          redirects: [{ from: place.name, to: target, tofragment }],
+          pages: [{ ...article, title: target, coordinates: [{ lat, lon: 151.21 }] }],
+        },
+      }),
+    })
+    .mockResolvedValueOnce(reply([file(metadata)]));
+  const photos = await findPhotos([place], 'museum', 'en', 'AU', undefined, request);
+  expect(photos.size).toBe(expected);
+});
