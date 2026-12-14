@@ -316,7 +316,7 @@ export function BeachesPage({ destination, locale = 'en', messages }) {
                     </p>
                   ) : null}
 
-                  <VisitLinks place={beach} locale={locale} />
+                  <VisitLinks photoLocation={destination.name} place={beach} locale={locale} />
                   <div className={styles.cardFooter}>
                     {distance ? (
                       <span
