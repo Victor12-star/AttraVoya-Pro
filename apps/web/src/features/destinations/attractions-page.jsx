@@ -100,8 +100,33 @@ function normalizeAttraction(place, index) {
   };
 }
 
-/** @param {unknown} rows */
-function normalizeAttractions(rows) {
+/** @param {unknown} value */
+function label(value) {
+  return textValue(value, 180)?.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ') ?? '';
+}
+
+/** @param {any} place @param {string} destinationName */
+function isPlaceholder(place, destinationName) {
+  const name = label(place.name);
+  const city = label(place.city);
+  const code = label(place.postcode);
+  if (name === label(destinationName) || name === city || name === code || name === 'cluster') {
+    return true;
+  }
+  if (city && code && [`${city} ${code}`, `${code} ${city}`].includes(name)) return true;
+  const tags = Array.isArray(place.categories) ? place.categories : [];
+  if (tags.includes('service.police') || tags.includes('amenity.police')) return true;
+  if (/(?:^|\s)(?:police station|police department|polisstation)$/u.test(name)) return true;
+  // Some unnamed features inherit a street label even when tagged as monuments.
+  if (place.website || tags.includes('tourism.attraction')) return false;
+  return (
+    /^(?:rue (?:de |du |des |d’|d')|[0-9]+\s+.+\s(?:street|road|avenue)\b)/u.test(name) ||
+    /\s(?:road|rd\.|street|st\.|avenue|boulevard|lane)$/u.test(name)
+  );
+}
+
+/** @param {unknown} rows @param {string} destinationName */
+function normalizeAttractions(rows, destinationName) {
   if (!Array.isArray(rows)) return [];
 
   const seen = new Set();
@@ -110,19 +135,21 @@ function normalizeAttractions(rows) {
   rows.forEach((place, index) => {
     const attraction = normalizeAttraction(place, index);
     if (!attraction || seen.has(attraction.key)) return;
+    const landmark = matchLandmark(attraction);
+    if (!landmark && isPlaceholder(place, destinationName)) return;
     const { name, latitude, longitude } = attraction;
     if (latitude !== null && longitude !== null) {
       const locationKey =
-        matchLandmark(attraction) ??
-        JSON.stringify([name.normalize('NFC').toLowerCase(), latitude, longitude]);
+        landmark ?? JSON.stringify([name.normalize('NFC').toLowerCase(), latitude, longitude]);
       if (locations.has(locationKey)) return;
       locations.add(locationKey);
     }
     seen.add(attraction.key);
-    attractions.push(attraction);
+    attractions.push({ ...attraction, curated: Boolean(landmark) });
   });
 
   return attractions.sort((left, right) => {
+    if (left.curated !== right.curated) return left.curated ? -1 : 1;
     if (left.distanceMeters === null && right.distanceMeters === null) return 0;
     if (left.distanceMeters === null) return 1;
     if (right.distanceMeters === null) return -1;
@@ -149,7 +176,7 @@ async function requestAttractions(destination, locale) {
       })
     );
     const places = response?.places ?? null;
-    const attractions = normalizeAttractions(places?.results);
+    const attractions = normalizeAttractions(places?.results, destination.name);
     return {
       status: attractions.length > 0 ? 'success' : 'empty',
       data: {
