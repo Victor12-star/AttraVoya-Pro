@@ -94,12 +94,9 @@ export function Nightlife({ destination, locale, messages, kind, website }) {
               className="button button--compact"
               target="_blank"
               rel="noopener noreferrer"
-              href={
-                'https://www.google.com/maps/search/?api=1&query=' +
-                encodeURIComponent(
-                  [title, name, destination.state, countryCode].filter(Boolean).join(' '),
-                )
-              }
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                [title, name, destination.state, countryCode].filter(Boolean).join(' '),
+              )}`}
             >
               Google Maps ↗
             </a>
