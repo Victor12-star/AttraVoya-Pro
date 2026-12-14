@@ -14,9 +14,7 @@ import {
 
 import { getCountryDisplayName } from '@attravoya/localization';
 
-import { BudgetQuickForm } from '../../features/home/budget-quick-form.jsx';
-import { RecentSearches } from '../../features/home/recent-searches.jsx';
-import { SearchExperience } from '../../features/home/search-experience.jsx';
+import { TravelPaths } from '../../features/home/travel-paths.jsx';
 import { getRequestLocale } from '../../i18n/request-locale.js';
 import { loadMessages } from '../../i18n/messages.js';
 
@@ -34,18 +32,12 @@ export default async function HomePage() {
         <div className="shell hero-section__content">
           <div className="hero-copy">
             <h1>{messages.home.heroTitle}</h1>
-            <p>{messages.home.budgetDescription}</p>
-            <div className="hero-copy__actions">
-              <Link className="button button--accent" href="/plan-by-budget">
-                <WalletCards size={18} /> {messages.home.budgetCta}
-              </Link>
-              <Link className="button button--glass" href="/explore">
-                {messages.home.exploreCta} <ArrowUpRight size={17} />
-              </Link>
-            </div>
           </div>
-          <SearchExperience locale={locale} messages={messages} />
-          <RecentSearches messages={messages.common} />
+          <TravelPaths
+            messages={messages}
+            locale={locale}
+            defaultCurrency={process.env.NEXT_PUBLIC_DEFAULT_CURRENCY ?? 'SEK'}
+          />
         </div>
       </section>
 
@@ -103,19 +95,6 @@ export default async function HomePage() {
           <Link href="/login">
             {messages.navigation.signIn} <ArrowUpRight size={16} />
           </Link>
-        </div>
-      </section>
-
-      <section className="section section--budget">
-        <div className="shell split-heading">
-          <div>
-            <span className="eyebrow">{messages.budget.title}</span>
-            <h2>{messages.home.budgetTitle}</h2>
-          </div>
-          <p>{messages.home.budgetDescription}</p>
-        </div>
-        <div className="shell">
-          <BudgetQuickForm messages={messages} />
         </div>
       </section>
 
