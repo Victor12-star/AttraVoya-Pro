@@ -91,16 +91,12 @@ export function rememberRecentSearch(search) {
   const current = getRecentSearches().filter((item) => {
     return !(item.type === normalized.type && item.label === normalized.label);
   });
-  // Keep the existing storage format and newest-first ordering across both paths.
-  let plans = 0;
-  let standard = 0;
+  // Preserve newest-first order without evicting records from another category.
+  const counts = new Map();
   const next = [normalized, ...current].filter((item) => {
-    if (item.type === 'BUDGET_TRIP') {
-      plans += 1;
-      return plans <= MAX_SEARCHES_PER_PATH;
-    }
-    standard += 1;
-    return standard <= MAX_SEARCHES_PER_PATH;
+    const count = (counts.get(item.type) ?? 0) + 1;
+    counts.set(item.type, count);
+    return count <= MAX_SEARCHES_PER_PATH;
   });
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return next;
