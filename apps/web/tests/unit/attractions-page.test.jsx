@@ -74,6 +74,17 @@ describe('AttractionsPage', () => {
     mocks.getNearbyPlaces.mockResolvedValue(attractionsResponse());
   });
 
+  it('collapses identical named locations across provider IDs and retains distinct sites', async () => {
+    const response = attractionsResponse();
+    const [first] = response.places.results;
+    response.places.results.push(
+      { ...first, externalId: 'duplicate' },
+      { ...first, externalId: 'another', latitude: 59.4 },
+    );
+    mocks.getNearbyPlaces.mockResolvedValue(response);
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    expect(await screen.findAllByRole('heading', { name: 'Vasa Museum' })).toHaveLength(2);
+  });
   it('loads normalized real attractions through the provider-neutral places API', async () => {
     render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
 

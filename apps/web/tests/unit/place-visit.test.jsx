@@ -86,3 +86,30 @@ it.each([
   rerender(<PlacePhoto place={{ name, latitude: latitude + 1, longitude }} />);
   expect(container.querySelector('img')).toBeNull();
 });
+it.each([
+  ['Gamla stan', 59.325, 18.071],
+  ['Storkyrkan', 59.32576, 18.07039],
+  ['Järnpojke', 59.32551, 18.07235],
+  ['Upplands runinskrifter 53', 59.32473, 18.07],
+  ['Olaus Petri', 59.32586, 18.07097],
+  ['Charles I', 51.50733, -0.12765],
+  ['Trafalgar Square', 51.50845, -0.12845],
+  ["Nelson's Column", 51.50776, -0.12793],
+  ['Admiralty Arch', 51.5068, -0.1288],
+  ['Point zéro des Routes de France', 48.8534, 2.34879],
+  ['Charlemagne et ses leudes', 48.85309, 2.34822],
+  ['Cathédrale Notre-Dame de Paris', 48.853, 2.349],
+  ['Notre-Dame Forecourt - John Paul II Square', 48.85324, 2.3484],
+  ['Water House', 6.4526, 3.39099],
+  ['Monument in honour of Oshodi Tapa', 6.45487, 3.39834],
+  ['Lighthouse Beach', 6.39425, 3.39188],
+])('limits the %s photograph to the matched attraction', (name, latitude, longitude) => {
+  const { container, rerender } = render(<PlacePhoto place={{ name, latitude, longitude }} />);
+  expect(container.querySelector('img')).toHaveAttribute(
+    'src',
+    expect.stringContaining('upload.wikimedia.org'),
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  rerender(<PlacePhoto place={{ name, latitude, longitude: longitude + 1 }} />);
+  expect(container.querySelector('img')).toBeNull();
+});
