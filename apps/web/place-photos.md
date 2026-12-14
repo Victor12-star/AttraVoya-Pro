@@ -34,3 +34,5 @@ The lookup accepts matching Commons JPEGs with creator metadata and a supported 
 When available, the public city name is included to match articles such as “Museum (Sydney)” or “Museum, Sydney”. The same coordinate checks apply.
 
 The lookup also accepts direct Wikipedia title redirects to whole articles. Section redirects are excluded. It checks up to two image candidates per venue in language order and keeps the first with supported credits and licence metadata.
+
+Museum and beach results show a labelled category photograph while a match is unavailable or if its download fails. The illustrative images reuse credited Commons photographs and fall back to Unsplash ([beach](https://images.unsplash.com/photo-1507525428034-b723cf961d3e) or the British Museum interior). They do not identify the listed venue.

@@ -298,11 +298,17 @@ export function BeachesPage({ destination, locale = 'en', messages }) {
 
         {beachesState.status === 'success' ? (
           <div className={styles.grid} aria-live="polite">
-            {beaches.map((beach) => {
+            {beaches.map((beach, index) => {
               const distance = formatDistance(numberFormatter, beach.distanceMeters);
               return (
                 <article className={styles.card} key={beach.key}>
-                  <PlacePhoto place={beach} fallback={photos.get(beach)} />
+                  <PlacePhoto
+                    kind="beach"
+                    index={index}
+                    locale={locale}
+                    place={beach}
+                    fallback={photos.get(beach)}
+                  />
                   <div className={styles.cardHeading}>
                     <span className={styles.cardIcon} aria-hidden="true">
                       <Waves size={20} />
