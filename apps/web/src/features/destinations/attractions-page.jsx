@@ -105,10 +105,21 @@ function normalizeAttractions(rows) {
   if (!Array.isArray(rows)) return [];
 
   const seen = new Set();
+  const locations = new Set();
   const attractions = [];
   rows.forEach((place, index) => {
     const attraction = normalizeAttraction(place, index);
     if (!attraction || seen.has(attraction.key)) return;
+    const { name, latitude, longitude } = attraction;
+    if (latitude !== null && longitude !== null) {
+      const locationKey = JSON.stringify([
+        name.normalize('NFC').toLowerCase(),
+        latitude,
+        longitude,
+      ]);
+      if (locations.has(locationKey)) return;
+      locations.add(locationKey);
+    }
     seen.add(attraction.key);
     attractions.push(attraction);
   });

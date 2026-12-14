@@ -5,6 +5,182 @@ import styles from './place-visit.module.css';
 
 const places = [
   {
+    names: ['Gamla stan'],
+    lat: 59.325,
+    lon: 18.071,
+    commons: {
+      file: 'Stockholm_Gamla_Stan.JPG',
+      directory: '0/0d',
+      author: 'HappyShare',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Storkyrkan'],
+    lat: 59.32576,
+    lon: 18.07039,
+    commons: {
+      file: 'Storkyrkan_2025_01.jpg',
+      directory: '9/9e',
+      author: 'ArildV',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Järnpojke'],
+    lat: 59.32551,
+    lon: 18.07235,
+    commons: {
+      file: 'Järnpojke,_little_boy_who_looks_at_the_moon.jpg',
+      directory: '9/9e',
+      author: 'Pieter Claerhout',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Upplands runinskrifter 53'],
+    lat: 59.32473,
+    lon: 18.07,
+    commons: {
+      file: 'Prästgatan_runsten_närbild_mars_2007.JPG',
+      directory: '6/64',
+      author: 'Mats Halldin',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Olaus Petri'],
+    lat: 59.32586,
+    lon: 18.07097,
+    commons: {
+      file: 'Stockholm_statue_Olaus_Petri_01.jpg',
+      directory: '6/69',
+      author: 'Ad Meskens',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Charles I'],
+    lat: 51.50733,
+    lon: -0.12765,
+    commons: {
+      file: 'Equestrian_statue_of_Charles_I,_Charing_Cross,_2026.jpg',
+      directory: '2/27',
+      author: 'WikiPhotoUpdater',
+      license: 'by/4.0',
+    },
+  },
+  {
+    names: ['Trafalgar Square'],
+    lat: 51.50845,
+    lon: -0.12845,
+    commons: {
+      file: 'Trafalgar-square.jpg',
+      directory: '9/93',
+      author: 'Evka W',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ["Nelson's Column"],
+    lat: 51.50776,
+    lon: -0.12793,
+    commons: {
+      file: "London_-_Nelson's_Column.jpg",
+      directory: '0/00',
+      author: 'Fred Romero',
+      license: 'by/2.0',
+    },
+  },
+  {
+    names: ['Admiralty Arch'],
+    lat: 51.5068,
+    lon: -0.1288,
+    commons: {
+      file: 'Admiralty_Arch_London.jpg',
+      directory: '8/8b',
+      author: 'Gerry Lynch',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Point zéro des Routes de France'],
+    lat: 48.8534,
+    lon: 2.34879,
+    commons: {
+      file: 'Paris_-_Point_zéro_des_routes_de_France.jpg',
+      directory: '8/80',
+      author: 'Ladislav Luppa',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Charlemagne et ses leudes'],
+    lat: 48.85309,
+    lon: 2.34822,
+    commons: {
+      file: 'Charlemagne_et_ses_Leudes_(1).jpg',
+      directory: '3/37',
+      author: 'Remi Jouan',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Cathédrale Notre-Dame de Paris', 'Notre-Dame de Paris', 'Notre Dame'],
+    lat: 48.853,
+    lon: 2.349,
+    commons: {
+      file: 'Notre-Dame_de_Paris,_facade.jpg',
+      directory: '7/7b',
+      author: 'Gerda Arendt',
+      license: 'zero/1.0',
+    },
+  },
+  {
+    names: ['Notre-Dame Forecourt - John Paul II Square'],
+    lat: 48.85324,
+    lon: 2.3484,
+    commons: {
+      file: 'Parvis_Notre-Dame.jpg',
+      directory: '5/54',
+      author: 'MPD01605',
+      license: 'by-sa/2.0',
+    },
+  },
+  {
+    names: ['Water House'],
+    lat: 6.4526,
+    lon: 3.39099,
+    commons: {
+      file: 'Water_House,_Lagos,_Island,_Lagos_Nigeria.jpg',
+      directory: '7/79',
+      author: 'Beendy234',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Monument in honour of Oshodi Tapa'],
+    lat: 6.45487,
+    lon: 3.39834,
+    commons: {
+      file: 'Side_view_of_the_monument_in_honour_of_Oshodi_Tapa.jpg',
+      directory: '7/7d',
+      author: 'Kelechinaba',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Lighthouse Beach'],
+    lat: 6.39425,
+    lon: 3.39188,
+    commons: {
+      file: '2009_LighthouseBeach_shipdeck_Lagos_Nigeria_4203765490.png',
+      directory: '8/8b',
+      author: 'Jeremy Weate',
+      license: 'by/2.0',
+    },
+  },
+  {
     names: ['Skattkammaren'],
     lat: 59.326,
     lon: 18.072,
