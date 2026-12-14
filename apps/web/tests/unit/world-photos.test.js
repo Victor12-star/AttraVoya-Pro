@@ -63,3 +63,30 @@ it('skips ambiguous nearby names', async () => {
   ).toBe(0);
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it.each(['Museum, Sydney', 'Museum (Sydney)'])(
+  'allows the exact city-qualified article %s',
+  async (title) => {
+    const venue = { ...place, name: 'Museum', city: 'Sydney' };
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(reply([{ ...article, title }]))
+      .mockResolvedValueOnce(reply([file(metadata)]));
+    const results = await findPhotos([venue], 'museum', 'en', 'AU', undefined, request);
+    expect(results.get(venue)?.file).toBe('Museum.jpg');
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toContain(title);
+  },
+);
+
+it('rejects a matching name in a different city even for an article nearby', async () => {
+  const request = vi.fn().mockResolvedValueOnce(reply([{ ...article, title: 'Museum (Sydney)' }]));
+  const results = await findPhotos(
+    [{ ...place, name: 'Museum', city: 'Melbourne' }],
+    'museum',
+    'en',
+    'AU',
+    undefined,
+    request,
+  );
+  expect(results.size).toBe(0);
+});
