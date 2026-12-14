@@ -5,6 +5,149 @@ import styles from './place-visit.module.css';
 
 const places = [
   {
+    names: ['Skattkammaren'],
+    lat: 59.326,
+    lon: 18.072,
+    commons: {
+      file: 'Crown,_sceptre,_orb_&_key_of_the_King_of_Sweden_2014.jpg',
+      directory: 'd/d9',
+      author: 'Jacob Truedson Demitz for Ristesson',
+      license: 'PD',
+    },
+  },
+  {
+    names: ['Forum för levande historia'],
+    lat: 59.325,
+    lon: 18.068,
+    commons: {
+      file: 'Milon_11,_Stockholm.JPG',
+      directory: '2/2e',
+      author: 'I99pema',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Postmuseum'],
+    lat: 59.323,
+    lon: 18.069,
+    commons: {
+      file: 'Kongl_Post_Huset_2010.jpg',
+      directory: '5/58',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Bergrummet'],
+    lat: 59.326,
+    lon: 18.082,
+    commons: {
+      file: 'Skeppsholmen_bergrummet_2009b.jpg',
+      directory: 'c/cd',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Stockholm Toy Museum'],
+    lat: 59.326,
+    lon: 18.082,
+    commons: {
+      file: 'Doll_collection_at_the_Stockholm_Toy_Museum.jpg',
+      directory: '3/3f',
+      author: 'Nicaela Phuyu',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Dansmuseet'],
+    lat: 59.33,
+    lon: 18.065,
+    commons: {
+      file: 'Sundsvalls_Handelsbank,_Drottninggatan_17,_aug_2020c.jpg',
+      directory: 'e/e5',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Bellmanhuset'],
+    lat: 59.319,
+    lon: 18.067,
+    commons: {
+      file: 'Bellmanhuset.jpg',
+      directory: '8/86',
+      author: 'Monument',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Arkitektur- och designcentrum'],
+    lat: 59.326,
+    lon: 18.085,
+    commons: {
+      file: 'ArkDes_entrance_by_night.jpg',
+      directory: 'd/dd',
+      author: 'Marco Cappelletti',
+      license: 'by/4.0',
+    },
+  },
+  {
+    names: ['Almgrens Sidenväveri & Museum'],
+    lat: 59.317,
+    lon: 18.071,
+    commons: {
+      file: 'KA_Almgrens_sidenväveri01.jpg',
+      directory: '0/01',
+      author: 'Esquilo',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Hallwylska palatset'],
+    lat: 59.333,
+    lon: 18.073,
+    commons: {
+      file: 'Hallwylska_palatset_fasad,_jan_2020c.jpg',
+      directory: 'c/cd',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Avicii Experience'],
+    lat: 59.333,
+    lon: 18.064,
+    commons: {
+      file: 'Avicii_Experience_-_20250409_-_03.jpg',
+      directory: 'a/a8',
+      author: 'AleWi',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['H M Konungens Hovstall'],
+    lat: 59.333,
+    lon: 18.079,
+    commons: {
+      file: 'Hovstallet,_Stockholm_2008.jpg',
+      directory: 'b/bb',
+      author: 'Mirej',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Scenkonstmuseet'],
+    lat: 59.334,
+    lon: 18.077,
+    commons: {
+      file: 'Kronobageriet_Stockholm_Sibylle_Riddar_20060524.jpg',
+      directory: '3/36',
+      author: 'FriskoKry',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
     names: ['Östasiatiska museet', 'Museum of Far Eastern Antiquities'],
     lat: 59.327,
     lon: 18.082,
@@ -278,6 +421,7 @@ function CardImage({ src, commons }) {
   );
   if (!commons) return image;
   const { author, file, license } = commons;
+  const publicDomain = license === 'PD';
   const zero = license.startsWith('zero/');
   return (
     <figure className={styles.figure}>
@@ -292,11 +436,19 @@ function CardImage({ src, commons }) {
         </a>
         {' · '}
         <a
-          href={`https://creativecommons.org/${zero ? 'publicdomain' : 'licenses'}/${license}/`}
+          href={
+            publicDomain
+              ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}#Licensing`
+              : `https://creativecommons.org/${zero ? 'publicdomain' : 'licenses'}/${license}/`
+          }
           target="_blank"
           rel="noopener noreferrer"
         >
-          {zero ? 'CC0 1.0' : `CC ${license.toUpperCase().replace('/', ' ')}`}
+          {publicDomain
+            ? 'Public domain'
+            : zero
+              ? 'CC0 1.0'
+              : `CC ${license.toUpperCase().replace('/', ' ')}`}
         </a>
       </figcaption>
     </figure>

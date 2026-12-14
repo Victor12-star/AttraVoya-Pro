@@ -62,3 +62,27 @@ it.each([
   fireEvent.error(img);
   expect(container.querySelector('figure')).toBeNull();
 });
+it.each([
+  ['Skattkammaren', 59.326, 18.072],
+  ['Forum för levande historia', 59.325, 18.068],
+  ['Postmuseum', 59.323, 18.069],
+  ['Bergrummet', 59.326, 18.082],
+  ['Stockholm Toy Museum', 59.326, 18.082],
+  ['Dansmuseet', 59.33, 18.065],
+  ['Bellmanhuset', 59.319, 18.067],
+  ['Arkitektur- och designcentrum', 59.326, 18.085],
+  ['Almgrens Sidenväveri & Museum', 59.317, 18.071],
+  ['Hallwylska palatset', 59.333, 18.073],
+  ['Avicii Experience', 59.333, 18.064],
+  ['H M Konungens Hovstall', 59.333, 18.079],
+  ['Scenkonstmuseet', 59.334, 18.077],
+])('shows a credited image only near %s', (name, latitude, longitude) => {
+  const { container, rerender } = render(<PlacePhoto place={{ name, latitude, longitude }} />);
+  expect(container.querySelector('img')).toHaveAttribute(
+    'src',
+    expect.stringContaining('upload.wikimedia.org'),
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  rerender(<PlacePhoto place={{ name, latitude: latitude + 1, longitude }} />);
+  expect(container.querySelector('img')).toBeNull();
+});
