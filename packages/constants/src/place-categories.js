@@ -4,6 +4,8 @@
  */
 export const PLACE_CATEGORY_GROUPS = Object.freeze({
   RESTAURANTS: 'restaurants',
+  BARS: 'bars',
+  NIGHTCLUBS: 'nightclubs',
   CAFES: 'cafes',
   ATTRACTIONS: 'attractions',
   MUSEUMS: 'museums',
