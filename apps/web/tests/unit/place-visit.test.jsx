@@ -113,3 +113,19 @@ it.each([
   rerender(<PlacePhoto place={{ name, latitude, longitude: longitude + 1 }} />);
   expect(container.querySelector('img')).toBeNull();
 });
+
+it('offers a localised photo search without inventing directions when coordinates are missing', () => {
+  render(
+    <VisitLinks
+      place={{ name: 'Art & Design', latitude: null, longitude: null }}
+      locale="sv"
+      photoLocation="Malmö"
+    />,
+  );
+  const link = screen.getByRole('link', { name: 'Sök bilder · Art & Design' });
+  expect(link).toHaveAttribute(
+    'href',
+    'https://www.google.com/search?tbm=isch&q=Art%20%26%20Design%20Malm%C3%B6',
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+});

@@ -321,7 +321,7 @@ export function MuseumsDestinationPage({ destination, locale = 'en', messages })
                       </p>
                     ) : null}
 
-                    <VisitLinks place={museum} locale={locale} />
+                    <VisitLinks photoLocation={destination.name} place={museum} locale={locale} />
                     <div className={styles.cardFooter}>
                       {distance ? (
                         <span className={styles.distance}>

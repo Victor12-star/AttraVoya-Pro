@@ -788,21 +788,57 @@ function CardImage({ src, commons }) {
   );
 }
 
-export function VisitLinks({ place, locale }) {
-  if (!valid(place)) return null;
+const photoLabels = {
+  en: 'Find photos',
+  sv: 'Sök bilder',
+  es: 'Buscar fotos',
+  fr: 'Rechercher des photos',
+  de: 'Fotos suchen',
+  it: 'Cerca foto',
+  pt: 'Buscar fotos',
+  pl: 'Szukaj zdjęć',
+  nl: 'Foto’s zoeken',
+  no: 'Finn bilder',
+  da: 'Find billeder',
+  fi: 'Etsi kuvia',
+  tr: 'Fotoğraf ara',
+  ar: 'البحث عن صور',
+  zh: '查找照片',
+  ja: '写真を検索',
+  ko: '사진 검색',
+  hi: 'फ़ोटो खोजें',
+};
+export function VisitLinks({ place, locale, photoLocation = '' }) {
+  const hasCoordinates = valid(place);
+  if (!hasCoordinates && !photoLocation) return null;
+  const photoLabel = photoLabels[locale] ?? photoLabels.en;
+  const query = [place.name, place.formattedAddress ?? photoLocation].join(' ');
   const [directions, info] = labels[locale] ?? labels.en;
   const visit = matchLandmark(place)?.visit;
   return (
     <div className={styles.links}>
-      <a
-        href={`https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${directions} · ${place.name}`}
-      >
-        <MapPinned size={16} aria-hidden="true" />
-        {directions}
-      </a>
+      {hasCoordinates && (
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${directions} · ${place.name}`}
+        >
+          <MapPinned size={16} aria-hidden="true" />
+          {directions}
+        </a>
+      )}
+      {photoLocation && (
+        <a
+          href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${photoLabel} · ${place.name}`}
+        >
+          {photoLabel}
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      )}
       {visit && (
         <a
           href={visit}
