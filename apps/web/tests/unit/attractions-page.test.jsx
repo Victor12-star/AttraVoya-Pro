@@ -103,6 +103,35 @@ describe('AttractionsPage', () => {
     expect(await screen.findAllByRole('heading', { name: 'Trafalgar Square' })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: "Nelson's Column" })).toBeInTheDocument();
   });
+  it('filters address and service labels while keeping named sights and putting matched landmarks first', async () => {
+    const rows = [
+      { name: 'Bode Thomas Police Station', categories: ['service.police', 'tourism.sights'] },
+      { name: 'Commissariat', categories: ['service.police'] },
+      { name: 'Abagbo', city: 'Abagbo', categories: ['tourism.sights.wreck'] },
+      { name: 'Oko Agbo 101241', city: 'Oko Agbo', postcode: '101241' },
+      { name: 'Kings College Road', categories: ['tourism.sights.memorial.monument'] },
+      { name: 'cluster' },
+      { name: 'Stockholm' },
+      { name: 'Harbour wreck', categories: ['tourism.sights.wreck'], distanceMeters: 20 },
+      { name: 'Water House', latitude: 6.4526, longitude: 3.39099, distanceMeters: 446 },
+      { name: 'Historic Police Station Museum', distanceMeters: 10 },
+      { name: 'Abbey Road', categories: ['tourism.attraction'], distanceMeters: 40 },
+    ];
+    mocks.getNearbyPlaces.mockResolvedValue({ places: { results: rows } });
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    expect((await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)).toEqual(
+      ['Water House', 'Historic Police Station Museum', 'Harbour wreck', 'Abbey Road'],
+    );
+  });
+  it('shows the empty state when only unnamed localities remain', async () => {
+    mocks.getNearbyPlaces.mockResolvedValue({
+      places: { results: [{ name: 'Abagbo', city: 'Abagbo' }] },
+    });
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    expect(
+      await screen.findByText('No attractions were found in this search area.'),
+    ).toBeInTheDocument();
+  });
   it('loads normalized real attractions through the provider-neutral places API', async () => {
     render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
 
