@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { rememberRecentSearch } from '../../lib/recent-searches.js';
 import { parseFlightDraft, parseStayDraft } from './travel-search-draft.js';
 
 const COPY = {
@@ -59,6 +60,8 @@ const CABINS = ['economy', 'premium_economy', 'business', 'first'];
 export function TravelSearchDraftForm({
   kind,
   locale = 'en',
+  initial = /** @type {any} */ ({}),
+  onRemember = /** @type {Function|undefined} */ (undefined),
   onFlightDraft = /** @type {Function | undefined} */ (undefined),
   now = /** @type {number|undefined} */ (undefined),
 }) {
@@ -90,6 +93,24 @@ export function TravelSearchDraftForm({
       onFlightDraft(parsed);
       return;
     }
+    if (parsed) {
+      const label =
+        'origin' in parsed
+          ? [`${parsed.origin} → ${parsed.destination}`, parsed.departureDate, parsed.returnDate]
+              .filter(Boolean)
+              .join(' · ')
+          : [parsed.city, parsed.checkIn, parsed.checkOut].join(' · ');
+      try {
+        rememberRecentSearch({
+          type: flight ? 'FLIGHT' : 'ACCOMMODATION',
+          label,
+          criteria: parsed,
+        });
+        onRemember?.();
+      } catch {
+        // Storage may be disabled or full. Local validation still works.
+      }
+    }
     setStatus(parsed ? 'valid' : 'invalid');
   }
 
@@ -107,38 +128,62 @@ export function TravelSearchDraftForm({
           <>
             <label>
               {copy.origin}
-              <input name="origin" placeholder="ARN" maxLength={3} required />
+              <input
+                name="origin"
+                defaultValue={initial?.origin ?? ''}
+                placeholder="ARN"
+                maxLength={3}
+                required
+              />
             </label>
             <label>
               {copy.destination}
-              <input name="destination" placeholder="LHR" maxLength={3} required />
+              <input
+                name="destination"
+                defaultValue={initial?.destination ?? ''}
+                placeholder="LHR"
+                maxLength={3}
+                required
+              />
             </label>
             <label>
               {copy.departure}
-              <input name="departure" type="date" required />
+              <input
+                name="departure"
+                defaultValue={initial?.departureDate ?? ''}
+                type="date"
+                required
+              />
             </label>
             <label>
               {copy.returnDate}
-              <input name="returnDate" type="date" />
+              <input name="returnDate" defaultValue={initial?.returnDate ?? ''} type="date" />
             </label>
           </>
         ) : (
           <>
             <label>
               {copy.city}
-              <input name="city" maxLength={100} required />
+              <input name="city" defaultValue={initial?.city ?? ''} maxLength={100} required />
             </label>
             <label>
               {copy.rooms}
-              <input name="rooms" type="number" min={1} max={4} defaultValue={1} required />
+              <input
+                name="rooms"
+                type="number"
+                min={1}
+                max={4}
+                defaultValue={initial?.rooms ?? 1}
+                required
+              />
             </label>
             <label>
               {copy.checkIn}
-              <input name="checkIn" type="date" required />
+              <input name="checkIn" defaultValue={initial?.checkIn ?? ''} type="date" required />
             </label>
             <label>
               {copy.checkOut}
-              <input name="checkOut" type="date" required />
+              <input name="checkOut" defaultValue={initial?.checkOut ?? ''} type="date" required />
             </label>
           </>
         )}
@@ -149,19 +194,24 @@ export function TravelSearchDraftForm({
             type="number"
             min={1}
             max={flight ? 9 : 8}
-            defaultValue={1}
+            defaultValue={initial?.adults ?? 1}
             required
           />
         </label>
         <label>
           {copy.children}
-          <input name="children" placeholder="4, 8" maxLength={40} />
+          <input
+            name="children"
+            defaultValue={Array.isArray(initial?.childAges) ? initial.childAges.join(', ') : ''}
+            placeholder="4, 8"
+            maxLength={40}
+          />
           <small>{flight ? copy.flightChildren : copy.stayChildren}</small>
         </label>
         {flight ? (
           <label>
             {copy.cabin}
-            <select name="cabin" defaultValue="economy">
+            <select name="cabin" defaultValue={initial?.cabin ?? 'economy'}>
               {CABINS.map((cabin) => (
                 <option key={cabin} value={cabin}>
                   {copy[cabin]}
