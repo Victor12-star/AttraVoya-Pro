@@ -1,8 +1,75 @@
+import { useState } from 'react';
 import Image from 'next/image';
 import { MapPinned, ExternalLink } from 'lucide-react';
 import styles from './place-visit.module.css';
 
 const places = [
+  {
+    names: ['Östasiatiska museet', 'Museum of Far Eastern Antiquities'],
+    lat: 59.327,
+    lon: 18.082,
+    commons: {
+      file: 'Armor,_Japan,_probably_19th_century,_iron,_leather,_silk,_etc._-_Östasiatiska_museet,_Stockholm_-_DSC09243.JPG',
+      directory: 'c/ce',
+      author: 'Daderot',
+      license: 'zero/1.0',
+    },
+  },
+  {
+    names: ['Konstakademien', 'Royal Academy of Fine Arts'],
+    lat: 59.329,
+    lon: 18.065,
+    commons: {
+      file: 'Konstakademien_Stockholm.jpg',
+      directory: 'd/d5',
+      author: 'FriskoKry',
+      license: 'by-sa/2.5',
+    },
+  },
+  {
+    names: ['Judiska muséet', 'Judiska museet', 'Jewish Museum Stockholm'],
+    lat: 59.324,
+    lon: 18.073,
+    commons: {
+      file: 'Judiska_museet_in_2020_06.jpg',
+      directory: '6/68',
+      author: 'Frankie Fouganthin',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Stadsmuseet i Stockholm', 'Stockholms stadsmuseum', 'Stockholm City Museum'],
+    lat: 59.319,
+    lon: 18.072,
+    commons: {
+      file: 'Stockholms_Stadsmuseum_2009b.jpg',
+      directory: 'e/eb',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Livrustkammaren', 'The Royal Armoury'],
+    lat: 59.326,
+    lon: 18.073,
+    commons: {
+      file: 'Livrustkammaren_carriage.jpg',
+      directory: '4/4b',
+      author: 'Jari Sjölund',
+      license: 'by-sa/2.0',
+    },
+  },
+  {
+    names: ['Moderna museet', 'Moderna Museet Stockholm'],
+    lat: 59.326,
+    lon: 18.084,
+    commons: {
+      file: 'Entrance_Moderna_Museet_Stockholm.jpg',
+      directory: '6/6c',
+      author: 'Moderna Museet / Åsa Lundén',
+      license: 'by-sa/3.0',
+    },
+  },
   {
     names: ['Vasamuseet', 'Vasa Museum'],
     lat: 59.328,
@@ -95,12 +162,24 @@ const places = [
     names: ['Nationalmuseum', 'National Museum of Fine Arts'],
     lat: 59.329,
     lon: 18.078,
+    commons: {
+      file: 'Nationalmuseum_in_Stockholm.jpg',
+      directory: '7/78',
+      author: 'Dimitry B.',
+      license: 'by/2.0',
+    },
     visit: 'https://www.nationalmuseum.se/en/visit/opening-hours',
   },
   {
     names: ['Tre Kronor', 'Tre Kronor Museum', 'Museum Tre Kronor'],
     lat: 59.327,
     lon: 18.071,
+    commons: {
+      file: 'Museum_Tre_Konor_2009.jpg',
+      directory: '2/20',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/3.0',
+    },
     visit:
       'https://www.kungligaslotten.se/vara-besoksmal/kungliga-slottet/museum-tre-kronor/oppettider.html',
   },
@@ -108,6 +187,12 @@ const places = [
     names: ['Gustav III:s antikmuseum', "Gustav III's Museum of Antiquities"],
     lat: 59.327,
     lon: 18.071,
+    commons: {
+      file: "Gustav_III's_Museum_of_Antiquities,_Stockholm_(11)_(35457325183).jpg",
+      directory: 'd/d1',
+      author: 'Richard Mortel',
+      license: 'by/2.0',
+    },
     visit:
       'https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace/visit-us/practical-information-access/gustav-iiis-museum-of-antiquities.html',
   },
@@ -115,6 +200,12 @@ const places = [
     names: ['Medelhavsmuseet', 'Museum of Mediterranean & Near East Antiquities'],
     lat: 59.33,
     lon: 18.067,
+    commons: {
+      file: 'Medelhavsmuseet,_juli_2020a.jpg',
+      directory: '5/57',
+      author: 'Holger.Ellgaard',
+      license: 'by-sa/4.0',
+    },
     visit: 'https://www.medelhavsmuseet.se/en/visit',
   },
 ];
@@ -159,12 +250,22 @@ function match(place) {
 }
 
 export function PlacePhoto({ place }) {
-  const photo = match(place)?.photo;
-  if (!photo) return null;
-  return (
+  const item = match(place);
+  if (!item) return null;
+  const { photo, commons } = item;
+  const file = commons && encodeURIComponent(commons.file);
+  const src = commons
+    ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${commons.directory}/${file}/500px-${file}`
+    : photo && `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=800&h=450&q=80`;
+  return src ? <CardImage key={src} src={src} commons={commons} /> : null;
+}
+
+function CardImage({ src, commons }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  const image = (
     <Image
-      key={photo}
-      src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=800&h=450&q=80`}
+      src={src}
       width={800}
       height={450}
       className={styles.photo}
@@ -172,10 +273,33 @@ export function PlacePhoto({ place }) {
       unoptimized
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={(event) => {
-        event.currentTarget.style.display = 'none';
-      }}
+      onError={() => setFailed(true)}
     />
+  );
+  if (!commons) return image;
+  const { author, file, license } = commons;
+  const zero = license.startsWith('zero/');
+  return (
+    <figure className={styles.figure}>
+      {image}
+      <figcaption>
+        <a
+          href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {author}
+        </a>
+        {' · '}
+        <a
+          href={`https://creativecommons.org/${zero ? 'publicdomain' : 'licenses'}/${license}/`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {zero ? 'CC0 1.0' : `CC ${license.toUpperCase().replace('/', ' ')}`}
+        </a>
+      </figcaption>
+    </figure>
   );
 }
 

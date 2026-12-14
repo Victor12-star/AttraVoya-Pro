@@ -41,3 +41,24 @@ it.each([null, NaN, 91])('omits directions for invalid latitude %s', (latitude) 
   render(<VisitLinks place={{ ...place, latitude }} locale="en" />);
   expect(screen.queryByRole('link')).toBeNull();
 });
+it.each([
+  'Nationalmuseum',
+  'Tre Kronor',
+  'Medelhavsmuseet',
+  'Livrustkammaren',
+  'Judiska muséet',
+  'Konstakademien',
+  'Gustav III:s antikmuseum',
+])('credits the Stockholm photo for %s and removes its caption on failure', (name) => {
+  const { container } = render(
+    <PlacePhoto place={{ name, latitude: 59.327, longitude: 18.071 }} />,
+  );
+  const img = container.querySelector('img');
+  if (!img) throw new Error('Missing photo');
+  expect(img.src).toContain('https://upload.wikimedia.org/');
+  expect(screen.getByRole('link', { name: /^CC / }).getAttribute('href')).toMatch(
+    /^https:\/\/creativecommons.org\/licenses\//,
+  );
+  fireEvent.error(img);
+  expect(container.querySelector('figure')).toBeNull();
+});
