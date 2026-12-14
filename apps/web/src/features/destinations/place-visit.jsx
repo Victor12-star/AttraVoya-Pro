@@ -1,9 +1,142 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { MapPinned, ExternalLink } from 'lucide-react';
+import { findPhotos } from './world-photos.js';
 import styles from './place-visit.module.css';
 
 const places = [
+  {
+    names: ['Oniru Private Beach', 'Oniru Beach'],
+    lat: 6.42284,
+    lon: 3.4422,
+    commons: {
+      file: 'A_view_of_the_Atlantic_Ocean_from_Oniru_beach_in_Lagos,_Nigeria.jpg',
+      directory: '7/76',
+      author: 'Ogboinba',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['National Museum', 'Nigerian National Museum'],
+    lat: 6.44439,
+    lon: 3.40361,
+    commons: {
+      file: 'National_Museum_Lagos,_Nigeria.jpg',
+      directory: '5/58',
+      author: 'Beendy234',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['National Museum', 'National Museum of Ghana'],
+    lat: 5.56074,
+    lon: -0.20641,
+    commons: {
+      file: 'National_Museum,_Greater_Accra.jpg',
+      directory: '4/47',
+      author: 'Ronald Dankwah',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Platja de la Barceloneta', 'Barceloneta Beach'],
+    lat: 41.37933,
+    lon: 2.19297,
+    commons: {
+      file: 'Beach_Barceloneta.jpg',
+      directory: '8/82',
+      author: 'Thingstodoinbarcelona',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Platja de Sant Miquel'],
+    lat: 41.37552,
+    lon: 2.19077,
+    commons: {
+      file: "021_Platja_de_Sant_Miquel_(Barcelona),_al_fons_l'Estel_ferit,_de_Rebecca_Horn.jpg",
+      directory: '0/06',
+      author: 'Enric',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Platja del Somorrostro'],
+    lat: 41.38343,
+    lon: 2.19566,
+    commons: {
+      file: '001_Platja_del_Somorrostro_(Barcelona).jpg',
+      directory: '2/26',
+      author: 'Enric',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Labadi Beach', 'La Pleasure Beach'],
+    lat: 5.563,
+    lon: -0.139,
+    commons: {
+      file: 'Accra_Labadi_Beach.jpg',
+      directory: '1/19',
+      author: 'Abdul Rahman Abdul Kudus',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Camps Bay Beach'],
+    lat: -33.95091,
+    lon: 18.37772,
+    commons: {
+      file: 'Camps_bay_beach.jpg',
+      directory: '3/38',
+      author: 'Matamando',
+      license: 'by/4.0',
+    },
+  },
+  {
+    names: ['Bondi Beach'],
+    lat: -33.891,
+    lon: 151.277,
+    commons: {
+      file: 'Bondi_from_above.jpg',
+      directory: '7/79',
+      author: 'Nick Ang',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Praia de Copacabana', 'Copacabana Beach'],
+    lat: -22.971,
+    lon: -43.182,
+    commons: {
+      file: 'Praia_de_Copacabana_-_RJ.jpg',
+      directory: 'e/ec',
+      author: 'Mayra Pavanello Munerato',
+      license: 'by-sa/3.0',
+    },
+  },
+  {
+    names: ['Kwame Nkrumah Mausoleum', 'Kwame Nkrumah Memorial Park'],
+    lat: 5.54435,
+    lon: -0.20269,
+    commons: {
+      file: 'Kwame_Nkrumah_Memorial_Park_&_Mausoleum_1.jpg',
+      directory: 'a/a3',
+      author: 'Amuzujoe',
+      license: 'by-sa/4.0',
+    },
+  },
+  {
+    names: ['Australian Museum'],
+    lat: -33.87435,
+    lon: 151.21326,
+    commons: {
+      file: '(1)Australian_Museum.jpg',
+      directory: '2/21',
+      author: 'Sardaka',
+      license: 'by-sa/3.0',
+    },
+  },
   {
     names: ['Gamla stan'],
     lat: 59.325,
@@ -568,8 +701,32 @@ export function matchLandmark(place) {
   );
 }
 
-export function PlacePhoto({ place }) {
-  const item = matchLandmark(place);
+export function usePlacePhotos(rows, kind, locale, country) {
+  const [photos, setPhotos] = useState(() => new Map());
+  useEffect(() => {
+    if (!rows?.length) return;
+    const missing = rows.filter((place) => valid(place) && !matchLandmark(place));
+    if (!missing.length) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    void findPhotos(missing, kind, locale, country, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setPhotos(result);
+      })
+      .catch(() => {
+        /* The place and its directions remain available without photos. */
+      })
+      .finally(() => clearTimeout(timeout));
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [rows, kind, locale, country]);
+  return photos;
+}
+
+export function PlacePhoto({ place, fallback = /** @type {any} */ (undefined) }) {
+  const item = matchLandmark(place) ?? (fallback ? { commons: fallback, photo: undefined } : null);
   if (!item) return null;
   const { photo, commons } = item;
   const file = commons && encodeURIComponent(commons.file);
