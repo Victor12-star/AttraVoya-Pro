@@ -1,6 +1,6 @@
 import styles from '../../../features/planner/trip-ideas.module.css';
 import { FeaturePage } from '../../../components/common/feature-page.jsx';
-import { TravelSearchDraftForm } from '../../../features/flights/travel-search-draft-form.jsx';
+import { StandardSearch } from '../../../features/flights/standard-search.jsx';
 import { getRequestLocale } from '../../../i18n/request-locale.js';
 import { loadMessages } from '../../../i18n/messages.js';
 
@@ -16,7 +16,7 @@ export default async function Page() {
       description={messages.home.stayNear}
       backLabel={messages.navigation.explore}
     >
-      <TravelSearchDraftForm kind="stay" locale={locale} />
+      <StandardSearch messages={messages.common} kind="stay" locale={locale} />
       <section className={styles.ideas}>
         <h2>{sv ? 'Hitta din semesterstil' : 'Find your holiday style'}</h2>
         <p>

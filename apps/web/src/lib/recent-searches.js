@@ -113,9 +113,11 @@ export function removeRecentSearch(id) {
   return next;
 }
 
-export function clearSearchPath(budget) {
+export function clearSearchPath(budget, searchType = '') {
   if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return;
-  const remaining = getRecentSearches().filter((item) => (item.type === 'BUDGET_TRIP') !== budget);
+  const remaining = getRecentSearches().filter((item) =>
+    searchType ? item.type !== searchType : (item.type === 'BUDGET_TRIP') !== budget,
+  );
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
 }
 
