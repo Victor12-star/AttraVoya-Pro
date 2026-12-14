@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Clock3 } from 'lucide-react';
 
-import { clearRecentSearches, getRecentSearches } from '../../lib/recent-searches.js';
+import { removeRecentSearch, getRecentSearches } from '../../lib/recent-searches.js';
 
 function getSearchHref(search) {
   if (search.type === 'BUDGET_TRIP') {
@@ -19,15 +19,15 @@ function getSearchHref(search) {
   return `/search?q=${encodeURIComponent(search.criteria?.query ?? search.label)}`;
 }
 
-export function RecentSearches({ messages }) {
+export function RecentSearches({ messages, budget = false }) {
   const router = useRouter();
   const [searches, setSearches] = useState(
     /** @type {ReturnType<typeof getRecentSearches>} */ ([]),
   );
 
   useEffect(() => {
-    setSearches(getRecentSearches());
-  }, []);
+    setSearches(getRecentSearches().filter((search) => (search.type === 'BUDGET_TRIP') === budget));
+  }, [budget]);
 
   if (searches.length === 0) return null;
 
@@ -40,7 +40,7 @@ export function RecentSearches({ messages }) {
         <button
           type="button"
           onClick={() => {
-            clearRecentSearches();
+            searches.forEach((search) => removeRecentSearch(search.id));
             setSearches([]);
           }}
         >
