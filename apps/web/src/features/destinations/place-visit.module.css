@@ -25,3 +25,16 @@
 .links a:focus-visible {
   text-decoration: underline;
 }
+.figure {
+  margin: 0;
+}
+.figure figcaption {
+  font-size: 0.8125rem;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.figure a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

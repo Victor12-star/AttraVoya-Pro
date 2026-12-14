@@ -1,6 +1,6 @@
 # Museum and attraction photography
 
-Editorial photographs from Unsplash. A photograph may show an interior, exhibit or seasonal view. It does not confirm current exhibits, opening hours or availability.
+Editorial photographs from Unsplash and Wikimedia Commons. Commons images link directly to the file, creator credit and licence on each card. The layout crops previews to 16:9 without modifying the original files. A photograph may show an interior, exhibit or seasonal view. It does not confirm current exhibits, opening hours or availability.
 
 - Vasamuseet — [Casper Hildebrand](https://unsplash.com/photos/a-model-of-a-pirate-ship-in-a-museum-OIFuyMjLFzU)
 - Kungliga slottet — [Julia Taubitz](https://unsplash.com/photos/silver-throne-in-royal-palace-stockholm-iWeMV9mLQDM)
