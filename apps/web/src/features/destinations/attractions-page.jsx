@@ -16,6 +16,7 @@ import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 import { apiClient } from '../../lib/api-client.js';
 import { getAttractionsPageCopy } from './attractions-page-copy.js';
 import { buildDestinationHref } from './destination-route.js';
+import { PlacePhoto, VisitLinks } from './place-visit.jsx';
 import styles from './attractions-page.module.css';
 
 const SEARCH_RADIUS_METERS = 10_000;
@@ -46,6 +47,7 @@ function textValue(value, maxLength) {
 
 /** @param {unknown} value */
 function finiteNumber(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -89,6 +91,8 @@ function normalizeAttraction(place, index) {
   return {
     key: externalId ? `${provider}:${externalId}` : fallbackKey,
     provider,
+    latitude,
+    longitude,
     name,
     formattedAddress,
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
@@ -292,6 +296,7 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
               const distance = formatDistance(numberFormatter, attraction.distanceMeters);
               return (
                 <article className={styles.card} key={attraction.key}>
+                  <PlacePhoto place={attraction} />
                   <div className={styles.cardHeading}>
                     <span className={styles.cardIcon} aria-hidden="true">
                       <Landmark size={20} />
@@ -306,6 +311,7 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
                     </p>
                   ) : null}
 
+                  <VisitLinks place={attraction} locale={locale} />
                   <div className={styles.cardFooter}>
                     {distance ? (
                       <span
