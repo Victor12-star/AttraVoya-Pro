@@ -1,0 +1,20 @@
+# Museum and attraction photography
+
+Editorial photographs from Unsplash. A photograph may show an interior, exhibit or seasonal view. It does not confirm current exhibits, opening hours or availability.
+
+- Vasamuseet — [Casper Hildebrand](https://unsplash.com/photos/a-model-of-a-pirate-ship-in-a-museum-OIFuyMjLFzU)
+- Kungliga slottet — [Julia Taubitz](https://unsplash.com/photos/silver-throne-in-royal-palace-stockholm-iWeMV9mLQDM)
+- Nobel Prize Museum — [Julia Taubitz](https://unsplash.com/photos/nobel-prize-museum-on-stortorget-in-stockholm-GrUDCXzcl8U)
+- Tyska kyrkan — [Seric Burns](https://unsplash.com/photos/cobblestone-street-leading-to-a-tall-church-spire-wOTCxUNwxWA)
+- Stockholms stadshus — [Siegfried Poepperl](https://unsplash.com/photos/stockholm-city-hall-rises-majestically-by-the-water-1EFHk6vDGeY)
+- Stortorget — [Julia Taubitz](https://unsplash.com/photos/colourful-gabled-houses-in-stockholm-TxWmUHMWSMg)
+- Fotografiska — [Anna Hunko](https://unsplash.com/photos/assorted-wall-photos-zxBJvSOPwtg)
+- Kungsträdgården — [Danial Dezfouli](https://unsplash.com/photos/people-ice-skating-at-night-under-string-lights-UM9QeSUUU0o)
+- Riddarholmskyrkan — [Raphael Andres](https://unsplash.com/photos/riddarholmen-church-spire-in-stockholm-3cwvFD-YPtk)
+- Skansen — [Karl Hedin](https://unsplash.com/photos/a-group-of-wild-boars-standing-next-to-each-other-RqTersIjy-4)
+- The British Museum — [Grant Ritchie](https://unsplash.com/photos/great-court-interior-p-4xI3UPCCY)
+- Tower Bridge — [Jack White](https://unsplash.com/photos/tower-bridge-in-london-over-the-river-thames-HHkPsAU4oE8)
+- Musée du Louvre — [Edoardo Bortoli](https://unsplash.com/photos/louvre-museum-pyramid-in-paris-7_9RPzNNljI)
+- Tour Eiffel — [Melissa McGovern](https://unsplash.com/photos/the-eiffel-tower-in-paris-france-rFFFbCdWOy0)
+- Big Ben — [Nomadic Julien](https://unsplash.com/photos/big-ben-london-IJL0bcnfFKM)
+- Sagrada Família — [Jeffrey Eisen](https://unsplash.com/photos/sagrada-familia-basilica-in-barcelona-YFaHAmDSWzA)

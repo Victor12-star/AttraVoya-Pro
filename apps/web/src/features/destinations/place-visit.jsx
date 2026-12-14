@@ -1,0 +1,210 @@
+import Image from 'next/image';
+import { MapPinned, ExternalLink } from 'lucide-react';
+import styles from './place-visit.module.css';
+
+const places = [
+  {
+    names: ['Vasamuseet', 'Vasa Museum'],
+    lat: 59.328,
+    lon: 18.091,
+    photo: 'photo-1675068176926-b488fdbb9278',
+    visit: 'https://www.vasamuseet.se/en/visit/hours-and-admission',
+  },
+  {
+    names: [
+      'Kungliga slottet',
+      'Stockholms slott',
+      'Royal Palace of Stockholm',
+      'The Royal Palace',
+    ],
+    lat: 59.327,
+    lon: 18.071,
+    photo: 'photo-1795000070456-03d3cc641fe0',
+  },
+  {
+    names: ['Nobel Prize Museum', 'Nobelmuseet', 'Nobelprismuseet'],
+    lat: 59.325,
+    lon: 18.071,
+    photo: 'photo-1795001856766-765e67d04eb3',
+    visit: 'https://www.nobelprizemuseum.se/en/plan-your-visit/',
+  },
+  {
+    names: ['Tyska kyrkan', 'German Church', 'St. Gertrud’s Church'],
+    lat: 59.324,
+    lon: 18.072,
+    photo: 'photo-1777405972224-6d832ea87cf4',
+  },
+  {
+    names: ['Stockholms stadshus', 'Stadshuset', 'Stockholm City Hall'],
+    lat: 59.327,
+    lon: 18.054,
+    photo: 'photo-1752906038204-5030008d5db0',
+  },
+  { names: ['Stortorget'], lat: 59.325, lon: 18.071, photo: 'photo-1795001856833-b1c36a4b4504' },
+  {
+    names: ['Fotografiska', 'Fotografiska Stockholm'],
+    lat: 59.318,
+    lon: 18.085,
+    photo: 'photo-1569511156458-a0587971585e',
+  },
+  {
+    names: ['Kungsträdgården'],
+    lat: 59.331,
+    lon: 18.072,
+    photo: 'photo-1765057968893-93172a1f7002',
+  },
+  {
+    names: ['Riddarholmskyrkan', 'Riddarholmen Church'],
+    lat: 59.325,
+    lon: 18.065,
+    photo: 'photo-1509356843151-3e7d96241e11',
+  },
+  { names: ['Skansen'], lat: 59.326, lon: 18.104, photo: 'photo-1686227828528-8fdfa5d45870' },
+  {
+    names: ['The British Museum', 'British Museum'],
+    lat: 51.519,
+    lon: -0.127,
+    photo: 'photo-1534235826754-0a3572d1d6d5',
+  },
+  { names: ['Tower Bridge'], lat: 51.505, lon: -0.075, photo: 'photo-1776549821153-070eaa245bc1' },
+  {
+    names: ['Musée du Louvre', 'Louvre Museum', 'Louvre'],
+    lat: 48.861,
+    lon: 2.336,
+    photo: 'photo-1790281172120-4bc735f05053',
+  },
+  {
+    names: ['Tour Eiffel', 'Eiffel Tower'],
+    lat: 48.858,
+    lon: 2.294,
+    photo: 'photo-1722579756739-e100f1b42237',
+  },
+  {
+    names: ['Big Ben', 'Elizabeth Tower'],
+    lat: 51.501,
+    lon: -0.125,
+    photo: 'photo-1563898058049-34334adf1001',
+  },
+  {
+    names: ['Sagrada Família', 'Basílica de la Sagrada Família', 'La Sagrada Família'],
+    lat: 41.403,
+    lon: 2.174,
+    photo: 'photo-1792766805755-d1b643cf145e',
+  },
+  {
+    names: ['Nationalmuseum', 'National Museum of Fine Arts'],
+    lat: 59.329,
+    lon: 18.078,
+    visit: 'https://www.nationalmuseum.se/en/visit/opening-hours',
+  },
+  {
+    names: ['Tre Kronor', 'Tre Kronor Museum', 'Museum Tre Kronor'],
+    lat: 59.327,
+    lon: 18.071,
+    visit:
+      'https://www.kungligaslotten.se/vara-besoksmal/kungliga-slottet/museum-tre-kronor/oppettider.html',
+  },
+  {
+    names: ['Gustav III:s antikmuseum', "Gustav III's Museum of Antiquities"],
+    lat: 59.327,
+    lon: 18.071,
+    visit:
+      'https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace/visit-us/practical-information-access/gustav-iiis-museum-of-antiquities.html',
+  },
+  {
+    names: ['Medelhavsmuseet', 'Museum of Mediterranean & Near East Antiquities'],
+    lat: 59.33,
+    lon: 18.067,
+    visit: 'https://www.medelhavsmuseet.se/en/visit',
+  },
+];
+
+const labels = {
+  en: ['Directions', 'Visitor information'],
+  sv: ['Vägbeskrivning', 'Besöksinformation'],
+  es: ['Cómo llegar', 'Información para visitantes'],
+  fr: ['Itinéraire', 'Infos pratiques'],
+  de: ['Route', 'Besucherinformationen'],
+  it: ['Indicazioni', 'Informazioni per la visita'],
+  pt: ['Direções', 'Informações para visitantes'],
+  pl: ['Trasa', 'Informacje dla zwiedzających'],
+  nl: ['Route', 'Bezoekersinformatie'],
+  no: ['Veibeskrivelse', 'Besøksinformasjon'],
+  da: ['Rutevejledning', 'Besøgsinformation'],
+  fi: ['Reittiohjeet', 'Kävijätiedot'],
+  tr: ['Yol tarifi', 'Ziyaretçi bilgileri'],
+  ar: ['الاتجاهات', 'معلومات الزيارة'],
+  zh: ['路线', '参观信息'],
+  ja: ['経路', '利用案内'],
+  ko: ['길찾기', '방문 안내'],
+  hi: ['दिशाएँ', 'आगंतुक जानकारी'],
+};
+
+function valid({ latitude, longitude }) {
+  return (
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180
+  );
+}
+function match(place) {
+  if (!valid(place)) return;
+  return places.find(
+    (item) =>
+      Math.abs(place.latitude - item.lat) < 0.006 &&
+      Math.abs(place.longitude - item.lon) < 0.011 &&
+      item.names.some((name) => name.toLowerCase() === place.name.trim().toLowerCase()),
+  );
+}
+
+export function PlacePhoto({ place }) {
+  const photo = match(place)?.photo;
+  if (!photo) return null;
+  return (
+    <Image
+      key={photo}
+      src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=800&h=450&q=80`}
+      width={800}
+      height={450}
+      className={styles.photo}
+      alt=""
+      unoptimized
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={(event) => {
+        event.currentTarget.style.display = 'none';
+      }}
+    />
+  );
+}
+
+export function VisitLinks({ place, locale }) {
+  if (!valid(place)) return null;
+  const [directions, info] = labels[locale] ?? labels.en;
+  const visit = match(place)?.visit;
+  return (
+    <div className={styles.links}>
+      <a
+        href={`https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${directions} · ${place.name}`}
+      >
+        <MapPinned size={16} aria-hidden="true" />
+        {directions}
+      </a>
+      {visit && (
+        <a
+          href={visit}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${info} · ${place.name}`}
+        >
+          {info}
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
+}

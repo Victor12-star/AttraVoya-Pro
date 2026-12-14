@@ -172,12 +172,12 @@
 }
 
 .cardFooter {
+  flex-wrap: wrap;
   min-height: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
   border-top: 1px solid var(--border-subtle);
   padding-top: 14px;
 }

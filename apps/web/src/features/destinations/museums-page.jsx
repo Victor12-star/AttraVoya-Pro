@@ -16,6 +16,7 @@ import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 import { apiClient } from '../../lib/api-client.js';
 import { buildDestinationHref } from './destination-route.js';
 import { getMuseumsPageCopy } from './museums-page-copy.js';
+import { PlacePhoto, VisitLinks } from './place-visit.jsx';
 import styles from './museums-page.module.css';
 
 const SEARCH_RADIUS_METERS = 15_000;
@@ -32,6 +33,7 @@ function textValue(value, maxLength) {
 
 /** @param {unknown} value */
 function finiteNumber(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -92,6 +94,8 @@ function normalizeMuseum(place, index, destinationCountryCode, resultProvider) {
   return {
     key: externalId ? `${provider}:${externalId}` : fallbackKey,
     provider,
+    latitude,
+    longitude,
     name,
     formattedAddress: textValue(place?.formattedAddress, 500),
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
@@ -301,6 +305,7 @@ export function MuseumsDestinationPage({ destination, locale = 'en', messages })
                 const distance = formatDistance(numberFormatter, museum.distanceMeters);
                 return (
                   <article className={styles.card} key={museum.key}>
+                    <PlacePhoto place={museum} />
                     <div className={styles.cardHeading}>
                       <span className={styles.cardIcon} aria-hidden="true">
                         <Landmark size={20} />
@@ -315,6 +320,7 @@ export function MuseumsDestinationPage({ destination, locale = 'en', messages })
                       </p>
                     ) : null}
 
+                    <VisitLinks place={museum} locale={locale} />
                     <div className={styles.cardFooter}>
                       {distance ? (
                         <span className={styles.distance}>
