@@ -129,3 +129,31 @@ it('offers a localised photo search without inventing directions when coordinate
   );
   expect(screen.getAllByRole('link')).toHaveLength(1);
 });
+
+it.each(['museum', 'beach'])(
+  'keeps an illustrated %s card when location photos are missing',
+  (kind) => {
+    for (let index = 0; index < 5; index++) {
+      const { container, unmount } = render(
+        <PlacePhoto place={{ name: 'Unknown' }} kind={kind} index={index} locale="sv" />,
+      );
+      const img = container.querySelector('img');
+      if (!img) throw new Error('Missing sample');
+      expect(img.src).toContain('upload.wikimedia.org');
+      expect(container).toHaveTextContent('Exempelbild');
+      fireEvent.error(img);
+      expect(container.querySelector('img')?.src).toContain('images.unsplash.com');
+      expect(container).toHaveTextContent('Exempelbild');
+      unmount();
+    }
+  },
+);
+it('shows a labelled example only after a matched museum image fails', () => {
+  const { container } = render(<PlacePhoto place={place} kind="museum" />);
+  expect(container).not.toHaveTextContent('Illustrative photo');
+  const image = container.querySelector('img');
+  if (!image) throw new Error('Missing matched image');
+  fireEvent.error(image);
+  expect(container).toHaveTextContent('Illustrative photo');
+  expect(container.querySelector('img')).toBeInTheDocument();
+});

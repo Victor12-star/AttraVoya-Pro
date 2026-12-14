@@ -303,11 +303,17 @@ export function MuseumsDestinationPage({ destination, locale = 'en', messages })
               {copy.results}
             </h2>
             <div className={styles.grid} aria-live="polite">
-              {museums.map((museum) => {
+              {museums.map((museum, index) => {
                 const distance = formatDistance(numberFormatter, museum.distanceMeters);
                 return (
                   <article className={styles.card} key={museum.key}>
-                    <PlacePhoto place={museum} fallback={photos.get(museum)} />
+                    <PlacePhoto
+                      kind="museum"
+                      index={index}
+                      locale={locale}
+                      place={museum}
+                      fallback={photos.get(museum)}
+                    />
                     <div className={styles.cardHeading}>
                       <span className={styles.cardIcon} aria-hidden="true">
                         <Landmark size={20} />

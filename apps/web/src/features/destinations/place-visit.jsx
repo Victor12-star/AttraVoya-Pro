@@ -941,20 +941,90 @@ export function usePlacePhotos(rows, kind, locale, country) {
   return photos;
 }
 
-export function PlacePhoto({ place, fallback = /** @type {any} */ (undefined) }) {
+const sampleLabels = {
+  en: 'Illustrative photo',
+  sv: 'Exempelbild',
+  es: 'Foto ilustrativa',
+  fr: 'Photo d’illustration',
+  de: 'Beispielbild',
+  it: 'Foto illustrativa',
+  pt: 'Foto ilustrativa',
+  pl: 'Zdjęcie poglądowe',
+  nl: 'Voorbeeldfoto',
+  no: 'Illustrasjonsfoto',
+  da: 'Illustrationsfoto',
+  fi: 'Kuvituskuva',
+  tr: 'Temsili fotoğraf',
+  ar: 'صورة توضيحية',
+  zh: '示意照片',
+  ja: 'イメージ写真',
+  ko: '예시 사진',
+  hi: 'उदाहरण चित्र',
+};
+const samples = {
+  beach: [
+    'Bondi_from_above.jpg',
+    'Camps_bay_beach.jpg',
+    'Platja_de_la_Ricarda.JPG',
+    'Praia_de_Copacabana_-_RJ.jpg',
+    'Platja_del_Parc_del_Litoral,_panoràmica.jpg',
+  ],
+  museum: [
+    'Doll_collection_at_the_Stockholm_Toy_Museum.jpg',
+    'Powerhouse_Museum,_Sydney,_Australia.jpg',
+    'Crown,_sceptre,_orb_&_key_of_the_King_of_Sweden_2014.jpg',
+    'ArkDes_entrance_by_night.jpg',
+    '(1)Australian_Museum.jpg',
+  ],
+};
+export function PlacePhoto({
+  place,
+  fallback = /** @type {any} */ (undefined),
+  kind = '',
+  index = 0,
+  locale = 'en',
+}) {
   const item = matchLandmark(place) ?? (fallback ? { commons: fallback, photo: undefined } : null);
-  if (!item) return null;
-  const { photo, commons } = item;
-  const file = commons && encodeURIComponent(commons.file);
-  const src = commons
-    ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${commons.directory}/${file}/500px-${file}`
-    : photo && `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=800&h=450&q=80`;
-  return src ? <CardImage key={src} src={src} commons={commons} /> : null;
+  const files = samples[kind];
+  const sample =
+    files && places.find((entry) => entry.commons?.file === files[index % files.length])?.commons;
+  const label = sampleLabels[locale] ?? sampleLabels.en;
+  const backup = files ? (
+    <CardImage
+      photo={
+        kind === 'beach' ? 'photo-1507525428034-b723cf961d3e' : 'photo-1534235826754-0a3572d1d6d5'
+      }
+      label={label}
+    />
+  ) : null;
+  const example =
+    sample && sample.file !== item?.commons?.file ? (
+      <CardImage key={sample.file} commons={sample} label={label} replacement={backup} />
+    ) : (
+      backup
+    );
+  if (!item?.photo && !item?.commons) return example;
+  return (
+    <CardImage
+      key={item.commons?.file ?? item.photo}
+      photo={item.photo}
+      commons={item.commons}
+      replacement={example}
+    />
+  );
 }
-
-function CardImage({ src, commons }) {
+function CardImage({
+  photo = '',
+  commons = /** @type {any} */ (undefined),
+  label = '',
+  replacement = /** @type {any} */ (null),
+}) {
   const [failed, setFailed] = useState(false);
-  if (failed) return null;
+  if (failed) return replacement;
+  const fileName = commons && encodeURIComponent(commons.file);
+  const src = commons
+    ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${commons.directory}/${fileName}/500px-${fileName}`
+    : `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=800&h=450&q=80`;
   const image = (
     <Image
       src={src}
@@ -968,7 +1038,16 @@ function CardImage({ src, commons }) {
       onError={() => setFailed(true)}
     />
   );
-  if (!commons) return image;
+  if (!commons) {
+    return label ? (
+      <figure className={styles.figure}>
+        {image}
+        <figcaption>{label}</figcaption>
+      </figure>
+    ) : (
+      image
+    );
+  }
   const { author, file, license } = commons;
   const publicDomain = license === 'PD';
   const zero = license.startsWith('zero/');
@@ -976,6 +1055,12 @@ function CardImage({ src, commons }) {
     <figure className={styles.figure}>
       {image}
       <figcaption>
+        {label && (
+          <>
+            <strong>{label}</strong>
+            {' · '}
+          </>
+        )}
         <a
           href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`}
           target="_blank"
