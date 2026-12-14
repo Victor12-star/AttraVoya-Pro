@@ -81,3 +81,19 @@ it('clears only standard searches even when the two paths share a record ID', ()
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   expect(getRecentSearches().map((item) => item.label)).toEqual(['Family plan']);
 });
+
+it('retains and displays all eight plans after flights, stays and destinations fill up', () => {
+  saveCookieConsent({ preferences: true });
+  for (const type of ['BUDGET_TRIP', 'ACCOMMODATION', 'FLIGHT', 'DESTINATION']) {
+    for (let index = 0; index < 10; index += 1) {
+      rememberRecentSearch({ type, label: `${type} ${index}` });
+    }
+  }
+  const records = getRecentSearches();
+  expect(records).toHaveLength(32);
+  expect(records.filter((item) => item.type === 'ACCOMMODATION')).toHaveLength(8);
+  render(<RecentSearches messages={messages.common} budget />);
+  expect(screen.getAllByRole('button', { name: /BUDGET_TRIP/ })).toHaveLength(8);
+  expect(screen.queryByText('BUDGET_TRIP 1')).toBeNull();
+  expect(screen.queryByText('FLIGHT 9')).toBeNull();
+});

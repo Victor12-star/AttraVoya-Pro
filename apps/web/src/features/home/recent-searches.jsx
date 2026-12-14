@@ -67,7 +67,7 @@ export function RecentSearches({
         </button>
       </div>
       <div className="recent-searches__items">
-        {searches.slice(0, 4).map((search) => (
+        {searches.map((search) => (
           <button
             key={search.id}
             type="button"
