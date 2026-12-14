@@ -102,7 +102,13 @@ function readCredit(page) {
   return { directory: path[1], file: page.title.slice(5).replaceAll(' ', '_'), author, license };
 }
 
-// Only public venue names are sent. Compare coordinates locally, never by title alone.
+function titlesFor(place) {
+  const { name, city } = place;
+  if (!city || /[|:\n]/u.test(city) || normalize(name).includes(normalize(city))) return [name];
+  return [name, `${name}, ${city}`, `${name} (${city})`];
+}
+
+// Only public venue and city names are sent. Compare coordinates locally, never by title alone.
 export async function findPhotos(places, kind, locale, country, signal, request = fetch) {
   const pending = places
     .filter(
@@ -121,16 +127,24 @@ export async function findPhotos(places, kind, locale, country, signal, request 
     'en',
   ]);
   if (!pending.length) return new Map();
+  // Keep the 50-title API limit and give each venue a chance before adding aliases.
+  const variants = pending.map(titlesFor);
+  const titles = new Set(pending.map((place) => place.name));
+  for (const index of [1, 2]) {
+    for (const options of variants) {
+      if (options[index] && titles.size < 50) titles.add(options[index]);
+    }
+  }
   const batches = await Promise.allSettled(
     [...editions].filter(Boolean).map((edition) =>
       query(
         `${edition}.wikipedia`,
         {
-          titles: pending.map((p) => p.name).join('|'),
+          titles: [...titles].join('|'),
           prop: 'coordinates|pageimages',
           pilicense: 'free',
           piprop: 'name',
-          pilimit: '24',
+          pilimit: '50',
           colimit: '50',
         },
         signal,
@@ -151,7 +165,7 @@ export async function findPhotos(places, kind, locale, country, signal, request 
       }
       const candidates = pending.filter(
         (p) =>
-          normalize(p.name) === normalize(page.title) &&
+          titlesFor(p).some((title) => normalize(title) === normalize(page.title)) &&
           nearby(p, page.coordinates?.[0], kind === 'beach' ? 1200 : 350),
       );
       if (candidates.length !== 1) continue;

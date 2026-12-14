@@ -97,6 +97,7 @@ function normalizeMuseum(place, index, destinationCountryCode, resultProvider) {
     latitude,
     longitude,
     name,
+    city: textValue(place?.city, 80),
     formattedAddress: textValue(place?.formattedAddress, 500),
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
     website: safeWebsite(place?.website),

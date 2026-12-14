@@ -93,6 +93,7 @@ function normalizeBeach(place, index) {
     latitude,
     longitude,
     name,
+    city: textValue(place?.city, 80),
     formattedAddress,
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
     website,
