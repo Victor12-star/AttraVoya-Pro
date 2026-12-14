@@ -32,3 +32,5 @@ Curated photographs take priority. Remaining public venue names are looked up in
 The lookup accepts matching Commons JPEGs with creator metadata and a supported CC BY, CC BY-SA or CC0 licence. A lead image may show an exhibit or part of the site. Missing or ambiguous matches and service failures leave the normal card and available directions in place. These matches are automated and do not guarantee current conditions.
 
 When available, the public city name is included to match articles such as “Museum (Sydney)” or “Museum, Sydney”. The same coordinate checks apply.
+
+The lookup also accepts direct Wikipedia title redirects to whole articles. Section redirects are excluded. It checks up to two image candidates per venue in language order and keeps the first with supported credits and licence metadata.

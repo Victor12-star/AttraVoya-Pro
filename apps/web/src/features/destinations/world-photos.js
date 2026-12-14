@@ -55,7 +55,7 @@ async function query(site, params, signal, request) {
   if (!response.ok) throw new Error('Photo lookup unavailable');
   const data = await response.json();
   if (data.error) throw new Error('Photo lookup unavailable');
-  return data.query?.pages ?? [];
+  return data.query ?? {};
 }
 
 function nearby(place, point, radius) {
@@ -142,6 +142,7 @@ export async function findPhotos(places, kind, locale, country, signal, request 
         {
           titles: [...titles].join('|'),
           prop: 'coordinates|pageimages',
+          redirects: '1',
           pilicense: 'free',
           piprop: 'name',
           pilimit: '50',
@@ -154,7 +155,8 @@ export async function findPhotos(places, kind, locale, country, signal, request 
   );
   for (const batch of batches) {
     if (batch.status !== 'fulfilled') continue;
-    for (const page of batch.value) {
+    const aliases = batch.value.redirects ?? [];
+    for (const page of batch.value.pages ?? []) {
       const file = page.pageimage;
       if (
         !file ||
@@ -163,23 +165,33 @@ export async function findPhotos(places, kind, locale, country, signal, request 
       ) {
         continue;
       }
+      const names = new Set([normalize(page.title)]);
+      for (const alias of aliases) {
+        if (!alias.tofragment && alias.to === page.title) names.add(normalize(alias.from));
+      }
       const candidates = pending.filter(
         (p) =>
-          titlesFor(p).some((title) => normalize(title) === normalize(page.title)) &&
+          titlesFor(p).some((title) => names.has(normalize(title))) &&
           nearby(p, page.coordinates?.[0], kind === 'beach' ? 1200 : 350),
       );
       if (candidates.length !== 1) continue;
       const place = candidates[0];
-      matches.set(place, file);
-      pending.splice(pending.indexOf(place), 1);
+      const options = matches.get(place) ?? new Set();
+      if (options.size < 2) options.add(file);
+      matches.set(place, options);
     }
   }
   const result = new Map();
   if (!matches.size) return result;
+  // Two candidates per card keep the metadata request within 48 titles.
+  const filenames = new Set();
+  for (const options of matches.values()) {
+    for (const name of options) filenames.add(name);
+  }
   const files = await query(
     'commons.wikimedia',
     {
-      titles: [...new Set(matches.values())].map((name) => `File:${name}`).join('|'),
+      titles: [...filenames].map((name) => `File:${name}`).join('|'),
       prop: 'imageinfo',
       iiprop: 'url|extmetadata',
       iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|Attribution|Restrictions',
@@ -187,11 +199,18 @@ export async function findPhotos(places, kind, locale, country, signal, request 
     signal,
     request,
   );
-  for (const page of files) {
+  const credits = new Map();
+  for (const page of files.pages ?? []) {
     const credit = readCredit(page);
-    if (!credit) continue;
-    for (const [place, file] of matches) {
-      if (normalize(file) === normalize(credit.file)) result.set(place, credit);
+    if (credit) credits.set(normalize(credit.file), credit);
+  }
+  for (const [place, options] of matches) {
+    for (const name of options) {
+      const credit = credits.get(normalize(name));
+      if (credit) {
+        result.set(place, credit);
+        break;
+      }
     }
   }
   return result;
