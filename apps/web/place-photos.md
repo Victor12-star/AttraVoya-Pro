@@ -18,3 +18,9 @@ Editorial photographs from Unsplash and Wikimedia Commons. Commons images link d
 - Tour Eiffel — [Melissa McGovern](https://unsplash.com/photos/the-eiffel-tower-in-paris-france-rFFFbCdWOy0)
 - Big Ben — [Nomadic Julien](https://unsplash.com/photos/big-ben-london-IJL0bcnfFKM)
 - Sagrada Família — [Jeffrey Eisen](https://unsplash.com/photos/sagrada-familia-basilica-in-barcelona-YFaHAmDSWzA)
+
+## Find candidates worldwide
+
+From the repository root run `node apps/web/scripts/discover-place-photos.mjs sv Postmuseum 59.323 18.069` with a Wikipedia language, local article name and public venue coordinates. The tool looks within 250 metres and returns exact title matches with JPEG candidates. Empty results may mean a different article title or missing imagery.
+
+Review the linked Commons page for the actual venue or exhibit, image quality, reuse rights and required credits before adding any entry. No automatic publication or runtime queries. Test with `node --test apps/web/scripts/discover-place-photos.test.mjs`.
