@@ -62,7 +62,7 @@ export function SiteHeader({
   }, []);
 
   const navigation = [
-    ['/', messages.navigation.explore],
+    ['/explore', messages.navigation.explore],
     ['/flights', messages.navigation.flights],
     ['/stays', messages.navigation.stays],
     ['/things-to-do', messages.navigation.thingsToDo],
