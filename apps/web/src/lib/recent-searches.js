@@ -1,7 +1,7 @@
 import { isPreferenceStorageAllowed } from './cookie-consent.js';
 
 const STORAGE_KEY = 'attravoya_recent_searches_v1';
-const MAX_RECENT_SEARCHES = 8;
+const MAX_SEARCHES_PER_PATH = 8;
 const ALLOWED_TYPES = new Set(['DESTINATION', 'FLIGHT', 'ACCOMMODATION', 'BUDGET_TRIP']);
 
 const CRITERIA_KEYS = Object.freeze({
@@ -77,7 +77,17 @@ export function rememberRecentSearch(search) {
   const current = getRecentSearches().filter((item) => {
     return !(item.type === normalized.type && item.label === normalized.label);
   });
-  const next = [normalized, ...current].slice(0, MAX_RECENT_SEARCHES);
+  // Keep the existing storage format and newest-first ordering across both paths.
+  let plans = 0;
+  let standard = 0;
+  const next = [normalized, ...current].filter((item) => {
+    if (item.type === 'BUDGET_TRIP') {
+      plans += 1;
+      return plans <= MAX_SEARCHES_PER_PATH;
+    }
+    standard += 1;
+    return standard <= MAX_SEARCHES_PER_PATH;
+  });
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return next;
 }
@@ -87,6 +97,12 @@ export function removeRecentSearch(id) {
   const next = getRecentSearches().filter((item) => item.id !== id);
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return next;
+}
+
+export function clearSearchPath(budget) {
+  if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return;
+  const remaining = getRecentSearches().filter((item) => (item.type === 'BUDGET_TRIP') !== budget);
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
 }
 
 export function clearRecentSearches() {

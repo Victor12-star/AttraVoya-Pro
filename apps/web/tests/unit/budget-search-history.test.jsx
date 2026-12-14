@@ -60,3 +60,24 @@ it('does not store family searches without preference consent', () => {
   saveCookieConsent({ preferences: true });
   expect(getRecentSearches()).toEqual([]);
 });
+
+it('retains the latest eight searches independently for both paths', () => {
+  saveCookieConsent({ preferences: true });
+  for (let i = 0; i < 10; i += 1) {
+    rememberRecentSearch({ type: 'DESTINATION', label: `City ${i}` });
+    rememberRecentSearch({ type: 'BUDGET_TRIP', label: `Plan ${i}` });
+  }
+  const labels = getRecentSearches().map((item) => item.label);
+  expect(labels).toHaveLength(16);
+  expect(labels.slice(0, 2)).toEqual(['Plan 9', 'City 9']);
+  expect(labels.slice(-2)).toEqual(['Plan 2', 'City 2']);
+});
+
+it('clears only standard searches even when the two paths share a record ID', () => {
+  saveCookieConsent({ preferences: true });
+  rememberRecentSearch({ type: 'BUDGET_TRIP', label: 'Family plan', id: 'shared' });
+  rememberRecentSearch({ type: 'DESTINATION', label: 'Stockholm', id: 'shared' });
+  render(<RecentSearches messages={messages.common} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(getRecentSearches().map((item) => item.label)).toEqual(['Family plan']);
+});

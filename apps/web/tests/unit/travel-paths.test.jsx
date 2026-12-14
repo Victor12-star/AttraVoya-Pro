@@ -12,7 +12,7 @@ vi.mock('../../src/lib/recent-searches.js', () => ({
     { type: 'DESTINATION', label: 'Destination history', id: '2' },
   ],
   rememberRecentSearch: vi.fn(),
-  removeRecentSearch: vi.fn(),
+  clearSearchPath: vi.fn(),
 }));
 
 it('keeps booking drafts separate from the budget form and its history', () => {
