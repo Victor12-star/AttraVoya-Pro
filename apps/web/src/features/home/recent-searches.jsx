@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Clock3 } from 'lucide-react';
 
-import { removeRecentSearch, getRecentSearches } from '../../lib/recent-searches.js';
+import { clearSearchPath, getRecentSearches } from '../../lib/recent-searches.js';
 
 function getSearchHref(search) {
   if (search.type === 'BUDGET_TRIP') {
@@ -50,7 +50,7 @@ export function RecentSearches({ messages, budget = false }) {
         <button
           type="button"
           onClick={() => {
-            searches.forEach((search) => removeRecentSearch(search.id));
+            clearSearchPath(budget);
             setSearches([]);
           }}
         >
