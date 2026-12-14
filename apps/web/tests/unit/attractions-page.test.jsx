@@ -85,6 +85,24 @@ describe('AttractionsPage', () => {
     render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
     expect(await screen.findAllByRole('heading', { name: 'Vasa Museum' })).toHaveLength(2);
   });
+  it('groups mapped landmarks while keeping nearby monuments separate', async () => {
+    const response = attractionsResponse();
+    response.places.results = [
+      ['Trafalgar Square', 51.50845],
+      ['Trafalgar Square', 51.50802],
+      ["Nelson's Column", 51.50776],
+    ].map(([name, latitude], i) => ({
+      ...response.places.results[0],
+      name,
+      latitude,
+      longitude: -0.128,
+      externalId: String(i),
+    }));
+    mocks.getNearbyPlaces.mockResolvedValue(response);
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    expect(await screen.findAllByRole('heading', { name: 'Trafalgar Square' })).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: "Nelson's Column" })).toBeInTheDocument();
+  });
   it('loads normalized real attractions through the provider-neutral places API', async () => {
     render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
 

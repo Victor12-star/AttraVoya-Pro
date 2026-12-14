@@ -558,7 +558,7 @@ function valid({ latitude, longitude }) {
     Math.abs(longitude) <= 180
   );
 }
-function match(place) {
+export function matchLandmark(place) {
   if (!valid(place)) return;
   return places.find(
     (item) =>
@@ -569,7 +569,7 @@ function match(place) {
 }
 
 export function PlacePhoto({ place }) {
-  const item = match(place);
+  const item = matchLandmark(place);
   if (!item) return null;
   const { photo, commons } = item;
   const file = commons && encodeURIComponent(commons.file);
@@ -634,7 +634,7 @@ function CardImage({ src, commons }) {
 export function VisitLinks({ place, locale }) {
   if (!valid(place)) return null;
   const [directions, info] = labels[locale] ?? labels.en;
-  const visit = match(place)?.visit;
+  const visit = matchLandmark(place)?.visit;
   return (
     <div className={styles.links}>
       <a
