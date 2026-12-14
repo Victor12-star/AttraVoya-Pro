@@ -16,7 +16,7 @@ import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 import { apiClient } from '../../lib/api-client.js';
 import { buildDestinationHref } from './destination-route.js';
 import { getMuseumsPageCopy } from './museums-page-copy.js';
-import { PlacePhoto, VisitLinks } from './place-visit.jsx';
+import { PlacePhoto, VisitLinks, usePlacePhotos } from './place-visit.jsx';
 import styles from './museums-page.module.css';
 
 const SEARCH_RADIUS_METERS = 15_000;
@@ -182,6 +182,7 @@ export function MuseumsDestinationPage({ destination, locale = 'en', messages })
       data: null,
     }),
   );
+  const photos = usePlacePhotos(state.data?.museums, 'museum', locale, destination?.countryCode);
   const numberFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
     [locale],
@@ -305,7 +306,7 @@ export function MuseumsDestinationPage({ destination, locale = 'en', messages })
                 const distance = formatDistance(numberFormatter, museum.distanceMeters);
                 return (
                   <article className={styles.card} key={museum.key}>
-                    <PlacePhoto place={museum} />
+                    <PlacePhoto place={museum} fallback={photos.get(museum)} />
                     <div className={styles.cardHeading}>
                       <span className={styles.cardIcon} aria-hidden="true">
                         <Landmark size={20} />

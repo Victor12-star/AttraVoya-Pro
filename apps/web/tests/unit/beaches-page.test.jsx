@@ -85,6 +85,10 @@ describe('BeachesPage', () => {
     expect(screen.getByText('Harbour Beach')).toBeInTheDocument();
     expect(screen.getByText('1.8 km')).toBeInTheDocument();
     expect(screen.getByText('Geoapify')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Directions · Example Beach' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/dir/?api=1&destination=41.378,2.192',
+    );
     expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
       'https://example.com/',

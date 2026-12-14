@@ -15,6 +15,7 @@ import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 
 import { apiClient } from '../../lib/api-client.js';
 import { getBeachesPageCopy } from './beaches-page-copy.js';
+import { PlacePhoto, VisitLinks, usePlacePhotos } from './place-visit.jsx';
 import styles from './beaches-page.module.css';
 import { buildDestinationHref } from './destination-route.js';
 
@@ -89,6 +90,8 @@ function normalizeBeach(place, index) {
   return {
     key: externalId ? `${provider}:${externalId}` : fallbackKey,
     provider,
+    latitude,
+    longitude,
     name,
     formattedAddress,
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
@@ -175,6 +178,12 @@ export function BeachesPage({ destination, locale = 'en', messages }) {
       status: destination ? 'loading' : 'idle',
       data: null,
     }),
+  );
+  const photos = usePlacePhotos(
+    beachesState.data?.beaches,
+    'beach',
+    locale,
+    destination?.countryCode,
   );
   const numberFormatter = useMemo(
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
@@ -292,6 +301,7 @@ export function BeachesPage({ destination, locale = 'en', messages }) {
               const distance = formatDistance(numberFormatter, beach.distanceMeters);
               return (
                 <article className={styles.card} key={beach.key}>
+                  <PlacePhoto place={beach} fallback={photos.get(beach)} />
                   <div className={styles.cardHeading}>
                     <span className={styles.cardIcon} aria-hidden="true">
                       <Waves size={20} />
@@ -306,6 +316,7 @@ export function BeachesPage({ destination, locale = 'en', messages }) {
                     </p>
                   ) : null}
 
+                  <VisitLinks place={beach} locale={locale} />
                   <div className={styles.cardFooter}>
                     {distance ? (
                       <span
