@@ -8,7 +8,11 @@ import { getCountryDisplayName } from '@attravoya/localization';
 
 import { apiClient } from '../../lib/api-client.js';
 import { rememberRecentSearch } from '../../lib/recent-searches.js';
-import { buildDestinationHref } from './destination-route.js';
+import {
+  buildDestinationContextHref,
+  buildDestinationChildHref,
+  buildDestinationHref,
+} from './destination-route.js';
 import styles from './destination-search.module.css';
 
 const MIN_QUERY_LENGTH = 2;
@@ -51,7 +55,13 @@ function destinationLabel(result, locale) {
  * The browser never receives Geoapify credentials; it only talks to the
  * AttraVoya API and renders the normalized destination contract.
  */
-export function DestinationSearch({ initialQuery = '', locale = 'en', messages }) {
+export function DestinationSearch({
+  initialQuery = '',
+  locale = 'en',
+  messages,
+  childRoute = '',
+  heading = '',
+}) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [submittedQuery, setSubmittedQuery] = useState('');
@@ -160,7 +170,13 @@ export function DestinationSearch({ initialQuery = '', locale = 'en', messages }
         longitude: result.longitude,
       },
     });
-    router.push(buildDestinationHref(result));
+    router.push(
+      childRoute === 'nearby'
+        ? buildDestinationContextHref('/nearby', result)
+        : childRoute
+          ? buildDestinationChildHref(result, childRoute)
+          : buildDestinationHref(result),
+    );
   }
 
   return (
@@ -168,7 +184,7 @@ export function DestinationSearch({ initialQuery = '', locale = 'en', messages }
       <div className={`shell ${styles.shell}`}>
         <div className={styles.heading}>
           <span className="eyebrow">{messages.navigation.explore}</span>
-          <h1 id="destination-search-title">{messages.home.exploreCta}</h1>
+          <h1 id="destination-search-title">{heading || messages.home.exploreCta}</h1>
           <p>{messages.search.destinationQuestion}</p>
         </div>
 

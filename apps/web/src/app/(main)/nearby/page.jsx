@@ -1,5 +1,6 @@
 import { getCountryDisplayName } from '@attravoya/localization';
 
+import { DestinationSearch } from '../../../features/destinations/destination-search.jsx';
 import { NearbyDestinationPage } from '../../../features/destinations/nearby-page.jsx';
 import { parseDestinationContext } from '../../../features/destinations/destination-context.js';
 import { loadMessages } from '../../../i18n/messages.js';
@@ -10,6 +11,16 @@ export default async function NearbyRoutePage({ searchParams }) {
   const messages = await loadMessages(locale);
   const destination = parseDestinationContext(resolvedSearchParams);
 
+  if (!destination && !resolvedSearchParams?.name) {
+    return (
+      <DestinationSearch
+        locale={locale}
+        messages={messages}
+        childRoute="nearby"
+        heading={messages.navigation.nearby}
+      />
+    );
+  }
   return (
     <NearbyDestinationPage
       destination={

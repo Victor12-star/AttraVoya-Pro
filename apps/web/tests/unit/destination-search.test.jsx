@@ -60,6 +60,28 @@ describe('DestinationSearch', () => {
     mocks.rememberRecentSearch.mockReset();
   });
 
+  it.each(['family', 'currency', 'transport', 'safety', 'nearby'])(
+    'opens the selected city in %s',
+    async (childRoute) => {
+      mocks.searchDestinations.mockResolvedValue({ destinations: { results: [destination()] } });
+      render(
+        <DestinationSearch
+          initialQuery="Stockholm"
+          childRoute={childRoute}
+          heading="Choose a city"
+          messages={messages}
+        />,
+      );
+      expect(screen.getByRole('heading', { name: 'Choose a city' })).toBeVisible();
+      fireEvent.click(await screen.findByRole('button', { name: /Stockholm/i }));
+      const url = new URL(mocks.push.mock.calls[0][0], 'https://example.test');
+      expect(url.pathname).toBe(
+        childRoute === 'nearby' ? '/nearby' : `/destinations/stockholm-se/${childRoute}`,
+      );
+      expect(url.searchParams.get('country')).toBe('SE');
+      expect(url.searchParams.get('lat')).toBe('59.3293');
+    },
+  );
   it('loads real destination results and routes a selection into the destination page', async () => {
     mocks.searchDestinations.mockResolvedValue({
       destinations: { results: [destination()] },
