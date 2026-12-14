@@ -23,7 +23,7 @@ it('keeps booking drafts separate from the budget form and its history', () => {
   expect(button('Destination history')).toBeVisible();
   expect(screen.queryByText('Budget history')).toBeNull();
   expect(screen.getByText('Total budget')).not.toBeVisible();
-  fireEvent.click(button('Plan by budget'));
+  fireEvent.click(screen.getByRole('link', { name: 'Plan by budget' }));
   expect(origin).not.toBeVisible();
   expect(button('Budget history')).toBeVisible();
   expect(screen.queryByText('Destination history')).toBeNull();
@@ -40,7 +40,7 @@ it('keeps booking drafts separate from the budget form and its history', () => {
   expect(screen.getByLabelText('Destination city')).toBeVisible();
   expect(screen.getByText('Total budget')).not.toBeVisible();
   expect(push).not.toHaveBeenCalled();
-  fireEvent.click(button('Plan by budget'));
+  fireEvent.click(screen.getByRole('link', { name: 'Plan by budget' }));
   fireEvent.click(panel.getByRole('button'));
   expect(push).toHaveBeenCalledWith(
     '/plan-by-budget?origin=Stockholm&budget=12000&currency=SEK&adults=2&children=0',

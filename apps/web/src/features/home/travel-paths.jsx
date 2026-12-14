@@ -36,19 +36,29 @@ export function TravelPaths({ messages, locale, defaultCurrency }) {
             <Plane size={18} aria-hidden="true" />
             {booking}
           </button>
-          <button
-            type="button"
+          <Link
+            href="/plan-by-budget"
+            prefetch={false}
             className={planning ? 'button button--accent' : 'button button--glass'}
-            aria-pressed={planning}
+            aria-expanded={planning}
             aria-controls="budget-planning"
-            onClick={() => {
+            onClick={(event) => {
+              if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey ||
+                event.shiftKey ||
+                event.button !== 0
+              )
+                {return;}
+              event.preventDefault();
               setCurrency(readPreferences().currency ?? defaultCurrency);
               setPlanning(true);
             }}
           >
             <WalletCards size={18} aria-hidden="true" />
             {messages.home.budgetCta}
-          </button>
+          </Link>
         </div>
         <p aria-live="polite">
           {planning
