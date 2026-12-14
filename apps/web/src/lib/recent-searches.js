@@ -6,9 +6,23 @@ const ALLOWED_TYPES = new Set(['DESTINATION', 'FLIGHT', 'ACCOMMODATION', 'BUDGET
 
 const CRITERIA_KEYS = Object.freeze({
   DESTINATION: ['query', 'countryCode', 'destinationId'],
-  FLIGHT: ['origin', 'destination', 'departureDate', 'returnDate', 'travellers', 'cabinClass'],
+  FLIGHT: [
+    'origin',
+    'destination',
+    'departureDate',
+    'returnDate',
+    'travellers',
+    'cabinClass',
+    'adults',
+    'childAges',
+    'cabin',
+  ],
   ACCOMMODATION: [
     'destinationId',
+    'city',
+    'rooms',
+    'adults',
+    'childAges',
     'checkIn',
     'checkOut',
     'guests',

@@ -29,7 +29,11 @@ function getSearchHref(search) {
   return `/search?q=${encodeURIComponent(search.criteria?.query ?? search.label)}`;
 }
 
-export function RecentSearches({ messages, budget = false }) {
+export function RecentSearches({
+  messages,
+  budget = false,
+  onRestore = /** @type {Function|undefined} */ (undefined),
+}) {
   const router = useRouter();
   const [searches, setSearches] = useState(
     /** @type {ReturnType<typeof getRecentSearches>} */ ([]),
@@ -59,7 +63,17 @@ export function RecentSearches({ messages, budget = false }) {
       </div>
       <div className="recent-searches__items">
         {searches.slice(0, 4).map((search) => (
-          <button key={search.id} type="button" onClick={() => router.push(getSearchHref(search))}>
+          <button
+            key={search.id}
+            type="button"
+            onClick={() => {
+              if (onRestore && (search.type === 'FLIGHT' || search.type === 'ACCOMMODATION')) {
+                onRestore(search);
+                return;
+              }
+              router.push(getSearchHref(search));
+            }}
+          >
             {search.label}
             <ArrowUpRight size={14} aria-hidden="true" />
           </button>

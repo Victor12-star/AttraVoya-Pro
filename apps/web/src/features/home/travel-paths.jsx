@@ -72,7 +72,7 @@ export function TravelPaths({ messages, locale, defaultCurrency }) {
         </p>
       </div>
       <div id="standard-booking" hidden={planning}>
-        <SearchExperience locale={locale} messages={messages} />
+        <SearchExperience active={!planning} locale={locale} messages={messages} />
       </div>
       <div id="budget-planning" hidden={!planning}>
         <div className="travel-search">
@@ -82,11 +82,7 @@ export function TravelPaths({ messages, locale, defaultCurrency }) {
           </Link>
         </div>
       </div>
-      <RecentSearches
-        key={planning ? 'budget' : 'standard'}
-        messages={messages.common}
-        budget={planning}
-      />
+      {planning && <RecentSearches messages={messages.common} budget />}
     </>
   );
 }
