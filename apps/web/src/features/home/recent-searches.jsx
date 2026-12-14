@@ -32,6 +32,7 @@ function getSearchHref(search) {
 export function RecentSearches({
   messages,
   budget = false,
+  searchType = '',
   onRestore = /** @type {Function|undefined} */ (undefined),
 }) {
   const router = useRouter();
@@ -40,8 +41,12 @@ export function RecentSearches({
   );
 
   useEffect(() => {
-    setSearches(getRecentSearches().filter((search) => (search.type === 'BUDGET_TRIP') === budget));
-  }, [budget]);
+    setSearches(
+      getRecentSearches().filter((search) =>
+        searchType ? search.type === searchType : (search.type === 'BUDGET_TRIP') === budget,
+      ),
+    );
+  }, [budget, searchType]);
 
   if (searches.length === 0) return null;
 
@@ -54,7 +59,7 @@ export function RecentSearches({
         <button
           type="button"
           onClick={() => {
-            clearSearchPath(budget);
+            clearSearchPath(budget, searchType);
             setSearches([]);
           }}
         >
