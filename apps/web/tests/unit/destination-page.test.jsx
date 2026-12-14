@@ -1,13 +1,15 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  getNearbyPlaces: vi.fn(),
   getWeather: vi.fn(),
   searchImages: vi.fn(),
 }));
 
 vi.mock('../../src/lib/api-client.js', () => ({
   apiClient: {
+    getNearbyPlaces: mocks.getNearbyPlaces,
     getWeather: mocks.getWeather,
     searchImages: mocks.searchImages,
   },
@@ -215,4 +217,31 @@ describe('DestinationPage', () => {
     expect(mocks.getWeather).not.toHaveBeenCalled();
     expect(mocks.searchImages).not.toHaveBeenCalled();
   });
+});
+
+it('loads separate nightlife searches and clears previous venues', async () => {
+  mocks.getNearbyPlaces
+    .mockResolvedValueOnce({
+      places: {
+        results: [{ name: 'City Bar', latitude: 59.33, longitude: 18.06, countryCode: 'SE' }],
+      },
+    })
+    .mockRejectedValueOnce(new Error('private error'));
+  render(<DestinationPage destination={destination} locale="en" messages={messages} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
+  expect(await screen.findByText('City Bar')).toBeInTheDocument();
+  expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
+    expect.objectContaining({ categoryGroup: 'bars', latitude: 59.3293 }),
+  );
+  expect(screen.getByRole('link', { name: 'Directions · City Bar' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('59.33,18.06'),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Nightclubs' }));
+  expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
+    expect.objectContaining({ categoryGroup: 'nightclubs' }),
+  );
+  expect(screen.queryByText('City Bar')).toBeNull();
+  expect(screen.queryByText('private error')).toBeNull();
 });

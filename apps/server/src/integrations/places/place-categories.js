@@ -3,6 +3,8 @@ import { PLACE_CATEGORY_GROUPS as GROUPS } from '@attravoya/constants';
 /** Verified Geoapify category IDs behind provider-neutral AttraVoya aliases. */
 export const PLACE_CATEGORY_GROUPS = Object.freeze({
   [GROUPS.RESTAURANTS]: ['catering.restaurant'],
+  [GROUPS.BARS]: ['catering.bar', 'catering.pub'],
+  [GROUPS.NIGHTCLUBS]: ['adult.nightclub'],
   [GROUPS.CAFES]: ['catering.cafe'],
   [GROUPS.ATTRACTIONS]: ['tourism'],
   [GROUPS.MUSEUMS]: ['entertainment.museum'],
