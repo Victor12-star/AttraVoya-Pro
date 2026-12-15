@@ -30,6 +30,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { SmartStay } from './smart-stay.jsx';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
@@ -597,6 +598,10 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
               </Link>
             ) : null}
           </div>
+        ) : null}
+
+        {accommodationState.status === 'success' && !detailStay ? (
+          <SmartStay stays={stays} locale={locale} onView={setDetailKey} />
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
