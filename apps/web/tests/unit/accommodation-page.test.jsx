@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -412,6 +412,45 @@ describe('AccommodationPage', () => {
       await screen.findByRole('heading', { name: 'Example Hotel', level: 2 }),
     ).toBeInTheDocument();
     expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([{}, { accommodation: {} }, { accommodation: { results: [null] } }])(
+    'reports malformed provider data as a retryable failure: %j',
+    async (response) => {
+      mocks.getNearbyAccommodation.mockResolvedValueOnce(response);
+      render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+      expect(await screen.findByRole('alert')).toBeVisible();
+      expect(screen.queryByText('No lodging locations were found in this search area.')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      expect(await screen.findByRole('heading', { name: 'Example Hotel' })).toBeVisible();
+    },
+  );
+
+  it('ignores a delayed retry after the traveller selects another property type', async () => {
+    let finishRetry;
+    const pending = new Promise((resolve) => {
+      finishRetry = resolve;
+    });
+    const filtered = accommodationResponse();
+    filtered.accommodation.results = filtered.accommodation.results.slice(0, 1);
+    mocks.getNearbyAccommodation
+      .mockRejectedValueOnce(new Error('Unavailable'))
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce(filtered);
+
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole('button', { name: 'Hotels' }));
+    expect(await screen.findByRole('heading', { name: 'Example Hotel' })).toBeVisible();
+    await act(async () => {
+      finishRetry(accommodationResponse());
+      await pending;
+    });
+    expect(screen.queryByRole('heading', { name: 'Central Hostel' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Hotels' })).toHaveAttribute('aria-pressed', 'true');
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(3);
   });
 
   it('renders invalid destination state without calling the accommodation provider', async () => {
