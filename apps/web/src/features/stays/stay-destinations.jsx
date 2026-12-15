@@ -65,15 +65,15 @@ export function StayDestinations({ cities, locale }) {
       </div>
       <p className={styles.muted}>
         {sv
-          ? 'Välj ett resmål för att upptäcka boenden och aktiviteter.'
-          : 'Choose a destination to explore accommodation and local activities.'}
+          ? 'Välj ett resmål för att upptäcka boenden.'
+          : 'Choose a destination to explore accommodation.'}
       </p>
       <ul className={styles.track} ref={track} id="stay-destination-track">
         {cities.map(({ city, country, image }) => (
           <li key={`${city}-${country}`}>
             <Link
               className={styles.card}
-              href={`/search?mode=explore&q=${encodeURIComponent(city)}`}
+              href={`/search?mode=accommodation&q=${encodeURIComponent(city)}`}
               prefetch={false}
             >
               <StayPhoto src={image} locale={locale} portrait />
@@ -85,7 +85,7 @@ export function StayDestinations({ cities, locale }) {
           </li>
         ))}
       </ul>
-      <Link className={styles.more} href="/destinations">
+      <Link className={styles.more} href="/search?mode=accommodation">
         {sv ? 'Utforska fler resmål' : 'Explore more destinations'}
       </Link>
     </section>
