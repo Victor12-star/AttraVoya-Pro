@@ -17,6 +17,7 @@ const COPY = {
     notice: 'History is stored on this device only. Check availability and prices again.',
     clear: 'Clear Stay history',
     explore: 'Explore accommodation in',
+    reopen: 'Reopen property',
     error: 'Could not clear Stay history. Please try again.',
   },
   sv: {
@@ -24,6 +25,7 @@ const COPY = {
     notice: 'Historiken sparas på denna enhet. Kontrollera tillgänglighet och priser igen.',
     clear: 'Rensa boendehistorik',
     explore: 'Utforska boenden i',
+    reopen: 'Öppna boendet igen',
     error: 'Det gick inte att rensa historiken. Försök igen.',
   },
   ar: {
@@ -31,6 +33,7 @@ const COPY = {
     notice: 'يُحفظ السجل على هذا الجهاز فقط. تحقق من التوفر والأسعار مرة أخرى.',
     clear: 'امسح سجل الإقامة',
     explore: 'استكشف أماكن الإقامة في',
+    reopen: 'أعد فتح مكان الإقامة',
     error: 'تعذر مسح سجل الإقامة. حاول مرة أخرى.',
   },
 };
@@ -52,7 +55,9 @@ export function RecentlyViewedStays({ locale }) {
             <strong>{row.name}</strong>
             <p>{`${row.city}, ${row.country}`}</p>
             <Link href={savedStayDestination(row)} prefetch={false}>
-              {`${copy.explore} ${row.city}`}
+              {savedStayDestination(row).startsWith('/accommodation?')
+                ? `${copy.reopen}: ${row.name}`
+                : `${copy.explore} ${row.city}`}
             </Link>
           </li>
         ))}
