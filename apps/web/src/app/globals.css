@@ -731,6 +731,10 @@ img {
   background: #12365e;
   color: white;
 }
+.family-band__image {
+  aspect-ratio: 3 / 2;
+  min-width: 0;
+}
 .family-band__image img {
   display: block;
   width: 100%;

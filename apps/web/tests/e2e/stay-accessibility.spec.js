@@ -8,6 +8,8 @@ for (const colorScheme of ['light', 'dark']) {
     page,
     isMobile,
   }) => {
+    // Test the explicit saved preference, independently of browser emulation defaults.
+    await page.addInitScript((theme) => localStorage.setItem('theme', theme), colorScheme);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     if (!isMobile) await page.setViewportSize({ width: 640, height: 900 });
 
