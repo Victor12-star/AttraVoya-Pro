@@ -173,6 +173,27 @@ describe('AccommodationPage', () => {
     });
   });
 
+  it.each(['HOTEL', 'HOSTEL', 'UNSUPPORTED'])(
+    'applies only supported initial directory filters: %s',
+    async (initialType) => {
+      render(
+        <AccommodationPage
+          destination={destination}
+          locale="en"
+          messages={messages}
+          initialType={initialType}
+        />,
+      );
+      await waitFor(() => {
+        expect(mocks.getNearbyAccommodation).toHaveBeenCalledWith(
+          expect.objectContaining({
+            types: initialType === 'UNSUPPORTED' ? [] : [initialType],
+          }),
+        );
+      });
+    },
+  );
+
   it('shows provider-supplied exterior, room and bed photos in an accessible gallery', async () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
 
