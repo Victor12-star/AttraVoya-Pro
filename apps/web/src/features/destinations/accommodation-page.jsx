@@ -649,6 +649,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
             locale={locale}
             formatDistance={(meters) => formatDistance(numberFormatter, meters)}
             failedPhotoUrls={failedPhotoUrls}
+            onThumbnailError={handleThumbnailError}
             onRemove={toggleComparison}
             onClear={() => setComparison({ data: null, keys: [] })}
           />
