@@ -6,6 +6,29 @@ import { rememberRecentSearch } from '../../lib/recent-searches.js';
 import { parseFlightDraft, parseStayDraft } from './travel-search-draft.js';
 
 const COPY = {
+  ar: {
+    origin: 'رمز مطار المغادرة',
+    destination: 'رمز مطار الوصول',
+    departure: 'تاريخ المغادرة',
+    returnDate: 'تاريخ العودة (اختياري)',
+    adults: 'البالغون',
+    children: 'أعمار الأطفال (بالأرقام 0-9، مفصولة بفواصل إنجليزية)',
+    cabin: 'درجة السفر',
+    economy: 'الاقتصادية',
+    premium_economy: 'الاقتصادية الممتازة',
+    business: 'رجال الأعمال',
+    first: 'الدرجة الأولى',
+    city: 'مدينة الوجهة',
+    checkIn: 'تسجيل الوصول',
+    checkOut: 'تسجيل المغادرة',
+    rooms: 'الغرف',
+    check: 'تحقق من تفاصيل السفر',
+    valid: 'تفاصيل السفر صالحة. البحث المباشر غير متاح بعد.',
+    invalid: 'تحقق من المطارات أو الوجهة والتواريخ وتفاصيل المسافرين.',
+    notice: 'يتحقق هذا النموذج من بياناتك فقط. لا يعرض أسعارًا أو توفرًا أو حجوزات.',
+    flightChildren: 'الأطفال من عمر سنتين إلى 17 سنة. أسعار الرضع غير مدعومة بعد.',
+    stayChildren: 'الأطفال من عمر 0 إلى 17 سنة.',
+  },
   en: {
     origin: 'Departure airport code',
     destination: 'Arrival airport code',
@@ -65,7 +88,7 @@ export function TravelSearchDraftForm({
   onFlightDraft = /** @type {Function | undefined} */ (undefined),
   now = /** @type {number|undefined} */ (undefined),
 }) {
-  const copy = locale === 'sv' ? COPY.sv : COPY.en;
+  const copy = COPY[locale] ?? COPY.en;
   const flight = kind === 'flight';
   const sandbox = flight && typeof onFlightDraft === 'function';
   const [status, setStatus] = useState('');
@@ -120,7 +143,9 @@ export function TravelSearchDraftForm({
         {sandbox
           ? locale === 'sv'
             ? 'Testresa. Ingen bokning eller betalning.'
-            : 'Test trip only. No bookings or payments.'
+            : locale === 'ar'
+              ? 'رحلة تجريبية فقط. لا توجد حجوزات أو مدفوعات.'
+              : 'Test trip only. No bookings or payments.'
           : copy.notice}
       </p>
       <div className="travel-draft__fields">

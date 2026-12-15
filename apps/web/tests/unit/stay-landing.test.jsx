@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 
 import messages from '../../messages/en.json';
 import { StayLanding } from '../../src/features/stays/stay-landing.jsx';
+import { getStayLandingCopy } from '../../src/features/stays/stay-landing-copy.js';
 import { StayPhoto } from '../../src/features/stays/stay-photo.jsx';
 
 vi.mock('../../src/features/flights/standard-search.jsx', () => ({
@@ -80,10 +81,11 @@ it.each([
   ['ar', 'rtl', -1],
 ])('scrolls the destination carousel in the correct direction for %s', (locale, dir, sign) => {
   render(<StayLanding locale={locale} messages={messages} />);
-  const destinations = screen.getByRole('region', { name: 'Popular destinations' });
+  const copy = getStayLandingCopy(locale);
+  const destinations = screen.getByRole('region', { name: copy.destinations });
   const track = within(destinations).getByRole('list');
-  const previous = within(destinations).getByRole('button', { name: 'Previous destinations' });
-  const next = within(destinations).getByRole('button', { name: 'Next destinations' });
+  const previous = within(destinations).getByRole('button', { name: copy.previous });
+  const next = within(destinations).getByRole('button', { name: copy.next });
   const scrollBy = vi.fn();
   Object.defineProperties(track, {
     scrollWidth: { value: 900 },
@@ -105,4 +107,19 @@ it.each([
   expect(previous).toBeEnabled();
   fireEvent.click(previous);
   expect(scrollBy).toHaveBeenLastCalledWith({ left: -sign * 300, behavior: 'instant' });
+});
+
+it('renders Arabic landing copy without changing the independent travel routes', () => {
+  render(<StayLanding locale="ar" messages={messages} />);
+  expect(screen.getByRole('heading', { name: 'اعثر على مكان الإقامة المثالي لك' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'اعثر على مكان إقامة' })).toHaveAttribute(
+    'href',
+    '/search?mode=accommodation',
+  );
+  expect(screen.getByRole('link', { name: 'خطط حسب الميزانية' })).toHaveAttribute(
+    'href',
+    '/plan-by-budget',
+  );
+  expect(screen.getAllByText('للإلهام فقط')).toHaveLength(5);
+  expect(screen.getByRole('region', { name: 'وجهات شائعة' })).toBeVisible();
 });
