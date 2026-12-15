@@ -6,13 +6,23 @@ const stock = (id, width = 800) =>
 export const stayHero = stock(17260711, 1600);
 
 export const stayCategories = [
-  { id: 'hotel', labels: ['Hotels', 'Hotell'], image: stock(19889107) },
-  { id: 'apartment', labels: ['Apartments', 'Lägenheter'], image: stock(6588599) },
+  { id: 'hotel', labels: ['Hotels', 'Hotell'], image: stock(19889107), type: 'HOTEL' },
+  {
+    id: 'apartment',
+    labels: ['Apartments', 'Lägenheter'],
+    image: stock(6588599),
+    type: 'SHORT_TERM_RENTAL',
+  },
   { id: 'resort', labels: ['Resorts', 'Resorter'], image: stock(17520813) },
   { id: 'villa', labels: ['Villas', 'Villor'], image: stock(6532190) },
-  { id: 'guesthouse', labels: ['Guesthouses', 'Pensionat'], image: stock(19966750) },
+  {
+    id: 'guesthouse',
+    labels: ['Guesthouses', 'Pensionat'],
+    image: stock(19966750),
+    type: 'GUEST_HOUSE',
+  },
   { id: 'cabin', labels: ['Cabins', 'Stugor'], image: stock(10530007) },
-  { id: 'hostel', labels: ['Hostels', 'Vandrarhem'], image: stock(4907199) },
+  { id: 'hostel', labels: ['Hostels', 'Vandrarhem'], image: stock(4907199), type: 'HOSTEL' },
   {
     id: 'camping',
     labels: ['Camping and glamping', 'Camping och glamping'],
