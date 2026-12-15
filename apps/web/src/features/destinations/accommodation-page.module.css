@@ -178,7 +178,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -189,9 +189,10 @@
 
 .photoPreview,
 .photoUnavailable {
-  width: calc(100% + 40px);
-  min-height: 180px;
-  margin: -20px -20px 0;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .photoPreview {
@@ -205,7 +206,7 @@
 
 .photoPreview img {
   width: 100%;
-  height: 210px;
+  height: 100%;
   display: block;
   object-fit: cover;
   transition: transform 180ms ease;
@@ -328,10 +329,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: auto;
   border-top: 1px solid var(--border-subtle);
   padding-top: 14px;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 
 .distance,
@@ -347,6 +355,7 @@
 }
 
 .websiteLink {
+  min-height: 44px;
   color: var(--brand-secondary);
   font-weight: 700;
   text-decoration: none;
@@ -524,12 +533,6 @@
 
   .card {
     padding: 18px;
-  }
-
-  .photoPreview,
-  .photoUnavailable {
-    width: calc(100% + 36px);
-    margin: -18px -18px 0;
   }
 
   .galleryBackdrop {

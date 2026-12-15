@@ -11,6 +11,7 @@ import { normalizeLocale } from '@attravoya/localization';
  * @property {string} noResults
  * @property {string} unavailable
  * @property {string} website
+ * @property {string} directions
  * @property {string} distance
  * @property {string} dataNotice
  * @property {string} filterLabel
@@ -30,6 +31,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'No lodging locations were found in this search area.',
       unavailable: 'Accommodation locations could not be loaded right now.',
       website: 'Website',
+      directions: 'Directions',
       distance: 'Distance',
       dataNotice: 'Location data only. Live room prices and availability are not connected yet.',
       filterLabel: 'Accommodation type',
@@ -52,6 +54,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Inga boenden hittades i det här sökområdet.',
       unavailable: 'Boenden kunde inte hämtas just nu.',
       website: 'Webbplats',
+      directions: 'Vägbeskrivning',
       distance: 'Avstånd',
       dataNotice: 'Endast platsdata. Livepriser och tillgänglighet för rum är inte anslutna ännu.',
       filterLabel: 'Boendetyp',
@@ -74,6 +77,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'No se encontraron alojamientos en esta zona de búsqueda.',
       unavailable: 'No se pudieron cargar los alojamientos en este momento.',
       website: 'Sitio web',
+      directions: 'Cómo llegar',
       distance: 'Distancia',
       dataNotice:
         'Solo datos de ubicación. Los precios y la disponibilidad en tiempo real aún no están conectados.',
@@ -97,6 +101,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Aucun hébergement n’a été trouvé dans cette zone de recherche.',
       unavailable: 'Les hébergements ne peuvent pas être chargés pour le moment.',
       website: 'Site web',
+      directions: 'Itinéraire',
       distance: 'Distance',
       dataNotice:
         'Données de localisation uniquement. Les prix et disponibilités en direct ne sont pas encore connectés.',
@@ -121,6 +126,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'In diesem Suchbereich wurden keine Unterkünfte gefunden.',
       unavailable: 'Unterkünfte können derzeit nicht geladen werden.',
       website: 'Webseite',
+      directions: 'Route',
       distance: 'Entfernung',
       dataNotice:
         'Nur Standortdaten. Live-Zimmerpreise und Verfügbarkeit sind noch nicht verbunden.',
@@ -144,6 +150,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Nessun alloggio trovato in questa area di ricerca.',
       unavailable: 'Al momento non è possibile caricare gli alloggi.',
       website: 'Sito web',
+      directions: 'Indicazioni',
       distance: 'Distanza',
       dataNotice:
         'Solo dati sulla posizione. Prezzi e disponibilità in tempo reale non sono ancora collegati.',
@@ -167,6 +174,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Nenhum alojamento foi encontrado nesta área de pesquisa.',
       unavailable: 'Não foi possível carregar os alojamentos neste momento.',
       website: 'Site',
+      directions: 'Direções',
       distance: 'Distância',
       dataNotice:
         'Apenas dados de localização. Preços e disponibilidade em tempo real ainda não estão ligados.',
@@ -190,6 +198,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Nie znaleziono noclegów w tym obszarze wyszukiwania.',
       unavailable: 'Nie można teraz wczytać noclegów.',
       website: 'Strona internetowa',
+      directions: 'Trasa',
       distance: 'Odległość',
       dataNotice:
         'Tylko dane lokalizacyjne. Ceny i dostępność pokoi na żywo nie są jeszcze podłączone.',
@@ -214,6 +223,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Er zijn geen verblijfslocaties gevonden in dit zoekgebied.',
       unavailable: 'Verblijfslocaties kunnen nu niet worden geladen.',
       website: 'Website',
+      directions: 'Route',
       distance: 'Afstand',
       dataNotice:
         'Alleen locatiegegevens. Live kamerprijzen en beschikbaarheid zijn nog niet aangesloten.',
@@ -237,6 +247,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Ingen overnattingssteder ble funnet i dette søkeområdet.',
       unavailable: 'Overnatting kan ikke lastes inn akkurat nå.',
       website: 'Nettsted',
+      directions: 'Veibeskrivelse',
       distance: 'Avstand',
       dataNotice: 'Kun stedsdata. Live rompriser og tilgjengelighet er ikke koblet til ennå.',
       filterLabel: 'Overnattingstype',
@@ -259,6 +270,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Der blev ikke fundet overnatningssteder i dette søgeområde.',
       unavailable: 'Overnatning kan ikke indlæses lige nu.',
       website: 'Websted',
+      directions: 'Rutevejledning',
       distance: 'Afstand',
       dataNotice:
         'Kun placeringsdata. Live værelsespriser og tilgængelighed er endnu ikke tilsluttet.',
@@ -282,6 +294,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Tältä hakualueelta ei löytynyt majoituspaikkoja.',
       unavailable: 'Majoituspaikkoja ei voida ladata juuri nyt.',
       website: 'Verkkosivusto',
+      directions: 'Reittiohjeet',
       distance: 'Etäisyys',
       dataNotice:
         'Vain sijaintitiedot. Huoneiden reaaliaikaisia hintoja ja saatavuutta ei ole vielä yhdistetty.',
@@ -306,6 +319,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'Bu arama alanında konaklama yeri bulunamadı.',
       unavailable: 'Konaklama yerleri şu anda yüklenemiyor.',
       website: 'Web sitesi',
+      directions: 'Yol tarifi',
       distance: 'Mesafe',
       dataNotice: 'Yalnızca konum verileri. Canlı oda fiyatları ve müsaitlik henüz bağlı değil.',
       filterLabel: 'Konaklama türü',
@@ -328,6 +342,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'لم يتم العثور على أماكن إقامة في منطقة البحث هذه.',
       unavailable: 'يتعذر تحميل أماكن الإقامة الآن.',
       website: 'الموقع الإلكتروني',
+      directions: 'الاتجاهات',
       distance: 'المسافة',
       dataNotice: 'بيانات الموقع فقط. أسعار الغرف والتوافر المباشر غير متصلين بعد.',
       filterLabel: 'نوع الإقامة',
@@ -350,6 +365,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: '此搜索区域内未找到住宿地点。',
       unavailable: '目前无法加载住宿地点。',
       website: '网站',
+      directions: '路线',
       distance: '距离',
       dataNotice: '仅提供位置数据。实时房价和空房情况尚未接入。',
       filterLabel: '住宿类型',
@@ -372,6 +388,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'この検索範囲では宿泊施設が見つかりませんでした。',
       unavailable: '現在、宿泊施設を読み込めません。',
       website: 'ウェブサイト',
+      directions: '経路',
       distance: '距離',
       dataNotice: '位置情報のみです。客室のリアルタイム料金と空室状況はまだ接続されていません。',
       filterLabel: '宿泊タイプ',
@@ -394,6 +411,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: '이 검색 지역에서 숙박시설을 찾지 못했습니다.',
       unavailable: '현재 숙박시설을 불러올 수 없습니다.',
       website: '웹사이트',
+      directions: '길찾기',
       distance: '거리',
       dataNotice:
         '위치 데이터만 제공합니다. 실시간 객실 가격과 예약 가능 여부는 아직 연결되지 않았습니다.',
@@ -417,6 +435,7 @@ const ACCOMMODATION_PAGE_COPY = /** @type {Readonly<Record<string, Accommodation
       noResults: 'इस खोज क्षेत्र में कोई ठहरने की जगह नहीं मिली।',
       unavailable: 'अभी ठहरने की जगहें लोड नहीं की जा सकतीं।',
       website: 'वेबसाइट',
+      directions: 'दिशाएँ',
       distance: 'दूरी',
       dataNotice: 'केवल स्थान डेटा। लाइव कमरे की कीमत और उपलब्धता अभी जुड़ी नहीं है।',
       filterLabel: 'आवास प्रकार',
