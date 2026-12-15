@@ -3,12 +3,16 @@
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { getTextDirection } from '@attravoya/localization';
 
 import { StayPhoto } from './stay-photo.jsx';
 import styles from './stay-landing.module.css';
 
 export function StayDestinations({ cities, locale }) {
   const sv = locale === 'sv';
+  const rtl = getTextDirection(locale) === 'rtl';
+  const PreviousIcon = rtl ? ChevronRight : ChevronLeft;
+  const NextIcon = rtl ? ChevronLeft : ChevronRight;
   const track = useRef(/** @type {HTMLUListElement | null} */ (null));
   const [edges, setEdges] = useState({ start: true, end: false });
   const countries = new Intl.DisplayNames(locale, { type: 'region' });
@@ -18,8 +22,15 @@ export function StayDestinations({ cities, locale }) {
     if (!element) return;
     function update() {
       if (!element) return;
-      const remaining = element.scrollWidth - element.clientWidth - element.scrollLeft;
-      setEdges({ start: element.scrollLeft <= 1, end: remaining <= 1 });
+      // In RTL layouts the logical scroll distance increases as scrollLeft becomes negative.
+      // Clamp Safari overscroll so the edge controls remain accurate.
+      const maximum = Math.max(0, element.scrollWidth - element.clientWidth);
+      const offset = Math.min(maximum, Math.max(0, rtl ? -element.scrollLeft : element.scrollLeft));
+      const start = offset <= 1;
+      const end = maximum - offset <= 1;
+      setEdges((current) =>
+        current.start === start && current.end === end ? current : { start, end },
+      );
     }
     update();
     element.addEventListener('scroll', update, { passive: true });
@@ -29,13 +40,16 @@ export function StayDestinations({ cities, locale }) {
       element.removeEventListener('scroll', update);
       observer?.disconnect();
     };
-  }, []);
+  }, [rtl]);
 
   function move(direction) {
     const element = track.current;
     if (!element) return;
     // Native scrolling preserves touch, keyboard and reduced-motion behavior without autoplay.
-    element.scrollBy({ left: direction * element.clientWidth, behavior: 'instant' });
+    element.scrollBy({
+      left: direction * (rtl ? -1 : 1) * element.clientWidth,
+      behavior: 'instant',
+    });
   }
 
   return (
@@ -50,7 +64,7 @@ export function StayDestinations({ cities, locale }) {
             disabled={edges.start}
             onClick={() => move(-1)}
           >
-            <ChevronLeft size={22} aria-hidden="true" />
+            <PreviousIcon size={22} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -59,7 +73,7 @@ export function StayDestinations({ cities, locale }) {
             disabled={edges.end}
             onClick={() => move(1)}
           >
-            <ChevronRight size={22} aria-hidden="true" />
+            <NextIcon size={22} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -68,7 +82,7 @@ export function StayDestinations({ cities, locale }) {
           ? 'Välj ett resmål för att upptäcka boenden.'
           : 'Choose a destination to explore accommodation.'}
       </p>
-      <ul className={styles.track} ref={track} id="stay-destination-track">
+      <ul className={styles.track} ref={track} id="stay-destination-track" dir={rtl ? 'rtl' : 'ltr'}>
         {cities.map(({ city, country, image }) => (
           <li key={`${city}-${country}`}>
             <Link
