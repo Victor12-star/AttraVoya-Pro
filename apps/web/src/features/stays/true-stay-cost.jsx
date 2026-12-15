@@ -70,7 +70,7 @@ const COPY = {
     instructions:
       'أدخل فقط الرسوم غير المشمولة في السعر الأساسي. أدخل 0 إذا كانت مشمولة أو لا تنطبق. اترك المبالغ المجهولة فارغة. يؤدي تغيير العملة إلى مسح المبالغ.',
     invalid: 'تحقق من المبالغ والكسور العشرية. يجب أن يكون السعر الأساسي موجبًا.',
-    inconsistent: 'لا يمكن أن يتجاوز المبلغ المستحق في مكان الإقامة التكلفة الإجمالية.',
+    inconsistent: 'المبلغ المستحق في مكان الإقامة لا يتجاوز التكلفة الإجمالية.',
     total: 'التكلفة الإجمالية المقدّرة',
     subtotal: 'المجموع الفرعي للمبالغ المدخلة',
     unknown: 'لا تزال بعض الرسوم مجهولة.',
@@ -123,8 +123,13 @@ export function TrueStayCost({
     }).format(Number(amount) / 10 ** (result?.digits ?? 2));
   }
 
-  const depositText = result?.deposit == null ? '' : `${copy.deposit}: ${money(result.deposit)}`;
-  const dueText = result?.due != null ? `${copy.due}: ${money(result.due)}` : '';
+  function chargeText(label, amount) {
+    if (amount == null) return '';
+    return `${label}: ${money(amount)}`;
+  }
+
+  const depositText = chargeText(copy.deposit, result?.deposit);
+  const dueText = chargeText(copy.due, result?.due);
 
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
