@@ -31,6 +31,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
 
 const SEARCH_RADIUS_METERS = 10_000;
@@ -639,6 +640,10 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
             onRemove={toggleComparison}
             onClear={() => setComparison({ data: null, keys: [] })}
           />
+        ) : null}
+
+        {accommodationState.status === 'success' && !detailStay ? (
+          <SmartStay stays={stays} locale={locale} onView={setDetailKey} />
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
