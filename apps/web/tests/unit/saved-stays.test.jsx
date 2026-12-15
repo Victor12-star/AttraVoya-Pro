@@ -1,8 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
 
-import { saveCookieConsent, SAVED_STAYS_KEY } from '../../src/lib/cookie-consent.js';
-import { readSavedStays, savedStayRecord } from '../../src/lib/saved-stays.js';
+import { RECENT_STAYS_KEY, saveCookieConsent, SAVED_STAYS_KEY } from '../../src/lib/cookie-consent.js';
+import {
+  readRecentStays,
+  readSavedStays,
+  rememberViewedStay,
+  savedStayRecord,
+  toggleSavedStay,
+} from '../../src/lib/saved-stays.js';
+import { RecentlyViewedStays } from '../../src/features/stays/recently-viewed-stays.jsx';
 import { SavedStays, SaveStayButton } from '../../src/features/stays/saved-stays.jsx';
 
 const stay = { provider: 'geoapify', externalId: 'property-1', name: 'Example Hotel' };
@@ -46,4 +53,34 @@ it('discards unstable identities and clears favourites when consent is revoked',
   saveCookieConsent({ preferences: false });
   expect(localStorage.getItem(SAVED_STAYS_KEY)).toBeNull();
   expect(readSavedStays()).toEqual([]);
+});
+
+it('records only consented recent property identities, deduplicated and bounded to eight', () => {
+  rememberViewedStay(stay, destination);
+  expect(localStorage.getItem(RECENT_STAYS_KEY)).toBeNull();
+  saveCookieConsent({ preferences: true });
+  for (let index = 0; index < 10; index += 1) {
+    rememberViewedStay({ ...stay, externalId: String(index) }, destination);
+  }
+  expect(readRecentStays()).toHaveLength(8);
+  expect(readRecentStays()[0].externalId).toBe('9');
+  rememberViewedStay({ ...stay, externalId: '5' }, destination);
+  expect(readRecentStays()[0].externalId).toBe('5');
+  expect(readRecentStays()).toHaveLength(8);
+  expect(readSavedStays()).toEqual([]);
+  saveCookieConsent({ preferences: false });
+  expect(localStorage.getItem(RECENT_STAYS_KEY)).toBeNull();
+});
+
+it('clears recent history without deleting saved favourites', () => {
+  saveCookieConsent({ preferences: true });
+  const record = savedStayRecord(stay, destination);
+  expect(toggleSavedStay(record)).toBe('success');
+  rememberViewedStay(stay, destination);
+  render(<RecentlyViewedStays locale="en" />);
+  expect(screen.getByText('Example Hotel')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear Stay history' }));
+  expect(screen.queryByText('Example Hotel')).toBeNull();
+  expect(readRecentStays()).toEqual([]);
+  expect(readSavedStays()).toHaveLength(1);
 });
