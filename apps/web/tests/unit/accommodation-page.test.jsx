@@ -179,14 +179,17 @@ describe('AccommodationPage', () => {
     );
     expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
 
-    expect(mocks.getNearbyAccommodation).toHaveBeenCalledWith({
-      latitude: 59.3293,
-      longitude: 18.0686,
-      radiusMeters: 10000,
-      limit: 24,
-      language: 'en',
-      types: [],
-    });
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledWith(
+      {
+        latitude: 59.3293,
+        longitude: 18.0686,
+        radiusMeters: 10000,
+        limit: 24,
+        language: 'en',
+        types: [],
+      },
+      { signal: expect.any(AbortSignal) },
+    );
   });
 
   it.each(['HOTEL', 'HOSTEL', 'UNSUPPORTED'])(
@@ -205,6 +208,7 @@ describe('AccommodationPage', () => {
           expect.objectContaining({
             types: initialType === 'UNSUPPORTED' ? [] : [initialType],
           }),
+          { signal: expect.any(AbortSignal) },
         );
       });
     },
@@ -418,14 +422,17 @@ describe('AccommodationPage', () => {
     screen.getByRole('button', { name: 'Hotels' }).click();
 
     await waitFor(() =>
-      expect(mocks.getNearbyAccommodation).toHaveBeenLastCalledWith({
-        latitude: 59.3293,
-        longitude: 18.0686,
-        radiusMeters: 10000,
-        limit: 24,
-        language: 'en',
-        types: ['HOTEL'],
-      }),
+      expect(mocks.getNearbyAccommodation).toHaveBeenLastCalledWith(
+        {
+          latitude: 59.3293,
+          longitude: 18.0686,
+          radiusMeters: 10000,
+          limit: 24,
+          language: 'en',
+          types: ['HOTEL'],
+        },
+        { signal: expect.any(AbortSignal) },
+      ),
     );
     expect(screen.getByRole('button', { name: 'Hotels' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -494,7 +501,9 @@ describe('AccommodationPage', () => {
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(2));
+    const retrySignal = mocks.getNearbyAccommodation.mock.calls[1][1].signal;
     fireEvent.click(screen.getByRole('button', { name: 'Hotels' }));
+    expect(retrySignal.aborted).toBe(true);
     expect(await screen.findByRole('heading', { name: 'Example Hotel' })).toBeVisible();
     await act(async () => {
       finishRetry(accommodationResponse());
