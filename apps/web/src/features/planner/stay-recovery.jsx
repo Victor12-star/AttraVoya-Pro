@@ -24,7 +24,47 @@ export function recoveryOptions(priced, selectedKey, target) {
   return { selected, excess: selected.total - target, alternatives };
 }
 
-export function StayRecovery({ priced, target, money, sv }) {
+const COPY = {
+  en: {
+    intro: 'Compare your entered prices to reduce your accommodation cost.',
+    select: 'Choose a stay above the budget target',
+    choose: 'Choose a property',
+    reduction: 'Reduction needed',
+    saving: 'Potential saving',
+    within: 'Within accommodation target',
+    above: 'Still above accommodation target',
+    empty: 'No lower entered prices. Check more properties and their charges.',
+    notice:
+      'Confirm the same dates, guests, rooms, family needs and conditions. Availability is not verified and no stay is replaced automatically.',
+  },
+  sv: {
+    intro: 'Jämför dina angivna priser för att minska boendekostnaden.',
+    select: 'Välj boende över budgetmålet',
+    choose: 'Välj boende',
+    reduction: 'Behöver minska kostnaden med',
+    saving: 'Möjlig besparing',
+    within: 'Inom boendemålet',
+    above: 'Fortfarande över boendemålet',
+    empty: 'Inga billigare angivna priser. Kontrollera fler boenden och avgifter.',
+    notice:
+      'Kontrollera samma datum, gäster, rum, familjebehov och villkor. Ingen tillgänglighet har bekräftats och inget boende byts automatiskt.',
+  },
+  ar: {
+    intro: 'قارن الأسعار التي أدخلتها لتقليل تكلفة الإقامة.',
+    select: 'اختر مكان إقامة يتجاوز الميزانية المستهدفة',
+    choose: 'اختر مكان إقامة',
+    reduction: 'التخفيض المطلوب',
+    saving: 'التوفير المحتمل',
+    within: 'ضمن ميزانية الإقامة',
+    above: 'لا يزال يتجاوز ميزانية الإقامة',
+    empty: 'لا توجد أسعار مدخلة أقل. تحقق من أماكن إقامة أخرى ورسومها.',
+    notice:
+      'تحقق من تطابق التواريخ والنزلاء والغرف واحتياجات العائلة والشروط. لم يتم التحقق من التوفر ولا يتم استبدال مكان الإقامة تلقائيًا.',
+  },
+};
+
+export function StayRecovery({ priced, target, money, sv, locale = sv ? 'sv' : 'en' }) {
+  const copy = COPY[locale] ?? COPY.en;
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState('');
   const panelId = useId();
@@ -46,15 +86,11 @@ export function StayRecovery({ priced, target, money, sv }) {
       </button>
       {open ? (
         <div id={panelId}>
-          <p>
-            {sv
-              ? 'Jämför dina angivna priser för att minska boendekostnaden.'
-              : 'Compare your entered prices to reduce your accommodation cost.'}
-          </p>
+          <p>{copy.intro}</p>
           <label>
-            {sv ? 'Välj boende över budgetmålet' : 'Choose a stay above the budget target'}
+            {copy.select}
             <select value={selectedKey} onChange={(event) => setKey(event.target.value)}>
-              <option value="">{sv ? 'Välj boende' : 'Choose a property'}</option>
+              <option value="">{copy.choose}</option>
               {overBudget.map(({ stay }) => (
                 <option key={stay.key} value={stay.key}>
                   {stay.name}
@@ -65,7 +101,7 @@ export function StayRecovery({ priced, target, money, sv }) {
           {recovery ? (
             <div aria-live="polite">
               <p>
-                {sv ? 'Behöver minska kostnaden med' : 'Reduction needed'}:{' '}
+                {copy.reduction}:{' '}
                 <strong>{money(recovery.excess)}</strong>
               </p>
               {recovery.alternatives.length ? (
@@ -74,30 +110,16 @@ export function StayRecovery({ priced, target, money, sv }) {
                     <li key={stay.key}>
                       <strong>{stay.name}</strong> · {money(total)}
                       <p>
-                        {sv ? 'Möjlig besparing' : 'Potential saving'}: {money(savings)} ·{' '}
-                        {withinTarget
-                          ? sv
-                            ? 'Inom boendemålet'
-                            : 'Within accommodation target'
-                          : sv
-                            ? 'Fortfarande över boendemålet'
-                            : 'Still above accommodation target'}
+                        {copy.saving}: {money(savings)} ·{' '}
+                        {withinTarget ? copy.within : copy.above}
                       </p>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p>
-                  {sv
-                    ? 'Inga billigare angivna priser. Kontrollera fler boenden och avgifter.'
-                    : 'No lower entered prices. Check more properties and their charges.'}
-                </p>
+                <p>{copy.empty}</p>
               )}
-              <p>
-                {sv
-                  ? 'Kontrollera samma datum, gäster, rum, familjebehov och villkor. Ingen tillgänglighet har bekräftats och inget boende byts automatiskt.'
-                  : 'Confirm the same dates, guests, rooms, family needs and conditions. Availability is not verified and no stay is replaced automatically.'}
-              </p>
+              <p>{copy.notice}</p>
             </div>
           ) : null}
         </div>
