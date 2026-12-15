@@ -75,6 +75,8 @@ export function CompareStays({ stays, locale, formatDistance, failedPhotoUrls, o
         </button>
       ) : (
         <>
+          {/* Allow keyboard users to scroll the wide comparison on narrow screens. */}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
           <div className={styles.scroll} role="region" aria-label={copy.title} tabIndex={0}>
             <table className={styles.table}>
               <thead>
