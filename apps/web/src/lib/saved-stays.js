@@ -1,7 +1,9 @@
-import { isPreferenceStorageAllowed } from './cookie-consent.js';
+import {
+  isPreferenceStorageAllowed,
+  SAVED_STAYS_EVENT,
+  SAVED_STAYS_KEY,
+} from './cookie-consent.js';
 
-export const SAVED_STAYS_KEY = 'attravoya_saved_stays_v1';
-export const SAVED_STAYS_EVENT = 'attravoya:saved-stays';
 const LIMIT = 30;
 
 function boundedText(value, max) {
