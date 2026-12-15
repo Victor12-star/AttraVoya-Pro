@@ -50,7 +50,7 @@ const COPY = {
     instructions:
       'Ange bara avgifter som inte redan ingår i grundpriset. Ange 0 om de ingår eller inte gäller. Lämna okända belopp tomma. Valutabyte rensar beloppen.',
     invalid: 'Kontrollera beloppen och antalet decimaler. Grundpriset måste vara positivt.',
-    inconsistent: 'Beloppet som betalas på boendet kan inte vara större än hela kostnaden.',
+    inconsistent: 'Beloppet på boendet får inte överstiga hela kostnaden.',
     total: 'Din uppskattade totalkostnad',
     subtotal: 'Delsumma av angivna belopp',
     unknown: 'Avgifter saknas.',
@@ -69,7 +69,7 @@ const COPY = {
     chooseCurrency: 'اختر العملة',
     instructions:
       'أدخل فقط الرسوم غير المشمولة في السعر الأساسي. أدخل 0 إذا كانت مشمولة أو لا تنطبق. اترك المبالغ المجهولة فارغة. يؤدي تغيير العملة إلى مسح المبالغ.',
-    invalid: 'تحقق من المبالغ وعدد المنازل العشرية للعملة. يجب أن يكون السعر الأساسي موجبًا.',
+    invalid: 'تحقق من المبالغ والكسور العشرية. يجب أن يكون السعر الأساسي موجبًا.',
     inconsistent: 'لا يمكن أن يتجاوز المبلغ المستحق في مكان الإقامة التكلفة الإجمالية.',
     total: 'التكلفة الإجمالية المقدّرة',
     subtotal: 'المجموع الفرعي للمبالغ المدخلة',
@@ -182,14 +182,10 @@ export function TrueStayCost({
             <strong>{money(result.subtotal)}</strong>
             {!result.complete && !result.inconsistent ? <p>{copy.unknown}</p> : null}
             {result.deposit !== null ? (
-              <p>
-                {copy.deposit}: {money(result.deposit)}
-              </p>
+              <p>{copy.deposit}: {money(result.deposit)}</p>
             ) : null}
             {result.due !== null ? (
-              <p>
-                {copy.due}: {money(result.due)}
-              </p>
+              <p>{copy.due}: {money(result.due)}</p>
             ) : null}
           </>
         ) : null}
