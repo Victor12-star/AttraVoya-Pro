@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ReceiptText } from 'lucide-react';
 import { CURRENCY_CODES } from '@attravoya/localization';
 
-import { calculateStayCost, STAY_CHARGES } from './true-stay-cost.js';
+import { calculateStayCost, stayCostBudgetTotal, STAY_CHARGES } from './true-stay-cost.js';
 import styles from './true-stay-cost.module.css';
 
 const LABELS = {
@@ -20,12 +20,20 @@ const LABELS = {
   dueAtProperty: ['Part of total payable at property', 'Del av totalpriset som betalas på boendet'],
 };
 
-export function TrueStayCost({ locale = 'en' }) {
+export function TrueStayCost({
+  locale = 'en',
+  fixedCurrency = '',
+  onApply = /** @type {((value: string) => void)|undefined} */ (undefined),
+}) {
   const sv = locale === 'sv';
-  const [currency, setCurrency] = useState('');
+  const titleId = useId();
+  const [selectedCurrency, setCurrency] = useState('');
+  const currency = fixedCurrency || selectedCurrency;
+  const [confirmed, setConfirmed] = useState(false);
   const [entries, setEntries] = useState(/** @type {Record<string, string>} */ ({}));
   const result = calculateStayCost(currency, entries);
   const fields = [...STAY_CHARGES, 'deposit', 'dueAtProperty'];
+  const budgetTotal = stayCostBudgetTotal(result);
 
   /** @param {bigint} amount */
   function money(amount) {
@@ -37,8 +45,8 @@ export function TrueStayCost({ locale = 'en' }) {
   }
 
   return (
-    <section className={styles.panel} aria-labelledby="true-stay-cost-title">
-      <h3 id="true-stay-cost-title">
+    <section className={styles.panel} aria-labelledby={titleId}>
+      <h3 id={titleId}>
         <ReceiptText size={20} aria-hidden="true" />
         True Stay Cost
       </h3>
@@ -47,24 +55,28 @@ export function TrueStayCost({ locale = 'en' }) {
           ? 'Din egen kostnadsuppskattning för alla rum, gäster och nätter. Inget livepris.'
           : 'Your own cost estimate for all rooms, guests and nights. Not a live price.'}
       </p>
-      <label className={styles.field}>
-        {sv ? 'Valuta för hela uppskattningen' : 'Currency for the entire estimate'}
-        <select
-          value={currency}
-          onChange={(event) => {
-            // Never silently relabel entered amounts when switching currency.
-            setCurrency(event.target.value);
-            setEntries({});
-          }}
-        >
-          <option value="">{sv ? 'Välj valuta' : 'Choose currency'}</option>
-          {CURRENCY_CODES.map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </select>
-      </label>
+      {fixedCurrency ? (
+        <p>{sv ? 'Budgetens valuta' : 'Budget currency'}: {fixedCurrency}</p>
+      ) : (
+        <label className={styles.field}>
+          {sv ? 'Valuta för hela uppskattningen' : 'Currency for the entire estimate'}
+          <select
+            value={currency}
+            onChange={(event) => {
+              // Never silently relabel entered amounts when switching currency.
+              setCurrency(event.target.value);
+              setEntries({});
+            }}
+          >
+            <option value="">{sv ? 'Välj valuta' : 'Choose currency'}</option>
+            {CURRENCY_CODES.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <p>
         {sv
           ? 'Ange bara avgifter som inte redan ingår i grundpriset. Ange 0 om de ingår eller inte gäller. Lämna okända belopp tomma. Valutabyte rensar beloppen.'
@@ -82,9 +94,10 @@ export function TrueStayCost({ locale = 'en' }) {
               disabled={!currency}
               aria-invalid={result?.invalid.includes(key) || undefined}
               value={entries[key] ?? ''}
-              onChange={(event) =>
-                setEntries((current) => ({ ...current, [key]: event.target.value }))
-              }
+              onChange={(event) => {
+                setEntries((current) => ({ ...current, [key]: event.target.value }));
+                setConfirmed(false);
+              }}
             />
           </label>
         ))}
@@ -132,6 +145,38 @@ export function TrueStayCost({ locale = 'en' }) {
           </>
         ) : null}
       </div>
+      {onApply && fixedCurrency ? (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              disabled={!budgetTotal}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />{' '}
+            {sv
+              ? 'Beloppen gäller samma datum, gäster och rum som resan.'
+              : 'These amounts cover the same dates, guests and rooms as the trip.'}
+          </label>
+          {result?.complete && !budgetTotal ? (
+            <p>
+              {sv
+                ? 'Beloppet kan inte överföras exakt till budgeten.'
+                : 'This amount cannot be transferred exactly to the budget.'}
+            </p>
+          ) : null}
+          <button
+            className="button button--secondary"
+            type="button"
+            disabled={!budgetTotal || !confirmed}
+            onClick={() => {
+              if (budgetTotal && confirmed) onApply(budgetTotal);
+            }}
+          >
+            {sv ? 'Använd i budgetjämförelsen' : 'Use in budget comparison'}
+          </button>
+        </>
+      ) : null}
       <p>
         {sv
           ? 'Depositioner och belopp som betalas på boendet läggs inte till igen. Kontrollera alla avgifter, villkor och tillgänglighet hos leverantören.'
