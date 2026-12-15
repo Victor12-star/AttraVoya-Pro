@@ -60,3 +60,17 @@ it.each([
   const link = within(categories).getByRole('link', { name: new RegExp(label) });
   expect(link).toHaveAttribute('href', `/search?mode=accommodation&type=${type}`);
 });
+
+it('renders a replacement photograph after the previous source failed', () => {
+  const { container, rerender } = render(<StayPhoto src="/images/family-beach-780.webp" />);
+  const image = container.querySelector('img');
+  if (!image) throw new Error('Expected initial photograph');
+  fireEvent.error(image);
+  expect(screen.getByText('Photo unavailable')).toBeVisible();
+
+  rerender(<StayPhoto src="/images/family-beach-1200.webp" />);
+  expect(screen.queryByText('Photo unavailable')).toBeNull();
+  const replacement = container.querySelector('img');
+  expect(replacement).not.toBeNull();
+  expect(replacement?.getAttribute('src')).toContain('family-beach-1200.webp');
+});
