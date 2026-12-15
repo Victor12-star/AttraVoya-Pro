@@ -27,6 +27,8 @@ import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-page.module.css';
 import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
+import { getNearbyPageCopy } from './nearby-page-copy.js';
+import { buildStayNearbyHref } from './stay-nearby-origin.js';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
@@ -464,6 +466,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   const stays = accommodationState.data?.stays ?? [];
   // Resolve the selection from the current result set, not a second provider request.
   const detailStay = stays.find((stay) => stay.key === detailKey);
+  const nearbyHref = detailStay ? buildStayNearbyHref(destination, detailStay) : null;
+  const nearbyCopy = getNearbyPageCopy(locale);
   const providerName = providerDisplayName(accommodationState.data?.provider);
   const backHref = buildDestinationHref(destination);
   const inventoryDataAvailable = accommodationState.data?.inventoryDataAvailable === true;
@@ -584,6 +588,12 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
               onOpenGallery={(trigger) => openGallery(detailStay, trigger)}
               onPhotoError={markPhotoUnavailable}
             />
+            {nearbyHref ? (
+              <Link className="button button--secondary" href={nearbyHref} prefetch={false}>
+                <MapPin size={17} aria-hidden="true" />
+                {destinationText(nearbyCopy.title, detailStay.name)}
+              </Link>
+            ) : null}
           </div>
         ) : null}
 
