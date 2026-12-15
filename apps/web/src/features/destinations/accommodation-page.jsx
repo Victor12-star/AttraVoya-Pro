@@ -33,6 +33,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { matchStayProperty, missingStayPropertyText } from './stay-property-selection.js';
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
 
@@ -275,8 +276,15 @@ function interpolate(template, values) {
  * @param {string} [props.locale]
  * @param {any} props.messages
  * @param {string|null} [props.initialType]
+ * @param {{provider:string, externalId:string}|null} [props.initialProperty]
  */
-export function AccommodationPage({ destination, locale = 'en', messages, initialType = null }) {
+export function AccommodationPage({
+  destination,
+  locale = 'en',
+  messages,
+  initialType = null,
+  initialProperty = null,
+}) {
   const copy = getAccommodationPageCopy(locale);
   const photoCopy = getAccommodationPhotoCopy(locale);
   const detailCopy = getAccommodationDetailCopy(locale);
@@ -286,6 +294,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
     /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
   );
   const [detailKey, setDetailKey] = useState(/** @type {string|null} */ (null));
+  const pendingProperty = useRef(initialProperty);
+  const [propertyMissing, setPropertyMissing] = useState(false);
   const detailBackRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const restoreDetailKey = useRef(/** @type {string|null} */ (null));
   const [galleryStay, setGalleryStay] = useState(/** @type {any|null} */ (null));
@@ -323,7 +333,20 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
     const { signal } = controller;
 
     void requestAccommodation(destination, locale, selectedType, signal).then((nextState) => {
-      if (!signal.aborted) setAccommodationState(nextState);
+      if (signal.aborted) return;
+      setAccommodationState(nextState);
+      // A shared property link is a request to find an identity in fresh data,
+      // not permission to display a cached or similarly named property.
+      if (pendingProperty.current && ['success', 'empty'].includes(nextState.status)) {
+        const match = matchStayProperty(nextState.data?.stays, pendingProperty.current);
+        pendingProperty.current = null;
+        if (match) {
+          rememberViewedStay(match, destination);
+          setDetailKey(match.key);
+        } else {
+          setPropertyMissing(true);
+        }
+      }
     });
 
     return () => controller.abort();
@@ -390,6 +413,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   /** @param {string|null} nextType */
   function chooseType(nextType) {
     if (nextType === selectedType) return;
+    pendingProperty.current = null;
+    setPropertyMissing(false);
     setDetailKey(null);
     restoreDetailKey.current = null;
     setGalleryStay(null);
@@ -400,6 +425,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
 
   function retryAccommodation() {
     if (!destination) return;
+    setPropertyMissing(false);
     setDetailKey(null);
     restoreDetailKey.current = null;
     setGalleryStay(null);
@@ -621,6 +647,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
             </button>
           </div>
         ) : null}
+
+        {propertyMissing ? <p role="status">{missingStayPropertyText(locale)}</p> : null}
 
         {accommodationState.status === 'success' && detailStay ? (
           <div className={detailStyles.view}>

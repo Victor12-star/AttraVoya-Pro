@@ -24,7 +24,19 @@ export function savedStayRecord(stay, destination) {
   const country = boundedText(destination?.countryCode, 2).toUpperCase();
   if (!provider || provider === 'unknown' || !externalId || !name || !city) return null;
   if (!/^[A-Z]{2}$/.test(country)) return null;
-  return { provider, externalId, name, city, country };
+  // Public search-centre coordinates allow a fresh lookup of the same property.
+  // Older saved records without coordinates remain valid and use city discovery.
+  const latitude = destination?.latitude;
+  const longitude = destination?.longitude;
+  const validCentre =
+    typeof latitude === 'number' &&
+    typeof longitude === 'number' &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180;
+  const record = { provider, externalId, name, city, country };
+  return validCentre ? { ...record, latitude, longitude } : record;
 }
 
 export function savedStayKey(stay) {
@@ -38,7 +50,12 @@ function readStayCollection(storageKey, limit) {
     if (!Array.isArray(rows)) return [];
     const seen = new Set();
     return rows.slice(0, limit).flatMap((row) => {
-      const record = savedStayRecord(row, { name: row?.city, countryCode: row?.country });
+      const record = savedStayRecord(row, {
+        name: row?.city,
+        countryCode: row?.country,
+        latitude: row?.latitude,
+        longitude: row?.longitude,
+      });
       if (!record || seen.has(savedStayKey(record))) return [];
       seen.add(savedStayKey(record));
       return [record];
@@ -92,7 +109,12 @@ export function recentStaysSnapshot() {
 
 export function toggleSavedStay(record) {
   if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return 'consent';
-  const safe = savedStayRecord(record, { name: record?.city, countryCode: record?.country });
+  const safe = savedStayRecord(record, {
+    name: record?.city,
+    countryCode: record?.country,
+    latitude: record?.latitude,
+    longitude: record?.longitude,
+  });
   if (!safe) return 'error';
   try {
     const rows = readSavedStays();
