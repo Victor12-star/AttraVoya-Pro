@@ -78,7 +78,7 @@ export function SaveStayButton({ stay, destination, locale }) {
   );
 }
 
-function savedStayDestination(row) {
+export function savedStayDestination(row) {
   const query = encodeURIComponent(`${row.city}, ${row.country}`);
   return `/search?mode=accommodation&q=${query}`;
 }
