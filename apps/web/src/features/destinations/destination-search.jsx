@@ -13,6 +13,7 @@ import {
   buildDestinationChildHref,
   buildDestinationHref,
 } from './destination-route.js';
+import { buildAccommodationHref } from './accommodation-discovery.js';
 import styles from './destination-search.module.css';
 
 const MIN_QUERY_LENGTH = 2;
@@ -60,6 +61,7 @@ export function DestinationSearch({
   locale = 'en',
   messages,
   childRoute = '',
+  accommodationType = /** @type {string|null} */ (null),
   heading = '',
 }) {
   const router = useRouter();
@@ -171,11 +173,13 @@ export function DestinationSearch({
       },
     });
     router.push(
-      childRoute === 'nearby'
-        ? buildDestinationContextHref('/nearby', result)
-        : childRoute
-          ? buildDestinationChildHref(result, childRoute)
-          : buildDestinationHref(result),
+      childRoute === 'accommodation'
+        ? buildAccommodationHref(result, accommodationType)
+        : childRoute === 'nearby'
+          ? buildDestinationContextHref('/nearby', result)
+          : childRoute
+            ? buildDestinationChildHref(result, childRoute)
+            : buildDestinationHref(result),
     );
   }
 
