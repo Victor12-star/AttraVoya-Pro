@@ -64,3 +64,28 @@ Use the reference images as composition guidance, not as licensed assets. Do not
 - Category and destination images have provenance; all controls work or are explicitly informational.
 - No fake hotel listings, prices, availability, ratings or partnerships.
 - A visual review on actual desktop and mobile is required before claiming design completion.
+
+
+## Owner reference screenshots: layout acceptance criteria
+
+The seven additional screenshots supplied on 2026-12-15 clarify the visual direction. They are design references, not verified property content or licensed production assets. This section supersedes the earlier draft ordering where different.
+
+### Stay landing (/stays)
+
+- Hero and existing stay search first. Preserve dates, guests, rooms, child ages, validation and recent-search restoration.
+- Browse by accommodation type second: nine core landscape-photo cards (hotels, apartments, resorts, villas, guesthouses, cabins, hostels, camping/glamping, all-inclusive). Three equal columns on desktop, two on typical mobile widths, one when needed. Rounded images, title beneath, no unnecessary card chrome. Link categories to supported filtering or clearly identified discovery; unsupported types must not imply live availability. Additional family, budget and African inspiration belongs in a separate collection.
+- Two accommodation journeys third: separate cards with bed and wallet icons, short descriptions and distinct blue Find a stay and emerald Plan from budget actions. Standard booking does not require a trip budget; the budget action reuses /plan-by-budget. Preserve accessible theme-aware contrast.
+- Popular destinations fourth: horizontally scrollable portrait 3:4 image cards with city and country beneath. Start with Stockholm, Paris, Dubai, Lagos, Barcelona and Cape Town, then additional catalog destinations. Desktop shows multiple cards with previous/next controls; mobile supports native swipe and keyboard access. No autoplay. Do not invent rates or popularity rankings; the section is a curated discovery collection. Reuse the destination resolver and accommodation directory.
+- Additional discovery/inspiration collections below, clearly distinguished from actual available properties.
+
+### Accommodation results
+
+The fictional Nordic Waterfront Hotel screenshot is a layout example, not a listing. Evolve the existing provider-backed accommodation directory rather than replacing it. Each result should prioritize a real property photograph, name, location and supported facts; show stars, review score/count, amenities, cancellation and price only when provider data supports them. Present total cost for the selected dates and occupancy prominently, with per-night amount secondary. Do not duplicate or estimate mandatory fees as confirmed. Add functional save and compare actions only with persistence and equivalent-query validation. Use View details or Explore property for directory-only results; use View availability only when the corresponding provider flow is available. Preserve existing filters, photo fallback and safe website links.
+
+### Individual accommodation details
+
+On property selection, a dedicated detail view should reuse the existing gallery and verified provider identity. The reference shows one large image to the left and two smaller images stacked on the right, with a gallery action; adapt to one prominent image and an accessible gallery on mobile. Show provider-supported description, rooms, bed configurations, occupancy, facilities, check-in/out, cancellation/refund policy, reviews, accessibility, taxes, fees, total and supplier/payment support information. Unknown information stays explicitly unconfirmed. Nearby activities and map/directions reuse existing destination features: restaurants, museums, beaches, parks, family activities and bars; no nightclubs. Supplier-managed booking remains the only approved payment model.
+
+### Delivery gates
+
+The first landing implementation (PR #707) is a presentation increment, not a complete implementation of these screenshots. Align category ordering, card proportions, journey buttons and destination carousel in a focused follow-up; then connect supported discovery, result and detail flows. Do not copy fictional prices or images from the screenshots into live listings. Validate licensed stock assets, provider images, responsive layout, light/dark mode, keyboard navigation, error states and regression tests before claiming completion. No unapproved production deployment.
