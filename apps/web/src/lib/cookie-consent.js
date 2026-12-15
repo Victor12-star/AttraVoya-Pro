@@ -1,6 +1,7 @@
 const CONSENT_STORAGE_KEY = 'attravoya_consent_v1';
 export const COOKIE_CONSENT_VERSION = 1;
 export const SAVED_STAYS_KEY = 'attravoya_saved_stays_v1';
+export const RECENT_STAYS_KEY = 'attravoya_recent_stays_v1';
 export const SAVED_STAYS_EVENT = 'attravoya:saved-stays';
 
 const DEFAULT_CONSENT = Object.freeze({
@@ -41,8 +42,11 @@ export function saveCookieConsent(update) {
     decidedAt: new Date().toISOString(),
   });
   window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(next));
-  // Local favourites must not survive withdrawal of preference-storage consent.
-  if (!next.preferences) window.localStorage.removeItem(SAVED_STAYS_KEY);
+  // Local stay collections must not survive withdrawal of preference consent.
+  if (!next.preferences) {
+    window.localStorage.removeItem(SAVED_STAYS_KEY);
+    window.localStorage.removeItem(RECENT_STAYS_KEY);
+  }
   window.dispatchEvent(new Event(SAVED_STAYS_EVENT));
   return next;
 }
