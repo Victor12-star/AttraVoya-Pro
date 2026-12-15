@@ -120,6 +120,15 @@ test.describe('public home page', () => {
     expect(baseline.byType.image.transferBytes).toBeLessThanOrEqual(
       PRODUCTION_MOBILE_RESOURCE_BUDGET_BYTES.imageTransferBytes,
     );
+
+    // Deferred media must still render normally when the traveller reaches it.
+    const familyFrame = page.locator('.family-band__image');
+    await familyFrame.scrollIntoViewIfNeeded();
+    const familyImage = familyFrame.locator('img');
+    await expect(familyImage).toBeVisible();
+    await expect
+      .poll(() => familyImage.evaluate((image) => image.naturalWidth))
+      .toBeGreaterThan(0);
   });
 
   test('renders over a deliberately delayed network', async ({ page }) => {
