@@ -34,6 +34,7 @@ import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
 import { filterStaysByDistance, StayDistanceFilter } from './stay-distance-filter.jsx';
+import { filterStaysByFacility, StayFacilityFilter } from './stay-facility-filter.jsx';
 import { matchStayProperty, missingStayPropertyText } from './stay-property-selection.js';
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
@@ -292,6 +293,7 @@ export function AccommodationPage({
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
   const [attempt, setAttempt] = useState(0);
   const [distanceLimit, setDistanceLimit] = useState('');
+  const [facility, setFacility] = useState('');
   const [comparison, setComparison] = useState(
     /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
   );
@@ -416,6 +418,7 @@ export function AccommodationPage({
   function chooseType(nextType) {
     if (nextType === selectedType) return;
     setDistanceLimit('');
+    setFacility('');
     pendingProperty.current = null;
     setPropertyMissing(false);
     setDetailKey(null);
@@ -429,6 +432,7 @@ export function AccommodationPage({
   function retryAccommodation() {
     if (!destination) return;
     setDistanceLimit('');
+    setFacility('');
     setPropertyMissing(false);
     setDetailKey(null);
     restoreDetailKey.current = null;
@@ -526,7 +530,8 @@ export function AccommodationPage({
   }
 
   const stays = accommodationState.data?.stays ?? [];
-  const visibleStays = filterStaysByDistance(stays, distanceLimit);
+  const distanceStays = filterStaysByDistance(stays, distanceLimit);
+  const visibleStays = filterStaysByFacility(distanceStays, facility);
   const comparisonCopy = compareStayCopy(locale);
   // A new provider result set invalidates selections, even if property IDs repeat.
   const comparedKeys = comparison.data === accommodationState.data ? comparison.keys : [];
@@ -687,15 +692,27 @@ export function AccommodationPage({
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
-          <StayDistanceFilter
-            locale={locale}
-            limit={distanceLimit}
-            empty={visibleStays.length === 0}
-            onChange={(value) => {
-              setDistanceLimit(value);
-              setComparison({ data: null, keys: [] });
-            }}
-          />
+          <>
+            <StayDistanceFilter
+              locale={locale}
+              limit={distanceLimit}
+              empty={distanceStays.length === 0}
+              onChange={(value) => {
+                setDistanceLimit(value);
+                setComparison({ data: null, keys: [] });
+              }}
+            />
+            <StayFacilityFilter
+              stays={stays}
+              locale={locale}
+              facility={facility}
+              empty={Boolean(facility) && visibleStays.length === 0}
+              onChange={(value) => {
+                setFacility(value);
+                setComparison({ data: null, keys: [] });
+              }}
+            />
+          </>
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay && comparedStays.length > 0 ? (
