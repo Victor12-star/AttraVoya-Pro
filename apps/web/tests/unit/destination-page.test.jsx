@@ -219,7 +219,7 @@ describe('DestinationPage', () => {
   });
 });
 
-it('loads separate nightlife searches and clears previous venues', async () => {
+it('shows only Bars and clears venue results when the panel closes', async () => {
   mocks.getNearbyPlaces
     .mockResolvedValueOnce({
       places: {
@@ -228,7 +228,11 @@ it('loads separate nightlife searches and clears previous venues', async () => {
     })
     .mockRejectedValueOnce(new Error('private error'));
   render(<DestinationPage destination={destination} locale="en" messages={messages} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
+  expect(screen.queryByRole('button', { name: 'Nightclubs' })).toBeNull();
+  const bars = screen.getByRole('button', { name: 'Bars' });
+  expect(bars).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(bars);
+  expect(bars).toHaveAttribute('aria-expanded', 'true');
   expect(await screen.findByText('City Bar')).toBeInTheDocument();
   expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
     expect.objectContaining({ categoryGroup: 'bars', latitude: 59.3293 }),
@@ -237,10 +241,13 @@ it('loads separate nightlife searches and clears previous venues', async () => {
     'href',
     expect.stringContaining('59.33,18.06'),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Nightclubs' }));
+  fireEvent.click(bars);
+  expect(bars).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByText('City Bar')).toBeNull();
+  fireEvent.click(bars);
   expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
   expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
-    expect.objectContaining({ categoryGroup: 'nightclubs' }),
+    expect.objectContaining({ categoryGroup: 'bars' }),
   );
   expect(screen.queryByText('City Bar')).toBeNull();
   expect(screen.queryByText('private error')).toBeNull();

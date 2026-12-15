@@ -16,7 +16,6 @@ import {
   CloudSun,
   Coffee,
   Martini,
-  Music,
   Coins,
   Compass,
   HeartHandshake,
@@ -201,8 +200,8 @@ function FeatureLink({ href, icon: Icon, label }) {
  */
 export function DestinationPage({ destination, locale = 'en', messages }) {
   const copy = getDestinationPageCopy(locale);
-  const [active, setActive] = useState('');
-  const labels = nightlifeLabels(locale);
+  const [barsOpen, setBarsOpen] = useState(false);
+  const [barsLabel] = nightlifeLabels(locale);
   const airportsCopy = getAirportsPageCopy(locale);
   const atmsCopy = getAtmsPageCopy(locale);
   const beachesCopy = getBeachesPageCopy(locale);
@@ -582,32 +581,26 @@ export function DestinationPage({ destination, locale = 'en', messages }) {
           {featureLinks.map((feature) => (
             <FeatureLink key={feature.href} {...feature} />
           ))}
-          {['bars', 'nightclubs'].map((kind, i) => {
-            const Icon = i === 0 ? Martini : Music;
-            return (
-              <button
-                type="button"
-                className={styles.featureLink}
-                key={kind}
-                aria-expanded={active === kind}
-                onClick={() => setActive(active === kind ? '' : kind)}
-              >
-                <span className={styles.featureIcon} aria-hidden="true">
-                  <Icon size={21} />
-                </span>
-                <strong>{labels[i]}</strong>
-                <Navigation className={styles.featureArrow} size={17} aria-hidden="true" />
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            className={styles.featureLink}
+            aria-expanded={barsOpen}
+            onClick={() => setBarsOpen((open) => !open)}
+          >
+            <span className={styles.featureIcon} aria-hidden="true">
+              <Martini size={21} />
+            </span>
+            <strong>{barsLabel}</strong>
+            <Navigation className={styles.featureArrow} size={17} aria-hidden="true" />
+          </button>
         </nav>
-        {active && (
+        {barsOpen && (
           <Nightlife
-            key={JSON.stringify([active, destination.latitude, destination.longitude, locale])}
+            key={JSON.stringify([destination.latitude, destination.longitude, locale])}
             destination={destination}
             locale={locale}
             messages={messages}
-            kind={active}
+            kind="bars"
             website={museumsCopy.website}
           />
         )}
