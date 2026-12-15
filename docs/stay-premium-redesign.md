@@ -5,17 +5,17 @@ Design brief: owner-provided Premium Stay Page Redesign and Development, 27 sect
 
 ## Verified baseline
 
-| Area | Source | Current capability and limit |
-| --- | --- | --- |
-| Stay entry | `apps/web/src/app/(main)/stays/page.jsx` | Interim FeaturePage shell, StandardSearch and three static inspiration photos; no hero or clickable category gallery. |
-| Standard search | `apps/web/src/features/flights/standard-search.jsx` | Local validated drafts and consent-dependent recent search restoration. |
-| Form and validation | `apps/web/src/features/flights/travel-search-draft-form.jsx`, `travel-search-draft.js` | City, dates, adults, rooms, comma-separated child ages; no stay autocomplete or live search submission. Preserve current validation and history. |
-| Search route | `apps/web/src/app/(main)/search/page.jsx` | Explore mode resolves destinations. Other modes display an unavailable state, not inventory. |
-| Property directory | `apps/web/src/features/destinations/accommodation-page.jsx` | Backend nearby-accommodation request, hotel/guesthouse/hostel/short-term rental filters, distance ordering, provider photo gallery, failure recovery. Not date-specific booking inventory. |
-| Budget journey | `apps/web/src/features/home/travel-paths.jsx`, `apps/web/src/features/planner/stay-budget-options.jsx` | Separate budget route and estimated stay ranges, nearby property comparison. Keep budget totals and replacement logic separate from standard booking. |
-| Supplier test rates | `apps/web/src/features/flights/sandbox-stay-picker.jsx` | Duffel TEST-mode references and rate validation; not bookable. Do not activate live checkout. |
-| Destination inspiration | `apps/web/src/features/planner/trip-ideas.jsx`, `featured-cities.js`, `trip-catalog.js` | Reusable curated destination catalog, interest matching, three featured destination images; not evidence of inventory or prices. |
-| Existing regression coverage | `apps/web/tests/unit/standard-history.test.jsx` | Standard draft restoration and independent search fields. Expand with Stay-specific tests. |
+| Area                         | Source                                                                                                 | Current capability and limit                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Stay entry                   | `apps/web/src/app/(main)/stays/page.jsx`                                                               | Interim FeaturePage shell, StandardSearch and three static inspiration photos; no hero or clickable category gallery.                                                                      |
+| Standard search              | `apps/web/src/features/flights/standard-search.jsx`                                                    | Local validated drafts and consent-dependent recent search restoration.                                                                                                                    |
+| Form and validation          | `apps/web/src/features/flights/travel-search-draft-form.jsx`, `travel-search-draft.js`                 | City, dates, adults, rooms, comma-separated child ages; no stay autocomplete or live search submission. Preserve current validation and history.                                           |
+| Search route                 | `apps/web/src/app/(main)/search/page.jsx`                                                              | Explore mode resolves destinations. Other modes display an unavailable state, not inventory.                                                                                               |
+| Property directory           | `apps/web/src/features/destinations/accommodation-page.jsx`                                            | Backend nearby-accommodation request, hotel/guesthouse/hostel/short-term rental filters, distance ordering, provider photo gallery, failure recovery. Not date-specific booking inventory. |
+| Budget journey               | `apps/web/src/features/home/travel-paths.jsx`, `apps/web/src/features/planner/stay-budget-options.jsx` | Separate budget route and estimated stay ranges, nearby property comparison. Keep budget totals and replacement logic separate from standard booking.                                      |
+| Supplier test rates          | `apps/web/src/features/flights/sandbox-stay-picker.jsx`                                                | Duffel TEST-mode references and rate validation; not bookable. Do not activate live checkout.                                                                                              |
+| Destination inspiration      | `apps/web/src/features/planner/trip-ideas.jsx`, `featured-cities.js`, `trip-catalog.js`                | Reusable curated destination catalog, interest matching, three featured destination images; not evidence of inventory or prices.                                                           |
+| Existing regression coverage | `apps/web/tests/unit/standard-history.test.jsx`                                                        | Standard draft restoration and independent search fields. Expand with Stay-specific tests.                                                                                                 |
 
 This is a targeted source audit, not a complete mobile/backend/security audit or a live provider certification. Production capabilities, photo rights, all provider fields and Android rendering need independent verification.
 
@@ -64,7 +64,6 @@ Use the reference images as composition guidance, not as licensed assets. Do not
 - Category and destination images have provenance; all controls work or are explicitly informational.
 - No fake hotel listings, prices, availability, ratings or partnerships.
 - A visual review on actual desktop and mobile is required before claiming design completion.
-
 
 ## Owner reference screenshots: layout acceptance criteria
 
