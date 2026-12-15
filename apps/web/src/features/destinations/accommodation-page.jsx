@@ -17,8 +17,6 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react';
-import { ACCOMMODATION_TYPES } from '@attravoya/constants';
-
 import { apiClient } from '../../lib/api-client.js';
 import { DIRECTORY_TYPES, parseDirectoryType } from './accommodation-discovery.js';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
