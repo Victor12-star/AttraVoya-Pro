@@ -5,6 +5,7 @@ import { normalizeVenues, textValue } from './venue-results.js';
 import { PlacePhoto, usePlacePhotos, VisitLinks } from './place-visit.jsx';
 import styles from './museums-page.module.css';
 
+// Keep the search category and UI labels aligned across supported locales.
 const labels = {
   en: ['Bars', 'Nightclubs', 'No nearby venues found.'],
   sv: ['Barer', 'Nattklubbar', 'Inga ställen hittades i närheten.'],
@@ -36,11 +37,13 @@ export function Nightlife({ destination, locale, messages, kind, website }) {
   const heading = useRef(/** @type {HTMLHeadingElement|null} */ (null));
   const bars = kind === 'bars';
   const { latitude, longitude, countryCode, name } = destination;
+  // Photos are optional enrichment; a failed photo lookup must not remove venue details.
   const photos = usePlacePhotos(state.rows, kind, locale, countryCode);
   const copy = nightlifeLabels(locale);
   const title = copy[bars ? 0 : 1];
   useEffect(() => {
     heading.current?.focus();
+    // Ignore late responses after the destination or category changes, or the panel closes.
     let current = true;
     async function search() {
       try {
@@ -55,6 +58,10 @@ export function Nightlife({ destination, locale, messages, kind, website }) {
           })
         );
         const places = response?.places;
+        // A missing results array is a provider failure, not a successful empty search.
+        if (!Array.isArray(places?.results)) {
+          throw new Error('Invalid nearby places response');
+        }
         const rows = normalizeVenues(
           places?.results,
           countryCode,
@@ -62,6 +69,7 @@ export function Nightlife({ destination, locale, messages, kind, website }) {
         );
         if (current) setState({ status: 'ready', rows });
       } catch {
+        // Keep internal provider details out of the UI; the localized retry remains available.
         if (current) setState({ status: 'error', rows: [] });
       }
     }
