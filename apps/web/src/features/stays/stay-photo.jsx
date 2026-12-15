@@ -6,6 +6,12 @@ import { useState } from 'react';
 import styles from './stay-landing.module.css';
 
 export function StayPhoto({ src, hero = false, portrait = false, locale = 'en' }) {
+  // Scope failure state to the actual image source. Reused cards must not
+  // carry a previous photograph's failure into a replacement image.
+  return <StayPhotoFrame key={src} src={src} hero={hero} portrait={portrait} locale={locale} />;
+}
+
+function StayPhotoFrame({ src, hero, portrait, locale }) {
   const [failed, setFailed] = useState(false);
   const frame = hero ? styles.heroPhoto : portrait ? styles.portrait : styles.photo;
   return (

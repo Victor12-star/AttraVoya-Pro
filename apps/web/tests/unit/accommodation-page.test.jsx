@@ -135,6 +135,22 @@ describe('AccommodationPage', () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationResponse());
   });
 
+  it('compares properties from the same result set without requesting new inventory', async () => {
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Compare: Example Hotel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare: Central Hostel' }));
+    expect(screen.getByRole('table')).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: /Example Hotel/ })).toBeVisible();
+    expect(screen.getByRole('rowheader', { name: 'Total price' })).toBeVisible();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear comparison' }));
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Compare: Example Hotel' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
   it('renders real lodging locations without inventing live inventory or property photos', async () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
 
