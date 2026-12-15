@@ -127,9 +127,11 @@ it('renders Arabic landing copy without changing the independent travel routes',
 it('includes international discovery cards with photographs and directory search links', () => {
   render(<StayLanding locale="en" messages={messages} />);
   const region = screen.getByRole('region', { name: 'Popular destinations' });
-  for (const city of ['Copenhagen', 'Accra', 'Nairobi', 'New York', 'Rio de Janeiro', 'Singapore']) {
+  const cities = ['Copenhagen', 'Accra', 'Nairobi', 'New York', 'Rio de Janeiro', 'Singapore'];
+  for (const city of cities) {
     const link = within(region).getByRole('link', { name: new RegExp(city) });
-    expect(link).toHaveAttribute('href', `/search?mode=accommodation&q=${encodeURIComponent(city)}`);
+    const href = `/search?mode=accommodation&q=${encodeURIComponent(city)}`;
+    expect(link).toHaveAttribute('href', href);
     expect(link.querySelector('img')).not.toBeNull();
   }
 });
