@@ -151,6 +151,26 @@ describe('AccommodationPage', () => {
     );
   });
 
+  it('compares real provider photos and uses the existing media failure handling', async () => {
+    const response = accommodationPhotoResponse();
+    response.accommodation.results.push(accommodationResponse().accommodation.results[1]);
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Compare: Example Hotel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare: Central Hostel' }));
+    const table = screen.getByRole('table');
+    const image = within(table).getByRole('img', { name: 'Example Hotel exterior' });
+    expect(image).toHaveAttribute('referrerpolicy', 'no-referrer');
+    expect(image).toHaveAttribute('src', 'https://media.example.com/hotel/exterior-thumb.jpg');
+    expect(within(table).getByText('Authorized Stay Provider media')).toBeVisible();
+    expect(within(table).getAllByRole('img')).toHaveLength(1);
+    fireEvent.error(image);
+    expect(image).toHaveAttribute('src', 'https://media.example.com/hotel/exterior.jpg');
+    fireEvent.error(image);
+    expect(within(table).getByRole('img', { name: 'Example Hotel room interior' })).toBeVisible();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+  });
+
   it('renders real lodging locations without inventing live inventory or property photos', async () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
 
