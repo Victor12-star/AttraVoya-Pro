@@ -211,6 +211,24 @@ describe('AccommodationPage', () => {
     expect(screen.queryByText('0 m')).toBeNull();
   });
 
+  it('links nearby discovery to valid property coordinates, not the city center', async () => {
+    const response = accommodationResponse();
+    response.accommodation.results[1].latitude = null;
+    response.accommodation.results[1].longitude = null;
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'View details: Example Hotel' }));
+    const link = screen.getByRole('link', { name: 'Useful places near Example Hotel' });
+    const url = new URL(link.getAttribute('href'), 'https://example.test');
+    expect(url.pathname).toBe('/nearby');
+    expect(url.searchParams.get('nearLat')).toBe('59.34');
+    expect(url.searchParams.get('nearLng')).toBe('18.07');
+    expect(url.searchParams.get('name')).toBe('Stockholm');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to results' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Central Hostel' }));
+    expect(screen.queryByRole('link', { name: 'Useful places near Central Hostel' })).toBeNull();
+  });
+
   it('opens property details and restores the current results without another request', async () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);

@@ -20,6 +20,18 @@ const NEARBY_CATEGORIES = Object.freeze([
   { id: 'parking', categoryGroup: PLACE_CATEGORY_GROUPS.PARKING },
 ]);
 
+// Additional leisure groups are exposed only for property-centered discovery.
+const STAY_CATEGORIES = Object.freeze([
+  ...NEARBY_CATEGORIES,
+  { id: 'restaurants', categoryGroup: PLACE_CATEGORY_GROUPS.RESTAURANTS },
+  { id: 'museums', categoryGroup: PLACE_CATEGORY_GROUPS.MUSEUMS },
+  { id: 'beaches', categoryGroup: PLACE_CATEGORY_GROUPS.BEACHES },
+  { id: 'parks', categoryGroup: PLACE_CATEGORY_GROUPS.PARKS },
+  { id: 'playgrounds', categoryGroup: PLACE_CATEGORY_GROUPS.PLAYGROUNDS },
+  { id: 'attractions', categoryGroup: PLACE_CATEGORY_GROUPS.ATTRACTIONS },
+  { id: 'bars', categoryGroup: PLACE_CATEGORY_GROUPS.BARS },
+]);
+
 /**
  * @typedef {object} NearbyDestination
  * @property {string} name
@@ -45,6 +57,7 @@ function textValue(value, maxLength) {
 
 /** @param {unknown} value */
 function finiteNumber(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -119,13 +132,13 @@ function normalizeNearbyPlaces(rows) {
 /** @param {string} selectedCategory */
 function categoryGroupFor(selectedCategory) {
   return (
-    NEARBY_CATEGORIES.find((category) => category.id === selectedCategory)?.categoryGroup ??
+    STAY_CATEGORIES.find((category) => category.id === selectedCategory)?.categoryGroup ??
     PLACE_CATEGORY_GROUPS.CAFES
   );
 }
 
 /**
- * @param {NearbyDestination} destination
+ * @param {Pick<NearbyDestination, 'latitude'|'longitude'>} destination
  * @param {string} locale
  * @param {string} selectedCategory
  * @returns {Promise<NearbyState>}
@@ -143,6 +156,7 @@ async function requestNearbyPlaces(destination, locale, selectedCategory) {
       })
     );
     const places = response?.places ?? null;
+    if (!Array.isArray(places?.results)) throw new Error('Invalid nearby response');
     const results = normalizeNearbyPlaces(places?.results);
 
     return {
@@ -174,9 +188,13 @@ function destinationText(template, destinationName) {
  * @param {NearbyDestination|null} props.destination
  * @param {string} [props.locale]
  * @param {any} props.messages
+ * @param {{name: string, latitude: number, longitude: number}|null} [props.origin]
  */
-export function NearbyDestinationPage({ destination, locale = 'en', messages }) {
+export function NearbyDestinationPage({ destination, locale = 'en', messages, origin = null }) {
   const copy = getNearbyPageCopy(locale);
+  const searchOrigin = destination ? (origin ?? destination) : null;
+  const categories = origin ? STAY_CATEGORIES : NEARBY_CATEGORIES;
+  const [attempt, setAttempt] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('cafes');
   const [nearbyState, setNearbyState] = useState(
     /** @type {NearbyState} */ ({
@@ -190,17 +208,17 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
   );
 
   useEffect(() => {
-    if (!destination) return;
+    if (!searchOrigin) return;
     let active = true;
 
-    void requestNearbyPlaces(destination, locale, selectedCategory).then((nextState) => {
+    void requestNearbyPlaces(searchOrigin, locale, selectedCategory).then((nextState) => {
       if (active) setNearbyState(nextState);
     });
 
     return () => {
       active = false;
     };
-  }, [destination, locale, selectedCategory]);
+  }, [searchOrigin, locale, selectedCategory, attempt]);
 
   /** @param {string} categoryId */
   function selectCategory(categoryId) {
@@ -212,7 +230,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
   function retryNearbyPlaces() {
     if (!destination) return;
     setNearbyState({ status: 'loading', data: null });
-    void requestNearbyPlaces(destination, locale, selectedCategory).then(setNearbyState);
+    setAttempt((value) => value + 1);
   }
 
   if (!destination) {
@@ -234,6 +252,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
   const providerName = providerDisplayName(nearbyState.data?.provider);
   const results = nearbyState.data?.results ?? [];
   const backHref = buildDestinationHref(destination);
+  const heading = destinationText(copy.title, origin?.name ?? destination.name);
 
   return (
     <section className={styles.page} aria-labelledby="nearby-title">
@@ -246,7 +265,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
         <header className={styles.hero}>
           <div>
             <span className="eyebrow">{copy.eyebrow}</span>
-            <h1 id="nearby-title">{destinationText(copy.title, destination.name)}</h1>
+            <h1 id="nearby-title">{heading}</h1>
             <p>{copy.intro}</p>
           </div>
           <div className={styles.heroMeta}>
@@ -266,7 +285,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
         <section className={styles.filters} aria-labelledby="nearby-category-title">
           <h2 id="nearby-category-title">{copy.categoryLabel}</h2>
           <div className={styles.filterButtons}>
-            {NEARBY_CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const selected = selectedCategory === category.id;
               return (
                 <button

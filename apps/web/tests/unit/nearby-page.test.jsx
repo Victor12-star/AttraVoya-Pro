@@ -72,6 +72,7 @@ describe('NearbyDestinationPage', () => {
       await screen.findByRole('heading', { name: 'Nearby Café', level: 2 }),
     ).toBeInTheDocument();
     expect(screen.getByText('720 m')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Museums' })).toBeNull();
     expect(screen.getByText('Geoapify')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
@@ -85,6 +86,44 @@ describe('NearbyDestinationPage', () => {
       limit: 16,
       language: 'en',
     });
+  });
+
+  it('searches from the selected property while preserving the original city link', async () => {
+    const origin = { name: 'Example Hotel', latitude: 59.34, longitude: 18.07 };
+    render(
+      <NearbyDestinationPage
+        destination={destination}
+        origin={origin}
+        locale="en"
+        messages={messages}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Useful places near Example Hotel' })).toBeVisible();
+    await screen.findByRole('heading', { name: 'Nearby Café' });
+    expect(mocks.getNearbyPlaces).toHaveBeenCalledWith(
+      expect.objectContaining({ latitude: 59.34, longitude: 18.07 }),
+    );
+    expect(screen.getByRole('link', { name: 'Back to destination' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/destinations/stockholm-se?'),
+    );
+    expect(screen.queryByRole('button', { name: 'Nightclubs' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Museums' }));
+    await waitFor(() => {
+      expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          categoryGroup: PLACE_CATEGORY_GROUPS.MUSEUMS,
+          latitude: 59.34,
+          longitude: 18.07,
+        }),
+      );
+    });
+  });
+
+  it('distinguishes malformed provider responses from genuine empty results', async () => {
+    mocks.getNearbyPlaces.mockResolvedValueOnce({ places: {} });
+    render(<NearbyDestinationPage destination={destination} locale="en" messages={messages} />);
+    expect(await screen.findByRole('alert')).toBeVisible();
   });
 
   it('refetches when the user selects a different nearby category', async () => {
