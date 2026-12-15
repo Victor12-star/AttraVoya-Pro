@@ -61,3 +61,14 @@ it('explains recommendations and opens only a property chosen by the traveller',
   fireEvent.click(within(region).getByRole('button', { name: 'Explore: Hotel B' }));
   expect(onView).toHaveBeenCalledWith('b');
 });
+
+it('explains reported and unknown preferences in Arabic without selecting a property', () => {
+  const onView = vi.fn();
+  render(<SmartStay stays={stays} locale="ar" onView={onView} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Smart Stay' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'دخول دون درجات' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'مطبخ' }));
+  expect(screen.getByText('وفقًا لبيانات المزوّد: مطبخ')).toBeVisible();
+  expect(screen.getByText('غير مؤكد: دخول دون درجات')).toBeVisible();
+  expect(onView).not.toHaveBeenCalled();
+});
