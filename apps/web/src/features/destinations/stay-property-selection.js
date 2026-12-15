@@ -7,7 +7,7 @@ export function parseStayPropertySelection(provider, externalId) {
   if (!provider || provider === 'unknown' || provider.length > 40) return null;
   if (!externalId || externalId.length > 240) return null;
   if (provider.trim() !== provider || externalId.trim() !== externalId) return null;
-  if (/[\u0000-\u001f\u007f]/.test([provider, externalId].join(''))) return null;
+  if (/\p{Cc}/u.test(`${provider}${externalId}`)) return null;
   return { provider, externalId };
 }
 
