@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiClient } from '../../lib/api-client.js';
+import { SaveStayButton } from '../stays/saved-stays.jsx';
 import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 import { AccommodationDetail } from './accommodation-detail.jsx';
 import { getAccommodationDetailCopy } from './accommodation-detail-copy.js';
@@ -157,6 +158,7 @@ function normalizeAccommodationPlace(place, index) {
   return {
     key: externalId ? `${provider}:${externalId}` : fallbackKey,
     provider,
+    externalId,
     name,
     coordinates:
       latitude !== null &&
@@ -773,6 +775,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                       <span />
                     )}
                     <div className={styles.cardActions}>
+                      <SaveStayButton stay={stay} destination={destination} locale={locale} />
                       {stay.coordinates ? (
                         <a
                           className={styles.websiteLink}

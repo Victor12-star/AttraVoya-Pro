@@ -5,6 +5,7 @@ import { StandardSearch } from '../flights/standard-search.jsx';
 import { catalog } from '../planner/trip-catalog.js';
 import { stayCategories, stayHero, stayInspiration } from './stay-catalog.js';
 import { getStayCategoryLabel, getStayLandingCopy } from './stay-landing-copy.js';
+import { SavedStays } from './saved-stays.jsx';
 import { StayDestinations } from './stay-destinations.jsx';
 import { StayPhoto } from './stay-photo.jsx';
 import styles from './stay-landing.module.css';
@@ -121,6 +122,8 @@ export function StayLanding({ locale, messages }) {
       </section>
 
       <StayDestinations cities={cities} locale={locale} />
+
+      <SavedStays locale={locale} />
 
       <section aria-labelledby="stay-inspiration">
         <h2 id="stay-inspiration">{copy.inspiration}</h2>
