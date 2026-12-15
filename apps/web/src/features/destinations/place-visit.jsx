@@ -961,6 +961,24 @@ const sampleLabels = {
   ko: '예시 사진',
   hi: 'उदाहरण चित्र',
 };
+const nightlifeSamples = {
+  bars: [
+    'photo-1514933651103-005eec06c04b',
+    'photo-1572116469696-31de0f17cc34',
+    'photo-1551024709-8f23befc6f87',
+    'photo-1543007630-9710e4a00a20',
+    'photo-1470337458703-46ad1756a187',
+    'photo-1510812431401-41d2bd2722f3',
+  ],
+  nightclubs: [
+    'photo-1566737236500-c8ac43014a67',
+    'photo-1514525253161-7a46d19cd819',
+    'photo-1516450360452-9312f5e86fc7',
+    'photo-1492684223066-81342ee5ff30',
+    'photo-1470229722913-7c0e2dbbafd3',
+    'photo-1501386761578-eac5c94b800a',
+  ],
+};
 const samples = {
   beach: [
     'Bondi_from_above.jpg',
@@ -989,7 +1007,15 @@ export function PlacePhoto({
   const sample =
     files && places.find((entry) => entry.commons?.file === files[index % files.length])?.commons;
   const label = sampleLabels[locale] ?? sampleLabels.en;
-  const backup = files ? (
+  const pool = nightlifeSamples[kind];
+  const backup = pool ? (
+    <CardImage
+      key={pool[index % pool.length]}
+      photo={pool[index % pool.length]}
+      label={label}
+      replacement={<CardImage photo={pool[(index + 1) % pool.length]} label={label} />}
+    />
+  ) : files ? (
     <CardImage
       photo={
         kind === 'beach' ? 'photo-1507525428034-b723cf961d3e' : 'photo-1534235826754-0a3572d1d6d5'

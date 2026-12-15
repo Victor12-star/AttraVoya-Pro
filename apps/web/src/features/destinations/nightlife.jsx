@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 import { apiClient } from '../../lib/api-client.js';
 import { normalizeVenues, textValue } from './venue-results.js';
-import { VisitLinks } from './place-visit.jsx';
+import { PlacePhoto, usePlacePhotos, VisitLinks } from './place-visit.jsx';
 import styles from './museums-page.module.css';
 
 const labels = {
@@ -36,6 +36,7 @@ export function Nightlife({ destination, locale, messages, kind, website }) {
   const heading = useRef(/** @type {HTMLHeadingElement|null} */ (null));
   const bars = kind === 'bars';
   const { latitude, longitude, countryCode, name } = destination;
+  const photos = usePlacePhotos(state.rows, kind, locale, countryCode);
   const copy = nightlifeLabels(locale);
   const title = copy[bars ? 0 : 1];
   useEffect(() => {
@@ -103,8 +104,15 @@ export function Nightlife({ destination, locale, messages, kind, website }) {
           </div>
         ) : (
           <div className={styles.grid}>
-            {state.rows.map((row) => (
+            {state.rows.map((row, index) => (
               <article key={row.key} className={styles.card}>
+                <PlacePhoto
+                  place={row}
+                  kind={kind}
+                  index={index}
+                  locale={locale}
+                  fallback={photos.get(row)}
+                />
                 <h3>{row.name}</h3>
                 {row.formattedAddress && <p className={styles.address}>{row.formattedAddress}</p>}
                 <VisitLinks place={row} locale={locale} photoLocation={name} />

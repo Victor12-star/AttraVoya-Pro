@@ -124,3 +124,11 @@ it.each([
   const photos = await findPhotos([place], 'museum', 'en', 'AU', undefined, request);
   expect(photos.size).toBe(expected);
 });
+
+it.each(['bars', 'nightclubs'])('rejects a same-name %s match two blocks away', async (kind) => {
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(reply([{ ...article, coordinates: [{ lat: -33.862, lon: 151.21 }] }]))
+    .mockResolvedValueOnce(reply([file(metadata)]));
+  expect((await findPhotos([place], kind, 'en', 'AU', undefined, request)).size).toBe(0);
+});

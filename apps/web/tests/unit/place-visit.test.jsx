@@ -157,3 +157,15 @@ it('shows a labelled example only after a matched museum image fails', () => {
   expect(container).toHaveTextContent('Illustrative photo');
   expect(container.querySelector('img')).toBeInTheDocument();
 });
+
+it.each(['bars', 'nightclubs'])('replaces failed %s images and keeps the example label', (kind) => {
+  const { container } = render(<PlacePhoto place={{ name: 'Local venue' }} kind={kind} />);
+  const img = container.querySelector('img');
+  if (!img) throw new Error('Missing nightlife photo');
+  const original = img.src;
+  expect(original).toContain('images.unsplash.com');
+  fireEvent.error(img);
+  expect(container.querySelector('img')?.src).toContain('images.unsplash.com');
+  expect(container.querySelector('img')?.src).not.toEqual(original);
+  expect(container).toHaveTextContent('Illustrative photo');
+});
