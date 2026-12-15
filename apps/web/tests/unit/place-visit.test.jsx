@@ -169,3 +169,32 @@ it.each(['bars', 'nightclubs'])('replaces failed %s images and keeps the example
   expect(container.querySelector('img')?.src).not.toEqual(original);
   expect(container).toHaveTextContent('Illustrative photo');
 });
+
+it.each(['museum', 'beach', 'bars'])(
+  'keeps the %s card and directions when both remote examples fail',
+  (kind) => {
+    const venue = { name: 'Unknown venue', latitude: 59.33, longitude: 18.06 };
+    const { container } = render(
+      <>
+        <PlacePhoto place={venue} kind={kind} locale="sv" />
+        <VisitLinks place={venue} locale="sv" photoLocation="Stockholm" />
+      </>,
+    );
+
+    // Simulate a complete image provider outage without making network requests.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const photo = container.querySelector('img');
+      if (!photo) throw new Error('Expected remote photo candidate');
+      fireEvent.error(photo);
+    }
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('Bild saknas')).toBeVisible();
+    expect(screen.queryByText('Exempelbild')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Vägbeskrivning · Unknown venue' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/dir/?api=1&destination=59.33,18.06',
+    );
+    expect(screen.getByRole('link', { name: 'Sök bilder · Unknown venue' })).toBeVisible();
+  },
+);

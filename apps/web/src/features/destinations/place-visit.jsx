@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { MapPinned, ExternalLink } from 'lucide-react';
+import { MapPinned, ExternalLink, ImageOff } from 'lucide-react';
 import { findPhotos } from './world-photos.js';
 import styles from './place-visit.module.css';
 
@@ -961,6 +961,37 @@ const sampleLabels = {
   ko: '예시 사진',
   hi: 'उदाहरण चित्र',
 };
+const unavailablePhotoLabels = {
+  en: 'Photo unavailable',
+  sv: 'Bild saknas',
+  es: 'Foto no disponible',
+  fr: 'Photo indisponible',
+  de: 'Foto nicht verfügbar',
+  it: 'Foto non disponibile',
+  pt: 'Foto indisponível',
+  pl: 'Zdjęcie niedostępne',
+  nl: 'Foto niet beschikbaar',
+  no: 'Bilde ikke tilgjengelig',
+  da: 'Billede ikke tilgængeligt',
+  fi: 'Kuva ei ole saatavilla',
+  tr: 'Fotoğraf mevcut değil',
+  ar: 'الصورة غير متوفرة',
+  zh: '照片不可用',
+  ja: '写真は利用できません',
+  ko: '사진을 사용할 수 없습니다',
+  hi: 'फ़ोटो उपलब्ध नहीं है',
+};
+
+function PhotoUnavailable({ locale }) {
+  const label = unavailablePhotoLabels[locale] ?? unavailablePhotoLabels.en;
+  return (
+    <div className={styles.photoPlaceholder}>
+      <ImageOff size={28} aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 const nightlifeSamples = {
   bars: [
     'photo-1514933651103-005eec06c04b',
@@ -1008,12 +1039,22 @@ export function PlacePhoto({
     files && places.find((entry) => entry.commons?.file === files[index % files.length])?.commons;
   const label = sampleLabels[locale] ?? sampleLabels.en;
   const pool = nightlifeSamples[kind];
+  // The final placeholder is local, so even a complete image provider outage preserves the card.
+  // Never label this placeholder as a venue photo or retry failed downloads indefinitely.
+  const placeholder = pool || files ? <PhotoUnavailable locale={locale} /> : null;
   const backup = pool ? (
     <CardImage
       key={pool[index % pool.length]}
       photo={pool[index % pool.length]}
       label={label}
-      replacement={<CardImage photo={pool[(index + 1) % pool.length]} label={label} />}
+      replacement={
+        <CardImage
+          key={pool[(index + 1) % pool.length]}
+          photo={pool[(index + 1) % pool.length]}
+          label={label}
+          replacement={placeholder}
+        />
+      }
     />
   ) : files ? (
     <CardImage
@@ -1021,6 +1062,7 @@ export function PlacePhoto({
         kind === 'beach' ? 'photo-1507525428034-b723cf961d3e' : 'photo-1534235826754-0a3572d1d6d5'
       }
       label={label}
+      replacement={placeholder}
     />
   ) : null;
   const example =
