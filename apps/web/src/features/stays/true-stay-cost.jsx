@@ -123,8 +123,7 @@ export function TrueStayCost({
     }).format(Number(amount) / 10 ** (result?.digits ?? 2));
   }
 
-  const depositText =
-    result?.deposit != null ? `${copy.deposit}: ${money(result.deposit)}` : '';
+  const depositText = result?.deposit != null ? `${copy.deposit}: ${money(result.deposit)}` : '';
   const dueText = result?.due != null ? `${copy.due}: ${money(result.due)}` : '';
 
   return (
