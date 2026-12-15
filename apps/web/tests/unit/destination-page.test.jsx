@@ -245,3 +245,17 @@ it('loads separate nightlife searches and clears previous venues', async () => {
   expect(screen.queryByText('City Bar')).toBeNull();
   expect(screen.queryByText('private error')).toBeNull();
 });
+
+it('distinguishes malformed nightlife results from a successful empty retry', async () => {
+  mocks.getNearbyPlaces
+    .mockResolvedValueOnce({ places: {} })
+    .mockResolvedValueOnce({ places: { results: [] } });
+  render(<DestinationPage destination={destination} locale="en" messages={messages} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
+  const region = screen.getByRole('region', { name: 'Bars · Stockholm' });
+  expect(await within(region).findByText('Temporarily unavailable')).toBeInTheDocument();
+  expect(within(region).queryByText('No nearby venues found.')).toBeNull();
+  fireEvent.click(within(region).getByRole('button', { name: 'Retry' }));
+  expect(await within(region).findByText('No nearby venues found.')).toBeInTheDocument();
+  expect(within(region).queryByText('Temporarily unavailable')).toBeNull();
+});
