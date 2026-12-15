@@ -203,17 +203,25 @@ function normalizeAccommodationPlaces(rows) {
  * @param {string|null} accommodationType
  * @returns {Promise<AccommodationState>}
  */
-export async function requestAccommodation(destination, locale, accommodationType) {
+export async function requestAccommodation(
+  destination,
+  locale,
+  accommodationType,
+  signal = /** @type {AbortSignal|undefined} */ (undefined),
+) {
   try {
     const response = /** @type {any} */ (
-      await apiClient.getNearbyAccommodation({
-        latitude: destination.latitude,
-        longitude: destination.longitude,
-        radiusMeters: SEARCH_RADIUS_METERS,
-        limit: SEARCH_LIMIT,
-        language: locale,
-        types: accommodationType ? [accommodationType] : [],
-      })
+      await apiClient.getNearbyAccommodation(
+        {
+          latitude: destination.latitude,
+          longitude: destination.longitude,
+          radiusMeters: SEARCH_RADIUS_METERS,
+          limit: SEARCH_LIMIT,
+          language: locale,
+          types: accommodationType ? [accommodationType] : [],
+        },
+        { signal },
+      )
     );
     const accommodation = response?.accommodation ?? null;
     // A malformed payload is a provider failure, not evidence of no properties.
@@ -306,17 +314,16 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
 
   useEffect(() => {
     if (!destination) return;
-    // Initial searches and retries share one lifecycle. Cleanup prevents older
-    // responses from replacing results after a filter change or unmount.
-    let active = true;
+    // Cancel obsolete browser requests as well as guarding state against late
+    // responses from clients or providers that do not honor cancellation.
+    const controller = new AbortController();
+    const { signal } = controller;
 
-    void requestAccommodation(destination, locale, selectedType).then((nextState) => {
-      if (active) setAccommodationState(nextState);
+    void requestAccommodation(destination, locale, selectedType, signal).then((nextState) => {
+      if (!signal.aborted) setAccommodationState(nextState);
     });
 
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [destination, locale, selectedType, attempt]);
 
   useEffect(() => {
@@ -642,6 +649,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
             locale={locale}
             formatDistance={(meters) => formatDistance(numberFormatter, meters)}
             failedPhotoUrls={failedPhotoUrls}
+            onThumbnailError={handleThumbnailError}
             onRemove={toggleComparison}
             onClear={() => setComparison({ data: null, keys: [] })}
           />

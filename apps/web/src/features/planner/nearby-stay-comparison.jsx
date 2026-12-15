@@ -184,7 +184,7 @@ export function NearbyStayComparison({
       }
       const { requestAccommodation } = await import('../destinations/accommodation-page.jsx');
       if (controller.signal.aborted) return;
-      const result = await requestAccommodation(matches[0], locale, null);
+      const result = await requestAccommodation(matches[0], locale, null, controller.signal);
       if (controller.signal.aborted) return;
       setStays(result.data?.stays?.slice(0, 5) ?? []);
       setState(result.status);

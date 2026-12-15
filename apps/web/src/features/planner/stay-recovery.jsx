@@ -105,10 +105,7 @@ export function StayRecovery({ priced, target, money, sv, locale = sv ? 'sv' : '
           </label>
           {recovery ? (
             <div aria-live="polite">
-              <p>
-                {copy.reduction}:{' '}
-                <strong>{money(recovery.excess)}</strong>
-              </p>
+              <p>{`${copy.reduction}: ${money(recovery.excess)}`}</p>
               {recovery.alternatives.length ? (
                 <ul>
                   {recovery.alternatives.map(({ stay, total, savings, withinTarget }) => (
@@ -118,9 +115,8 @@ export function StayRecovery({ priced, target, money, sv, locale = sv ? 'sv' : '
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p>{copy.empty}</p>
-              )}
+              ) : null}
+              {!recovery.alternatives.length ? <p>{copy.empty}</p> : null}
               <p>{copy.notice}</p>
             </div>
           ) : null}

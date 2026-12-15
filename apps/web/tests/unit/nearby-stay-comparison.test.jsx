@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { it, expect, vi, beforeEach } from 'vitest';
 
 const api = vi.hoisted(() => ({ getNearbyAccommodation: vi.fn(), searchDestinations: vi.fn() }));
@@ -53,14 +53,17 @@ it('compares independent entered totals without sending prices or private plan d
   start();
   const [first, second] = await screen.findAllByRole('textbox');
   expect(screen.getAllByRole('link')).toHaveLength(1);
-  expect(api.getNearbyAccommodation).toHaveBeenCalledWith({
-    latitude: 38.7,
-    longitude: -9.1,
-    radiusMeters: 10000,
-    limit: 24,
-    language: 'en',
-    types: [],
-  });
+  expect(api.getNearbyAccommodation).toHaveBeenCalledWith(
+    {
+      latitude: 38.7,
+      longitude: -9.1,
+      radiusMeters: 10000,
+      limit: 24,
+      language: 'en',
+      types: [],
+    },
+    { signal: expect.any(AbortSignal) },
+  );
   fireEvent.change(first, { target: { value: '139,99' } });
   fireEvent.change(second, { target: { value: '142' } });
   expect(screen.getByText('0.01 below target')).toBeVisible();
@@ -177,4 +180,23 @@ it('applies a complete breakdown as a replacement, not an additional accommodati
   expect(screen.getByText('Estimated whole trip · 800.00 – 900.00')).toBeVisible();
   expect(screen.queryByText('Estimated whole trip · 760.00 – 860.00')).toBeNull();
   expect(api.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+});
+
+it('cancels the directory lookup when the budget comparison unmounts', async () => {
+  api.getNearbyAccommodation.mockReturnValue(new Promise(() => {}));
+  const { unmount } = render(
+    <NearbyStayComparison
+      destination={{ name: 'Lisbon', country: { code: 'PT' } }}
+      currency="EUR"
+      locale="en"
+      target={14000n}
+      money={String}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button'));
+  await waitFor(() => expect(api.getNearbyAccommodation).toHaveBeenCalledTimes(1));
+  const { signal } = api.getNearbyAccommodation.mock.calls[0][1];
+  expect(signal.aborted).toBe(false);
+  unmount();
+  expect(signal.aborted).toBe(true);
 });
