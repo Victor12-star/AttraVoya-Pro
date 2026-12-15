@@ -45,6 +45,7 @@ function textValue(value, maxLength) {
 
 /** @param {unknown} value */
 function finiteNumber(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -125,7 +126,7 @@ function categoryGroupFor(selectedCategory) {
 }
 
 /**
- * @param {NearbyDestination} destination
+ * @param {Pick<NearbyDestination, 'latitude'|'longitude'>} destination
  * @param {string} locale
  * @param {string} selectedCategory
  * @returns {Promise<NearbyState>}
@@ -143,6 +144,7 @@ async function requestNearbyPlaces(destination, locale, selectedCategory) {
       })
     );
     const places = response?.places ?? null;
+    if (!Array.isArray(places?.results)) throw new Error('Invalid nearby response');
     const results = normalizeNearbyPlaces(places?.results);
 
     return {
@@ -174,9 +176,12 @@ function destinationText(template, destinationName) {
  * @param {NearbyDestination|null} props.destination
  * @param {string} [props.locale]
  * @param {any} props.messages
+ * @param {{name: string, latitude: number, longitude: number}|null} [props.origin]
  */
-export function NearbyDestinationPage({ destination, locale = 'en', messages }) {
+export function NearbyDestinationPage({ destination, locale = 'en', messages, origin = null }) {
   const copy = getNearbyPageCopy(locale);
+  const searchOrigin = destination ? (origin ?? destination) : null;
+  const [attempt, setAttempt] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('cafes');
   const [nearbyState, setNearbyState] = useState(
     /** @type {NearbyState} */ ({
@@ -190,17 +195,17 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
   );
 
   useEffect(() => {
-    if (!destination) return;
+    if (!searchOrigin) return;
     let active = true;
 
-    void requestNearbyPlaces(destination, locale, selectedCategory).then((nextState) => {
+    void requestNearbyPlaces(searchOrigin, locale, selectedCategory).then((nextState) => {
       if (active) setNearbyState(nextState);
     });
 
     return () => {
       active = false;
     };
-  }, [destination, locale, selectedCategory]);
+  }, [searchOrigin, locale, selectedCategory, attempt]);
 
   /** @param {string} categoryId */
   function selectCategory(categoryId) {
@@ -212,7 +217,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
   function retryNearbyPlaces() {
     if (!destination) return;
     setNearbyState({ status: 'loading', data: null });
-    void requestNearbyPlaces(destination, locale, selectedCategory).then(setNearbyState);
+    setAttempt((value) => value + 1);
   }
 
   if (!destination) {
@@ -246,7 +251,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages }) 
         <header className={styles.hero}>
           <div>
             <span className="eyebrow">{copy.eyebrow}</span>
-            <h1 id="nearby-title">{destinationText(copy.title, destination.name)}</h1>
+            <h1 id="nearby-title">{destinationText(copy.title, origin?.name ?? destination.name)}</h1>
             <p>{copy.intro}</p>
           </div>
           <div className={styles.heroMeta}>
