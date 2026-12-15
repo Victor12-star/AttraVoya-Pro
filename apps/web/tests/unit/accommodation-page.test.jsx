@@ -194,6 +194,23 @@ describe('AccommodationPage', () => {
     },
   );
 
+  it('offers directions for real property coordinates without inventing missing distances', async () => {
+    const response = accommodationResponse();
+    response.accommodation.results[1].latitude = null;
+    response.accommodation.results[1].longitude = null;
+    response.accommodation.results[1].distanceMeters = null;
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+
+    const directions = await screen.findByRole('link', { name: 'Directions · Example Hotel' });
+    expect(directions).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/dir/?api=1&destination=59.34,18.07',
+    );
+    expect(screen.queryByRole('link', { name: 'Directions · Central Hostel' })).toBeNull();
+    expect(screen.queryByText('0 m')).toBeNull();
+  });
+
   it('shows provider-supplied exterior, room and bed photos in an accessible gallery', async () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
 
