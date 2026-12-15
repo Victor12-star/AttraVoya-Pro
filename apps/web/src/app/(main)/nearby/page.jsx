@@ -2,6 +2,7 @@ import { getCountryDisplayName } from '@attravoya/localization';
 
 import { DestinationSearch } from '../../../features/destinations/destination-search.jsx';
 import { NearbyDestinationPage } from '../../../features/destinations/nearby-page.jsx';
+import { parseStayNearbyOrigin } from '../../../features/destinations/stay-nearby-origin.js';
 import { parseDestinationContext } from '../../../features/destinations/destination-context.js';
 import { loadMessages } from '../../../i18n/messages.js';
 import { getRequestLocale } from '../../../i18n/request-locale.js';
@@ -9,9 +10,11 @@ import { getRequestLocale } from '../../../i18n/request-locale.js';
 export default async function NearbyRoutePage({ searchParams }) {
   const [resolvedSearchParams, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const messages = await loadMessages(locale);
-  const destination = parseDestinationContext(resolvedSearchParams);
+  const property = parseStayNearbyOrigin(resolvedSearchParams);
+  const destination =
+    property.status === 'invalid' ? null : parseDestinationContext(resolvedSearchParams);
 
-  if (!destination && !resolvedSearchParams?.name) {
+  if (!destination && !resolvedSearchParams?.name && property.status === 'absent') {
     return (
       <DestinationSearch
         locale={locale}
@@ -23,6 +26,7 @@ export default async function NearbyRoutePage({ searchParams }) {
   }
   return (
     <NearbyDestinationPage
+      origin={property.origin}
       destination={
         destination
           ? {
