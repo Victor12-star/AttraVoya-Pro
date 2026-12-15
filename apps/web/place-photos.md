@@ -39,7 +39,7 @@ Museum and beach results show a labelled category photograph while a match is un
 
 ## Nightlife
 
-Bar and nightclub cards use a 100 metre limit for automated matches. Labelled Unsplash examples rotate by category and retry with a different example if the download fails.
+Bars are the only nightlife category exposed in Things to Do. Automated bar photo matches use a 100 metre limit. When the 50-title request budget permits, the lookup also tries exact article titles ending in `(pub)` or `(bar)`, without relaxing the location or credit checks. Labelled Unsplash examples rotate by category and retry with a different example if the download fails. The shared nightclub photo configuration remains internal for compatibility.
 
 - Bars — [Photo 1](https://images.unsplash.com/photo-1514933651103-005eec06c04b), [Photo 2](https://images.unsplash.com/photo-1572116469696-31de0f17cc34), [Photo 3](https://images.unsplash.com/photo-1551024709-8f23befc6f87), [Photo 4](https://images.unsplash.com/photo-1543007630-9710e4a00a20), [Photo 5](https://images.unsplash.com/photo-1470337458703-46ad1756a187), [Photo 6](https://images.unsplash.com/photo-1510812431401-41d2bd2722f3)
 - Nightclubs — [Photo 1](https://images.unsplash.com/photo-1566737236500-c8ac43014a67), [Photo 2](https://images.unsplash.com/photo-1514525253161-7a46d19cd819), [Photo 3](https://images.unsplash.com/photo-1516450360452-9312f5e86fc7), [Photo 4](https://images.unsplash.com/photo-1492684223066-81342ee5ff30), [Photo 5](https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3), [Photo 6](https://images.unsplash.com/photo-1501386761578-eac5c94b800a)
