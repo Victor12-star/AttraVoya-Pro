@@ -126,9 +126,7 @@ test.describe('public home page', () => {
     await familyFrame.scrollIntoViewIfNeeded();
     const familyImage = familyFrame.locator('img');
     await expect(familyImage).toBeVisible();
-    await expect
-      .poll(() => familyImage.evaluate((image) => image.naturalWidth))
-      .toBeGreaterThan(0);
+    await expect.poll(() => familyImage.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   });
 
   test('renders over a deliberately delayed network', async ({ page }) => {
