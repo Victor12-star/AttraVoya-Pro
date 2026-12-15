@@ -49,13 +49,10 @@ export function createGeoapifyAccommodationProvider({ placesProvider }) {
         const groupTypes = supportedRequestedTypes.filter(
           (type) => SUPPORTED_TYPE_GROUPS[type] === categoryGroup,
         );
-        results.push(
-          ...(
-            groupTypes.includes(ACCOMMODATION_TYPES.COTTAGE)
-              ? normalized.filter((place) => groupTypes.includes(place.accommodationType))
-              : normalized
-          ),
-        );
+        const matching = groupTypes.includes(ACCOMMODATION_TYPES.COTTAGE)
+          ? normalized.filter((place) => groupTypes.includes(place.accommodationType))
+          : normalized;
+        results.push(...matching);
       }
 
       const deduplicated = [
