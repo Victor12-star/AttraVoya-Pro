@@ -36,3 +36,10 @@ When available, the public city name is included to match articles such as “Mu
 The lookup also accepts direct Wikipedia title redirects to whole articles. Section redirects are excluded. It checks up to two image candidates per venue in language order and keeps the first with supported credits and licence metadata.
 
 Museum and beach results show a labelled category photograph while a match is unavailable or if its download fails. The illustrative images reuse credited Commons photographs and fall back to Unsplash ([beach](https://images.unsplash.com/photo-1507525428034-b723cf961d3e) or the British Museum interior). They do not identify the listed venue.
+
+## Nightlife
+
+Bar and nightclub cards use a 100 metre limit for automated matches. Labelled Unsplash examples rotate by category and retry with a different example if the download fails.
+
+- Bars — [Photo 1](https://images.unsplash.com/photo-1514933651103-005eec06c04b), [Photo 2](https://images.unsplash.com/photo-1572116469696-31de0f17cc34), [Photo 3](https://images.unsplash.com/photo-1551024709-8f23befc6f87), [Photo 4](https://images.unsplash.com/photo-1543007630-9710e4a00a20), [Photo 5](https://images.unsplash.com/photo-1470337458703-46ad1756a187), [Photo 6](https://images.unsplash.com/photo-1510812431401-41d2bd2722f3)
+- Nightclubs — [Photo 1](https://images.unsplash.com/photo-1566737236500-c8ac43014a67), [Photo 2](https://images.unsplash.com/photo-1514525253161-7a46d19cd819), [Photo 3](https://images.unsplash.com/photo-1516450360452-9312f5e86fc7), [Photo 4](https://images.unsplash.com/photo-1492684223066-81342ee5ff30), [Photo 5](https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3), [Photo 6](https://images.unsplash.com/photo-1501386761578-eac5c94b800a)
