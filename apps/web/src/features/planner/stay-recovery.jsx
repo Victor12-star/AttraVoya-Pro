@@ -73,6 +73,11 @@ export function StayRecovery({ priced, target, money, sv, locale = sv ? 'sv' : '
   const recovery = recoveryOptions(priced, selectedKey, target);
   if (!overBudget.length) return null;
 
+  function savingText(savings, withinTarget) {
+    const status = withinTarget ? copy.within : copy.above;
+    return `${copy.saving}: ${money(savings)} · ${status}`;
+  }
+
   return (
     <section aria-label="Stay Recovery">
       <button
@@ -109,9 +114,7 @@ export function StayRecovery({ priced, target, money, sv, locale = sv ? 'sv' : '
                   {recovery.alternatives.map(({ stay, total, savings, withinTarget }) => (
                     <li key={stay.key}>
                       <strong>{stay.name}</strong> · {money(total)}
-                      <p>
-                        {copy.saving}: {money(savings)} · {withinTarget ? copy.within : copy.above}
-                      </p>
+                      <p>{savingText(savings, withinTarget)}</p>
                     </li>
                   ))}
                 </ul>
