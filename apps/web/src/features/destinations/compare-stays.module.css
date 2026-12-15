@@ -1,0 +1,54 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.heading h2,
+.panel p {
+  margin: 0;
+}
+.panel p {
+  color: var(--text-secondary);
+}
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.table th,
+.table td {
+  min-width: 130px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.table thead {
+  background: var(--surface-muted);
+}
+.remove {
+  display: block;
+  margin-top: 8px;
+  padding: 6px;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}

@@ -26,6 +26,7 @@ import { DIRECTORY_TYPES, parseDirectoryType } from './accommodation-discovery.j
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-page.module.css';
+import { CompareStays, compareStayCopy, MAX_COMPARED_STAYS } from './compare-stays.jsx';
 import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
@@ -264,6 +265,9 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   const detailCopy = getAccommodationDetailCopy(locale);
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
   const [attempt, setAttempt] = useState(0);
+  const [comparison, setComparison] = useState(
+    /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
+  );
   const [detailKey, setDetailKey] = useState(/** @type {string|null} */ (null));
   const detailBackRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const restoreDetailKey = useRef(/** @type {string|null} */ (null));
@@ -476,6 +480,22 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   }
 
   const stays = accommodationState.data?.stays ?? [];
+  const comparisonCopy = compareStayCopy(locale);
+  // A new provider result set invalidates selections, even if property IDs repeat.
+  const comparedKeys = comparison.data === accommodationState.data ? comparison.keys : [];
+  const comparedStays = stays.filter((stay) => comparedKeys.includes(stay.key));
+
+  /** @param {string} key */
+  function toggleComparison(key) {
+    setComparison((previous) => {
+      const keys = previous.data === accommodationState.data ? previous.keys : [];
+      if (keys.includes(key)) {
+        return { data: accommodationState.data, keys: keys.filter((item) => item !== key) };
+      }
+      if (keys.length >= MAX_COMPARED_STAYS) return previous;
+      return { data: accommodationState.data, keys: [...keys, key] };
+    });
+  }
   // Resolve the selection from the current result set, not a second provider request.
   const detailStay = stays.find((stay) => stay.key === detailKey);
   const nearbyHref = detailStay ? buildStayNearbyHref(destination, detailStay) : null;
@@ -610,6 +630,17 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
           </div>
         ) : null}
 
+        {accommodationState.status === 'success' && !detailStay && comparedStays.length > 0 ? (
+          <CompareStays
+            stays={comparedStays}
+            locale={locale}
+            formatDistance={(meters) => formatDistance(numberFormatter, meters)}
+            failedPhotoUrls={failedPhotoUrls}
+            onRemove={toggleComparison}
+            onClear={() => setComparison({ data: null, keys: [] })}
+          />
+        ) : null}
+
         {accommodationState.status === 'success' && !detailStay ? (
           <div className={styles.grid} aria-live="polite">
             {stays.map((stay) => {
@@ -695,6 +726,19 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                     onClick={() => setDetailKey(stay.key)}
                   >
                     {detailCopy.view}
+                  </button>
+
+                  <button
+                    className="button button--secondary"
+                    type="button"
+                    aria-label={`${comparisonCopy.select}: ${stay.name}`}
+                    aria-pressed={comparedKeys.includes(stay.key)}
+                    disabled={
+                      !comparedKeys.includes(stay.key) && comparedKeys.length >= MAX_COMPARED_STAYS
+                    }
+                    onClick={() => toggleComparison(stay.key)}
+                  >
+                    {comparisonCopy.select}
                   </button>
 
                   <div className={styles.cardFooter}>
