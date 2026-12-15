@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BedDouble, WalletCards } from 'lucide-react';
 import { StandardSearch } from '../flights/standard-search.jsx';
 import { catalog } from '../planner/trip-catalog.js';
 import { stayCategories, stayHero, stayInspiration } from './stay-catalog.js';
+import { getStayCategoryLabel, getStayLandingCopy } from './stay-landing-copy.js';
 import { StayDestinations } from './stay-destinations.jsx';
 import { StayPhoto } from './stay-photo.jsx';
 import styles from './stay-landing.module.css';
@@ -20,13 +21,7 @@ const featured = [
 ];
 
 export function StayLanding({ locale, messages }) {
-  const sv = locale === 'sv';
-  const exploreLabel = sv ? 'Utforska boenden' : 'Explore properties';
-  const rentalLabel = sv ? 'Utforska korttidsboenden' : 'Explore short-term rentals';
-  const inspirationLabel = sv ? 'Endast inspiration' : 'Inspiration only';
-  const independentLabel = sv
-    ? 'Utforska boenden utan resebudget'
-    : 'Explore properties independently';
+  const copy = getStayLandingCopy(locale);
   const cities = featured.flatMap((city) => {
     const place = catalog.find((entry) => entry.city === city && entry.image);
     return place?.image ? [{ ...place, image: place.image }] : [];
@@ -37,31 +32,23 @@ export function StayLanding({ locale, messages }) {
       <section className={styles.hero} aria-labelledby="stay-title">
         <StayPhoto src={stayHero} hero locale={locale} />
         <div className={styles.heroCopy}>
-          <h1 id="stay-title">{sv ? 'Hitta ditt perfekta boende' : 'Find your perfect stay'}</h1>
-          <p>
-            {sv
-              ? 'Upptäck bekväma boenden för varje budget och äventyr.'
-              : 'Discover comfortable stays for every budget and every adventure.'}
-          </p>
+          <h1 id="stay-title">{copy.hero}</h1>
+          <p>{copy.subtitle}</p>
         </div>
       </section>
 
       <section className={styles.search} id="stay-search" aria-labelledby="stay-search-title">
-        <h2 id="stay-search-title">{sv ? 'Planera ditt boende' : 'Plan your stay'}</h2>
+        <h2 id="stay-search-title">{copy.search}</h2>
         <StandardSearch messages={messages.common} kind="stay" locale={locale} />
       </section>
 
       <section aria-labelledby="stay-types">
-        <h2 id="stay-types">{sv ? 'Hitta din semesterstil' : 'Browse by accommodation type'}</h2>
-        <p className={styles.muted}>
-          {sv
-            ? 'Inspirationsbilder. Inga specifika erbjudanden eller priser visas.'
-            : 'Illustrative stay ideas, not specific properties, rates or offers.'}
-        </p>
+        <h2 id="stay-types">{copy.types}</h2>
+        <p className={styles.muted}>{copy.disclaimer}</p>
         {/* Only supported directory types are actionable; the rest remain clearly labelled ideas. */}
         <div className={styles.grid}>
           {stayCategories.map(({ id, labels, image, type }) => {
-            const label = labels[sv ? 1 : 0];
+            const label = getStayCategoryLabel(id, labels, locale);
             if (type) {
               return (
                 <Link
@@ -73,7 +60,7 @@ export function StayLanding({ locale, messages }) {
                   <StayPhoto src={image} locale={locale} />
                   <span className={styles.destination}>
                     <strong>{label}</strong>
-                    <span>{id === 'apartment' ? rentalLabel : exploreLabel}</span>
+                    <span>{id === 'apartment' ? copy.rentals : copy.explore}</span>
                   </span>
                 </Link>
               );
@@ -83,7 +70,7 @@ export function StayLanding({ locale, messages }) {
                 <StayPhoto src={image} locale={locale} />
                 <figcaption>
                   {label}
-                  <span className={styles.muted}>{inspirationLabel}</span>
+                  <span className={styles.muted}>{copy.inspirationOnly}</span>
                 </figcaption>
               </figure>
             );
@@ -92,28 +79,28 @@ export function StayLanding({ locale, messages }) {
       </section>
 
       <section aria-labelledby="stay-journeys">
-        <h2 id="stay-journeys">{sv ? 'Två sätt att resa' : 'Two ways to find a stay'}</h2>
+        <h2 id="stay-journeys">{copy.journeys}</h2>
         <div className={styles.journeys}>
           <div className={styles.journey}>
             <BedDouble className={styles.bookingIcon} aria-hidden="true" />
-            <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
-            <span>{independentLabel}</span>
-            <small>{sv ? 'Ingen resebudget krävs' : 'No trip budget required'}</small>
+            <strong>{copy.booking}</strong>
+            <span>{copy.independent}</span>
+            <small>{copy.noBudget}</small>
             <Link
               className={styles.bookingAction}
               href="/search?mode=accommodation"
               prefetch={false}
             >
-              {sv ? 'Hitta boende' : 'Find a stay'} <ArrowRight size={17} aria-hidden="true" />
+              {copy.find} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
           <div className={styles.journey}>
             <WalletCards className={styles.budgetIcon} aria-hidden="true" />
-            <strong>{sv ? 'Bo inom min budget' : 'Stay within my budget'}</strong>
-            <span>{sv ? 'Planera hela resans kostnader' : 'Plan the cost of your whole trip'}</span>
+            <strong>{copy.budget}</strong>
+            <span>{copy.wholeTrip}</span>
             <small>Budget Guard</small>
             <Link className={styles.budgetAction} href="/plan-by-budget">
-              {sv ? 'Planera från budget' : 'Plan from budget'}
+              {copy.plan}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
@@ -123,12 +110,12 @@ export function StayLanding({ locale, messages }) {
       <StayDestinations cities={cities} locale={locale} />
 
       <section aria-labelledby="stay-inspiration">
-        <h2 id="stay-inspiration">{sv ? 'Boendeinspiration' : 'More stay inspiration'}</h2>
+        <h2 id="stay-inspiration">{copy.inspiration}</h2>
         <div className={styles.grid}>
           {stayInspiration.map(({ id, labels, image }) => (
             <figure className={styles.card} key={id}>
               <StayPhoto src={image} locale={locale} />
-              <figcaption>{labels[sv ? 1 : 0]}</figcaption>
+              <figcaption>{getStayCategoryLabel(id, labels, locale)}</figcaption>
             </figure>
           ))}
         </div>
