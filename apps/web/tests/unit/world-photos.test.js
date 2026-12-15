@@ -132,3 +132,40 @@ it.each(['bars', 'nightclubs'])('rejects a same-name %s match two blocks away', 
     .mockResolvedValueOnce(reply([file(metadata)]));
   expect((await findPhotos([place], kind, 'en', 'AU', undefined, request)).size).toBe(0);
 });
+
+it.each(['pub', 'bar'])('matches nearby bars with an exact (%s) article title', async (suffix) => {
+  const venue = { ...place, name: 'Example Tavern' };
+  const title = `${venue.name} (${suffix})`;
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(reply([{ ...article, title }]))
+    .mockResolvedValueOnce(reply([file(metadata)]));
+  const results = await findPhotos([venue], 'bars', 'en', 'AU', undefined, request);
+  expect(results.get(venue)?.file).toBe('Museum.jpg');
+  expect(request.mock.calls[0][0].searchParams.get('titles').split('|')).toContain(title);
+});
+
+it('rejects a disambiguated bar article outside the strict distance limit', async () => {
+  const venue = { ...place, name: 'Example Tavern' };
+  const distant = {
+    ...article,
+    title: 'Example Tavern (pub)',
+    coordinates: [{ lat: -33.862, lon: 151.21 }],
+  };
+  const request = vi.fn().mockResolvedValue(reply([distant]));
+  expect((await findPhotos([venue], 'bars', 'en', 'AU', undefined, request)).size).toBe(0);
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('bounds title variants to 50 and includes every exact venue name', async () => {
+  const venues = Array.from({ length: 24 }, (_, i) => ({
+    ...place,
+    name: `Example Tavern ${i + 1}`,
+    city: 'Sydney',
+  }));
+  const request = vi.fn().mockResolvedValue(reply([]));
+  await findPhotos(venues, 'bars', 'en', 'AU', undefined, request);
+  const titles = request.mock.calls[0][0].searchParams.get('titles').split('|');
+  expect(titles).toHaveLength(50);
+  expect(titles).toEqual(expect.arrayContaining(venues.map((venue) => venue.name)));
+});
