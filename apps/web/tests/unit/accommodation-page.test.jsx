@@ -135,6 +135,39 @@ describe('AccommodationPage', () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationResponse());
   });
 
+  it('opens the exact property from a fresh directory response', async () => {
+    mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
+    render(
+      <AccommodationPage
+        destination={destination}
+        locale="en"
+        messages={messages}
+        initialProperty={{
+          provider: 'authorized-stay-provider',
+          externalId: 'hotel-with-media',
+        }}
+      />,
+    );
+    expect(await screen.findByRole('heading', { name: 'Example Hotel' })).toBeVisible();
+    expect(screen.getByText('True Stay Cost')).toBeVisible();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not open a property with a matching ID from a different provider', async () => {
+    mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
+    render(
+      <AccommodationPage
+        destination={destination}
+        locale="en"
+        messages={messages}
+        initialProperty={{ provider: 'other-provider', externalId: 'hotel-with-media' }}
+      />,
+    );
+    expect(await screen.findByText(/not in the current search results/)).toBeVisible();
+    expect(screen.queryByText('True Stay Cost')).toBeNull();
+    expect(screen.getByRole('button', { name: 'View details: Example Hotel' })).toBeVisible();
+  });
+
   it('compares properties from the same result set without requesting new inventory', async () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Compare: Example Hotel' }));
