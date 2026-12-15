@@ -14,6 +14,7 @@ import {
 
 import { getCountryDisplayName } from '@attravoya/localization';
 
+import { FamilyPhoto } from '../../features/home/family-photo.jsx';
 import { TravelPaths } from '../../features/home/travel-paths.jsx';
 import { getRequestLocale } from '../../i18n/request-locale.js';
 import { loadMessages } from '../../i18n/messages.js';
@@ -131,11 +132,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="shell family-band">
-          <picture className="family-band__image">
-            {/* Keep the complete family portrait at its original aspect ratio. */}
-            <source media="(max-width: 500px)" srcSet="/images/family-beach-780.webp" />
-            <img loading="lazy" decoding="async" alt="" src="/images/family-beach-1200.webp" />
-          </picture>
+          <FamilyPhoto />
           <div className="family-band__content">
             <div className="family-band__numbers">
               <span>0–3</span>
