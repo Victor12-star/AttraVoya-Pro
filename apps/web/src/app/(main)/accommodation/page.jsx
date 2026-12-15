@@ -12,9 +12,21 @@ export default async function AccommodationRoutePage({ searchParams }) {
   const destination = parseDestinationContext(resolvedSearchParams);
   const initialType = parseDirectoryType(resolvedSearchParams?.type);
 
+  // Different destinations must not share gallery, filter or property selection state.
+  const scope = JSON.stringify([
+    destination?.provider,
+    destination?.externalId,
+    destination?.name,
+    destination?.countryCode,
+    destination?.latitude,
+    destination?.longitude,
+    initialType,
+    locale,
+  ]);
+
   return (
     <AccommodationPage
-      key={initialType ?? 'all'}
+      key={scope}
       initialType={initialType}
       destination={
         destination

@@ -41,7 +41,14 @@ export function compareStayCopy(locale) {
  * Compare location evidence only. A directory result is not a room offer.
  * @param {{stays: any[], locale: string, formatDistance: (meters: number|null) => string|null, failedPhotoUrls: Set<string>|null, onRemove: (key: string) => void, onClear: () => void}} props
  */
-export function CompareStays({ stays, locale, formatDistance, failedPhotoUrls, onRemove, onClear }) {
+export function CompareStays({
+  stays,
+  locale,
+  formatDistance,
+  failedPhotoUrls,
+  onRemove,
+  onClear,
+}) {
   const copy = compareStayCopy(locale);
   const accommodation = getAccommodationPageCopy(locale);
   const types = accommodation.types;

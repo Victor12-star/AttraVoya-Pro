@@ -31,6 +31,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { propertyWebsite } from './stay-booking-transparency.jsx';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
@@ -142,7 +143,7 @@ function normalizeAccommodationPlace(place, index) {
   const longitude = finiteNumber(place?.longitude);
   const formattedAddress = textValue(place?.formattedAddress, 500);
   const distanceMeters = finiteNumber(place?.distanceMeters);
-  const website = safeHttpUrl(place?.website);
+  const website = propertyWebsite(place?.website)?.href ?? null;
   const accommodationType = textValue(place?.accommodationType, 60);
   const photos = normalizeAccommodationPhotos(place?.photos);
   const fallbackKey = `${name}:${latitude ?? ''}:${longitude ?? ''}:${index}`;
@@ -209,7 +210,14 @@ export async function requestAccommodation(destination, locale, accommodationTyp
       })
     );
     const accommodation = response?.accommodation ?? null;
-    const stays = normalizeAccommodationPlaces(accommodation?.results);
+    // A malformed payload is a provider failure, not evidence of no properties.
+    if (!Array.isArray(accommodation?.results)) {
+      return { status: 'error', data: null };
+    }
+    const stays = normalizeAccommodationPlaces(accommodation.results);
+    if (accommodation.results.length && !stays.length) {
+      return { status: 'error', data: null };
+    }
     return {
       status: stays.length > 0 ? 'success' : 'empty',
       data: {
@@ -256,6 +264,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   const photoCopy = getAccommodationPhotoCopy(locale);
   const detailCopy = getAccommodationDetailCopy(locale);
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
+  const [attempt, setAttempt] = useState(0);
   const [comparison, setComparison] = useState(
     /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
   );
@@ -291,6 +300,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
 
   useEffect(() => {
     if (!destination) return;
+    // Initial searches and retries share one lifecycle. Cleanup prevents older
+    // responses from replacing results after a filter change or unmount.
     let active = true;
 
     void requestAccommodation(destination, locale, selectedType).then((nextState) => {
@@ -300,7 +311,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
     return () => {
       active = false;
     };
-  }, [destination, locale, selectedType]);
+  }, [destination, locale, selectedType, attempt]);
 
   useEffect(() => {
     if (detailKey) detailBackRef.current?.focus();
@@ -378,7 +389,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
     setGalleryStay(null);
     setActivePhotoIndex(0);
     setAccommodationState({ status: 'loading', data: null });
-    void requestAccommodation(destination, locale, selectedType).then(setAccommodationState);
+    setAttempt((value) => value + 1);
   }
 
   /** @param {any} stay @param {HTMLButtonElement} trigger */

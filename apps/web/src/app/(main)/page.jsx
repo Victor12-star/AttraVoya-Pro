@@ -73,7 +73,8 @@ export default async function HomePage() {
               </span>
             </Link>
           ))}
-          <Link className="destination-card" href="/stays">
+          {/* Keep the larger Stay route off the home page until the traveller opens it. */}
+          <Link className="destination-card" href="/stays" prefetch={false}>
             <span className="destination-card__image hotel-photo" aria-hidden="true" />
             <span className="destination-card__scrim" aria-hidden="true" />
             <span className="destination-card__content">
@@ -113,7 +114,7 @@ export default async function HomePage() {
               <span>{messages.stays.longStay}</span>
             </div>
             <p>{messages.home.stayDescription}</p>
-            <Link className="button button--dark" href="/stays">
+            <Link className="button button--dark" href="/stays" prefetch={false}>
               {messages.navigation.stays} <ArrowUpRight size={17} />
             </Link>
           </div>
@@ -178,7 +179,7 @@ export default async function HomePage() {
             <strong>{messages.navigation.thingsToDo}</strong>
             <ArrowUpRight />
           </Link>
-          <Link href="/stays">
+          <Link href="/stays" prefetch={false}>
             <Building2 />
             <strong>{messages.navigation.stays}</strong>
             <ArrowUpRight />

@@ -4,6 +4,7 @@ import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-detail.module.css';
 import { FamilyFit } from './family-fit.jsx';
+import { StayBookingTransparency } from './stay-booking-transparency.jsx';
 
 /**
  * Presentation only: the parent supplies normalized provider photos and owns
@@ -68,16 +69,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
       )}
       <p className={styles.notice}>{copy.dataNotice}</p>
       <FamilyFit key={stay.key ?? stay.name} amenities={stay.amenities} locale={locale} />
-      {stay.website ? (
-        <a
-          className="button button--secondary"
-          href={stay.website}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {copy.website}
-        </a>
-      ) : null}
+      <StayBookingTransparency website={stay.website} locale={locale} />
     </section>
   );
 }

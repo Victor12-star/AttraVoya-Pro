@@ -5,6 +5,7 @@ import { TrueStayCost } from '../../src/features/stays/true-stay-cost.jsx';
 import {
   calculateStayCost,
   parseStayAmount,
+  stayCostBudgetTotal,
   STAY_CHARGES,
 } from '../../src/features/stays/true-stay-cost.js';
 
@@ -61,4 +62,15 @@ it('requires explicit currency and clears entries when that currency changes', (
   fireEvent.change(currency, { target: { value: 'EUR' } });
   expect(base).toHaveValue('');
   expect(screen.queryByText('Subtotal of entered amounts')).toBeNull();
+});
+
+it('transfers only complete estimates exactly into the two-decimal budget contract', () => {
+  expect(stayCostBudgetTotal(calculateStayCost('SEK', { ...complete, base: '12.34' }))).toBe(
+    '12.34',
+  );
+  expect(stayCostBudgetTotal(calculateStayCost('JPY', { ...complete, base: '123' }))).toBe(
+    '123.00',
+  );
+  expect(stayCostBudgetTotal(calculateStayCost('KWD', { ...complete, base: '1.001' }))).toBeNull();
+  expect(stayCostBudgetTotal(calculateStayCost('SEK', { base: '100' }))).toBeNull();
 });
