@@ -20,7 +20,7 @@ export function createGeoapifyAccommodationProvider({ placesProvider }) {
       radiusMeters = 5000,
       limit = 20,
       language = 'en',
-      types = [],
+      types = /** @type {string[]} */ ([]),
     }) {
       const requestedTypes = [...new Set(types)];
       const supportedRequestedTypes = requestedTypes.filter((type) => SUPPORTED_TYPE_GROUPS[type]);
@@ -43,7 +43,16 @@ export function createGeoapifyAccommodationProvider({ placesProvider }) {
           limit,
           language,
         });
-        results.push(...response.results.map(normalizeAccommodationPlace));
+        const normalized = response.results.map(normalizeAccommodationPlace);
+        // The cottage group currently queries general accommodation. Only exact
+        // chalet classifications count as cottages; never return hotels instead.
+        const groupTypes = supportedRequestedTypes.filter(
+          (type) => SUPPORTED_TYPE_GROUPS[type] === categoryGroup,
+        );
+        const matching = groupTypes.includes(ACCOMMODATION_TYPES.COTTAGE)
+          ? normalized.filter((place) => groupTypes.includes(place.accommodationType))
+          : normalized;
+        results.push(...matching);
       }
 
       const deduplicated = [

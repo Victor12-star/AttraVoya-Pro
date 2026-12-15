@@ -88,3 +88,26 @@ it('clears recent history without deleting saved favourites', () => {
   expect(readRecentStays()).toEqual([]);
   expect(readSavedStays()).toHaveLength(1);
 });
+
+it('reopens a saved property using its public search centre and exact identity', () => {
+  saveCookieConsent({ preferences: true });
+  const centre = { ...destination, latitude: 59.3293, longitude: 18.0686 };
+  const record = savedStayRecord(stay, centre);
+  expect(toggleSavedStay(record)).toBe('success');
+  rememberViewedStay(stay, centre);
+  render(
+    <>
+      <SavedStays locale="en" />
+      <RecentlyViewedStays locale="en" />
+    </>,
+  );
+  const links = screen.getAllByRole('link', { name: 'Reopen property: Example Hotel' });
+  expect(links).toHaveLength(2);
+  for (const link of links) {
+    const url = new URL(link.getAttribute('href'), 'https://example.com');
+    expect(url.pathname).toBe('/accommodation');
+    expect(url.searchParams.get('propertyProvider')).toBe('geoapify');
+    expect(url.searchParams.get('propertyId')).toBe('property-1');
+    expect(url.searchParams.get('lat')).toBe('59.3293');
+  }
+});
