@@ -5,6 +5,23 @@ import styles from './compare-stays.module.css';
 export const MAX_COMPARED_STAYS = 3;
 
 export function compareStayCopy(locale) {
+  if (locale === 'ar') {
+    return {
+      title: 'قارن أماكن الإقامة',
+      select: 'قارن',
+      clear: 'امسح المقارنة',
+      remove: 'إزالة',
+      hint: 'اختر مكانين أو ثلاثة للإقامة من نتائج البحث نفسها.',
+      unknown: 'غير مؤكد',
+      address: 'العنوان',
+      photos: 'صور الإقامة المتاحة',
+      price: 'السعر الإجمالي',
+      capacity: 'سعة الغرفة',
+      availability: 'التوفر',
+      notice: 'تحقق من الأسعار والشروط للتواريخ والنزلاء أنفسهم.',
+      row: 'الخاصية',
+    };
+  }
   return locale === 'sv'
     ? {
         title: 'Jämför boenden',

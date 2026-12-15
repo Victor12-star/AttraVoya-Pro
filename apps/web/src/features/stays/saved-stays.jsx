@@ -93,7 +93,7 @@ export function SavedStays({ locale }) {
               <strong>{row.name}</strong>
               <p>{row.city}, {row.country}</p>
               <Link
-                href={`/search?mode=accommodation&q=${encodeURIComponent(row.city + ', ' + row.country)}`}
+                href={`/search?mode=accommodation&q=${encodeURIComponent(`${row.city}, ${row.country}`)}`}
                 prefetch={false}
               >
                 {copy.explore} {row.city}
