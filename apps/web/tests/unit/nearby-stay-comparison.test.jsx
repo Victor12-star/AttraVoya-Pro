@@ -30,6 +30,25 @@ beforeEach(() => {
     },
   });
 });
+it('suggests cheaper entered stays only after the traveller selects an over-budget property', async () => {
+  start();
+  const [first, second] = await screen.findAllByRole('textbox');
+  fireEvent.change(first, { target: { value: '180' } });
+  fireEvent.change(second, { target: { value: '130' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Stay Recovery' }));
+  const select = screen.getByRole('combobox', { name: 'Choose a stay above the budget target' });
+  const option = screen.getByRole('option', { name: 'Harbour Hotel' });
+  fireEvent.change(select, { target: { value: option.value } });
+  expect(screen.getByText('Potential saving: 50.00 · Within accommodation target')).toBeVisible();
+  expect(first).toHaveValue('180');
+  expect(second).toHaveValue('130');
+  fireEvent.change(second, { target: { value: '' } });
+  expect(screen.getByText(/No lower entered prices/)).toBeVisible();
+  fireEvent.change(first, { target: { value: '140' } });
+  expect(screen.queryByRole('button', { name: 'Stay Recovery' })).toBeNull();
+  expect(api.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+});
+
 it('compares independent entered totals without sending prices or private plan details', async () => {
   start();
   const [first, second] = await screen.findAllByRole('textbox');
@@ -123,4 +142,39 @@ it('rounds average costs and keeps equal budget shares within available funds', 
   );
   expect(screen.getByText('Genomsnitt per resenär · 33.33 – 33.34')).toBeVisible();
   expect(screen.getByText('Budget per person efter reserven · 33.33')).toBeVisible();
+});
+
+it('applies a complete breakdown as a replacement, not an additional accommodation cost', async () => {
+  start();
+  const [first] = await screen.findAllByRole('textbox');
+  fireEvent.change(first, { target: { value: '100' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Calculate stay cost: Harbour Hotel' }));
+  const apply = screen.getByRole('button', { name: 'Use in budget comparison' });
+  expect(apply).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Base price for the entire stay'), {
+    target: { value: '120' },
+  });
+  const charges = [
+    ['Taxes excluding city tax', '10'],
+    ['City tax', '5'],
+    ['Cleaning fees', '5'],
+    ['Resort fees', '0'],
+    ['Additional guest charges', '0'],
+    ['Breakfast charges', '0'],
+    ['Other mandatory charges', '0'],
+    ['Refundable deposit (separate)', '50'],
+    ['Part of total payable at property', '20'],
+  ];
+  for (const [label, value] of charges) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+  expect(apply).toBeDisabled();
+  const confirm = screen.getByRole('checkbox', { name: /same dates, guests and rooms/ });
+  fireEvent.click(confirm);
+  expect(apply).toBeEnabled();
+  fireEvent.click(apply);
+  expect(first).toHaveValue('140.00');
+  expect(screen.getByText('Estimated whole trip · 800.00 – 900.00')).toBeVisible();
+  expect(screen.queryByText('Estimated whole trip · 760.00 – 860.00')).toBeNull();
+  expect(api.getNearbyAccommodation).toHaveBeenCalledTimes(1);
 });

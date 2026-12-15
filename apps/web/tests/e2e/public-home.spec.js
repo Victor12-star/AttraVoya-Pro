@@ -100,6 +100,10 @@ test.describe('public home page', () => {
 
     const baseline = await collectProductionResourceBaseline(page);
 
+    // Keep CI evidence aggregate-only. Do not print resource URLs, query strings,
+    // user identifiers, provider payloads or other request-level information.
+    console.warn(`Production mobile resource budget evidence: ${JSON.stringify(baseline)}`);
+
     expect(baseline.byType.document.count).toBeGreaterThan(0);
     expect(baseline.byType.script.count).toBeGreaterThan(0);
     expect(baseline.totals.encodedBodyBytes).toBeGreaterThan(0);
@@ -116,10 +120,6 @@ test.describe('public home page', () => {
     expect(baseline.byType.image.transferBytes).toBeLessThanOrEqual(
       PRODUCTION_MOBILE_RESOURCE_BUDGET_BYTES.imageTransferBytes,
     );
-
-    // Keep CI evidence aggregate-only. Do not print resource URLs, query strings,
-    // user identifiers, provider payloads or other request-level information.
-    console.warn(`Production mobile resource budget evidence: ${JSON.stringify(baseline)}`);
   });
 
   test('renders over a deliberately delayed network', async ({ page }) => {

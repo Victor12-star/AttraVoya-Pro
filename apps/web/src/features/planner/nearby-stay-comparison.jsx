@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AverageCost } from './traveller-costs.jsx';
+import { StayRecovery } from './stay-recovery.jsx';
 import { apiClient } from '../../lib/api-client.js';
+import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 
 export function parseTotal(value) {
   const amount = value.trim().replace(',', '.');
@@ -39,7 +41,18 @@ export function TripEstimate({ total, otherCosts, sv, money }) {
   );
 }
 
-function EnteredTotal({ stay, target, currency, sv, money, value, setValue, otherCosts }) {
+function EnteredTotal({
+  stay,
+  target,
+  currency,
+  sv,
+  money,
+  value,
+  setValue,
+  otherCosts,
+  costOpen,
+  onToggleCost,
+}) {
   const total = parseTotal(value);
   return (
     <li>
@@ -95,6 +108,25 @@ function EnteredTotal({ stay, target, currency, sv, money, value, setValue, othe
                 ? `${money(target - total)} ${sv ? 'under målet' : 'below target'}`
                 : `${money(total - target)} ${sv ? 'över målet' : 'above target'}`}
       </p>
+      <button
+        className="button button--secondary"
+        type="button"
+        aria-expanded={costOpen}
+        onClick={onToggleCost}
+      >
+        {sv ? 'Beräkna boendekostnad' : 'Calculate stay cost'}: {stay.name}
+      </button>
+      {costOpen ? (
+        <TrueStayCost
+          key={`${stay.key}:${currency}`}
+          locale={sv ? 'sv' : 'en'}
+          fixedCurrency={currency}
+          onApply={(amount) => {
+            setValue(amount);
+            onToggleCost();
+          }}
+        />
+      ) : null}
       <TripEstimate total={total} otherCosts={otherCosts} sv={sv} money={money} />
     </li>
   );
@@ -113,6 +145,7 @@ export function NearbyStayComparison({
   const sv = locale === 'sv';
   const [state, setState] = useState('idle');
   const [stays, setStays] = useState(/** @type {any[]} */ ([]));
+  const [costKey, setCostKey] = useState(/** @type {string|null} */ (null));
   const [entries, setEntries] = useState(/** @type {Map<string,string>} */ (new Map()));
   const priced = stays
     .map((stay) => ({ stay, total: parseTotal(entries.get(stay.key) ?? '') }))
@@ -224,6 +257,7 @@ export function NearbyStayComparison({
               </ol>
             </div>
           )}
+          <StayRecovery priced={priced} target={target} money={money} sv={sv} />
           <ul
             style={{
               display: 'grid',
@@ -242,6 +276,8 @@ export function NearbyStayComparison({
                   setEntries((previous) => new Map(previous).set(stay.key, value))
                 }
                 target={target}
+                costOpen={costKey === stay.key}
+                onToggleCost={() => setCostKey((key) => (key === stay.key ? null : stay.key))}
                 otherCosts={priced.length > 1 ? undefined : otherCosts}
                 currency={currency}
                 sv={sv}
