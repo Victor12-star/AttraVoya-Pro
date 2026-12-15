@@ -1,0 +1,24 @@
+# Stay landing photography
+
+The Stay landing gallery illustrates travel ideas only. It must not be used as evidence of actual property facilities, prices or availability. Real property photography remains in the existing provider-backed gallery.
+
+New Pexels assets use the existing permitted image host and [Pexels License](https://www.pexels.com/license/). Source pages reviewed on 2026-12-15:
+
+| Use                   | Source                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Hero                  | [Pool on sea coast](https://www.pexels.com/photo/swimming-pool-in-holiday-resort-on-sea-coast-17260711/)                 |
+| Hotels                | [Hotel room](https://www.pexels.com/photo/bed-in-a-hotel-room-19889107/)                                                 |
+| Apartments            | [Modern apartment](https://www.pexels.com/photo/interior-of-modern-apartment-living-room-6588599/)                       |
+| Resorts               | [Holiday resort pool](https://www.pexels.com/photo/palm-trees-around-swimming-pool-in-tropical-holiday-resort-17520813/) |
+| Villas                | [Villa pool](https://www.pexels.com/photo/swimming-pool-near-the-villa-6532190/)                                         |
+| Guesthouses           | [Minimalist room](https://www.pexels.com/photo/bed-and-table-in-room-19966750/)                                          |
+| Cabins                | [Forest lake cabin](https://www.pexels.com/photo/wooden-cabin-in-forest-by-lake-shore-10530007/)                         |
+| Hostels               | [Hostel room](https://www.pexels.com/photo/women-sitting-and-lying-on-bunk-beds-4907199/)                                |
+| Glamping              | [Forest tent](https://www.pexels.com/photo/a-luxurious-tent-on-a-campsite-in-a-forest-5364965/)                          |
+| All-inclusive ideas   | [Resort pools](https://www.pexels.com/photo/aerial-view-of-tropical-resort-with-pools-and-palm-trees-33191055/)          |
+| African accommodation | [Kenyan resort](https://www.pexels.com/photo/tropical-resort-with-palms-and-swimming-pool-near-sea-4300118/)             |
+| Budget ideas          | [Simple bedroom](https://www.pexels.com/photo/photo-of-a-bedroom-with-a-big-bed-5710699/)                                |
+
+The existing family beach asset and destination catalog are reused. Existing asset provenance and actual image rendering require review before a production release. The supplied reference screenshots are inspiration only and have not been copied into the application.
+
+Only the hero has priority loading; card images use responsive sizing and lazy loading. A local placeholder preserves the card frame on download failure. Four supported category cards link to the accommodation directory; apartments use the broader short-term rental filter. Other category cards remain explicitly informational. Destination links reuse the existing accommodation discovery route. Directory results do not confirm room inventory or pricing. No external provider credentials, new image hosts or payment logic are introduced.
