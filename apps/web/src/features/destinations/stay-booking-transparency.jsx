@@ -30,8 +30,7 @@ const BOOKING_COPY = {
     confirmProperty: 'Kontrollera med boendet',
     price: 'Totalpris och tillgänglighet',
     unverified: 'Ej verifierat',
-    external:
-      'Extern webbplats från boendekatalogen. Detta är inte en verifierad bokningspartner.',
+    external: 'Extern webbplats från boendekatalogen. Detta är inte en verifierad bokningspartner.',
     insecure: 'Webbplatsen använder HTTP. Lämna inte betalningsuppgifter där.',
     noWebsite: 'Ingen användbar webbplats angiven.',
     advice:
@@ -105,9 +104,7 @@ export function StayBookingTransparency({ website, locale = 'en' }) {
           <p className={styles.domain} dir="ltr">
             {external.hostname}
           </p>
-          {!external.secure ? (
-            <p>{disclosure.insecure}</p>
-          ) : null}
+          {!external.secure ? <p>{disclosure.insecure}</p> : null}
           <a
             className="button button--secondary"
             href={external.href}
