@@ -82,6 +82,28 @@ describe('DestinationSearch', () => {
       expect(url.searchParams.get('lat')).toBe('59.3293');
     },
   );
+  it.each(['HOTEL', 'HOSTEL', 'UNSUPPORTED'])(
+    'routes accommodation discovery with a validated filter: %s',
+    async (accommodationType) => {
+      mocks.searchDestinations.mockResolvedValue({ destinations: { results: [destination()] } });
+      render(
+        <DestinationSearch
+          initialQuery="Stockholm"
+          childRoute="accommodation"
+          accommodationType={accommodationType}
+          messages={messages}
+        />,
+      );
+      fireEvent.click(await screen.findByRole('button', { name: /Stockholm/i }));
+      const url = new URL(mocks.push.mock.calls[0][0], 'https://example.test');
+      expect(url.pathname).toBe('/accommodation');
+      expect(url.searchParams.get('country')).toBe('SE');
+      expect(url.searchParams.get('type')).toBe(
+        accommodationType === 'UNSUPPORTED' ? null : accommodationType,
+      );
+    },
+  );
+
   it('loads real destination results and routes a selection into the destination page', async () => {
     mocks.searchDestinations.mockResolvedValue({
       destinations: { results: [destination()] },

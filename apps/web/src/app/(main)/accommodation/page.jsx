@@ -1,5 +1,6 @@
 import { getCountryDisplayName } from '@attravoya/localization';
 
+import { parseDirectoryType } from '../../../features/destinations/accommodation-discovery.js';
 import { AccommodationPage } from '../../../features/destinations/accommodation-page.jsx';
 import { parseDestinationContext } from '../../../features/destinations/destination-context.js';
 import { loadMessages } from '../../../i18n/messages.js';
@@ -9,9 +10,12 @@ export default async function AccommodationRoutePage({ searchParams }) {
   const [resolvedSearchParams, locale] = await Promise.all([searchParams, getRequestLocale()]);
   const messages = await loadMessages(locale);
   const destination = parseDestinationContext(resolvedSearchParams);
+  const initialType = parseDirectoryType(resolvedSearchParams?.type);
 
   return (
     <AccommodationPage
+      key={initialType ?? 'all'}
+      initialType={initialType}
       destination={
         destination
           ? {
