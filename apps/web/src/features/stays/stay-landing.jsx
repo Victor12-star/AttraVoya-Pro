@@ -101,7 +101,9 @@ export function StayLanding({ locale, messages }) {
           <div className={styles.journey}>
             <BedDouble className={styles.bookingIcon} aria-hidden="true" />
             <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
-            <span>{sv ? 'Utforska boenden utan resebudget' : 'Explore properties independently'}</span>
+            <span>
+              {sv ? 'Utforska boenden utan resebudget' : 'Explore properties independently'}
+            </span>
             <small>{sv ? 'Ingen resebudget krävs' : 'No trip budget required'}</small>
             <Link className={styles.bookingAction} href="/search?mode=accommodation" prefetch={false}>
               {sv ? 'Hitta boende' : 'Find a stay'} <ArrowRight size={17} aria-hidden="true" />
