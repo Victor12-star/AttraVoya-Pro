@@ -44,6 +44,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
                   }
                   loading="lazy"
                   decoding="async"
+                  referrerPolicy="no-referrer"
                   onError={() => onPhotoError(photo.url)}
                 />
                 {photo.attribution || photo.provider ? (
