@@ -9,13 +9,28 @@ export const stayCategories = [
   { id: 'hotel', labels: ['Hotels', 'Hotell'], image: stock(19889107) },
   { id: 'apartment', labels: ['Apartments', 'Lägenheter'], image: stock(6588599) },
   { id: 'resort', labels: ['Resorts', 'Resorter'], image: stock(17520813) },
-  { id: 'villa', labels: ['Holiday villas', 'Semestervillor'], image: stock(6532190) },
+  { id: 'villa', labels: ['Villas', 'Villor'], image: stock(6532190) },
   { id: 'guesthouse', labels: ['Guesthouses', 'Pensionat'], image: stock(19966750) },
-  { id: 'cabin', labels: ['Cabins and nature escapes', 'Stugor och natur'], image: stock(10530007) },
+  { id: 'cabin', labels: ['Cabins', 'Stugor'], image: stock(10530007) },
   { id: 'hostel', labels: ['Hostels', 'Vandrarhem'], image: stock(4907199) },
-  { id: 'camping', labels: ['Camping and glamping', 'Camping och glamping'], image: stock(5364965) },
-  { id: 'all-inclusive', labels: ['All-inclusive ideas', 'All inclusive-inspiration'], image: stock(33191055) },
+  {
+    id: 'camping',
+    labels: ['Camping and glamping', 'Camping och glamping'],
+    image: stock(5364965),
+  },
+  { id: 'all-inclusive', labels: ['All-inclusive', 'All inclusive'], image: stock(33191055) },
+];
+
+export const stayInspiration = [
   { id: 'africa', labels: ['African accommodation', 'Boenden i Afrika'], image: stock(4300118) },
-  { id: 'budget', labels: ['Budget-friendly stay ideas', 'Prisvärda boendeidéer'], image: stock(5710699) },
-  { id: 'family', labels: ['Family beach escapes', 'Strandsemester med familjen'], image: '/images/family-beach-780.webp' },
+  {
+    id: 'budget',
+    labels: ['Budget-friendly stay ideas', 'Prisvärda boendeidéer'],
+    image: stock(5710699),
+  },
+  {
+    id: 'family',
+    labels: ['Family beach escapes', 'Strandsemester med familjen'],
+    image: '/images/family-beach-780.webp',
+  },
 ];
