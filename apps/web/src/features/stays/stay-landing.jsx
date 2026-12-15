@@ -99,7 +99,11 @@ export function StayLanding({ locale, messages }) {
             <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
             <span>{independentLabel}</span>
             <small>{sv ? 'Ingen resebudget krävs' : 'No trip budget required'}</small>
-            <Link className={styles.bookingAction} href="/search?mode=accommodation" prefetch={false}>
+            <Link
+              className={styles.bookingAction}
+              href="/search?mode=accommodation"
+              prefetch={false}
+            >
               {sv ? 'Hitta boende' : 'Find a stay'} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
