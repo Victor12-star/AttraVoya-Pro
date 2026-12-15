@@ -59,6 +59,7 @@ function textValue(value, maxLength) {
 
 /** @param {unknown} value */
 function finiteNumber(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -145,6 +146,13 @@ function normalizeAccommodationPlace(place, index) {
     key: externalId ? `${provider}:${externalId}` : fallbackKey,
     provider,
     name,
+    coordinates:
+      latitude !== null &&
+      longitude !== null &&
+      Math.abs(latitude) <= 90 &&
+      Math.abs(longitude) <= 180
+        ? { latitude, longitude }
+        : null,
     formattedAddress,
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
     website,
@@ -676,17 +684,31 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                     ) : (
                       <span />
                     )}
-                    {stay.website ? (
-                      <a
-                        className={styles.websiteLink}
-                        href={stay.website}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {copy.website}
-                        <ExternalLink size={14} aria-hidden="true" />
-                      </a>
-                    ) : null}
+                    <div className={styles.cardActions}>
+                      {stay.coordinates ? (
+                        <a
+                          className={styles.websiteLink}
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${stay.coordinates.latitude},${stay.coordinates.longitude}`}
+                          aria-label={`${copy.directions} · ${stay.name}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MapPin size={15} aria-hidden="true" />
+                          {copy.directions}
+                        </a>
+                      ) : null}
+                      {stay.website ? (
+                        <a
+                          className={styles.websiteLink}
+                          href={stay.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {copy.website}
+                          <ExternalLink size={14} aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
                 </article>
               );

@@ -37,7 +37,9 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.url}
-                  alt={photo.alt ?? photoCopy.categories[photo.category] ?? photoCopy.categories.OTHER}
+                  alt={
+                    photo.alt ?? photoCopy.categories[photo.category] ?? photoCopy.categories.OTHER
+                  }
                   loading="lazy"
                   decoding="async"
                   onError={() => onPhotoError(photo.url)}
