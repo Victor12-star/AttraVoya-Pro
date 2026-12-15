@@ -391,9 +391,9 @@ export function createApiClient(options) {
     translateText: (body) => request('/api/v1/translation', { method: 'POST', body }),
     getTranslationLanguages: () =>
       request('/api/v1/translation/languages', { cache: 'force-cache' }),
-    getNearbyAccommodation: (query) => {
+    getNearbyAccommodation: (query, requestOptions) => {
       const params = toSearchParams(query);
-      return request(`/api/v1/accommodation/nearby?${params}`);
+      return request(`/api/v1/accommodation/nearby?${params}`, requestOptions);
     },
     createBudgetPlanRequest: (body, idempotencyKey) =>
       request('/api/v1/planner/requests', {
