@@ -6,8 +6,48 @@ import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { recommendStays, SMART_AMENITIES } from './smart-stay.js';
 import styles from './smart-stay.module.css';
 
+const COPY = {
+  en: {
+    reported: 'Provider reported',
+    unknown: 'Not confirmed',
+    intro: 'Choose preferences to discover properties in the current results.',
+    type: 'Preferred property type',
+    preferences: 'Preferences',
+    near: 'Near the search centre',
+    empty: 'No evidence-backed matches. Unknown information does not mean unavailable.',
+    distance: 'from the search centre',
+    explore: 'Explore',
+    notice: 'No price, room or availability guarantee. Preferences are not saved.',
+  },
+  sv: {
+    reported: 'Uppges av leverantören',
+    unknown: 'Ej bekräftat',
+    intro: 'Välj önskemål för att hitta boenden i de aktuella resultaten.',
+    type: 'Önskad boendetyp',
+    preferences: 'Önskemål',
+    near: 'Nära sökningens utgångspunkt',
+    empty: 'Inga styrkta träffar. Okända uppgifter betyder inte att en tjänst saknas.',
+    distance: 'från sökningens utgångspunkt',
+    explore: 'Utforska',
+    notice: 'Ingen pris-, rums- eller tillgänglighetsgaranti. Önskemålen sparas inte.',
+  },
+  ar: {
+    reported: 'وفقًا لبيانات المزوّد',
+    unknown: 'غير مؤكد',
+    intro: 'اختر تفضيلاتك للعثور على أماكن إقامة ضمن النتائج الحالية.',
+    type: 'نوع الإقامة المفضّل',
+    preferences: 'التفضيلات',
+    near: 'بالقرب من نقطة انطلاق البحث',
+    empty: 'لا توجد نتائج مطابقة مدعومة بالبيانات. عدم توفر المعلومات لا يعني أن الخدمة غير متاحة.',
+    distance: 'من نقطة انطلاق البحث',
+    explore: 'استكشف',
+    notice: 'لا يوجد ضمان للسعر أو الغرف أو التوفر. لا تُحفظ تفضيلاتك.',
+  },
+};
+
 export function SmartStay({ stays, locale = 'en', onView }) {
-  const sv = locale === 'sv';
+  const text = COPY[locale] ?? COPY.en;
+  const labelIndex = locale === 'ar' ? 2 : locale === 'sv' ? 1 : 0;
   const copy = getAccommodationPageCopy(locale);
   const [open, setOpen] = useState(false);
   const [type, setType] = useState('');
@@ -16,8 +56,8 @@ export function SmartStay({ stays, locale = 'en', onView }) {
   const rows = recommendStays(stays, { type, amenities, near });
   const selected = type || near || amenities.length > 0;
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const reported = sv ? 'Uppges av leverantören' : 'Provider reported';
-  const unknown = sv ? 'Ej bekräftat' : 'Not confirmed';
+  const reported = text.reported;
+  const unknown = text.unknown;
 
   return (
     <section className={styles.panel} aria-label="Smart Stay">
@@ -31,13 +71,9 @@ export function SmartStay({ stays, locale = 'en', onView }) {
       </button>
       {open ? (
         <>
-          <p>
-            {sv
-              ? 'Välj önskemål för att hitta boenden i de aktuella resultaten.'
-              : 'Choose preferences to discover properties in the current results.'}
-          </p>
+          <p>{text.intro}</p>
           <label className={styles.field}>
-            {sv ? 'Önskad boendetyp' : 'Preferred property type'}
+            {text.type}
             <select value={type} onChange={(event) => setType(event.target.value)}>
               <option value="">{copy.allTypes}</option>
               {DIRECTORY_TYPES.map((value) => (
@@ -48,14 +84,14 @@ export function SmartStay({ stays, locale = 'en', onView }) {
             </select>
           </label>
           <fieldset className={styles.preferences}>
-            <legend>{sv ? 'Önskemål' : 'Preferences'}</legend>
+            <legend>{text.preferences}</legend>
             <label>
               <input
                 type="checkbox"
                 checked={near}
                 onChange={(event) => setNear(event.target.checked)}
               />
-              {sv ? 'Nära sökningens utgångspunkt' : 'Near the search centre'}
+              {text.near}
             </label>
             {SMART_AMENITIES.map((item) => (
               <label key={item.code}>
@@ -71,18 +107,12 @@ export function SmartStay({ stays, locale = 'en', onView }) {
                     );
                   }}
                 />
-                {item.labels[sv ? 1 : 0]}
+                {item.labels[labelIndex]}
               </label>
             ))}
           </fieldset>
           <div aria-live="polite">
-            {selected && !rows.length ? (
-              <p>
-                {sv
-                  ? 'Inga styrkta träffar. Okända uppgifter betyder inte att en tjänst saknas.'
-                  : 'No evidence-backed matches. Unknown information does not mean unavailable.'}
-              </p>
-            ) : null}
+            {selected && !rows.length ? <p>{text.empty}</p> : null}
             {rows.length ? (
               <ul className={styles.results}>
                 {rows.map((row) => (
@@ -91,18 +121,17 @@ export function SmartStay({ stays, locale = 'en', onView }) {
                     {row.type ? <p>{copy.types[row.type]}</p> : null}
                     {near && row.distance !== null ? (
                       <p>
-                        {number.format(row.distance / 1000)} km ·{' '}
-                        {sv ? 'från sökningens utgångspunkt' : 'from the search centre'}
+                        {number.format(row.distance / 1000)} km · {text.distance}
                       </p>
                     ) : null}
                     {row.matches.length ? (
                       <p>
-                        {reported}: {row.matches.map((item) => item.labels[sv ? 1 : 0]).join(', ')}
+                        {reported}: {row.matches.map((item) => item.labels[labelIndex]).join(', ')}
                       </p>
                     ) : null}
                     {row.unknown.length ? (
                       <p>
-                        {unknown}: {row.unknown.map((item) => item.labels[sv ? 1 : 0]).join(', ')}
+                        {unknown}: {row.unknown.map((item) => item.labels[labelIndex]).join(', ')}
                       </p>
                     ) : null}
                     <button
@@ -110,18 +139,14 @@ export function SmartStay({ stays, locale = 'en', onView }) {
                       type="button"
                       onClick={() => onView(row.stay.key)}
                     >
-                      {sv ? 'Utforska' : 'Explore'}: {row.stay.name}
+                      {text.explore}: {row.stay.name}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : null}
           </div>
-          <p>
-            {sv
-              ? 'Ingen pris-, rums- eller tillgänglighetsgaranti. Önskemålen sparas inte.'
-              : 'No price, room or availability guarantee. Preferences are not saved.'}
-          </p>
+          <p>{text.notice}</p>
         </>
       ) : null}
     </section>

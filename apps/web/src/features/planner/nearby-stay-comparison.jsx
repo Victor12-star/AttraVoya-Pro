@@ -45,6 +45,7 @@ function EnteredTotal({
   stay,
   target,
   currency,
+  locale,
   sv,
   money,
   value,
@@ -119,7 +120,7 @@ function EnteredTotal({
       {costOpen ? (
         <TrueStayCost
           key={`${stay.key}:${currency}`}
-          locale={sv ? 'sv' : 'en'}
+          locale={locale}
           fixedCurrency={currency}
           onApply={(amount) => {
             setValue(amount);
@@ -257,7 +258,7 @@ export function NearbyStayComparison({
               </ol>
             </div>
           )}
-          <StayRecovery priced={priced} target={target} money={money} sv={sv} />
+          <StayRecovery priced={priced} target={target} money={money} sv={sv} locale={locale} />
           <ul
             style={{
               display: 'grid',
@@ -280,6 +281,7 @@ export function NearbyStayComparison({
                 onToggleCost={() => setCostKey((key) => (key === stay.key ? null : stay.key))}
                 otherCosts={priced.length > 1 ? undefined : otherCosts}
                 currency={currency}
+                locale={locale}
                 sv={sv}
                 money={money}
               />
