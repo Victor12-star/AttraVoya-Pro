@@ -29,7 +29,7 @@ it('keeps the existing stay search and independent budget route', () => {
   const inspiration = screen.getByRole('region', { name: 'More stay inspiration' });
   expect(within(inspiration).getAllByRole('figure')).toHaveLength(3);
   const destinations = screen.getByRole('region', { name: 'Popular destinations' });
-  expect(within(destinations).getAllByRole('listitem')).toHaveLength(8);
+  expect(within(destinations).getAllByRole('listitem')).toHaveLength(20);
   const previous = within(destinations).getByRole('button', { name: 'Previous destinations' });
   expect(previous).toBeDisabled();
   const next = within(destinations).getByRole('button', { name: 'Next destinations' });
@@ -122,4 +122,16 @@ it('renders Arabic landing copy without changing the independent travel routes',
   );
   expect(screen.getAllByText('للإلهام فقط')).toHaveLength(5);
   expect(screen.getByRole('region', { name: 'وجهات شائعة' })).toBeVisible();
+});
+
+it('includes international discovery cards with photographs and directory search links', () => {
+  render(<StayLanding locale="en" messages={messages} />);
+  const region = screen.getByRole('region', { name: 'Popular destinations' });
+  const cities = ['Copenhagen', 'Accra', 'Nairobi', 'New York', 'Rio de Janeiro', 'Singapore'];
+  for (const city of cities) {
+    const link = within(region).getByRole('link', { name: new RegExp(city) });
+    const href = `/search?mode=accommodation&q=${encodeURIComponent(city)}`;
+    expect(link).toHaveAttribute('href', href);
+    expect(link.querySelector('img')).not.toBeNull();
+  }
 });
