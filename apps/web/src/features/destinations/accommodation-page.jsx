@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiClient } from '../../lib/api-client.js';
+import { rememberViewedStay } from '../../lib/saved-stays.js';
 import { SaveStayButton } from '../stays/saved-stays.jsx';
 import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 import { AccommodationDetail } from './accommodation-detail.jsx';
@@ -339,8 +340,12 @@ export function AccommodationPage({
       if (pendingProperty.current && ['success', 'empty'].includes(nextState.status)) {
         const match = matchStayProperty(nextState.data?.stays, pendingProperty.current);
         pendingProperty.current = null;
-        if (match) setDetailKey(match.key);
-        else setPropertyMissing(true);
+        if (match) {
+          rememberViewedStay(match, destination);
+          setDetailKey(match.key);
+        } else {
+          setPropertyMissing(true);
+        }
       }
     });
 
@@ -535,6 +540,13 @@ export function AccommodationPage({
   }
   // Resolve the selection from the current result set, not a second provider request.
   const detailStay = stays.find((stay) => stay.key === detailKey);
+  // History is recorded only when the traveller explicitly opens a current result.
+  function openDetail(key) {
+    const stay = stays.find((item) => item.key === key);
+    if (!stay) return;
+    rememberViewedStay(stay, destination);
+    setDetailKey(key);
+  }
   const nearbyHref = detailStay ? buildStayNearbyHref(destination, detailStay) : null;
   const nearbyCopy = getNearbyPageCopy(locale);
   const providerName = providerDisplayName(accommodationState.data?.provider);
@@ -684,7 +696,7 @@ export function AccommodationPage({
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
-          <SmartStay stays={stays} locale={locale} onView={setDetailKey} />
+          <SmartStay stays={stays} locale={locale} onView={openDetail} />
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
@@ -770,7 +782,7 @@ export function AccommodationPage({
                         element.focus();
                       }
                     }}
-                    onClick={() => setDetailKey(stay.key)}
+                    onClick={() => openDetail(stay.key)}
                   >
                     {detailCopy.view}
                   </button>

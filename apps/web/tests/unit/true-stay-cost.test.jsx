@@ -74,3 +74,16 @@ it('transfers only complete estimates exactly into the two-decimal budget contra
   expect(stayCostBudgetTotal(calculateStayCost('KWD', { ...complete, base: '1.001' }))).toBeNull();
   expect(stayCostBudgetTotal(calculateStayCost('SEK', { base: '100' }))).toBeNull();
 });
+
+it('keeps unspecified charges unknown in Arabic and clears amounts on currency change', () => {
+  render(<TrueStayCost locale="ar" />);
+  const base = screen.getByLabelText('السعر الأساسي للإقامة بالكامل');
+  const currency = screen.getByLabelText('عملة التقدير بالكامل');
+  fireEvent.change(currency, { target: { value: 'SEK' } });
+  fireEvent.change(base, { target: { value: '1000' } });
+  expect(screen.getByText('المجموع الفرعي للمبالغ المدخلة')).toBeVisible();
+  expect(screen.getByText('لا تزال بعض الرسوم مجهولة.')).toBeVisible();
+  expect(screen.queryByText('التكلفة الإجمالية المقدّرة')).toBeNull();
+  fireEvent.change(currency, { target: { value: 'EUR' } });
+  expect(base).toHaveValue('');
+});

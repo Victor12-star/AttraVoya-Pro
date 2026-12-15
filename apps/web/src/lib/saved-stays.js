@@ -1,10 +1,12 @@
 import {
   isPreferenceStorageAllowed,
+  RECENT_STAYS_KEY,
   SAVED_STAYS_EVENT,
   SAVED_STAYS_KEY,
 } from './cookie-consent.js';
 
 const LIMIT = 30;
+const RECENT_LIMIT = 8;
 
 function boundedText(value, max) {
   return typeof value === 'string' && value.trim().length <= max ? value.trim() : '';
@@ -29,13 +31,13 @@ export function savedStayKey(stay) {
   return JSON.stringify([stay.provider, stay.externalId]);
 }
 
-export function readSavedStays() {
+function readStayCollection(storageKey, limit) {
   if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return [];
   try {
-    const rows = JSON.parse(window.localStorage.getItem(SAVED_STAYS_KEY) ?? '[]');
+    const rows = JSON.parse(window.localStorage.getItem(storageKey) ?? '[]');
     if (!Array.isArray(rows)) return [];
     const seen = new Set();
-    return rows.slice(0, LIMIT).flatMap((row) => {
+    return rows.slice(0, limit).flatMap((row) => {
       const record = savedStayRecord(row, { name: row?.city, countryCode: row?.country });
       if (!record || seen.has(savedStayKey(record))) return [];
       seen.add(savedStayKey(record));
@@ -44,6 +46,48 @@ export function readSavedStays() {
   } catch {
     return [];
   }
+}
+
+export function readSavedStays() {
+  return readStayCollection(SAVED_STAYS_KEY, LIMIT);
+}
+
+export function readRecentStays() {
+  return readStayCollection(RECENT_STAYS_KEY, RECENT_LIMIT);
+}
+
+/**
+ * Record explicit property opens only, never passive impressions or searches.
+ * Keep history local, bounded and separate from the user's saved favourites.
+ */
+export function rememberViewedStay(stay, destination) {
+  if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return;
+  const record = savedStayRecord(stay, destination);
+  if (!record) return;
+  try {
+    const key = savedStayKey(record);
+    const previous = readRecentStays().filter((row) => savedStayKey(row) !== key);
+    const next = [record, ...previous].slice(0, RECENT_LIMIT);
+    window.localStorage.setItem(RECENT_STAYS_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(SAVED_STAYS_EVENT));
+  } catch {
+    // Optional history must never prevent the requested property from opening.
+  }
+}
+
+export function clearRecentStays() {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.removeItem(RECENT_STAYS_KEY);
+    window.dispatchEvent(new Event(SAVED_STAYS_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function recentStaysSnapshot() {
+  return JSON.stringify(readRecentStays());
 }
 
 export function toggleSavedStay(record) {

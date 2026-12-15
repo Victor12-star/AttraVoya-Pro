@@ -6,6 +6,7 @@ import { CURRENCY_CODES } from '@attravoya/localization';
 
 import { calculateStayCost, stayCostBudgetTotal, STAY_CHARGES } from './true-stay-cost.js';
 import styles from './true-stay-cost.module.css';
+import { ARABIC_LABELS, COPY } from './true-stay-cost-copy.js';
 
 const LABELS = {
   base: ['Base price for the entire stay', 'Grundpris för hela vistelsen'],
@@ -26,6 +27,7 @@ export function TrueStayCost({
   onApply = /** @type {((value: string) => void)|undefined} */ (undefined),
 }) {
   const sv = locale === 'sv';
+  const copy = COPY[locale] ?? COPY.en;
   const titleId = useId();
   const [selectedCurrency, setCurrency] = useState('');
   const currency = fixedCurrency || selectedCurrency;
@@ -34,10 +36,8 @@ export function TrueStayCost({
   const result = calculateStayCost(currency, entries);
   const fields = [...STAY_CHARGES, 'deposit', 'dueAtProperty'];
   const budgetTotal = stayCostBudgetTotal(result);
-  const budgetCurrencyLabel = sv ? 'Budgetens valuta' : 'Budget currency';
-  const confirmationLabel = sv
-    ? 'Beloppen gäller samma datum, gäster och rum som resan.'
-    : 'These amounts cover the same dates, guests and rooms as the trip.';
+  const budgetCurrencyLabel = copy.budgetCurrency;
+  const confirmationLabel = copy.confirmation;
 
   /** @param {bigint} amount */
   function money(amount) {
@@ -48,22 +48,27 @@ export function TrueStayCost({
     }).format(Number(amount) / 10 ** (result?.digits ?? 2));
   }
 
+  /** @param {string} label @param {bigint|null|undefined} amount */
+  function chargeText(label, amount) {
+    if (amount == null) return '';
+    return `${label}: ${money(amount)}`;
+  }
+
+  const depositText = chargeText(copy.deposit, result?.deposit);
+  const dueText = chargeText(copy.due, result?.due);
+
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
       <h3 id={titleId}>
         <ReceiptText size={20} aria-hidden="true" />
         True Stay Cost
       </h3>
-      <p>
-        {sv
-          ? 'Din egen kostnadsuppskattning för alla rum, gäster och nätter. Inget livepris.'
-          : 'Your own cost estimate for all rooms, guests and nights. Not a live price.'}
-      </p>
+      <p>{copy.intro}</p>
       {fixedCurrency ? (
         <p>{`${budgetCurrencyLabel}: ${fixedCurrency}`}</p>
       ) : (
         <label className={styles.field}>
-          {sv ? 'Valuta för hela uppskattningen' : 'Currency for the entire estimate'}
+          {copy.currency}
           <select
             value={currency}
             onChange={(event) => {
@@ -72,7 +77,7 @@ export function TrueStayCost({
               setEntries({});
             }}
           >
-            <option value="">{sv ? 'Välj valuta' : 'Choose currency'}</option>
+            <option value="">{copy.chooseCurrency}</option>
             {CURRENCY_CODES.map((code) => (
               <option key={code} value={code}>
                 {code}
@@ -81,15 +86,11 @@ export function TrueStayCost({
           </select>
         </label>
       )}
-      <p>
-        {sv
-          ? 'Ange bara avgifter som inte redan ingår i grundpriset. Ange 0 om de ingår eller inte gäller. Lämna okända belopp tomma. Valutabyte rensar beloppen.'
-          : 'Enter only charges not already included in the base price. Enter 0 if included or not applicable. Leave unknown amounts blank. Changing currency clears all amounts.'}
-      </p>
+      <p>{copy.instructions}</p>
       <div className={styles.fields}>
         {fields.map((key) => (
           <label className={styles.field} key={key}>
-            {LABELS[key][sv ? 1 : 0]}
+            {locale === 'ar' ? ARABIC_LABELS[key] : LABELS[key][sv ? 1 : 0]}
             <input
               type="text"
               inputMode="decimal"
@@ -107,45 +108,15 @@ export function TrueStayCost({
         ))}
       </div>
       <div className={styles.summary} role="status" aria-live="polite">
-        {result?.invalid.length ? (
-          <p>
-            {sv
-              ? 'Kontrollera beloppen och antalet decimaler. Grundpriset måste vara positivt.'
-              : 'Check amounts and currency decimal places. The base price must be positive.'}
-          </p>
-        ) : null}
-        {result?.inconsistent ? (
-          <p>
-            {sv
-              ? 'Beloppet som betalas på boendet kan inte vara större än hela kostnaden.'
-              : 'The amount payable at the property cannot exceed the total cost.'}
-          </p>
-        ) : null}
+        {result?.invalid.length ? <p>{copy.invalid}</p> : null}
+        {result?.inconsistent ? <p>{copy.inconsistent}</p> : null}
         {result?.subtotal != null ? (
           <>
-            <span>
-              {result.complete
-                ? sv
-                  ? 'Din uppskattade totalkostnad'
-                  : 'Your estimated total cost'
-                : sv
-                  ? 'Delsumma av angivna belopp'
-                  : 'Subtotal of entered amounts'}
-            </span>
+            <span>{result.complete ? copy.total : copy.subtotal}</span>
             <strong>{money(result.subtotal)}</strong>
-            {!result.complete && !result.inconsistent ? (
-              <p>{sv ? 'Avgifter saknas.' : 'Some charges are still unknown.'}</p>
-            ) : null}
-            {result.deposit !== null ? (
-              <p>
-                {sv ? 'Separat deposition' : 'Separate refundable deposit'}: {money(result.deposit)}
-              </p>
-            ) : null}
-            {result.due !== null ? (
-              <p>
-                {sv ? 'Betalas på boendet' : 'Payable at property'}: {money(result.due)}
-              </p>
-            ) : null}
+            {!result.complete && !result.inconsistent ? <p>{copy.unknown}</p> : null}
+            {depositText ? <p>{depositText}</p> : null}
+            {dueText ? <p>{dueText}</p> : null}
           </>
         ) : null}
       </div>
@@ -160,13 +131,7 @@ export function TrueStayCost({
             />{' '}
             {confirmationLabel}
           </label>
-          {result?.complete && !budgetTotal ? (
-            <p>
-              {sv
-                ? 'Beloppet kan inte överföras exakt till budgeten.'
-                : 'This amount cannot be transferred exactly to the budget.'}
-            </p>
-          ) : null}
+          {result?.complete && !budgetTotal ? <p>{copy.transfer}</p> : null}
           <button
             className="button button--secondary"
             type="button"
@@ -175,15 +140,11 @@ export function TrueStayCost({
               if (budgetTotal && confirmed) onApply(budgetTotal);
             }}
           >
-            {sv ? 'Använd i budgetjämförelsen' : 'Use in budget comparison'}
+            {copy.apply}
           </button>
         </>
       ) : null}
-      <p>
-        {sv
-          ? 'Depositioner och belopp som betalas på boendet läggs inte till igen. Kontrollera alla avgifter, villkor och tillgänglighet hos leverantören.'
-          : 'Deposits and pay-at-property amounts are not added again. Confirm all charges, conditions and availability with the supplier.'}
-      </p>
+      <p>{copy.note}</p>
     </section>
   );
 }
