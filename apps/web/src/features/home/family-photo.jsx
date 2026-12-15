@@ -10,8 +10,9 @@ export function FamilyPhoto() {
     const element = frame.current;
     if (!element || visible) return;
     if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
+      // Older browsers use a deferred fallback; cancel it on unmount.
+      const timer = window.setTimeout(() => setVisible(true), 0);
+      return () => window.clearTimeout(timer);
     }
 
     // Native lazy loading may fetch far below the fold on mobile. Observe the
