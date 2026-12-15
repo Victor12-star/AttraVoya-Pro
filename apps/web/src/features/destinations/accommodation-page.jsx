@@ -20,6 +20,7 @@ import {
 import { ACCOMMODATION_TYPES } from '@attravoya/constants';
 
 import { apiClient } from '../../lib/api-client.js';
+import { DIRECTORY_TYPES, parseDirectoryType } from './accommodation-discovery.js';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-page.module.css';
@@ -30,13 +31,7 @@ const SEARCH_LIMIT = 24;
 const MAX_PROPERTY_PHOTOS = 24;
 const PHOTO_CATEGORIES = new Set(['EXTERIOR', 'ROOM', 'BED', 'BATHROOM', 'INTERIOR', 'OTHER']);
 const MODAL_FOCUSABLE_SELECTOR = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
-const FILTER_TYPES = Object.freeze([
-  null,
-  ACCOMMODATION_TYPES.HOTEL,
-  ACCOMMODATION_TYPES.GUEST_HOUSE,
-  ACCOMMODATION_TYPES.HOSTEL,
-  ACCOMMODATION_TYPES.SHORT_TERM_RENTAL,
-]);
+const FILTER_TYPES = Object.freeze([null, ...DIRECTORY_TYPES]);
 
 /**
  * @typedef {object} AccommodationDestination
@@ -239,11 +234,12 @@ function interpolate(template, values) {
  * @param {AccommodationDestination|null} props.destination
  * @param {string} [props.locale]
  * @param {any} props.messages
+ * @param {string|null} [props.initialType]
  */
-export function AccommodationPage({ destination, locale = 'en', messages }) {
+export function AccommodationPage({ destination, locale = 'en', messages, initialType = null }) {
   const copy = getAccommodationPageCopy(locale);
   const photoCopy = getAccommodationPhotoCopy(locale);
-  const [selectedType, setSelectedType] = useState(/** @type {string|null} */ (null));
+  const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
   const [galleryStay, setGalleryStay] = useState(/** @type {any|null} */ (null));
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [photoFailures, setPhotoFailures] = useState(
