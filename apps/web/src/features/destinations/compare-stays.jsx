@@ -17,7 +17,7 @@ export function compareStayCopy(locale) {
         price: 'Totalpris',
         capacity: 'Rumskapacitet',
         availability: 'Tillgänglighet',
-        notice: 'Priser och rumsvillkor är inte verifierade. Jämför samma datum och gäster hos leverantören.',
+        notice: 'Kontrollera priser och villkor för samma datum och gäster.',
         row: 'Egenskap',
       }
     : {
@@ -32,7 +32,7 @@ export function compareStayCopy(locale) {
         price: 'Total price',
         capacity: 'Room capacity',
         availability: 'Availability',
-        notice: 'Prices and room conditions are not verified. Compare the same dates and guests with the supplier.',
+        notice: 'Confirm prices and conditions for the same dates and guests.',
         row: 'Feature',
       };
 }
@@ -44,11 +44,9 @@ export function compareStayCopy(locale) {
 export function CompareStays({ stays, locale, formatDistance, failedPhotoUrls, onRemove, onClear }) {
   const copy = compareStayCopy(locale);
   const accommodation = getAccommodationPageCopy(locale);
+  const types = accommodation.types;
   const rows = [
-    {
-      label: accommodation.filterLabel,
-      value: (stay) => accommodation.types[stay.accommodationType],
-    },
+    { label: accommodation.filterLabel, value: (stay) => types[stay.accommodationType] },
     { label: copy.address, value: (stay) => stay.formattedAddress },
     { label: accommodation.distance, value: (stay) => formatDistance(stay.distanceMeters) },
     {
