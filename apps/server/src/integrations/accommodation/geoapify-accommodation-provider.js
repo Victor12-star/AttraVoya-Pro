@@ -20,7 +20,7 @@ export function createGeoapifyAccommodationProvider({ placesProvider }) {
       radiusMeters = 5000,
       limit = 20,
       language = 'en',
-      types = [],
+      types = /** @type {string[]} */ ([]),
     }) {
       const requestedTypes = [...new Set(types)];
       const supportedRequestedTypes = requestedTypes.filter((type) => SUPPORTED_TYPE_GROUPS[type]);
