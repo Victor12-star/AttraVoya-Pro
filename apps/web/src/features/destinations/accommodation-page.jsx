@@ -18,11 +18,16 @@ import {
   X,
 } from 'lucide-react';
 import { apiClient } from '../../lib/api-client.js';
+import { AccommodationDetail } from './accommodation-detail.jsx';
+import { getAccommodationDetailCopy } from './accommodation-detail-copy.js';
+import detailStyles from './accommodation-detail.module.css';
 import { DIRECTORY_TYPES, parseDirectoryType } from './accommodation-discovery.js';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-page.module.css';
 import { buildDestinationHref } from './destination-route.js';
+import { getNearbyPageCopy } from './nearby-page-copy.js';
+import { buildStayNearbyHref } from './stay-nearby-origin.js';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
@@ -245,7 +250,11 @@ function interpolate(template, values) {
 export function AccommodationPage({ destination, locale = 'en', messages, initialType = null }) {
   const copy = getAccommodationPageCopy(locale);
   const photoCopy = getAccommodationPhotoCopy(locale);
+  const detailCopy = getAccommodationDetailCopy(locale);
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
+  const [detailKey, setDetailKey] = useState(/** @type {string|null} */ (null));
+  const detailBackRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
+  const restoreDetailKey = useRef(/** @type {string|null} */ (null));
   const [galleryStay, setGalleryStay] = useState(/** @type {any|null} */ (null));
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [photoFailures, setPhotoFailures] = useState(
@@ -285,6 +294,10 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
       active = false;
     };
   }, [destination, locale, selectedType]);
+
+  useEffect(() => {
+    if (detailKey) detailBackRef.current?.focus();
+  }, [detailKey]);
 
   useEffect(() => {
     if (!galleryStay) {
@@ -343,6 +356,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   /** @param {string|null} nextType */
   function chooseType(nextType) {
     if (nextType === selectedType) return;
+    setDetailKey(null);
+    restoreDetailKey.current = null;
     setGalleryStay(null);
     setActivePhotoIndex(0);
     setAccommodationState({ status: 'loading', data: null });
@@ -351,6 +366,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
 
   function retryAccommodation() {
     if (!destination) return;
+    setDetailKey(null);
+    restoreDetailKey.current = null;
     setGalleryStay(null);
     setActivePhotoIndex(0);
     setAccommodationState({ status: 'loading', data: null });
@@ -445,6 +462,10 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   }
 
   const stays = accommodationState.data?.stays ?? [];
+  // Resolve the selection from the current result set, not a second provider request.
+  const detailStay = stays.find((stay) => stay.key === detailKey);
+  const nearbyHref = detailStay ? buildStayNearbyHref(destination, detailStay) : null;
+  const nearbyCopy = getNearbyPageCopy(locale);
   const providerName = providerDisplayName(accommodationState.data?.provider);
   const backHref = buildDestinationHref(destination);
   const inventoryDataAvailable = accommodationState.data?.inventoryDataAvailable === true;
@@ -544,7 +565,37 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
           </div>
         ) : null}
 
-        {accommodationState.status === 'success' ? (
+        {accommodationState.status === 'success' && detailStay ? (
+          <div className={detailStyles.view}>
+            <button
+              ref={detailBackRef}
+              className="button button--secondary"
+              type="button"
+              onClick={() => {
+                restoreDetailKey.current = detailStay.key;
+                setDetailKey(null);
+              }}
+            >
+              <ArrowLeft size={17} aria-hidden="true" />
+              {detailCopy.back}
+            </button>
+            <AccommodationDetail
+              stay={detailStay}
+              photos={detailStay.photos.filter((photo) => !failedPhotoUrls?.has(photo.url))}
+              locale={locale}
+              onOpenGallery={(trigger) => openGallery(detailStay, trigger)}
+              onPhotoError={markPhotoUnavailable}
+            />
+            {nearbyHref ? (
+              <Link className="button button--secondary" href={nearbyHref} prefetch={false}>
+                <MapPin size={17} aria-hidden="true" />
+                {destinationText(nearbyCopy.title, detailStay.name)}
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+
+        {accommodationState.status === 'success' && !detailStay ? (
           <div className={styles.grid} aria-live="polite">
             {stays.map((stay) => {
               const distance = formatDistance(numberFormatter, stay.distanceMeters);
@@ -614,6 +665,22 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                       {photoCopy.viewPhotos}
                     </button>
                   ) : null}
+
+                  <button
+                    className="button button--secondary"
+                    type="button"
+                    aria-label={`${detailCopy.view}: ${stay.name}`}
+                    ref={(element) => {
+                      // Return focus to the same property after the results are restored.
+                      if (element && restoreDetailKey.current === stay.key) {
+                        restoreDetailKey.current = null;
+                        element.focus();
+                      }
+                    }}
+                    onClick={() => setDetailKey(stay.key)}
+                  >
+                    {detailCopy.view}
+                  </button>
 
                   <div className={styles.cardFooter}>
                     {distance ? (

@@ -211,6 +211,54 @@ describe('AccommodationPage', () => {
     expect(screen.queryByText('0 m')).toBeNull();
   });
 
+  it('links nearby discovery to valid property coordinates, not the city center', async () => {
+    const response = accommodationResponse();
+    response.accommodation.results[1].latitude = null;
+    response.accommodation.results[1].longitude = null;
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'View details: Example Hotel' }));
+    const link = screen.getByRole('link', { name: 'Useful places near Example Hotel' });
+    const url = new URL(link.getAttribute('href'), 'https://example.test');
+    expect(url.pathname).toBe('/nearby');
+    expect(url.searchParams.get('nearLat')).toBe('59.34');
+    expect(url.searchParams.get('nearLng')).toBe('18.07');
+    expect(url.searchParams.get('name')).toBe('Stockholm');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to results' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Central Hostel' }));
+    expect(screen.queryByRole('link', { name: 'Useful places near Central Hostel' })).toBeNull();
+  });
+
+  it('opens property details and restores the current results without another request', async () => {
+    mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const trigger = await screen.findByRole('button', { name: 'View details: Example Hotel' });
+    fireEvent.click(trigger);
+    const back = screen.getByRole('button', { name: 'Back to results' });
+    expect(back).toHaveFocus();
+    expect(screen.getAllByRole('img')).toHaveLength(3);
+    const gallery = screen.getByRole('button', { name: 'View photos (3)' });
+    fireEvent.click(gallery);
+    expect(await screen.findByRole('dialog', { name: 'Example Hotel photos' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Close photos' }));
+    expect(gallery).toHaveFocus();
+    fireEvent.click(back);
+    expect(screen.getByRole('button', { name: 'View details: Example Hotel' })).toHaveFocus();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps property details usable without provider photos', async () => {
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const trigger = await screen.findByRole('button', { name: 'View details: Central Hostel' });
+    fireEvent.click(trigger);
+    expect(screen.getByRole('heading', { name: 'Central Hostel' })).toBeVisible();
+    expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.queryByRole('button', { name: /View photos/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to results' }));
+    expect(screen.getByRole('heading', { name: 'Example Hotel' })).toBeVisible();
+  });
+
   it('shows provider-supplied exterior, room and bed photos in an accessible gallery', async () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
 
