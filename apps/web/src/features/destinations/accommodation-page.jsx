@@ -33,6 +33,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { filterStaysByDistance, StayDistanceFilter } from './stay-distance-filter.jsx';
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
 
@@ -282,6 +283,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   const detailCopy = getAccommodationDetailCopy(locale);
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
   const [attempt, setAttempt] = useState(0);
+  const [distanceLimit, setDistanceLimit] = useState('');
   const [comparison, setComparison] = useState(
     /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
   );
@@ -390,6 +392,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   /** @param {string|null} nextType */
   function chooseType(nextType) {
     if (nextType === selectedType) return;
+    setDistanceLimit('');
     setDetailKey(null);
     restoreDetailKey.current = null;
     setGalleryStay(null);
@@ -400,6 +403,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
 
   function retryAccommodation() {
     if (!destination) return;
+    setDistanceLimit('');
     setDetailKey(null);
     restoreDetailKey.current = null;
     setGalleryStay(null);
@@ -496,6 +500,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   }
 
   const stays = accommodationState.data?.stays ?? [];
+  const visibleStays = filterStaysByDistance(stays, distanceLimit);
   const comparisonCopy = compareStayCopy(locale);
   // A new provider result set invalidates selections, even if property IDs repeat.
   const comparedKeys = comparison.data === accommodationState.data ? comparison.keys : [];
@@ -653,6 +658,18 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
           </div>
         ) : null}
 
+        {accommodationState.status === 'success' && !detailStay ? (
+          <StayDistanceFilter
+            locale={locale}
+            limit={distanceLimit}
+            empty={visibleStays.length === 0}
+            onChange={(value) => {
+              setDistanceLimit(value);
+              setComparison({ data: null, keys: [] });
+            }}
+          />
+        ) : null}
+
         {accommodationState.status === 'success' && !detailStay && comparedStays.length > 0 ? (
           <CompareStays
             stays={comparedStays}
@@ -666,12 +683,12 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
-          <SmartStay stays={stays} locale={locale} onView={openDetail} />
+          <SmartStay stays={visibleStays} locale={locale} onView={openDetail} />
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
           <div className={styles.grid} aria-live="polite">
-            {stays.map((stay) => {
+            {visibleStays.map((stay) => {
               const distance = formatDistance(numberFormatter, stay.distanceMeters);
               const typeLabel = stay.accommodationType ? copy.types[stay.accommodationType] : null;
               const availablePhotos = stay.photos.filter(
