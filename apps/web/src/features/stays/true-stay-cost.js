@@ -62,3 +62,19 @@ export function calculateStayCost(currency, entries) {
     complete: subtotal !== null && unknown.length === 0 && !inconsistent,
   };
 }
+
+/**
+ * The planner's existing monetary contract stores hundredths of the currency.
+ * Reject estimates that cannot be represented exactly rather than round them.
+ * @param {ReturnType<typeof calculateStayCost>} result
+ */
+export function stayCostBudgetTotal(result) {
+  if (!result?.complete || result.subtotal === null) return null;
+  const scale = 10n ** BigInt(result.digits);
+  const numerator = result.subtotal * 100n;
+  if (numerator % scale !== 0n) return null;
+  const cents = numerator / scale;
+  const whole = cents / 100n;
+  if (whole.toString().length > 12) return null;
+  return `${whole}.${String(cents % 100n).padStart(2, '0')}`;
+}
