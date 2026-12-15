@@ -1,0 +1,31 @@
+'use client';
+
+import Image from 'next/image';
+import { ImageOff } from 'lucide-react';
+import { useState } from 'react';
+import styles from './stay-landing.module.css';
+
+export function StayPhoto({ src, hero = false, locale = 'en' }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={hero ? styles.heroPhoto : styles.photo}>
+      {failed ? (
+        <div className={styles.photoFallback}>
+          <ImageOff size={28} aria-hidden="true" />
+          <span>{locale === 'sv' ? 'Bild saknas' : 'Photo unavailable'}</span>
+        </div>
+      ) : (
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes={hero ? '(max-width: 1200px) 100vw, 1180px' : '(max-width: 600px) 50vw, 300px'}
+          className={styles.image}
+          priority={hero}
+          unoptimized={src.startsWith('https://images.unsplash.com/')}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
