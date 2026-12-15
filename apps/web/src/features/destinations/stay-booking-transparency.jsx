@@ -1,7 +1,56 @@
 import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { normalizeLocale } from '@attravoya/localization';
 
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import styles from './stay-booking-transparency.module.css';
+
+// Keep financial disclosures together so translations preserve the same limitations.
+const BOOKING_COPY = {
+  en: {
+    title: 'Booking information',
+    unavailable: 'Booking and payment are not available here.',
+    seller: 'Seller and payment recipient',
+    unconfirmed: 'Not confirmed',
+    cancellation: 'Cancellation and refunds',
+    confirmProperty: 'Confirm with the property',
+    price: 'Total price and availability',
+    unverified: 'Not verified',
+    external: 'External website from the property directory. Not a verified booking partner.',
+    insecure: 'This website uses HTTP. Do not enter payment details there.',
+    noWebsite: 'No usable property website supplied.',
+    advice:
+      'Verify the seller and terms before paying. AttraVoya does not collect booking payments here.',
+  },
+  sv: {
+    title: 'Bokningsinformation',
+    unavailable: 'Bokning och betalning är inte tillgängliga här.',
+    seller: 'Säljare och betalningsmottagare',
+    unconfirmed: 'Ej bekräftat',
+    cancellation: 'Avbokning och återbetalning',
+    confirmProperty: 'Kontrollera med boendet',
+    price: 'Totalpris och tillgänglighet',
+    unverified: 'Ej verifierat',
+    external: 'Extern webbplats från boendekatalogen. Detta är inte en verifierad bokningspartner.',
+    insecure: 'Webbplatsen använder HTTP. Lämna inte betalningsuppgifter där.',
+    noWebsite: 'Ingen användbar webbplats angiven.',
+    advice:
+      'Kontrollera säljaren och villkoren innan du betalar. AttraVoya tar inte emot bokningsbetalningar här.',
+  },
+  ar: {
+    title: 'معلومات الحجز',
+    unavailable: 'الحجز والدفع غير متاحين هنا.',
+    seller: 'البائع والجهة المستلمة للدفع',
+    unconfirmed: 'غير مؤكد',
+    cancellation: 'الإلغاء واسترداد الأموال',
+    confirmProperty: 'تحقق مع مكان الإقامة',
+    price: 'السعر الإجمالي والتوفر',
+    unverified: 'لم يتم التحقق',
+    external: 'موقع خارجي من دليل أماكن الإقامة. ليس شريك حجز معتمدًا.',
+    insecure: 'يستخدم هذا الموقع بروتوكول HTTP غير المشفر. لا تدخل بيانات الدفع فيه.',
+    noWebsite: 'لم يتم توفير موقع إلكتروني صالح لمكان الإقامة.',
+    advice: 'تحقق من البائع والشروط قبل الدفع. لا تتلقى AttraVoya مدفوعات الحجز هنا.',
+  },
+};
 
 /**
  * Directory website addresses are informational, not authorized booking URLs.
@@ -22,11 +71,11 @@ export function propertyWebsite(value) {
 }
 
 export function StayBookingTransparency({ website, locale = 'en' }) {
-  const sv = locale === 'sv';
+  const disclosure = BOOKING_COPY[normalizeLocale(locale)] ?? BOOKING_COPY.en;
   const copy = getAccommodationPageCopy(locale);
   const external = propertyWebsite(website);
 
-  const title = sv ? 'Bokningsinformation' : 'Booking information';
+  const title = disclosure.title;
 
   return (
     <section className={styles.panel} aria-label={title}>
@@ -34,40 +83,28 @@ export function StayBookingTransparency({ website, locale = 'en' }) {
         <ShieldCheck size={20} aria-hidden="true" />
         {title}
       </h3>
-      <p>
-        {sv
-          ? 'Bokning och betalning är inte tillgängliga här.'
-          : 'Booking and payment are not available here.'}
-      </p>
+      <p>{disclosure.unavailable}</p>
       <dl>
         <div>
-          <dt>{sv ? 'Säljare och betalningsmottagare' : 'Seller and payment recipient'}</dt>
-          <dd>{sv ? 'Ej bekräftat' : 'Not confirmed'}</dd>
+          <dt>{disclosure.seller}</dt>
+          <dd>{disclosure.unconfirmed}</dd>
         </div>
         <div>
-          <dt>{sv ? 'Avbokning och återbetalning' : 'Cancellation and refunds'}</dt>
-          <dd>{sv ? 'Kontrollera med boendet' : 'Confirm with the property'}</dd>
+          <dt>{disclosure.cancellation}</dt>
+          <dd>{disclosure.confirmProperty}</dd>
         </div>
         <div>
-          <dt>{sv ? 'Totalpris och tillgänglighet' : 'Total price and availability'}</dt>
-          <dd>{sv ? 'Ej verifierat' : 'Not verified'}</dd>
+          <dt>{disclosure.price}</dt>
+          <dd>{disclosure.unverified}</dd>
         </div>
       </dl>
       {external ? (
         <>
-          <p>
-            {sv
-              ? 'Extern webbplats från boendekatalogen. Detta är inte en verifierad bokningspartner.'
-              : 'External website from the property directory. Not a verified booking partner.'}
+          <p>{disclosure.external}</p>
+          <p className={styles.domain} dir="ltr">
+            {external.hostname}
           </p>
-          <p className={styles.domain}>{external.hostname}</p>
-          {!external.secure ? (
-            <p>
-              {sv
-                ? 'Webbplatsen använder HTTP. Lämna inte betalningsuppgifter där.'
-                : 'This website uses HTTP. Do not enter payment details there.'}
-            </p>
-          ) : null}
+          {!external.secure ? <p>{disclosure.insecure}</p> : null}
           <a
             className="button button--secondary"
             href={external.href}
@@ -79,13 +116,9 @@ export function StayBookingTransparency({ website, locale = 'en' }) {
           </a>
         </>
       ) : (
-        <p>{sv ? 'Ingen användbar webbplats angiven.' : 'No usable property website supplied.'}</p>
+        <p>{disclosure.noWebsite}</p>
       )}
-      <p>
-        {sv
-          ? 'Kontrollera säljaren och villkoren innan du betalar. AttraVoya tar inte emot bokningsbetalningar här.'
-          : 'Verify the seller and terms before paying. AttraVoya does not collect booking payments here.'}
-      </p>
+      <p>{disclosure.advice}</p>
     </section>
   );
 }

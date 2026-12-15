@@ -33,3 +33,13 @@ it('keeps booking unavailable when no usable website exists', () => {
   expect(screen.getByText('No usable property website supplied.')).toBeVisible();
   expect(screen.queryByRole('link')).toBeNull();
 });
+
+it('preserves booking and payment warnings in Arabic and isolates external domain direction', () => {
+  render(<StayBookingTransparency website="http://example.com/" locale="ar" />);
+  expect(screen.getByRole('region', { name: 'معلومات الحجز' })).toBeVisible();
+  expect(screen.getByText('الحجز والدفع غير متاحين هنا.')).toBeVisible();
+  expect(screen.getByText(/ليس شريك حجز معتمدًا/)).toBeVisible();
+  expect(screen.getByText(/لا تدخل بيانات الدفع فيه/)).toBeVisible();
+  expect(screen.getByText('example.com')).toHaveAttribute('dir', 'ltr');
+  expect(screen.getByRole('link')).toHaveAttribute('rel', 'noopener noreferrer');
+});
