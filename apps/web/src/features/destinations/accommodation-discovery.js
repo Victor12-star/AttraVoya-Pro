@@ -13,9 +13,8 @@ export const DIRECTORY_TYPES = Object.freeze([
 
 /** @param {unknown} value */
 export function parseDirectoryType(value) {
-  return typeof value === 'string' && DIRECTORY_TYPES.some((type) => type === value)
-    ? value
-    : null;
+  if (typeof value !== 'string') return null;
+  return DIRECTORY_TYPES.some((type) => type === value) ? value : null;
 }
 
 /** @param {Parameters<typeof buildDestinationContextHref>[1]} destination @param {unknown} type */
