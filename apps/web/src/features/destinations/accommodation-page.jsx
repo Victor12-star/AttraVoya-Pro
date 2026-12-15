@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiClient } from '../../lib/api-client.js';
+import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 import { AccommodationDetail } from './accommodation-detail.jsx';
 import { getAccommodationDetailCopy } from './accommodation-detail-copy.js';
 import detailStyles from './accommodation-detail.module.css';
@@ -586,6 +587,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
               onOpenGallery={(trigger) => openGallery(detailStay, trigger)}
               onPhotoError={markPhotoUnavailable}
             />
+            <TrueStayCost key={detailStay.key} locale={locale} />
             {nearbyHref ? (
               <Link className="button button--secondary" href={nearbyHref} prefetch={false}>
                 <MapPin size={17} aria-hidden="true" />
