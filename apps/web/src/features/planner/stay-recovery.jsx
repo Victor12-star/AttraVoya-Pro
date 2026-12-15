@@ -110,8 +110,7 @@ export function StayRecovery({ priced, target, money, sv, locale = sv ? 'sv' : '
                     <li key={stay.key}>
                       <strong>{stay.name}</strong> · {money(total)}
                       <p>
-                        {copy.saving}: {money(savings)} ·{' '}
-                        {withinTarget ? copy.within : copy.above}
+                        {copy.saving}: {money(savings)} · {withinTarget ? copy.within : copy.above}
                       </p>
                     </li>
                   ))}
