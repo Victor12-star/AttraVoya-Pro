@@ -20,6 +20,7 @@ import {
 import { apiClient } from '../../lib/api-client.js';
 import { AccommodationDetail } from './accommodation-detail.jsx';
 import { getAccommodationDetailCopy } from './accommodation-detail-copy.js';
+import detailStyles from './accommodation-detail.module.css';
 import { DIRECTORY_TYPES, parseDirectoryType } from './accommodation-discovery.js';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
@@ -553,7 +554,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
         ) : null}
 
         {accommodationState.status === 'success' && detailStay ? (
-          <div className={styles.detailView}>
+          <div className={detailStyles.view}>
             <button
               ref={detailBackRef}
               className="button button--secondary"
