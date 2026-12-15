@@ -12,6 +12,11 @@ export function FamilyFit({ amenities, locale = 'en' }) {
   const [party, setParty] = useState({ adults: '2', children: '', rooms: '1' });
   const parsed = parseStayParty(party);
   const checks = familyFitEvidence(amenities);
+  const guestCount = parsed ? parsed.adults + parsed.childAges.length : 0;
+  const roomCount = parsed?.rooms ?? 0;
+  const capacityNotice = sv ? 'Kapacitet ej bekräftad.' : 'Capacity not confirmed.';
+  const reportedLabel = sv ? 'Uppges av leverantören' : 'Provider reported';
+  const unknownLabel = sv ? 'Ej bekräftat' : 'Not confirmed';
 
   // The entered party stays in this component. It is not sent to the provider,
   // stored in a URL or treated as a room-capacity or availability confirmation.
@@ -64,8 +69,8 @@ export function FamilyFit({ amenities, locale = 'en' }) {
       <p role="status" aria-live="polite">
         {parsed
           ? sv
-            ? `${parsed.adults + parsed.childAges.length} gäster · ${parsed.rooms} rum. Kapacitet ej bekräftad.`
-            : `${parsed.adults + parsed.childAges.length} guests · ${parsed.rooms} rooms. Capacity not confirmed.`
+            ? `Gäster: ${guestCount} · Rum: ${roomCount}. ${capacityNotice}`
+            : `Guests: ${guestCount} · Rooms: ${roomCount}. ${capacityNotice}`
           : sv
             ? 'Ange 1–8 gäster, barn 0–17 år och 1–4 rum med minst en vuxen per rum.'
             : 'Enter 1–8 guests, children aged 0–17 and 1–4 rooms with at least one adult per room.'}
@@ -75,13 +80,7 @@ export function FamilyFit({ amenities, locale = 'en' }) {
           <div key={id}>
             <dt>{labels[sv ? 1 : 0]}</dt>
             <dd className={status === 'reported' ? styles.reported : styles.unknown}>
-              {status === 'reported'
-                ? sv
-                  ? 'Uppges av leverantören'
-                  : 'Provider reported'
-                : sv
-                  ? 'Ej bekräftat'
-                  : 'Not confirmed'}
+              {status === 'reported' ? reportedLabel : unknownLabel}
             </dd>
           </div>
         ))}
