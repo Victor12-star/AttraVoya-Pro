@@ -120,8 +120,8 @@ export function SavedStays({ locale }) {
               <p>{`${row.city}, ${row.country}`}</p>
               <Link href={savedStayDestination(row)} prefetch={false}>
                 {savedStayDestination(row).startsWith('/accommodation?')
-                ? `${copy.reopen}: ${row.name}`
-                : `${copy.explore} ${row.city}`}
+                  ? `${copy.reopen}: ${row.name}`
+                  : `${copy.explore} ${row.city}`}
               </Link>
               <button
                 type="button"
