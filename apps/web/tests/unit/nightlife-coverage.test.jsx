@@ -32,19 +32,13 @@ describe('Worldwide bar card rendering with synthetic provider fixtures', () => 
     mocks.nearby.mockReset();
     mocks.photos.mockReset();
     // One credited match and 23 illustrative images exercise both rendering paths.
-    mocks.photos.mockImplementation(async (rows) =>
-      new Map([
-        [
-          rows[0],
-          {
-            file: 'Fixture.jpg',
-            directory: 'a/ab',
-            author: 'Fixture photographer',
-            license: 'by/4.0',
-          },
-        ],
-      ]),
-    );
+    const credit = {
+      file: 'Fixture.jpg',
+      directory: 'a/ab',
+      author: 'Fixture photographer',
+      license: 'by/4.0',
+    };
+    mocks.photos.mockImplementation(async (rows) => new Map([[rows[0], credit]]));
   });
 
   it.each(cities)('renders 24 bar cards and directions for $name', async (city) => {
@@ -60,9 +54,8 @@ describe('Worldwide bar card rendering with synthetic provider fixtures', () => 
     }));
     mocks.nearby.mockResolvedValue({ places: { provider: 'geoapify', results: rows } });
 
-    render(
-      <Nightlife destination={city} locale="en" messages={messages} kind="bars" website="Website" />,
-    );
+    const props = { destination: city, locale: 'en', messages, kind: 'bars', website: 'Website' };
+    render(<Nightlife {...props} />);
 
     await screen.findByText('Fixture photographer');
     const cards = screen.getAllByRole('article');
@@ -70,19 +63,15 @@ describe('Worldwide bar card rendering with synthetic provider fixtures', () => 
     expect(screen.getAllByText('Illustrative photo')).toHaveLength(23);
     for (const [index, card] of cards.entries()) {
       const name = rows[index].name;
-      expect(within(card).getByRole('heading', { name })).toBeInTheDocument();
-      expect(within(card).getByRole('img')).toHaveAttribute(
-        'data-src',
-        expect.stringContaining(index === 0 ? 'upload.wikimedia.org' : 'images.unsplash.com'),
-      );
-      expect(within(card).getByRole('link', { name: `Directions · ${name}` })).toHaveAttribute(
-        'href',
-        expect.stringContaining(`${city.latitude},${city.longitude}`),
-      );
-      expect(within(card).getByRole('link', { name: 'Website ↗' })).toHaveAttribute(
-        'href',
-        'https://example.com/',
-      );
+      const view = within(card);
+      const photoHost = index === 0 ? 'upload.wikimedia.org' : 'images.unsplash.com';
+      const directions = view.getByRole('link', { name: `Directions · ${name}` });
+      const website = view.getByRole('link', { name: 'Website ↗' });
+      const coordinates = `${city.latitude},${city.longitude}`;
+      expect(view.getByRole('heading', { name })).toBeInTheDocument();
+      expect(view.getByRole('img')).toHaveAttribute('data-src', expect.stringContaining(photoHost));
+      expect(directions).toHaveAttribute('href', expect.stringContaining(coordinates));
+      expect(website).toHaveAttribute('href', 'https://example.com/');
     }
     expect(mocks.nearby).toHaveBeenCalledWith(
       expect.objectContaining({ categoryGroup: 'bars', limit: 24, latitude: city.latitude }),
