@@ -102,10 +102,18 @@ function readCredit(page) {
   return { directory: path[1], file: page.title.slice(5).replaceAll(' ', '_'), author, license };
 }
 
-function titlesFor(place) {
+function titlesFor(place, kind) {
   const { name, city } = place;
-  if (!city || /[|:\n]/u.test(city) || normalize(name).includes(normalize(city))) return [name];
-  return [name, `${name}, ${city}`, `${name} (${city})`];
+  const titles = [name];
+  if (city && !/[|:\n]/u.test(city) && !normalize(name).includes(normalize(city))) {
+    titles.push(`${name}, ${city}`, `${name} (${city})`);
+  }
+  // Some venues have disambiguated encyclopedia titles rather than their public business name.
+  // These are exact alternatives, not fuzzy matches; the same coordinate checks still apply.
+  if (kind === 'bars' && !/\((?:pub|bar)\)$/iu.test(name)) {
+    titles.push(`${name} (pub)`, `${name} (bar)`);
+  }
+  return titles;
 }
 
 // Only public venue and city names are sent. Compare coordinates locally, never by title alone.
@@ -129,9 +137,9 @@ export async function findPhotos(places, kind, locale, country, signal, request 
   ]);
   if (!pending.length) return new Map();
   // Keep the 50-title API limit and give each venue a chance before adding aliases.
-  const variants = pending.map(titlesFor);
+  const variants = pending.map((place) => titlesFor(place, kind));
   const titles = new Set(pending.map((place) => place.name));
-  for (const index of [1, 2]) {
+  for (let index = 1; index < 5 && titles.size < 50; index += 1) {
     for (const options of variants) {
       if (options[index] && titles.size < 50) titles.add(options[index]);
     }
@@ -172,7 +180,7 @@ export async function findPhotos(places, kind, locale, country, signal, request 
       }
       const candidates = pending.filter(
         (p) =>
-          titlesFor(p).some((title) => names.has(normalize(title))) &&
+          titlesFor(p, kind).some((title) => names.has(normalize(title))) &&
           nearby(p, page.coordinates?.[0], radius),
       );
       if (candidates.length !== 1) continue;
