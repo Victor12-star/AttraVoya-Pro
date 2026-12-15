@@ -5,10 +5,11 @@ import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 import styles from './stay-landing.module.css';
 
-export function StayPhoto({ src, hero = false, locale = 'en' }) {
+export function StayPhoto({ src, hero = false, portrait = false, locale = 'en' }) {
   const [failed, setFailed] = useState(false);
+  const frame = hero ? styles.heroPhoto : portrait ? styles.portrait : styles.photo;
   return (
-    <div className={hero ? styles.heroPhoto : styles.photo}>
+    <div className={frame}>
       {failed ? (
         <div className={styles.photoFallback}>
           <ImageOff size={28} aria-hidden="true" />
