@@ -12,7 +12,8 @@
   color: #fff;
 }
 .heroPhoto,
-.photo {
+.photo,
+.portrait {
   position: relative;
   overflow: hidden;
   background: var(--surface-muted);
@@ -23,6 +24,11 @@
 }
 .photo {
   aspect-ratio: 4/3;
+  border-radius: var(--radius-lg);
+}
+.portrait {
+  aspect-ratio: 3/4;
+  border-radius: var(--radius-lg);
 }
 .image {
   object-fit: cover;
@@ -70,7 +76,6 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
-.journey svg,
 .more {
   color: var(--brand-primary);
 }
@@ -81,23 +86,20 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 18px;
 }
 .card {
-  overflow: hidden;
+  display: block;
   min-width: 0;
   margin: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
   color: var(--text-primary);
 }
 .card figcaption,
 .destination {
   display: grid;
-  padding: 12px 14px;
+  padding: 10px 0 0;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -105,9 +107,8 @@
   font-size: 0.875rem;
   font-weight: 400;
 }
-.journey:hover,
-a.card:hover {
-  border-color: var(--brand-primary);
+a.card:hover strong {
+  text-decoration: underline;
 }
 .photoFallback {
   display: grid;
@@ -145,4 +146,79 @@ a.card:hover {
   .grid {
     grid-template-columns: 1fr;
   }
+}
+
+.bookingIcon {
+  color: var(--brand-primary);
+}
+.budgetIcon {
+  color: var(--success);
+}
+.bookingAction,
+.budgetAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  color: #fff;
+  font-weight: 650;
+  text-align: center;
+}
+.bookingAction {
+  background: #25476a;
+}
+.budgetAction {
+  background: #08785b;
+}
+.bookingAction:hover,
+.budgetAction:hover {
+  text-decoration: underline;
+}
+.journey small {
+  color: var(--text-secondary);
+}
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.carouselActions {
+  display: flex;
+  gap: 8px;
+}
+.carouselActions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.carouselActions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(150px, 23%, 250px);
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  padding: 6px 4px 12px;
+  margin: 16px 0 0;
+}
+.track li {
+  min-width: 0;
+  scroll-snap-align: start;
 }
