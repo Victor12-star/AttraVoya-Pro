@@ -174,24 +174,22 @@ export function TrueStayCost({
         ))}
       </div>
       <div className={styles.summary} role="status" aria-live="polite">
-        {result?.invalid.length ? (
-          <p>{copy.invalid}</p>
-        ) : null}
-        {result?.inconsistent ? (
-          <p>{copy.inconsistent}</p>
-        ) : null}
+        {result?.invalid.length ? <p>{copy.invalid}</p> : null}
+        {result?.inconsistent ? <p>{copy.inconsistent}</p> : null}
         {result?.subtotal != null ? (
           <>
             <span>{result.complete ? copy.total : copy.subtotal}</span>
             <strong>{money(result.subtotal)}</strong>
-            {!result.complete && !result.inconsistent ? (
-              <p>{copy.unknown}</p>
-            ) : null}
+            {!result.complete && !result.inconsistent ? <p>{copy.unknown}</p> : null}
             {result.deposit !== null ? (
-              <p>{copy.deposit}: {money(result.deposit)}</p>
+              <p>
+                {copy.deposit}: {money(result.deposit)}
+              </p>
             ) : null}
             {result.due !== null ? (
-              <p>{copy.due}: {money(result.due)}</p>
+              <p>
+                {copy.due}: {money(result.due)}
+              </p>
             ) : null}
           </>
         ) : null}
@@ -207,9 +205,7 @@ export function TrueStayCost({
             />{' '}
             {confirmationLabel}
           </label>
-          {result?.complete && !budgetTotal ? (
-            <p>{copy.transfer}</p>
-          ) : null}
+          {result?.complete && !budgetTotal ? <p>{copy.transfer}</p> : null}
           <button
             className="button button--secondary"
             type="button"
