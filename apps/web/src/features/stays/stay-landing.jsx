@@ -52,14 +52,46 @@ export function StayLanding({ locale, messages }) {
             ? 'Inspirationsbilder. Inga specifika erbjudanden eller priser visas.'
             : 'Illustrative stay ideas, not specific properties, rates or offers.'}
         </p>
-        {/* Category-specific availability is not supported by the standard form yet. */}
+        {/* Only supported directory types are actionable; the rest remain clearly labelled ideas. */}
         <div className={styles.grid}>
-          {stayCategories.map(({ id, labels, image }) => (
-            <figure className={styles.card} key={id}>
-              <StayPhoto src={image} locale={locale} />
-              <figcaption>{labels[sv ? 1 : 0]}</figcaption>
-            </figure>
-          ))}
+          {stayCategories.map(({ id, labels, image, type }) => {
+            const label = labels[sv ? 1 : 0];
+            if (type) {
+              return (
+                <Link
+                  key={id}
+                  className={styles.card}
+                  href={`/search?mode=accommodation&type=${encodeURIComponent(type)}`}
+                  prefetch={false}
+                >
+                  <StayPhoto src={image} locale={locale} />
+                  <span className={styles.destination}>
+                    <strong>{label}</strong>
+                    <span>
+                      {id === 'apartment'
+                        ? sv
+                          ? 'Utforska korttidsboenden'
+                          : 'Explore short-term rentals'
+                        : sv
+                          ? 'Utforska boenden'
+                          : 'Explore properties'}
+                    </span>
+                  </span>
+                </Link>
+              );
+            }
+            return (
+              <figure className={styles.card} key={id}>
+                <StayPhoto src={image} locale={locale} />
+                <figcaption>
+                  {label}
+                  <span className={styles.muted}>
+                    {sv ? 'Endast inspiration' : 'Inspiration only'}
+                  </span>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </section>
 
@@ -69,9 +101,9 @@ export function StayLanding({ locale, messages }) {
           <div className={styles.journey}>
             <BedDouble className={styles.bookingIcon} aria-hidden="true" />
             <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
-            <span>{sv ? 'Förbered din boendesökning' : 'Prepare an independent stay search'}</span>
+            <span>{sv ? 'Utforska boenden utan resebudget' : 'Explore properties independently'}</span>
             <small>{sv ? 'Ingen resebudget krävs' : 'No trip budget required'}</small>
-            <Link className={styles.bookingAction} href="#stay-search">
+            <Link className={styles.bookingAction} href="/search?mode=accommodation" prefetch={false}>
               {sv ? 'Hitta boende' : 'Find a stay'} <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
