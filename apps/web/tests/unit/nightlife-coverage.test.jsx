@@ -31,6 +31,7 @@ describe('Worldwide nightlife card rendering with synthetic provider fixtures', 
   beforeEach(() => {
     mocks.nearby.mockReset();
     mocks.photos.mockReset();
+    // One credited match and 23 illustrative images exercise both rendering paths.
     mocks.photos.mockImplementation(async (rows) =>
       new Map([
         [
@@ -62,7 +63,13 @@ describe('Worldwide nightlife card rendering with synthetic provider fixtures', 
       mocks.nearby.mockResolvedValue({ places: { provider: 'geoapify', results: rows } });
 
       render(
-        <Nightlife destination={city} locale="en" messages={messages} kind={kind} website="Website" />,
+        <Nightlife
+          destination={city}
+          locale="en"
+          messages={messages}
+          kind={kind}
+          website="Website"
+        />,
       );
 
       await screen.findByText('Fixture photographer');
