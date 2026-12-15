@@ -5,11 +5,12 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getTextDirection } from '@attravoya/localization';
 
+import { getStayLandingCopy } from './stay-landing-copy.js';
 import { StayPhoto } from './stay-photo.jsx';
 import styles from './stay-landing.module.css';
 
 export function StayDestinations({ cities, locale }) {
-  const sv = locale === 'sv';
+  const copy = getStayLandingCopy(locale);
   const rtl = getTextDirection(locale) === 'rtl';
   const PreviousIcon = rtl ? ChevronRight : ChevronLeft;
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
@@ -53,11 +54,11 @@ export function StayDestinations({ cities, locale }) {
   return (
     <section aria-labelledby="stay-destinations">
       <div className={styles.sectionHeading}>
-        <h2 id="stay-destinations">{sv ? 'Populära resmål' : 'Popular destinations'}</h2>
+        <h2 id="stay-destinations">{copy.destinations}</h2>
         <div className={styles.carouselActions}>
           <button
             type="button"
-            aria-label={sv ? 'Föregående resmål' : 'Previous destinations'}
+            aria-label={copy.previous}
             aria-controls="stay-destination-track"
             disabled={edges.start}
             onClick={() => move(-1)}
@@ -66,7 +67,7 @@ export function StayDestinations({ cities, locale }) {
           </button>
           <button
             type="button"
-            aria-label={sv ? 'Nästa resmål' : 'Next destinations'}
+            aria-label={copy.next}
             aria-controls="stay-destination-track"
             disabled={edges.end}
             onClick={() => move(1)}
@@ -75,11 +76,7 @@ export function StayDestinations({ cities, locale }) {
           </button>
         </div>
       </div>
-      <p className={styles.muted}>
-        {sv
-          ? 'Välj ett resmål för att upptäcka boenden.'
-          : 'Choose a destination to explore accommodation.'}
-      </p>
+      <p className={styles.muted}>{copy.choose}</p>
       <ul
         className={styles.track}
         ref={track}
@@ -103,7 +100,7 @@ export function StayDestinations({ cities, locale }) {
         ))}
       </ul>
       <Link className={styles.more} href="/search?mode=accommodation">
-        {sv ? 'Utforska fler resmål' : 'Explore more destinations'}
+        {copy.more}
       </Link>
     </section>
   );
