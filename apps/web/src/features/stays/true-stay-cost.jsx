@@ -34,6 +34,10 @@ export function TrueStayCost({
   const result = calculateStayCost(currency, entries);
   const fields = [...STAY_CHARGES, 'deposit', 'dueAtProperty'];
   const budgetTotal = stayCostBudgetTotal(result);
+  const budgetCurrencyLabel = sv ? 'Budgetens valuta' : 'Budget currency';
+  const confirmationLabel = sv
+    ? 'Beloppen gäller samma datum, gäster och rum som resan.'
+    : 'These amounts cover the same dates, guests and rooms as the trip.';
 
   /** @param {bigint} amount */
   function money(amount) {
@@ -56,7 +60,7 @@ export function TrueStayCost({
           : 'Your own cost estimate for all rooms, guests and nights. Not a live price.'}
       </p>
       {fixedCurrency ? (
-        <p>{sv ? 'Budgetens valuta' : 'Budget currency'}: {fixedCurrency}</p>
+        <p>{`${budgetCurrencyLabel}: ${fixedCurrency}`}</p>
       ) : (
         <label className={styles.field}>
           {sv ? 'Valuta för hela uppskattningen' : 'Currency for the entire estimate'}
@@ -154,9 +158,7 @@ export function TrueStayCost({
               disabled={!budgetTotal}
               onChange={(event) => setConfirmed(event.target.checked)}
             />{' '}
-            {sv
-              ? 'Beloppen gäller samma datum, gäster och rum som resan.'
-              : 'These amounts cover the same dates, guests and rooms as the trip.'}
+            {confirmationLabel}
           </label>
           {result?.complete && !budgetTotal ? (
             <p>
