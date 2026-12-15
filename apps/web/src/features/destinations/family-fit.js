@@ -1,6 +1,6 @@
 import { STAY_AMENITIES } from '@attravoya/constants';
 
-const allowed = new Set(Object.values(STAY_AMENITIES));
+const allowed = /** @type {Set<string>} */ (new Set(Object.values(STAY_AMENITIES)));
 
 /**
  * A missing or empty amenities list is not evidence that a facility is absent.
@@ -17,16 +17,8 @@ export const FAMILY_CHECKS = [
   { id: 'beds', labels: ['Bed configuration', 'Sängkonfiguration'] },
   { id: 'connecting', labels: ['Connecting rooms', 'Anslutande rum'] },
   { id: 'extra', labels: ['Extra beds', 'Extrasängar'] },
-  {
-    id: 'family',
-    labels: ['Family room', 'Familjerum'],
-    amenity: STAY_AMENITIES.FAMILY_ROOM,
-  },
-  {
-    id: 'crib',
-    labels: ['Cot or crib', 'Spjälsäng'],
-    amenity: STAY_AMENITIES.CRIB_AVAILABLE,
-  },
+  { id: 'family', labels: ['Family room', 'Familjerum'], amenity: STAY_AMENITIES.FAMILY_ROOM },
+  { id: 'crib', labels: ['Cot or crib', 'Spjälsäng'], amenity: STAY_AMENITIES.CRIB_AVAILABLE },
   { id: 'kitchen', labels: ['Kitchen', 'Kök'], amenity: STAY_AMENITIES.KITCHEN },
   {
     id: 'breakfast',
