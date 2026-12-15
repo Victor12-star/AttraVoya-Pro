@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AverageCost } from './traveller-costs.jsx';
+import { StayRecovery } from './stay-recovery.jsx';
 import { apiClient } from '../../lib/api-client.js';
 import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 
@@ -256,6 +257,7 @@ export function NearbyStayComparison({
               </ol>
             </div>
           )}
+          <StayRecovery priced={priced} target={target} money={money} sv={sv} />
           <ul
             style={{
               display: 'grid',

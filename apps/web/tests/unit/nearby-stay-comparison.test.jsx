@@ -30,6 +30,25 @@ beforeEach(() => {
     },
   });
 });
+it('suggests cheaper entered stays only after the traveller selects an over-budget property', async () => {
+  start();
+  const [first, second] = await screen.findAllByRole('textbox');
+  fireEvent.change(first, { target: { value: '180' } });
+  fireEvent.change(second, { target: { value: '130' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Stay Recovery' }));
+  const select = screen.getByRole('combobox', { name: 'Choose a stay above the budget target' });
+  const option = screen.getByRole('option', { name: 'Harbour Hotel' });
+  fireEvent.change(select, { target: { value: option.value } });
+  expect(screen.getByText('Potential saving: 50.00 · Within accommodation target')).toBeVisible();
+  expect(first).toHaveValue('180');
+  expect(second).toHaveValue('130');
+  fireEvent.change(second, { target: { value: '' } });
+  expect(screen.getByText(/No lower entered prices/)).toBeVisible();
+  fireEvent.change(first, { target: { value: '140' } });
+  expect(screen.queryByRole('button', { name: 'Stay Recovery' })).toBeNull();
+  expect(api.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+});
+
 it('compares independent entered totals without sending prices or private plan details', async () => {
   start();
   const [first, second] = await screen.findAllByRole('textbox');
