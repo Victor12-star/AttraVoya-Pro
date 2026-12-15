@@ -21,7 +21,7 @@ export const stayCategories = [
     image: stock(19966750),
     type: 'GUEST_HOUSE',
   },
-  { id: 'cabin', labels: ['Cabins', 'Stugor'], image: stock(10530007) },
+  { id: 'cabin', labels: ['Cabins', 'Stugor'], image: stock(10530007), type: 'COTTAGE' },
   { id: 'hostel', labels: ['Hostels', 'Vandrarhem'], image: stock(4907199), type: 'HOSTEL' },
   {
     id: 'camping',

@@ -23,9 +23,9 @@ it('keeps the existing stay search and independent budget route', () => {
     '/plan-by-budget',
   );
   const categories = screen.getByRole('region', { name: 'Browse by accommodation type' });
-  expect(within(categories).getAllByRole('figure')).toHaveLength(5);
-  expect(within(categories).getAllByRole('link')).toHaveLength(4);
-  expect(within(categories).getAllByText('Inspiration only')).toHaveLength(5);
+  expect(within(categories).getAllByRole('figure')).toHaveLength(4);
+  expect(within(categories).getAllByRole('link')).toHaveLength(5);
+  expect(within(categories).getAllByText('Inspiration only')).toHaveLength(4);
   const inspiration = screen.getByRole('region', { name: 'More stay inspiration' });
   expect(within(inspiration).getAllByRole('figure')).toHaveLength(3);
   const destinations = screen.getByRole('region', { name: 'Popular destinations' });
@@ -55,6 +55,7 @@ it.each([
   ['Apartments', 'SHORT_TERM_RENTAL'],
   ['Guesthouses', 'GUEST_HOUSE'],
   ['Hostels', 'HOSTEL'],
+  ['Cabins', 'COTTAGE'],
 ])('connects %s to the supported directory filter', (label, type) => {
   render(<StayLanding locale="en" messages={messages} />);
   const categories = screen.getByRole('region', { name: 'Browse by accommodation type' });
@@ -120,7 +121,7 @@ it('renders Arabic landing copy without changing the independent travel routes',
     'href',
     '/plan-by-budget',
   );
-  expect(screen.getAllByText('للإلهام فقط')).toHaveLength(5);
+  expect(screen.getAllByText('للإلهام فقط')).toHaveLength(4);
   expect(screen.getByRole('region', { name: 'وجهات شائعة' })).toBeVisible();
 });
 
