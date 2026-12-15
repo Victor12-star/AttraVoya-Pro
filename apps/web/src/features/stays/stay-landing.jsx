@@ -9,6 +9,7 @@ import { StayDestinations } from './stay-destinations.jsx';
 import { StayPhoto } from './stay-photo.jsx';
 import styles from './stay-landing.module.css';
 
+// Reuse existing destination photography and search routes, not invented room inventory.
 const featured = [
   'Stockholm',
   'Paris',
@@ -18,6 +19,18 @@ const featured = [
   'Cape Town',
   'Bangkok',
   'Sydney',
+  'Copenhagen',
+  'Helsinki',
+  'London',
+  'Rome',
+  'Amsterdam',
+  'Lisbon',
+  'Accra',
+  'Nairobi',
+  'Zanzibar City',
+  'New York',
+  'Rio de Janeiro',
+  'Singapore',
 ];
 
 export function StayLanding({ locale, messages }) {
