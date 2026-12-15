@@ -71,14 +71,18 @@ function finiteNumber(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-/** @param {unknown} value */
-function safeHttpUrl(value) {
+/**
+ * Provider images load directly in the browser, never through an unrestricted
+ * server proxy. Reject insecure or credential-bearing URLs before rendering.
+ * @param {unknown} value
+ */
+function safePhotoUrl(value) {
   const candidate = textValue(value, 2000);
   if (!candidate) return null;
 
   try {
     const url = new URL(candidate);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
   } catch {
     return null;
   }
@@ -103,13 +107,14 @@ function photoCategory(value) {
 
 /** @param {any} photo @param {number} index */
 function normalizeAccommodationPhoto(photo, index) {
-  const url = safeHttpUrl(photo?.url);
+  const url = safePhotoUrl(photo?.url);
   if (!url) return null;
 
   return {
-    key: textValue(photo?.id, 240) ?? `${url}:${index}`,
+    // Some suppliers reuse media IDs; the index disambiguates different URLs.
+    key: `${textValue(photo?.id, 240) ?? url}:${index}`,
     url,
-    thumbnailUrl: safeHttpUrl(photo?.thumbnailUrl) ?? url,
+    thumbnailUrl: safePhotoUrl(photo?.thumbnailUrl) ?? url,
     category: photoCategory(photo?.category),
     alt: textValue(photo?.alt, 300),
     provider: textValue(photo?.provider, 80),
@@ -676,6 +681,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                         alt={coverAlt}
                         loading="lazy"
                         decoding="async"
+                        referrerPolicy="no-referrer"
                         onError={() => markPhotoUnavailable(coverPhoto.url)}
                       />
                       <span className={styles.photoCount}>
@@ -827,6 +833,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                   `${galleryStay.name} — ${photoCopy.categories[activePhoto.category] ?? photoCopy.categories.OTHER}`
                 }
                 decoding="async"
+                referrerPolicy="no-referrer"
                 onError={() => markPhotoUnavailable(activePhoto.url)}
               />
               <div className={styles.galleryMeta}>
@@ -875,6 +882,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
                         alt=""
                         loading="lazy"
                         decoding="async"
+                        referrerPolicy="no-referrer"
                         onError={(event) => handleThumbnailError(event, photo)}
                       />
                     </button>
