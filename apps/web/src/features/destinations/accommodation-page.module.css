@@ -113,6 +113,7 @@
 }
 
 .filterButton {
+  min-height: 44px;
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   background: var(--surface);
@@ -305,6 +306,7 @@
 }
 
 .galleryButton {
+  min-height: 44px;
   width: fit-content;
   display: inline-flex;
   align-items: center;
@@ -371,7 +373,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--text-primary) 72%, transparent);
+  /* Modal dimming must remain dark regardless of the foreground theme token. */
+  background: rgba(7, 19, 21, 0.76);
   padding: 20px;
 }
 
@@ -405,8 +408,8 @@
 
 .iconButton {
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--border-subtle);
@@ -546,7 +549,7 @@
   }
 
   .galleryNavigation {
-    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
 
   .thumbnailButton {
