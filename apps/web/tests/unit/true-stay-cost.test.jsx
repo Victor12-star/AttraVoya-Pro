@@ -2,7 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
 import { TrueStayCost } from '../../src/features/stays/true-stay-cost.jsx';
-import { calculateStayCost, parseStayAmount, STAY_CHARGES } from '../../src/features/stays/true-stay-cost.js';
+import {
+  calculateStayCost,
+  parseStayAmount,
+  STAY_CHARGES,
+} from '../../src/features/stays/true-stay-cost.js';
 
 const complete = Object.fromEntries(STAY_CHARGES.map((key) => [key, '0']));
 
@@ -39,11 +43,9 @@ it('validates currency precision and rejects malformed, negative and inconsisten
   expect(parseStayAmount('1e4', 2)).toBeNull();
   expect(calculateStayCost('ZZZ', {})).toBeNull();
   expect(calculateStayCost('SEK', { ...complete, base: '0' })?.invalid).toContain('base');
-  expect(calculateStayCost('SEK', {
-    ...complete,
-    base: '100',
-    dueAtProperty: '101',
-  })).toMatchObject({ complete: false, inconsistent: true });
+  expect(
+    calculateStayCost('SEK', { ...complete, base: '100', dueAtProperty: '101' }),
+  ).toMatchObject({ complete: false, inconsistent: true });
 });
 
 it('requires explicit currency and clears entries when that currency changes', () => {
