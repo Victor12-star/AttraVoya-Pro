@@ -72,6 +72,7 @@ describe('NearbyDestinationPage', () => {
       await screen.findByRole('heading', { name: 'Nearby Café', level: 2 }),
     ).toBeInTheDocument();
     expect(screen.getByText('720 m')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Museums' })).toBeNull();
     expect(screen.getByText('Geoapify')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
@@ -106,11 +107,12 @@ describe('NearbyDestinationPage', () => {
       'href',
       expect.stringContaining('/destinations/stockholm-se?'),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Pharmacies' }));
+    expect(screen.queryByRole('button', { name: 'Nightclubs' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Museums' }));
     await waitFor(() => {
       expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          categoryGroup: PLACE_CATEGORY_GROUPS.PHARMACIES,
+          categoryGroup: PLACE_CATEGORY_GROUPS.MUSEUMS,
           latitude: 59.34,
           longitude: 18.07,
         }),
