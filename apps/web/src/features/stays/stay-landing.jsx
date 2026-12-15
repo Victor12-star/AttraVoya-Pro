@@ -3,15 +3,24 @@ import { ArrowLeft, ArrowRight, BedDouble, WalletCards } from 'lucide-react';
 
 import { StandardSearch } from '../flights/standard-search.jsx';
 import { catalog } from '../planner/trip-catalog.js';
-import { stayCategories, stayHero } from './stay-catalog.js';
+import { stayCategories, stayHero, stayInspiration } from './stay-catalog.js';
+import { StayDestinations } from './stay-destinations.jsx';
 import { StayPhoto } from './stay-photo.jsx';
 import styles from './stay-landing.module.css';
 
-const featured = ['Stockholm', 'Barcelona', 'Paris', 'Lagos', 'Cape Town', 'Dubai', 'Bangkok', 'Sydney'];
+const featured = [
+  'Stockholm',
+  'Paris',
+  'Dubai',
+  'Lagos',
+  'Barcelona',
+  'Cape Town',
+  'Bangkok',
+  'Sydney',
+];
 
 export function StayLanding({ locale, messages }) {
   const sv = locale === 'sv';
-  const countries = new Intl.DisplayNames(locale, { type: 'region' });
   const cities = featured.flatMap((city) => {
     const place = catalog.find((entry) => entry.city === city && entry.image);
     return place?.image ? [{ ...place, image: place.image }] : [];
@@ -36,21 +45,6 @@ export function StayLanding({ locale, messages }) {
         <StandardSearch messages={messages.common} kind="stay" locale={locale} />
       </section>
 
-      <section className={styles.journeys} aria-label={sv ? 'Reseval' : 'Stay options'}>
-        <Link className={styles.journey} href="#stay-search">
-          <BedDouble aria-hidden="true" />
-          <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
-          <span>{sv ? 'Förbered din boendesökning' : 'Prepare an independent stay search'}</span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-        <Link className={styles.journey} href="/plan-by-budget">
-          <WalletCards aria-hidden="true" />
-          <strong>{sv ? 'Bo inom min budget' : 'Stay within my budget'}</strong>
-          <span>{sv ? 'Planera hela resans kostnader' : 'Plan the cost of your whole trip'}</span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-      </section>
-
       <section aria-labelledby="stay-types">
         <h2 id="stay-types">{sv ? 'Hitta din semesterstil' : 'Browse by accommodation type'}</h2>
         <p className={styles.muted}>
@@ -69,32 +63,43 @@ export function StayLanding({ locale, messages }) {
         </div>
       </section>
 
-      <section aria-labelledby="stay-destinations">
-        <h2 id="stay-destinations">{sv ? 'Populära resmål' : 'Popular destinations'}</h2>
-        <p className={styles.muted}>
-          {sv
-            ? 'Välj ett resmål för att upptäcka boenden och aktiviteter.'
-            : 'Choose a destination to explore accommodation and local activities.'}
-        </p>
-        <div className={styles.grid}>
-          {cities.map(({ city, country, image }) => (
-            <Link
-              className={styles.card}
-              key={`${city}-${country}`}
-              href={`/search?mode=explore&q=${encodeURIComponent(city)}`}
-              prefetch={false}
-            >
-              <StayPhoto src={image} locale={locale} />
-              <span className={styles.destination}>
-                <strong>{city}</strong>
-                <span>{countries.of(country)}</span>
-              </span>
+      <section aria-labelledby="stay-journeys">
+        <h2 id="stay-journeys">{sv ? 'Två sätt att resa' : 'Two ways to find a stay'}</h2>
+        <div className={styles.journeys}>
+          <div className={styles.journey}>
+            <BedDouble className={styles.bookingIcon} aria-hidden="true" />
+            <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
+            <span>{sv ? 'Förbered din boendesökning' : 'Prepare an independent stay search'}</span>
+            <small>{sv ? 'Ingen resebudget krävs' : 'No trip budget required'}</small>
+            <Link className={styles.bookingAction} href="#stay-search">
+              {sv ? 'Hitta boende' : 'Find a stay'} <ArrowRight size={17} aria-hidden="true" />
             </Link>
+          </div>
+          <div className={styles.journey}>
+            <WalletCards className={styles.budgetIcon} aria-hidden="true" />
+            <strong>{sv ? 'Bo inom min budget' : 'Stay within my budget'}</strong>
+            <span>{sv ? 'Planera hela resans kostnader' : 'Plan the cost of your whole trip'}</span>
+            <small>Budget Guard</small>
+            <Link className={styles.budgetAction} href="/plan-by-budget">
+              {sv ? 'Planera från budget' : 'Plan from budget'}
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <StayDestinations cities={cities} locale={locale} />
+
+      <section aria-labelledby="stay-inspiration">
+        <h2 id="stay-inspiration">{sv ? 'Boendeinspiration' : 'More stay inspiration'}</h2>
+        <div className={styles.grid}>
+          {stayInspiration.map(({ id, labels, image }) => (
+            <figure className={styles.card} key={id}>
+              <StayPhoto src={image} locale={locale} />
+              <figcaption>{labels[sv ? 1 : 0]}</figcaption>
+            </figure>
           ))}
         </div>
-        <Link className={styles.more} href="/destinations">
-          {sv ? 'Utforska fler resmål' : 'Explore more destinations'} <ArrowRight size={17} />
-        </Link>
       </section>
 
       <Link className={styles.more} href="/">
