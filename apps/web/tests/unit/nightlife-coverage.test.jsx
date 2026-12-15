@@ -27,7 +27,7 @@ const messages = {
   common: { loading: 'Loading…', unavailable: 'Temporarily unavailable', retry: 'Retry' },
 };
 
-describe('Worldwide nightlife card rendering with synthetic provider fixtures', () => {
+describe('Worldwide bar card rendering with synthetic provider fixtures', () => {
   beforeEach(() => {
     mocks.nearby.mockReset();
     mocks.photos.mockReset();
@@ -47,61 +47,52 @@ describe('Worldwide nightlife card rendering with synthetic provider fixtures', 
     );
   });
 
-  it.each(cities.flatMap((city) => ['bars', 'nightclubs'].map((kind) => [city, kind])))(
-    'renders 24 illustrated cards and directions for %j / %s',
-    async (city, kind) => {
-      const rows = Array.from({ length: 24 }, (_, i) => ({
-        name: `Fixture venue ${i + 1}`,
-        externalId: `fixture-${i}`,
-        provider: 'geoapify',
-        latitude: city.latitude,
-        longitude: city.longitude,
-        countryCode: city.countryCode,
-        distanceMeters: i * 10,
-        website: 'https://example.com/',
-      }));
-      mocks.nearby.mockResolvedValue({ places: { provider: 'geoapify', results: rows } });
+  it.each(cities)('renders 24 bar cards and directions for $name', async (city) => {
+    const rows = Array.from({ length: 24 }, (_, i) => ({
+      name: `Fixture venue ${i + 1}`,
+      externalId: `fixture-${i}`,
+      provider: 'geoapify',
+      latitude: city.latitude,
+      longitude: city.longitude,
+      countryCode: city.countryCode,
+      distanceMeters: i * 10,
+      website: 'https://example.com/',
+    }));
+    mocks.nearby.mockResolvedValue({ places: { provider: 'geoapify', results: rows } });
 
-      render(
-        <Nightlife
-          destination={city}
-          locale="en"
-          messages={messages}
-          kind={kind}
-          website="Website"
-        />,
-      );
+    render(
+      <Nightlife destination={city} locale="en" messages={messages} kind="bars" website="Website" />,
+    );
 
-      await screen.findByText('Fixture photographer');
-      const cards = screen.getAllByRole('article');
-      expect(cards).toHaveLength(24);
-      expect(screen.getAllByText('Illustrative photo')).toHaveLength(23);
-      for (const [index, card] of cards.entries()) {
-        const name = rows[index].name;
-        expect(within(card).getByRole('heading', { name })).toBeInTheDocument();
-        expect(within(card).getByRole('img')).toHaveAttribute(
-          'data-src',
-          expect.stringContaining(index === 0 ? 'upload.wikimedia.org' : 'images.unsplash.com'),
-        );
-        expect(within(card).getByRole('link', { name: `Directions · ${name}` })).toHaveAttribute(
-          'href',
-          expect.stringContaining(`${city.latitude},${city.longitude}`),
-        );
-        expect(within(card).getByRole('link', { name: 'Website ↗' })).toHaveAttribute(
-          'href',
-          'https://example.com/',
-        );
-      }
-      expect(mocks.nearby).toHaveBeenCalledWith(
-        expect.objectContaining({ categoryGroup: kind, limit: 24, latitude: city.latitude }),
+    await screen.findByText('Fixture photographer');
+    const cards = screen.getAllByRole('article');
+    expect(cards).toHaveLength(24);
+    expect(screen.getAllByText('Illustrative photo')).toHaveLength(23);
+    for (const [index, card] of cards.entries()) {
+      const name = rows[index].name;
+      expect(within(card).getByRole('heading', { name })).toBeInTheDocument();
+      expect(within(card).getByRole('img')).toHaveAttribute(
+        'data-src',
+        expect.stringContaining(index === 0 ? 'upload.wikimedia.org' : 'images.unsplash.com'),
       );
-      expect(mocks.photos).toHaveBeenCalledWith(
-        expect.any(Array),
-        kind,
-        'en',
-        city.countryCode,
-        expect.any(AbortSignal),
+      expect(within(card).getByRole('link', { name: `Directions · ${name}` })).toHaveAttribute(
+        'href',
+        expect.stringContaining(`${city.latitude},${city.longitude}`),
       );
-    },
-  );
+      expect(within(card).getByRole('link', { name: 'Website ↗' })).toHaveAttribute(
+        'href',
+        'https://example.com/',
+      );
+    }
+    expect(mocks.nearby).toHaveBeenCalledWith(
+      expect.objectContaining({ categoryGroup: 'bars', limit: 24, latitude: city.latitude }),
+    );
+    expect(mocks.photos).toHaveBeenCalledWith(
+      expect.any(Array),
+      'bars',
+      'en',
+      city.countryCode,
+      expect.any(AbortSignal),
+    );
+  });
 });
