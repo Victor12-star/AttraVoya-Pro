@@ -1,4 +1,5 @@
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
+import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './compare-stays.module.css';
 
 export const MAX_COMPARED_STAYS = 3;
@@ -39,7 +40,7 @@ export function compareStayCopy(locale) {
 
 /**
  * Compare location evidence only. A directory result is not a room offer.
- * @param {{stays: any[], locale: string, formatDistance: (meters: number|null) => string|null, failedPhotoUrls: Set<string>|null, onRemove: (key: string) => void, onClear: () => void}} props
+ * @param {{stays: any[], locale: string, formatDistance: (meters: number|null) => string|null, failedPhotoUrls: Set<string>|null, onRemove: (key: string) => void, onClear: () => void, onThumbnailError?: (event: {currentTarget: HTMLImageElement}, photo: any) => void}} props
  */
 export function CompareStays({
   stays,
@@ -48,10 +49,12 @@ export function CompareStays({
   failedPhotoUrls,
   onRemove,
   onClear,
+  onThumbnailError,
 }) {
   const copy = compareStayCopy(locale);
   const accommodation = getAccommodationPageCopy(locale);
   const types = accommodation.types;
+  const photoCopy = getAccommodationPhotoCopy(locale);
   const rows = [
     { label: accommodation.filterLabel, value: (stay) => types[stay.accommodationType] },
     { label: copy.address, value: (stay) => stay.formattedAddress },
@@ -92,18 +95,40 @@ export function CompareStays({
               <thead>
                 <tr>
                   <th scope="col">{copy.row}</th>
-                  {stays.map((stay) => (
-                    <th scope="col" key={stay.key}>
-                      {stay.name}
-                      <button
-                        className={styles.remove}
-                        type="button"
-                        onClick={() => onRemove(stay.key)}
-                      >
-                        {copy.remove}: {stay.name}
-                      </button>
-                    </th>
-                  ))}
+                  {stays.map((stay) => {
+                    // Use the same normalized media and failed-photo set as the property cards.
+                    const photo = stay.photos.find((item) => !failedPhotoUrls?.has(item.url));
+                    return (
+                      <th scope="col" key={stay.key}>
+                        {stay.name}
+                        {photo ? (
+                          <figure className={styles.preview} key={photo.key}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={photo.thumbnailUrl}
+                              alt={photo.alt ?? photoCopy.categories[photo.category]}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              onError={(event) => onThumbnailError?.(event, photo)}
+                            />
+                            {photo.attribution || photo.provider ? (
+                              <figcaption>{photo.attribution ?? photo.provider}</figcaption>
+                            ) : null}
+                          </figure>
+                        ) : (
+                          <span className={styles.noPhoto}>{photoCopy.noPhotos}</span>
+                        )}
+                        <button
+                          className={styles.remove}
+                          type="button"
+                          onClick={() => onRemove(stay.key)}
+                        >
+                          {copy.remove}: {stay.name}
+                        </button>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
