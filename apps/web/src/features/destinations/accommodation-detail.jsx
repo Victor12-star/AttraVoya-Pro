@@ -3,6 +3,7 @@ import { ImageOff, Images, MapPin } from 'lucide-react';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-detail.module.css';
+import { FamilyFit } from './family-fit.jsx';
 
 /**
  * Presentation only: the parent supplies normalized provider photos and owns
@@ -66,6 +67,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
         </div>
       )}
       <p className={styles.notice}>{copy.dataNotice}</p>
+      <FamilyFit key={stay.key ?? stay.name} amenities={stay.amenities} locale={locale} />
       {stay.website ? (
         <a
           className="button button--secondary"

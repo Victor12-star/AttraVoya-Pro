@@ -49,8 +49,24 @@ export function parseFlightDraft(values, today) {
   };
 }
 
-export function parseStayDraft(values, today) {
+// Share the stay-party constraints with Family Fit; these are application limits,
+// not a statement about the capacity of an individual property.
+export function parseStayParty(values) {
   const childAges = ages(values.children, 0);
+  if (
+    !integer(values.adults, 8) ||
+    !integer(values.rooms, 4) ||
+    Number(values.rooms) > Number(values.adults) ||
+    !childAges ||
+    Number(values.adults) + childAges.length > 8
+  ) {
+    return null;
+  }
+  return { adults: Number(values.adults), childAges, rooms: Number(values.rooms) };
+}
+
+export function parseStayDraft(values, today) {
+  const party = parseStayParty(values);
   const city = values.city.trim();
   if (
     city.length < 2 ||
@@ -59,11 +75,7 @@ export function parseStayDraft(values, today) {
     !validDate(values.checkOut) ||
     values.checkIn < today ||
     values.checkOut <= values.checkIn ||
-    !integer(values.adults, 8) ||
-    !integer(values.rooms, 4) ||
-    Number(values.rooms) > Number(values.adults) ||
-    !childAges ||
-    Number(values.adults) + childAges.length > 8 ||
+    !party ||
     Date.parse(values.checkOut) - Date.parse(values.checkIn) > 99 * 86_400_000 ||
     Date.parse(values.checkIn) - Date.parse(today) > 330 * 86_400_000
   ) {
@@ -74,8 +86,6 @@ export function parseStayDraft(values, today) {
     city,
     checkIn: values.checkIn,
     checkOut: values.checkOut,
-    adults: Number(values.adults),
-    childAges,
-    rooms: Number(values.rooms),
+    ...party,
   };
 }

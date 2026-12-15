@@ -27,6 +27,7 @@ import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-page.module.css';
 import { buildDestinationHref } from './destination-route.js';
+import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
 
@@ -160,6 +161,7 @@ function normalizeAccommodationPlace(place, index) {
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
     website,
     accommodationType,
+    amenities: normalizeStayAmenities(place?.amenities),
     photos,
   };
 }
