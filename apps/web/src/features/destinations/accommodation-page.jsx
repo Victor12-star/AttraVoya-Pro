@@ -648,9 +648,7 @@ export function AccommodationPage({
           </div>
         ) : null}
 
-        {propertyMissing ? (
-          <p role="status">{missingStayPropertyText(locale)}</p>
-        ) : null}
+        {propertyMissing ? <p role="status">{missingStayPropertyText(locale)}</p> : null}
 
         {accommodationState.status === 'success' && detailStay ? (
           <div className={detailStyles.view}>
