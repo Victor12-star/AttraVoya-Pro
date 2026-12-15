@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
+import { getStayLandingCopy } from './stay-landing-copy.js';
 import styles from './stay-landing.module.css';
 
 export function StayPhoto({ src, hero = false, portrait = false, locale = 'en' }) {
@@ -19,7 +20,7 @@ function StayPhotoFrame({ src, hero, portrait, locale }) {
       {failed ? (
         <div className={styles.photoFallback}>
           <ImageOff size={28} aria-hidden="true" />
-          <span>{locale === 'sv' ? 'Bild saknas' : 'Photo unavailable'}</span>
+          <span>{getStayLandingCopy(locale).photoUnavailable}</span>
         </div>
       ) : (
         <Image
