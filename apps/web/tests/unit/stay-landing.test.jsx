@@ -74,3 +74,35 @@ it('renders a replacement photograph after the previous source failed', () => {
   expect(replacement).not.toBeNull();
   expect(replacement?.getAttribute('src')).toContain('family-beach-1200.webp');
 });
+
+it.each([
+  ['en', 'ltr', 1],
+  ['ar', 'rtl', -1],
+])('scrolls the destination carousel in the correct direction for %s', (locale, dir, sign) => {
+  render(<StayLanding locale={locale} messages={messages} />);
+  const destinations = screen.getByRole('region', { name: 'Popular destinations' });
+  const track = within(destinations).getByRole('list');
+  const previous = within(destinations).getByRole('button', { name: 'Previous destinations' });
+  const next = within(destinations).getByRole('button', { name: 'Next destinations' });
+  const scrollBy = vi.fn();
+  Object.defineProperties(track, {
+    scrollWidth: { value: 900 },
+    clientWidth: { value: 300 },
+    scrollLeft: { value: 0, writable: true },
+    scrollBy: { value: scrollBy },
+  });
+
+  fireEvent.scroll(track);
+  expect(track).toHaveAttribute('dir', dir);
+  expect(previous).toBeDisabled();
+  expect(next).toBeEnabled();
+  fireEvent.click(next);
+  expect(scrollBy).toHaveBeenLastCalledWith({ left: sign * 300, behavior: 'instant' });
+
+  track.scrollLeft = sign * 600;
+  fireEvent.scroll(track);
+  expect(next).toBeDisabled();
+  expect(previous).toBeEnabled();
+  fireEvent.click(previous);
+  expect(scrollBy).toHaveBeenLastCalledWith({ left: -sign * 300, behavior: 'instant' });
+});
