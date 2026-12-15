@@ -4,11 +4,20 @@ import { parseDirectoryType } from './accommodation-discovery.js';
 import { normalizeStayAmenities } from './family-fit.js';
 
 export const SMART_AMENITIES = [
-  { code: STAY_AMENITIES.FAMILY_ROOM, labels: ['Family room', 'Familjerum'] },
-  { code: STAY_AMENITIES.KITCHEN, labels: ['Kitchen', 'Kök'] },
-  { code: STAY_AMENITIES.CRIB_AVAILABLE, labels: ['Cot or crib', 'Spjälsäng'] },
-  { code: STAY_AMENITIES.STEP_FREE_ACCESS, labels: ['Step-free access', 'Stegfri tillgång'] },
-  { code: STAY_AMENITIES.POOL, labels: ['Pool', 'Pool'] },
+  {
+    code: STAY_AMENITIES.FAMILY_ROOM,
+    labels: ['Family room', 'Familjerum', 'غرفة عائلية'],
+  },
+  { code: STAY_AMENITIES.KITCHEN, labels: ['Kitchen', 'Kök', 'مطبخ'] },
+  {
+    code: STAY_AMENITIES.CRIB_AVAILABLE,
+    labels: ['Cot or crib', 'Spjälsäng', 'سرير أطفال'],
+  },
+  {
+    code: STAY_AMENITIES.STEP_FREE_ACCESS,
+    labels: ['Step-free access', 'Stegfri tillgång', 'دخول دون درجات'],
+  },
+  { code: STAY_AMENITIES.POOL, labels: ['Pool', 'Pool', 'مسبح'] },
 ];
 
 /**
