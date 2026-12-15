@@ -78,6 +78,11 @@ export function SaveStayButton({ stay, destination, locale }) {
   );
 }
 
+function savedStayDestination(row) {
+  const query = encodeURIComponent(`${row.city}, ${row.country}`);
+  return `/search?mode=accommodation&q=${query}`;
+}
+
 export function SavedStays({ locale }) {
   const rows = useSavedStays();
   const [status, setStatus] = useState('');
@@ -91,12 +96,9 @@ export function SavedStays({ locale }) {
           {rows.map((row) => (
             <li key={savedStayKey(row)}>
               <strong>{row.name}</strong>
-              <p>{row.city}, {row.country}</p>
-              <Link
-                href={`/search?mode=accommodation&q=${encodeURIComponent(`${row.city}, ${row.country}`)}`}
-                prefetch={false}
-              >
-                {copy.explore} {row.city}
+              <p>{`${row.city}, ${row.country}`}</p>
+              <Link href={savedStayDestination(row)} prefetch={false}>
+                {`${copy.explore} ${row.city}`}
               </Link>
               <button
                 type="button"
