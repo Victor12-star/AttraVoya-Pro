@@ -22,6 +22,7 @@
   color: var(--text-secondary);
 }
 .scroll {
+  min-width: 0;
   overflow-x: auto;
   max-width: 100%;
 }
@@ -44,6 +45,7 @@
 }
 .remove {
   display: block;
+  min-height: 44px;
   margin-top: 8px;
   padding: 6px;
   color: var(--text-primary);

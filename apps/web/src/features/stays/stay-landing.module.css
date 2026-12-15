@@ -4,8 +4,13 @@
   padding-block: 24px 48px;
   color: var(--text-primary);
 }
+.page > * {
+  min-width: 0;
+}
 .hero {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: #25476a;
@@ -19,6 +24,7 @@
   background: var(--surface-muted);
 }
 .heroPhoto {
+  grid-area: 1 / 1;
   aspect-ratio: 16/7;
   min-height: 250px;
 }
@@ -34,10 +40,15 @@
   object-fit: cover;
 }
 .heroCopy {
-  position: absolute;
-  inset: auto 0 0;
+  /* Keep text readable even over a bright photograph, and allow it to reflow. */
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  min-width: 0;
   padding: clamp(20px, 4vw, 48px);
-  background: linear-gradient(transparent, rgba(10, 30, 50, 0.94));
+  background: linear-gradient(rgba(10, 30, 50, 0.88), rgba(10, 30, 50, 0.94));
+  color: #fff;
+  overflow-wrap: anywhere;
 }
 .heroCopy h1 {
   font-family: var(--font-ui);
@@ -152,7 +163,10 @@ a.card:hover strong {
   color: var(--brand-primary);
 }
 .budgetIcon {
-  color: var(--success);
+  color: #08785b;
+}
+:global([data-theme='dark']) .budgetIcon {
+  color: #8edbc3;
 }
 .bookingAction,
 .budgetAction {
@@ -207,7 +221,13 @@ a.card:hover strong {
   opacity: 0.45;
   cursor: default;
 }
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
 .track {
+  min-width: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: clamp(150px, 23%, 250px);
