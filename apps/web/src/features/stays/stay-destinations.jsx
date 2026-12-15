@@ -25,12 +25,12 @@ export function StayDestinations({ cities, locale }) {
       // In RTL layouts the logical scroll distance increases as scrollLeft becomes negative.
       // Clamp Safari overscroll so the edge controls remain accurate.
       const maximum = Math.max(0, element.scrollWidth - element.clientWidth);
-      const offset = Math.min(maximum, Math.max(0, rtl ? -element.scrollLeft : element.scrollLeft));
+      const position = rtl ? -element.scrollLeft : element.scrollLeft;
+      const offset = Math.min(maximum, Math.max(0, position));
       const start = offset <= 1;
       const end = maximum - offset <= 1;
-      setEdges((current) =>
-        current.start === start && current.end === end ? current : { start, end },
-      );
+      const next = { start, end };
+      setEdges((current) => (current.start === start && current.end === end ? current : next));
     }
     update();
     element.addEventListener('scroll', update, { passive: true });
@@ -46,10 +46,8 @@ export function StayDestinations({ cities, locale }) {
     const element = track.current;
     if (!element) return;
     // Native scrolling preserves touch, keyboard and reduced-motion behavior without autoplay.
-    element.scrollBy({
-      left: direction * (rtl ? -1 : 1) * element.clientWidth,
-      behavior: 'instant',
-    });
+    const left = direction * (rtl ? -1 : 1) * element.clientWidth;
+    element.scrollBy({ left, behavior: 'instant' });
   }
 
   return (
@@ -82,7 +80,12 @@ export function StayDestinations({ cities, locale }) {
           ? 'Välj ett resmål för att upptäcka boenden.'
           : 'Choose a destination to explore accommodation.'}
       </p>
-      <ul className={styles.track} ref={track} id="stay-destination-track" dir={rtl ? 'rtl' : 'ltr'}>
+      <ul
+        className={styles.track}
+        ref={track}
+        id="stay-destination-track"
+        dir={rtl ? 'rtl' : 'ltr'}
+      >
         {cities.map(({ city, country, image }) => (
           <li key={`${city}-${country}`}>
             <Link
