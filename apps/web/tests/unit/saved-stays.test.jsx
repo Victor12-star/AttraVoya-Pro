@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
 
-import { RECENT_STAYS_KEY, saveCookieConsent, SAVED_STAYS_KEY } from '../../src/lib/cookie-consent.js';
+import {
+  RECENT_STAYS_KEY,
+  saveCookieConsent,
+  SAVED_STAYS_KEY,
+} from '../../src/lib/cookie-consent.js';
 import {
   readRecentStays,
   readSavedStays,
