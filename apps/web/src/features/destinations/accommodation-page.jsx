@@ -208,7 +208,14 @@ export async function requestAccommodation(destination, locale, accommodationTyp
       })
     );
     const accommodation = response?.accommodation ?? null;
-    const stays = normalizeAccommodationPlaces(accommodation?.results);
+    // A malformed payload is a provider failure, not evidence of no properties.
+    if (!Array.isArray(accommodation?.results)) {
+      return { status: 'error', data: null };
+    }
+    const stays = normalizeAccommodationPlaces(accommodation.results);
+    if (accommodation.results.length && !stays.length) {
+      return { status: 'error', data: null };
+    }
     return {
       status: stays.length > 0 ? 'success' : 'empty',
       data: {
@@ -255,6 +262,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
   const photoCopy = getAccommodationPhotoCopy(locale);
   const detailCopy = getAccommodationDetailCopy(locale);
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
+  const [attempt, setAttempt] = useState(0);
   const [detailKey, setDetailKey] = useState(/** @type {string|null} */ (null));
   const detailBackRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const restoreDetailKey = useRef(/** @type {string|null} */ (null));
@@ -287,6 +295,8 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
 
   useEffect(() => {
     if (!destination) return;
+    // Initial searches and retries share one lifecycle. Cleanup prevents older
+    // responses from replacing results after a filter change or unmount.
     let active = true;
 
     void requestAccommodation(destination, locale, selectedType).then((nextState) => {
@@ -296,7 +306,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
     return () => {
       active = false;
     };
-  }, [destination, locale, selectedType]);
+  }, [destination, locale, selectedType, attempt]);
 
   useEffect(() => {
     if (detailKey) detailBackRef.current?.focus();
@@ -374,7 +384,7 @@ export function AccommodationPage({ destination, locale = 'en', messages, initia
     setGalleryStay(null);
     setActivePhotoIndex(0);
     setAccommodationState({ status: 'loading', data: null });
-    void requestAccommodation(destination, locale, selectedType).then(setAccommodationState);
+    setAttempt((value) => value + 1);
   }
 
   /** @param {any} stay @param {HTMLButtonElement} trigger */
