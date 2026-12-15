@@ -21,6 +21,12 @@ const featured = [
 
 export function StayLanding({ locale, messages }) {
   const sv = locale === 'sv';
+  const exploreLabel = sv ? 'Utforska boenden' : 'Explore properties';
+  const rentalLabel = sv ? 'Utforska korttidsboenden' : 'Explore short-term rentals';
+  const inspirationLabel = sv ? 'Endast inspiration' : 'Inspiration only';
+  const independentLabel = sv
+    ? 'Utforska boenden utan resebudget'
+    : 'Explore properties independently';
   const cities = featured.flatMap((city) => {
     const place = catalog.find((entry) => entry.city === city && entry.image);
     return place?.image ? [{ ...place, image: place.image }] : [];
@@ -67,15 +73,7 @@ export function StayLanding({ locale, messages }) {
                   <StayPhoto src={image} locale={locale} />
                   <span className={styles.destination}>
                     <strong>{label}</strong>
-                    <span>
-                      {id === 'apartment'
-                        ? sv
-                          ? 'Utforska korttidsboenden'
-                          : 'Explore short-term rentals'
-                        : sv
-                          ? 'Utforska boenden'
-                          : 'Explore properties'}
-                    </span>
+                    <span>{id === 'apartment' ? rentalLabel : exploreLabel}</span>
                   </span>
                 </Link>
               );
@@ -85,9 +83,7 @@ export function StayLanding({ locale, messages }) {
                 <StayPhoto src={image} locale={locale} />
                 <figcaption>
                   {label}
-                  <span className={styles.muted}>
-                    {sv ? 'Endast inspiration' : 'Inspiration only'}
-                  </span>
+                  <span className={styles.muted}>{inspirationLabel}</span>
                 </figcaption>
               </figure>
             );
@@ -101,9 +97,7 @@ export function StayLanding({ locale, messages }) {
           <div className={styles.journey}>
             <BedDouble className={styles.bookingIcon} aria-hidden="true" />
             <strong>{sv ? 'Boka boende' : 'Book a stay'}</strong>
-            <span>
-              {sv ? 'Utforska boenden utan resebudget' : 'Explore properties independently'}
-            </span>
+            <span>{independentLabel}</span>
             <small>{sv ? 'Ingen resebudget krävs' : 'No trip budget required'}</small>
             <Link className={styles.bookingAction} href="/search?mode=accommodation" prefetch={false}>
               {sv ? 'Hitta boende' : 'Find a stay'} <ArrowRight size={17} aria-hidden="true" />
