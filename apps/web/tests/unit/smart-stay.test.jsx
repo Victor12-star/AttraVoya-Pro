@@ -30,9 +30,8 @@ const stays = [
 
 it('requires explicit preferences and never infers missing facilities', () => {
   expect(recommendStays(stays, { type: '', amenities: [], near: false })).toEqual([]);
-  expect(
-    recommendStays(stays, { type: '', amenities: ['STEP_FREE_ACCESS'], near: false }),
-  ).toEqual([]);
+  const access = { type: '', amenities: ['STEP_FREE_ACCESS'], near: false };
+  expect(recommendStays(stays, access)).toEqual([]);
   const rows = recommendStays(stays, { type: '', amenities: ['KITCHEN'], near: false });
   expect(rows.map((row) => row.stay.key)).toEqual(['b']);
 });
