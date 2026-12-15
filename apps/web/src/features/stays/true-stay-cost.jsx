@@ -6,6 +6,7 @@ import { CURRENCY_CODES } from '@attravoya/localization';
 
 import { calculateStayCost, stayCostBudgetTotal, STAY_CHARGES } from './true-stay-cost.js';
 import styles from './true-stay-cost.module.css';
+import { ARABIC_LABELS, COPY } from './true-stay-cost-copy.js';
 
 const LABELS = {
   base: ['Base price for the entire stay', 'Grundpris för hela vistelsen'],
@@ -18,82 +19,6 @@ const LABELS = {
   other: ['Other mandatory charges', 'Övriga obligatoriska avgifter'],
   deposit: ['Refundable deposit (separate)', 'Återbetalningsbar deposition (separat)'],
   dueAtProperty: ['Part of total payable at property', 'Del av totalpriset som betalas på boendet'],
-};
-
-const COPY = {
-  en: {
-    budgetCurrency: 'Budget currency',
-    confirmation: 'These amounts cover the same dates, guests and rooms as the trip.',
-    intro: 'Your own cost estimate for all rooms, guests and nights. Not a live price.',
-    currency: 'Currency for the entire estimate',
-    chooseCurrency: 'Choose currency',
-    instructions:
-      'Enter only charges not already included in the base price. Enter 0 if included or not applicable. Leave unknown amounts blank. Changing currency clears all amounts.',
-    invalid: 'Check amounts and currency decimal places. The base price must be positive.',
-    inconsistent: 'The amount payable at the property cannot exceed the total cost.',
-    total: 'Your estimated total cost',
-    subtotal: 'Subtotal of entered amounts',
-    unknown: 'Some charges are still unknown.',
-    deposit: 'Separate refundable deposit',
-    due: 'Payable at property',
-    transfer: 'This amount cannot be transferred exactly to the budget.',
-    apply: 'Use in budget comparison',
-    note:
-      'Deposits and pay-at-property amounts are not added again. Confirm all charges, conditions and availability with the supplier.',
-  },
-  sv: {
-    budgetCurrency: 'Budgetens valuta',
-    confirmation: 'Beloppen gäller samma datum, gäster och rum som resan.',
-    intro: 'Din egen kostnadsuppskattning för alla rum, gäster och nätter. Inget livepris.',
-    currency: 'Valuta för hela uppskattningen',
-    chooseCurrency: 'Välj valuta',
-    instructions:
-      'Ange bara avgifter som inte redan ingår i grundpriset. Ange 0 om de ingår eller inte gäller. Lämna okända belopp tomma. Valutabyte rensar beloppen.',
-    invalid: 'Kontrollera beloppen och antalet decimaler. Grundpriset måste vara positivt.',
-    inconsistent: 'Beloppet på boendet får inte överstiga hela kostnaden.',
-    total: 'Din uppskattade totalkostnad',
-    subtotal: 'Delsumma av angivna belopp',
-    unknown: 'Avgifter saknas.',
-    deposit: 'Separat deposition',
-    due: 'Betalas på boendet',
-    transfer: 'Beloppet kan inte överföras exakt till budgeten.',
-    apply: 'Använd i budgetjämförelsen',
-    note:
-      'Depositioner och belopp som betalas på boendet läggs inte till igen. Kontrollera alla avgifter, villkor och tillgänglighet hos leverantören.',
-  },
-  ar: {
-    budgetCurrency: 'عملة الميزانية',
-    confirmation: 'تشمل هذه المبالغ تواريخ الرحلة والنزلاء والغرف نفسها.',
-    intro: 'تقديرك الشخصي لتكلفة جميع الغرف والنزلاء والليالي. ليس سعرًا مباشرًا.',
-    currency: 'عملة التقدير بالكامل',
-    chooseCurrency: 'اختر العملة',
-    instructions:
-      'أدخل فقط الرسوم غير المشمولة في السعر الأساسي. أدخل 0 إذا كانت مشمولة أو لا تنطبق. اترك المبالغ المجهولة فارغة. يؤدي تغيير العملة إلى مسح المبالغ.',
-    invalid: 'تحقق من المبالغ والكسور العشرية. يجب أن يكون السعر الأساسي موجبًا.',
-    inconsistent: 'المبلغ المستحق في مكان الإقامة لا يتجاوز التكلفة الإجمالية.',
-    total: 'التكلفة الإجمالية المقدّرة',
-    subtotal: 'المجموع الفرعي للمبالغ المدخلة',
-    unknown: 'لا تزال بعض الرسوم مجهولة.',
-    deposit: 'مبلغ تأمين منفصل قابل للاسترداد',
-    due: 'المبلغ المستحق في مكان الإقامة',
-    transfer: 'لا يمكن نقل هذا المبلغ بدقة إلى الميزانية.',
-    apply: 'استخدم في مقارنة الميزانية',
-    note:
-      'لا تُضاف مبالغ التأمين والمبالغ المستحقة في مكان الإقامة مرة أخرى. تحقق من جميع الرسوم والشروط والتوفر مع المزوّد.',
-  },
-};
-
-const ARABIC_LABELS = {
-  base: 'السعر الأساسي للإقامة بالكامل',
-  tax: 'الضرائب باستثناء ضريبة المدينة',
-  cityTax: 'ضريبة المدينة',
-  cleaning: 'رسوم التنظيف',
-  resort: 'رسوم المنتجع',
-  extraGuests: 'رسوم النزلاء الإضافيين',
-  breakfast: 'رسوم الإفطار',
-  other: 'الرسوم الإلزامية الأخرى',
-  deposit: 'مبلغ تأمين قابل للاسترداد (منفصل)',
-  dueAtProperty: 'الجزء من الإجمالي المستحق في مكان الإقامة',
 };
 
 export function TrueStayCost({
@@ -123,6 +48,7 @@ export function TrueStayCost({
     }).format(Number(amount) / 10 ** (result?.digits ?? 2));
   }
 
+  /** @param {string} label @param {bigint|null|undefined} amount */
   function chargeText(label, amount) {
     if (amount == null) return '';
     return `${label}: ${money(amount)}`;
