@@ -45,3 +45,14 @@ it('labels exact reported amenities and leaves all other facilities unknown', ()
   expect(within(region).getAllByText('Uppges av leverantören')).toHaveLength(2);
   expect(within(region).getAllByText('Ej bekräftat')).toHaveLength(10);
 });
+
+it('preserves unknown capacity and reported facilities in Arabic', () => {
+  render(<FamilyFit amenities={['KITCHEN']} locale="ar" />);
+  fireEvent.change(screen.getByLabelText(/أعمار الأطفال/), {
+    target: { value: '0, 5' },
+  });
+  expect(screen.getByRole('status')).toHaveTextContent('النزلاء: 4');
+  expect(screen.getByRole('status')).toHaveTextContent('سعة الغرفة غير مؤكدة.');
+  expect(screen.getAllByText('وفقًا لبيانات المزوّد')).toHaveLength(1);
+  expect(screen.getAllByText('غير مؤكد')).toHaveLength(11);
+});
