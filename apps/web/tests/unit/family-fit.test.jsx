@@ -31,7 +31,7 @@ it('shows party size locally without promising capacity or inventory', () => {
   fireEvent.change(screen.getByLabelText('Children’s ages (comma separated)'), {
     target: { value: '0, 5' },
   });
-  expect(screen.getByRole('status')).toHaveTextContent('4 guests · 1 rooms. Capacity not confirmed.');
+  expect(screen.getByRole('status')).toHaveTextContent('Guests: 4 · Rooms: 1. Capacity not confirmed.');
   expect(screen.getAllByText('Not confirmed')).toHaveLength(12);
   fireEvent.change(screen.getByLabelText('Rooms'), { target: { value: '3' } });
   expect(screen.getByRole('status')).toHaveTextContent(/at least one adult per room/);
