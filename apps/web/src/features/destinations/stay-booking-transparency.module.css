@@ -1,0 +1,37 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.panel p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.panel dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.panel dt {
+  font-weight: 600;
+}
+.panel dd {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+}
+.domain {
+  overflow-wrap: anywhere;
+}
+.panel a {
+  justify-self: start;
+}
