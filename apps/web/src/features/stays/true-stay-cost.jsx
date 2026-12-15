@@ -123,6 +123,10 @@ export function TrueStayCost({
     }).format(Number(amount) / 10 ** (result?.digits ?? 2));
   }
 
+  const depositText =
+    result?.deposit != null ? `${copy.deposit}: ${money(result.deposit)}` : '';
+  const dueText = result?.due != null ? `${copy.due}: ${money(result.due)}` : '';
+
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
       <h3 id={titleId}>
@@ -181,12 +185,8 @@ export function TrueStayCost({
             <span>{result.complete ? copy.total : copy.subtotal}</span>
             <strong>{money(result.subtotal)}</strong>
             {!result.complete && !result.inconsistent ? <p>{copy.unknown}</p> : null}
-            {result.deposit !== null ? (
-              <p>{copy.deposit}: {money(result.deposit)}</p>
-            ) : null}
-            {result.due !== null ? (
-              <p>{copy.due}: {money(result.due)}</p>
-            ) : null}
+            {depositText ? <p>{depositText}</p> : null}
+            {dueText ? <p>{dueText}</p> : null}
           </>
         ) : null}
       </div>
