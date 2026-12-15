@@ -311,6 +311,42 @@ describe('AccommodationPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  it('rejects insecure media, falls back from unsafe thumbnails and protects referrers', async () => {
+    const response = accommodationPhotoResponse();
+    const photos = response.accommodation.results[0].photos;
+    photos[0].thumbnailUrl = 'http://media.example.com/hotel/exterior-thumb.jpg';
+    photos[1].id = photos[0].id;
+    photos.push(
+      {
+        id: 'http',
+        url: 'http://media.example.com/hotel/insecure.jpg',
+        alt: 'Insecure image',
+      },
+      {
+        id: 'credentials',
+        url: 'https://user:pass@media.example.com/hotel/private.jpg',
+        alt: 'Credential-bearing image',
+      },
+    );
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+
+    const cover = await screen.findByRole('img', { name: 'Example Hotel exterior' });
+    expect(cover).toHaveAttribute('referrerpolicy', 'no-referrer');
+    fireEvent.click(screen.getByRole('button', { name: 'View photos: Example Hotel' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Example Hotel photos' });
+    expect(screen.getByText('1 of 3')).toBeVisible();
+    const images = Array.from(dialog.querySelectorAll('img'));
+    expect(images.length).toBeGreaterThan(1);
+    expect(images.every((image) => image.getAttribute('referrerpolicy') === 'no-referrer')).toBe(
+      true,
+    );
+    expect(images.every((image) => image.src.startsWith('https://media.example.com/'))).toBe(true);
+    expect(images.some((image) => image.src.includes('exterior-thumb'))).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+    expect(await screen.findByRole('img', { name: 'Example Hotel room interior' })).toBeVisible();
+  });
+
   it('falls back across failed provider photos instead of leaving broken hotel media', async () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
 
