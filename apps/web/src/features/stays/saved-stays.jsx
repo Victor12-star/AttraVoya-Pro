@@ -12,6 +12,9 @@ import {
   toggleSavedStay,
 } from '../../lib/saved-stays.js';
 
+import { buildDestinationContextHref } from '../destinations/destination-route.js';
+import { parseStayPropertySelection } from '../destinations/stay-property-selection.js';
+
 const COPY = {
   en: {
     title: 'Saved accommodation',
@@ -23,6 +26,7 @@ const COPY = {
     error: 'Could not update saved accommodation. Please try again.',
     limit: 'Remove a saved stay before adding another (maximum 30).',
     explore: 'Explore accommodation in',
+    reopen: 'Reopen property',
   },
   sv: {
     title: 'Sparade boenden',
@@ -34,6 +38,7 @@ const COPY = {
     error: 'Det gick inte att uppdatera sparade boenden. Försök igen.',
     limit: 'Ta bort ett sparat boende innan du lägger till ett nytt (max 30).',
     explore: 'Utforska boenden i',
+    reopen: 'Öppna boendet igen',
   },
   ar: {
     title: 'أماكن الإقامة المحفوظة',
@@ -45,6 +50,7 @@ const COPY = {
     error: 'تعذر تحديث أماكن الإقامة المحفوظة. حاول مرة أخرى.',
     limit: 'أزل مكان إقامة محفوظًا قبل إضافة آخر (الحد الأقصى 30).',
     explore: 'استكشف أماكن الإقامة في',
+    reopen: 'أعد فتح مكان الإقامة',
   },
 };
 
@@ -79,6 +85,21 @@ export function SaveStayButton({ stay, destination, locale }) {
 }
 
 export function savedStayDestination(row) {
+  const identity = parseStayPropertySelection(row.provider, row.externalId);
+  if (identity && Number.isFinite(row.latitude) && Number.isFinite(row.longitude)) {
+    const href = buildDestinationContextHref('/accommodation', {
+      name: row.city,
+      countryCode: row.country,
+      latitude: row.latitude,
+      longitude: row.longitude,
+    });
+    const params = new URLSearchParams({
+      propertyProvider: identity.provider,
+      propertyId: identity.externalId,
+    });
+    return `${href}&${params}`;
+  }
+
   const query = encodeURIComponent(`${row.city}, ${row.country}`);
   return `/search?mode=accommodation&q=${query}`;
 }
@@ -98,7 +119,9 @@ export function SavedStays({ locale }) {
               <strong>{row.name}</strong>
               <p>{`${row.city}, ${row.country}`}</p>
               <Link href={savedStayDestination(row)} prefetch={false}>
-                {`${copy.explore} ${row.city}`}
+                {savedStayDestination(row).startsWith('/accommodation?')
+                ? `${copy.reopen}: ${row.name}`
+                : `${copy.explore} ${row.city}`}
               </Link>
               <button
                 type="button"
