@@ -30,6 +30,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { propertyWebsite } from './stay-booking-transparency.jsx';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
@@ -141,7 +142,7 @@ function normalizeAccommodationPlace(place, index) {
   const longitude = finiteNumber(place?.longitude);
   const formattedAddress = textValue(place?.formattedAddress, 500);
   const distanceMeters = finiteNumber(place?.distanceMeters);
-  const website = safeHttpUrl(place?.website);
+  const website = propertyWebsite(place?.website)?.href ?? null;
   const accommodationType = textValue(place?.accommodationType, 60);
   const photos = normalizeAccommodationPhotos(place?.photos);
   const fallbackKey = `${name}:${latitude ?? ''}:${longitude ?? ''}:${index}`;
