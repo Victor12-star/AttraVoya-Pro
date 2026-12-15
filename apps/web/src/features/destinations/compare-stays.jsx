@@ -45,7 +45,10 @@ export function CompareStays({ stays, locale, formatDistance, failedPhotoUrls, o
   const copy = compareStayCopy(locale);
   const accommodation = getAccommodationPageCopy(locale);
   const rows = [
-    { label: accommodation.filterLabel, value: (stay) => accommodation.types[stay.accommodationType] },
+    {
+      label: accommodation.filterLabel,
+      value: (stay) => accommodation.types[stay.accommodationType],
+    },
     { label: copy.address, value: (stay) => stay.formattedAddress },
     { label: accommodation.distance, value: (stay) => formatDistance(stay.distanceMeters) },
     {
@@ -68,7 +71,9 @@ export function CompareStays({ stays, locale, formatDistance, failedPhotoUrls, o
           {copy.clear}
         </button>
       </div>
-      <p role="status">{stays.length} / {MAX_COMPARED_STAYS} · {copy.hint}</p>
+      <p role="status">
+        {stays.length} / {MAX_COMPARED_STAYS} · {copy.hint}
+      </p>
       {stays.length === 1 ? (
         <button type="button" onClick={() => onRemove(stays[0].key)}>
           {copy.remove}: {stays[0].name}
