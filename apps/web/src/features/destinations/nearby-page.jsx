@@ -20,6 +20,18 @@ const NEARBY_CATEGORIES = Object.freeze([
   { id: 'parking', categoryGroup: PLACE_CATEGORY_GROUPS.PARKING },
 ]);
 
+// Additional leisure groups are exposed only for property-centered discovery.
+const STAY_CATEGORIES = Object.freeze([
+  ...NEARBY_CATEGORIES,
+  { id: 'restaurants', categoryGroup: PLACE_CATEGORY_GROUPS.RESTAURANTS },
+  { id: 'museums', categoryGroup: PLACE_CATEGORY_GROUPS.MUSEUMS },
+  { id: 'beaches', categoryGroup: PLACE_CATEGORY_GROUPS.BEACHES },
+  { id: 'parks', categoryGroup: PLACE_CATEGORY_GROUPS.PARKS },
+  { id: 'playgrounds', categoryGroup: PLACE_CATEGORY_GROUPS.PLAYGROUNDS },
+  { id: 'attractions', categoryGroup: PLACE_CATEGORY_GROUPS.ATTRACTIONS },
+  { id: 'bars', categoryGroup: PLACE_CATEGORY_GROUPS.BARS },
+]);
+
 /**
  * @typedef {object} NearbyDestination
  * @property {string} name
@@ -120,7 +132,7 @@ function normalizeNearbyPlaces(rows) {
 /** @param {string} selectedCategory */
 function categoryGroupFor(selectedCategory) {
   return (
-    NEARBY_CATEGORIES.find((category) => category.id === selectedCategory)?.categoryGroup ??
+    STAY_CATEGORIES.find((category) => category.id === selectedCategory)?.categoryGroup ??
     PLACE_CATEGORY_GROUPS.CAFES
   );
 }
@@ -181,6 +193,7 @@ function destinationText(template, destinationName) {
 export function NearbyDestinationPage({ destination, locale = 'en', messages, origin = null }) {
   const copy = getNearbyPageCopy(locale);
   const searchOrigin = destination ? (origin ?? destination) : null;
+  const categories = origin ? STAY_CATEGORIES : NEARBY_CATEGORIES;
   const [attempt, setAttempt] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('cafes');
   const [nearbyState, setNearbyState] = useState(
@@ -239,6 +252,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages, or
   const providerName = providerDisplayName(nearbyState.data?.provider);
   const results = nearbyState.data?.results ?? [];
   const backHref = buildDestinationHref(destination);
+  const heading = destinationText(copy.title, origin?.name ?? destination.name);
 
   return (
     <section className={styles.page} aria-labelledby="nearby-title">
@@ -251,7 +265,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages, or
         <header className={styles.hero}>
           <div>
             <span className="eyebrow">{copy.eyebrow}</span>
-            <h1 id="nearby-title">{destinationText(copy.title, origin?.name ?? destination.name)}</h1>
+            <h1 id="nearby-title">{heading}</h1>
             <p>{copy.intro}</p>
           </div>
           <div className={styles.heroMeta}>
@@ -271,7 +285,7 @@ export function NearbyDestinationPage({ destination, locale = 'en', messages, or
         <section className={styles.filters} aria-labelledby="nearby-category-title">
           <h2 id="nearby-category-title">{copy.categoryLabel}</h2>
           <div className={styles.filterButtons}>
-            {NEARBY_CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const selected = selectedCategory === category.id;
               return (
                 <button
