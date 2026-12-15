@@ -12,12 +12,13 @@ const featured = ['Stockholm', 'Barcelona', 'Paris', 'Lagos', 'Cape Town', 'Duba
 export function StayLanding({ locale, messages }) {
   const sv = locale === 'sv';
   const countries = new Intl.DisplayNames(locale, { type: 'region' });
-  const cities = featured
-    .map((city) => catalog.find((place) => place.city === city && place.image))
-    .filter(Boolean);
+  const cities = featured.flatMap((city) => {
+    const place = catalog.find((entry) => entry.city === city && entry.image);
+    return place?.image ? [{ ...place, image: place.image }] : [];
+  });
 
   return (
-    <main className={`shell ${styles.page}`}>
+    <div className={`shell ${styles.page}`}>
       <section className={styles.hero} aria-labelledby="stay-title">
         <StayPhoto src={stayHero} hero locale={locale} />
         <div className={styles.heroCopy}>
@@ -99,6 +100,6 @@ export function StayLanding({ locale, messages }) {
       <Link className={styles.more} href="/">
         <ArrowLeft size={17} aria-hidden="true" /> {messages.navigation.explore}
       </Link>
-    </main>
+    </div>
   );
 }
