@@ -26,6 +26,7 @@ import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-page.module.css';
 import { buildDestinationHref } from './destination-route.js';
+import { normalizeStayAmenities } from './family-fit.js';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
@@ -157,6 +158,7 @@ function normalizeAccommodationPlace(place, index) {
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
     website,
     accommodationType,
+    amenities: normalizeStayAmenities(place?.amenities),
     photos,
   };
 }
