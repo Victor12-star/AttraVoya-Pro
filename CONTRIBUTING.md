@@ -19,15 +19,13 @@ These rules apply to new work and code touched during maintenance across web, mo
 
 ## Where to investigate destination discovery
 
-| Symptom | Start here |
-| --- | --- |
-| Missing category or incorrect provider mapping | packages/constants/src/place-categories.js; apps/server/src/integrations/places/place-categories.js |
-| Nightlife search, loading, retry or empty results | apps/web/src/features/destinations/nightlife.jsx |
-| Invalid coordinates, duplicates, unsafe websites | apps/web/src/features/destinations/venue-results.js |
-| Incorrect or missing venue-specific photo | apps/web/src/features/destinations/world-photos.js |
-| Photo fallback, attribution or directions | apps/web/src/features/destinations/place-visit.jsx |
-| Browser API routing | apps/web/src/lib/api-client.js |
-| Photo sourcing and licensing | apps/web/place-photos.md |
+- **Missing category or incorrect provider mapping:** `packages/constants/src/place-categories.js`; `apps/server/src/integrations/places/place-categories.js`.
+- **Nightlife search, loading, retry or empty results:** `apps/web/src/features/destinations/nightlife.jsx`.
+- **Invalid coordinates, duplicates, unsafe websites:** `apps/web/src/features/destinations/venue-results.js`.
+- **Incorrect or missing venue-specific photo:** `apps/web/src/features/destinations/world-photos.js`.
+- **Photo fallback, attribution or directions:** `apps/web/src/features/destinations/place-visit.jsx`.
+- **Browser API routing:** `apps/web/src/lib/api-client.js`.
+- **Photo sourcing and licensing:** `apps/web/place-photos.md`.
 
 Follow the request from UI to API client, server route and provider adapter before changing a shared contract. Keep exact venue photos distinct from illustrative examples.
 
