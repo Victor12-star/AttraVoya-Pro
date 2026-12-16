@@ -70,9 +70,11 @@ export function propertyWebsite(value) {
   }
 }
 
+// Directory details do not establish a seller, a confirmed price or a payment relationship.
 export function StayBookingTransparency({ website, locale = 'en' }) {
   const disclosure = BOOKING_COPY[normalizeLocale(locale)] ?? BOOKING_COPY.en;
   const copy = getAccommodationPageCopy(locale);
+  // Revalidate the external link before rendering; a directory URL is not a trusted checkout.
   const external = propertyWebsite(website);
 
   const title = disclosure.title;
@@ -98,6 +100,7 @@ export function StayBookingTransparency({ website, locale = 'en' }) {
           <dd>{disclosure.unverified}</dd>
         </div>
       </dl>
+      {/* Show the destination hostname and warn about unencrypted HTTP before opening a link. */}
       {external ? (
         <>
           <p>{disclosure.external}</p>
