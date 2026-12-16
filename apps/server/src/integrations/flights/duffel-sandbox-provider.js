@@ -8,6 +8,7 @@ import {
 } from './flight-baggage-preview.js';
 import { validatePassengerDraft } from './flight-passenger-draft.js';
 
+// Use the fixed Duffel air search endpoint and a bounded lifetime for optional-service inventory.
 const ENDPOINT = 'https://api.duffel.com/air/offer_requests?return_offers=true';
 const BAGGAGE_TTL_MS = 5 * 60_000;
 
@@ -39,6 +40,7 @@ function passengerSlots(rows, query) {
   return ids;
 }
 
+// Preserve anonymous traveller assignments across refreshes only when their IDs and categories agree.
 function assignedIds(snapshot, raw, baggage) {
   if (!baggage) return null;
   if (baggage.passengers.length === 1) return [baggage.passengers[0].id];
@@ -109,6 +111,7 @@ export function createDuffelSandboxProvider({
   ) {
     throw new TypeError('An isolated Duffel sandbox credential is required.');
   }
+  // Bound outbound work and reject redirects so sandbox credentials stay on the intended request.
   const client = createProviderHttpClient({
     provider: 'duffel-sandbox',
     fetchImpl: (url, options) => fetchImpl(url, { ...options, redirect: 'error' }),
@@ -119,9 +122,11 @@ export function createDuffelSandboxProvider({
     maxQueued: 4,
   });
 
+  // Bind internal snapshots to server-issued object identities, not arbitrary client-supplied IDs.
   const issued = new WeakMap();
   const refreshedOffers = new WeakMap();
 
+  // Reject expired inventory and earlier generations invalidated by a later offer refresh.
   function currentBaggage(review) {
     const snapshot = refreshedOffers.get(review);
     const time = now();
@@ -136,6 +141,7 @@ export function createDuffelSandboxProvider({
   }
 
   return Object.freeze({
+    // Translate a validated search into sandbox slices and anonymous traveller categories.
     async search(input) {
       const parsed = flightSearchSchema.safeParse(input);
       if (!parsed.success) throw new ValidationError('Invalid flight search.');
@@ -157,6 +163,7 @@ export function createDuffelSandboxProvider({
           departure_date: query.returnDate,
         });
       }
+      // Send only adult categories and child ages for search; no names or birth dates are needed.
       const passengers = [
         ...Array.from({ length: query.adults }, () => ({ type: 'adult' })),
         ...query.childAges.map((age) => ({ age })),
@@ -171,6 +178,7 @@ export function createDuffelSandboxProvider({
       if (data?.live_mode !== false || !Array.isArray(data.offers)) {
         throw new ProviderResponseError('Unexpected flight sandbox response.');
       }
+      // Normalize and deduplicate a bounded set of provider results before issuing reviewable objects.
       const offers = [];
       const seen = new Set();
       for (const raw of data.offers.slice(0, 100)) {
@@ -193,6 +201,7 @@ export function createDuffelSandboxProvider({
       return { provider: 'duffel', mode: 'TEST', bookable: false, offers };
     },
 
+    // Refresh only an unexpired offer previously issued by this adapter.
     async refreshOffer(offer) {
       const snapshot = issued.get(offer);
       if (!snapshot || Date.parse(snapshot.expiresAt) <= now()) {
@@ -216,6 +225,7 @@ export function createDuffelSandboxProvider({
       ) {
         throw new ProviderResponseError('Unexpected refreshed flight offer.');
       }
+      // Report a changed fare explicitly without claiming guaranteed availability.
       const review = {
         ...refreshed,
         priceStatus: 'REFRESHED_TEST',
@@ -226,6 +236,7 @@ export function createDuffelSandboxProvider({
       const time = now();
       const expectedPassengerCount = snapshot.query.adults + snapshot.query.childAges.length;
       const baggage = captureBaggageInventory(response?.data, expectedPassengerCount, time);
+      // Bound the optional-service lifetime by both offer expiries and the local inventory limit.
       const baggageExpiresAt = Math.min(
         Date.parse(snapshot.expiresAt),
         Date.parse(refreshed.expiresAt),
@@ -243,11 +254,13 @@ export function createDuffelSandboxProvider({
       return review;
     },
 
+    // Internal preview uses the validated snapshot rather than client-supplied prices.
     previewBaggage(review, selection) {
       const snapshot = currentBaggage(review);
       return buildBaggagePricePreview(snapshot.baggage, selection, now());
     },
 
+    // Expose position-based options, hiding supplier passenger, segment and service identifiers.
     listBaggageOptions(review) {
       let snapshot;
       try {
@@ -272,6 +285,7 @@ export function createDuffelSandboxProvider({
       }));
     },
 
+    // Resolve selected positions back to validated inventory and require matching multi-person slots.
     previewBaggageOptions(review, selection, draft) {
       const snapshot = currentBaggage(review);
       const parsed = baggageOptionSelectionsSchema.safeParse(selection);
@@ -291,6 +305,7 @@ export function createDuffelSandboxProvider({
       return buildBaggagePricePreview(snapshot.baggage, selected, now());
     },
 
+    // Local draft validation uses the original query tied to the refreshed server-owned review.
     validatePassengers(review, input) {
       const snapshot = refreshedOffers.get(review);
       if (!snapshot || Date.parse(snapshot.expiresAt) <= now()) {
