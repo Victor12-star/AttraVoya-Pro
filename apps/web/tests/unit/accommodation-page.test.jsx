@@ -135,6 +135,26 @@ describe('AccommodationPage', () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationResponse());
   });
 
+  it('resets local result filters and sorting without requesting new inventory', async () => {
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const panel = await screen.findByRole('region', { name: 'Refine current results' });
+    const controls = within(panel);
+    const reset = controls.getByRole('button', { name: 'Reset result filters and sorting' });
+    expect(reset).toBeDisabled();
+    const distance = controls.getByRole('combobox', { name: 'Distance from selected destination' });
+    fireEvent.change(distance, { target: { value: '1000' } });
+    expect(screen.queryByRole('heading', { name: 'Example Hotel' })).toBeNull();
+    fireEvent.change(controls.getByRole('combobox', { name: 'Sort accommodation' }), {
+      target: { value: 'name' },
+    });
+    expect(reset).toBeEnabled();
+    fireEvent.click(reset);
+    expect(screen.getByRole('heading', { name: 'Example Hotel' })).toBeVisible();
+    expect(controls.getByRole('combobox', { name: 'Sort accommodation' })).toHaveValue('nearest');
+    expect(reset).toBeDisabled();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+  });
+
   it('retains the property actions in the responsive result card', async () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
     const heading = await screen.findByRole('heading', { name: 'Example Hotel' });
