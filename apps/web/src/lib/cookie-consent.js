@@ -41,13 +41,25 @@ export function saveCookieConsent(update) {
     ...update,
     decidedAt: new Date().toISOString(),
   });
-  window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(next));
-  // Local stay collections must not survive withdrawal of preference consent.
+  let failed = false;
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    failed = true;
+  }
+  // Attempt each deletion even if saving consent or another deletion fails.
+  // Never report successful persistence when browser storage rejected an operation.
   if (!next.preferences) {
-    window.localStorage.removeItem(SAVED_STAYS_KEY);
-    window.localStorage.removeItem(RECENT_STAYS_KEY);
+    for (const key of [SAVED_STAYS_KEY, RECENT_STAYS_KEY]) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        failed = true;
+      }
+    }
   }
   window.dispatchEvent(new Event(SAVED_STAYS_EVENT));
+  if (failed) throw new Error('Could not update cookie preference storage.');
   return next;
 }
 
