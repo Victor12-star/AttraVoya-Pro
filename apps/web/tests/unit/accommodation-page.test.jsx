@@ -135,6 +135,19 @@ describe('AccommodationPage', () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationResponse());
   });
 
+  it('retains the property actions in the responsive result card', async () => {
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const heading = await screen.findByRole('heading', { name: 'Example Hotel' });
+    const card = heading.closest('article');
+    expect(card).not.toBeNull();
+    const controls = within(card);
+    expect(controls.getByRole('button', { name: 'View details: Example Hotel' })).toBeVisible();
+    expect(controls.getByRole('button', { name: 'Compare: Example Hotel' })).toBeVisible();
+    expect(controls.getByRole('button', { name: 'Save stay: Example Hotel' })).toBeVisible();
+    expect(controls.getByRole('link', { name: /Directions/ })).toBeVisible();
+    expect(controls.getByRole('link', { name: 'Website' })).toBeVisible();
+  });
+
   it('opens the exact property from a fresh directory response', async () => {
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
     render(
