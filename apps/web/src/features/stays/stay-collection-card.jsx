@@ -6,6 +6,7 @@ import styles from './stay-collection.module.css';
 /**
  * Saved collections deliberately retain public identity rather than property
  * photographs or room prices. Use a neutral icon instead of misleading imagery.
+ * @param {{ row: { name: string, city: string, country: string }, href: string, label: string, children?: import('react').ReactNode }} props
  */
 export function StayCollectionCard({ row, href, label, children = null }) {
   return (
