@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 
 import {
@@ -10,6 +9,9 @@ import {
   subscribeSavedStays,
 } from '../../lib/saved-stays.js';
 import { savedStayDestination } from './saved-stays.jsx';
+
+import { StayCollectionCard } from './stay-collection-card.jsx';
+import styles from './stay-collection.module.css';
 
 const COPY = {
   en: {
@@ -46,21 +48,17 @@ export function RecentlyViewedStays({ locale }) {
   if (!rows.length) return null;
 
   return (
-    <section aria-labelledby="recent-stays-title">
+    <section className={styles.collection} aria-labelledby="recent-stays-title">
       <h2 id="recent-stays-title">{copy.title}</h2>
       <p>{copy.notice}</p>
-      <ul>
-        {rows.map((row) => (
-          <li key={savedStayKey(row)}>
-            <strong>{row.name}</strong>
-            <p>{`${row.city}, ${row.country}`}</p>
-            <Link href={savedStayDestination(row)} prefetch={false}>
-              {savedStayDestination(row).startsWith('/accommodation?')
-                ? `${copy.reopen}: ${row.name}`
-                : `${copy.explore} ${row.city}`}
-            </Link>
-          </li>
-        ))}
+      <ul className={styles.list}>
+        {rows.map((row) => {
+          const href = savedStayDestination(row);
+          const label = href.startsWith('/accommodation?')
+            ? `${copy.reopen}: ${row.name}`
+            : `${copy.explore} ${row.city}`;
+          return <StayCollectionCard key={savedStayKey(row)} row={row} href={href} label={label} />;
+        })}
       </ul>
       <button
         type="button"

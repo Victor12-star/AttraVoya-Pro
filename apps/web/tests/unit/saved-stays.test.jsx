@@ -111,3 +111,21 @@ it('reopens a saved property using its public search centre and exact identity',
     expect(url.searchParams.get('lat')).toBe('59.3293');
   }
 });
+
+it('renders identity-only cards without storing or displaying unsupported property media', () => {
+  saveCookieConsent({ preferences: true });
+  const record = savedStayRecord(stay, destination);
+  expect(toggleSavedStay(record)).toBe('success');
+  rememberViewedStay(stay, destination);
+  render(
+    <>
+      <SavedStays locale="en" />
+      <RecentlyViewedStays locale="en" />
+    </>,
+  );
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(screen.getAllByText('Example Hotel')).toHaveLength(2);
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Remove saved stay: Example Hotel' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Clear Stay history' })).toBeVisible();
+});
