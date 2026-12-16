@@ -3,6 +3,7 @@ import { STAY_AMENITIES } from '@attravoya/constants';
 import { parseDirectoryType } from './accommodation-discovery.js';
 import { normalizeStayAmenities } from './family-fit.js';
 
+// Reuse provider-neutral facility codes with localized labels across recommendations and filters.
 export const SMART_AMENITIES = [
   {
     code: STAY_AMENITIES.FAMILY_ROOM,
@@ -28,11 +29,13 @@ export const SMART_AMENITIES = [
  * @param {{type: string, amenities: string[], near: boolean}} preferences
  */
 export function recommendStays(stays, preferences) {
+  // Interpret only recognized property types and explicitly selected supported amenities.
   const type = parseDirectoryType(preferences.type);
   const desired = SMART_AMENITIES.filter((item) => preferences.amenities.includes(item.code));
   if (!type && !desired.length && !preferences.near) return [];
   return stays
     .filter((stay) => !type || stay.accommodationType === type)
+    // Build evidence for each candidate without assuming that unreported facilities are absent.
     .map((stay) => {
       const amenities = normalizeStayAmenities(stay.amenities);
       const matches = desired.filter((item) => amenities.includes(item.code));
@@ -46,6 +49,7 @@ export function recommendStays(stays, preferences) {
       return { stay, matches, unknown, type, distance };
     })
     .filter((row) => row.type || row.matches.length || (preferences.near && row.distance !== null))
+    // Rank by reported facility matches first; distance breaks ties only if requested.
     .sort((a, b) => {
       const evidence = b.matches.length - a.matches.length;
       if (evidence || !preferences.near) return evidence;
