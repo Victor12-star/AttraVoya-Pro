@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ValidationError } from '../../errors/app-error.js';
 
+// Accept bounded international names with at least one letter and no Unicode control or format characters.
 const passengerName = z
   .string()
   .trim()
@@ -10,6 +11,7 @@ const passengerName = z
   .refine((value) => /\p{L}/u.test(value))
   .refine((value) => !/\p{C}/u.test(value));
 
+// The strict draft schema rejects extra fields, including unsolicited identity document data.
 const passenger = z
   .object({
     passengerPosition: z.number().int().min(1).max(9).optional(),
@@ -23,6 +25,7 @@ const passenger = z
 const passengers = z.array(passenger).min(1).max(9);
 export const passengerDraftSchema = z.object({ passengers }).strict();
 
+// Calculate age on a travel date rather than using the traveller's age at submission.
 function ageAt(birthDate, date) {
   const birthYear = Number(birthDate.slice(0, 4));
   const year = Number(date.slice(0, 4));
@@ -35,17 +38,20 @@ function ageAt(birthDate, date) {
  * Provider passenger IDs, identity documents and booking remain separate gates.
  */
 export function validatePassengerDraft(input, query, now, requirePositions = false) {
+  // Parse without coercing types; return a generic rejection that does not expose passenger details.
   const parsed = passengerDraftSchema.safeParse(input);
   const reject = () => {
     throw new ValidationError('Passenger details do not match the selected flight.');
   };
   if (!parsed.success || !Number.isFinite(now)) return reject();
 
+  // Compare ISO calendar dates and enforce the party size from the original server-owned search.
   const today = new Date(now).toISOString().slice(0, 10);
   if (query.departureDate < today) return reject();
   const expectedCount = query.adults + query.childAges.length;
   if (parsed.data.passengers.length !== expectedCount) return reject();
 
+  // Positions, when supplied or required, identify each traveller slot exactly once.
   const positions = new Set();
   const positioned =
     requirePositions || parsed.data.passengers.some((p) => p.passengerPosition !== undefined);
@@ -66,6 +72,7 @@ export function validatePassengerDraft(input, query, now, requirePositions = fal
         return reject();
       }
     }
+    // Independently verify age categories, even when passenger positions are valid.
     if (item.type === 'adult') {
       if (age < 18) return reject();
       adults += 1;
@@ -76,6 +83,7 @@ export function validatePassengerDraft(input, query, now, requirePositions = fal
     }
   }
 
+  // Match the multiset of child ages, including repeated ages, against the original request.
   children.sort((a, b) => a - b);
   const expectedAges = [...query.childAges].sort((a, b) => a - b);
   if (
@@ -86,6 +94,7 @@ export function validatePassengerDraft(input, query, now, requirePositions = fal
     return reject();
   }
 
+  // Return only aggregate validation evidence; this is not a bookable passenger manifest.
   return {
     mode: 'TEST',
     bookable: false,
