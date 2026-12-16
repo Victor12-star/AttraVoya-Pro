@@ -33,6 +33,7 @@ import { buildDestinationHref } from './destination-route.js';
 import { normalizeStayAmenities } from './family-fit.js';
 import { getNearbyPageCopy } from './nearby-page-copy.js';
 import { buildStayNearbyHref } from './stay-nearby-origin.js';
+import { sortDirectoryStays, StayDirectorySort } from './stay-directory-sort.jsx';
 import { filterStaysByDistance, StayDistanceFilter } from './stay-distance-filter.jsx';
 import { filterStaysByFacility, StayFacilityFilter } from './stay-facility-filter.jsx';
 import { matchStayProperty, missingStayPropertyText } from './stay-property-selection.js';
@@ -294,6 +295,7 @@ export function AccommodationPage({
   const [attempt, setAttempt] = useState(0);
   const [distanceLimit, setDistanceLimit] = useState('');
   const [facility, setFacility] = useState('');
+  const [sortOrder, setSortOrder] = useState('nearest');
   const [comparison, setComparison] = useState(
     /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
   );
@@ -531,7 +533,8 @@ export function AccommodationPage({
 
   const stays = accommodationState.data?.stays ?? [];
   const distanceStays = filterStaysByDistance(stays, distanceLimit);
-  const visibleStays = filterStaysByFacility(distanceStays, facility);
+  const filteredStays = filterStaysByFacility(distanceStays, facility);
+  const visibleStays = sortDirectoryStays(filteredStays, sortOrder, locale);
   const comparisonCopy = compareStayCopy(locale);
   // A new provider result set invalidates selections, even if property IDs repeat.
   const comparedKeys = comparison.data === accommodationState.data ? comparison.keys : [];
@@ -701,6 +704,13 @@ export function AccommodationPage({
                 setDistanceLimit(value);
                 setComparison({ data: null, keys: [] });
               }}
+            />
+            <StayDirectorySort
+              locale={locale}
+              order={sortOrder}
+              onChange={setSortOrder}
+              visible={visibleStays.length}
+              total={stays.length}
             />
             <StayFacilityFilter
               stays={stays}
