@@ -56,17 +56,20 @@ const COPY = {
   },
 };
 
+// Subscribe to local storage changes and use an empty server snapshot during rendering.
 function useSavedStays() {
   const snapshot = useSyncExternalStore(subscribeSavedStays, savedStaysSnapshot, () => '[]');
   return JSON.parse(snapshot);
 }
 
+// Save controls appear only for properties with a valid, persistable supplier identity.
 export function SaveStayButton({ stay, destination, locale }) {
   const rows = useSavedStays();
   const [status, setStatus] = useState('');
   const copy = COPY[locale] ?? COPY.en;
   const record = savedStayRecord(stay, destination);
   if (!record) return null;
+  // Derive the pressed state from the current collection, not a separate optimistic flag.
   const saved = rows.some((row) => savedStayKey(row) === savedStayKey(record));
   const label = saved ? copy.remove : copy.save;
   return (
@@ -86,6 +89,7 @@ export function SaveStayButton({ stay, destination, locale }) {
   );
 }
 
+// Reopen through fresh directory results when an exact identity and search centre are available.
 export function savedStayDestination(row) {
   const identity = parseStayPropertySelection(row.provider, row.externalId);
   if (identity && Number.isFinite(row.latitude) && Number.isFinite(row.longitude)) {
@@ -102,10 +106,12 @@ export function savedStayDestination(row) {
     return `${href}&${params}`;
   }
 
+  // Older records without coordinates fall back to a safe destination search.
   const query = encodeURIComponent(`${row.city}, ${row.country}`);
   return `/search?mode=accommodation&q=${query}`;
 }
 
+// Present device-local favourites and their remove controls without claiming current prices.
 export function SavedStays({ locale }) {
   const rows = useSavedStays();
   const [status, setStatus] = useState('');
