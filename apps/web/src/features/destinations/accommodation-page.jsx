@@ -786,99 +786,101 @@ export function AccommodationPage({
                     </div>
                   )}
 
-                  <div className={styles.cardHeading}>
-                    <span className={styles.cardIcon} aria-hidden="true">
-                      <BedDouble size={20} />
-                    </span>
-                    <h2>{stay.name}</h2>
-                  </div>
-
-                  {typeLabel ? <span className={styles.typeBadge}>{typeLabel}</span> : null}
-
-                  {stay.formattedAddress ? (
-                    <p className={styles.address}>
-                      <MapPin size={16} aria-hidden="true" />
-                      <span>{stay.formattedAddress}</span>
-                    </p>
-                  ) : null}
-
-                  {availablePhotos.length > 0 ? (
-                    <button
-                      className={styles.galleryButton}
-                      type="button"
-                      onClick={(event) => openGallery(stay, event.currentTarget)}
-                    >
-                      <Images size={16} aria-hidden="true" />
-                      {photoCopy.viewPhotos}
-                    </button>
-                  ) : null}
-
-                  <button
-                    className="button button--secondary"
-                    type="button"
-                    aria-label={`${detailCopy.view}: ${stay.name}`}
-                    ref={(element) => {
-                      // Return focus to the same property after the results are restored.
-                      if (element && restoreDetailKey.current === stay.key) {
-                        restoreDetailKey.current = null;
-                        element.focus();
-                      }
-                    }}
-                    onClick={() => openDetail(stay.key)}
-                  >
-                    {detailCopy.view}
-                  </button>
-
-                  <button
-                    className="button button--secondary"
-                    type="button"
-                    aria-label={`${comparisonCopy.select}: ${stay.name}`}
-                    aria-pressed={comparedKeys.includes(stay.key)}
-                    disabled={
-                      !comparedKeys.includes(stay.key) && comparedKeys.length >= MAX_COMPARED_STAYS
-                    }
-                    onClick={() => toggleComparison(stay.key)}
-                  >
-                    {comparisonCopy.select}
-                  </button>
-
-                  <div className={styles.cardFooter}>
-                    {distance ? (
-                      <span
-                        className={styles.distance}
-                        aria-label={`${copy.distance}: ${distance}`}
-                      >
-                        <Navigation size={15} aria-hidden="true" />
-                        {distance}
+                  <div className={styles.cardContent}>
+                    <div className={styles.cardHeading}>
+                      <span className={styles.cardIcon} aria-hidden="true">
+                        <BedDouble size={20} />
                       </span>
-                    ) : (
-                      <span />
-                    )}
-                    <div className={styles.cardActions}>
-                      <SaveStayButton stay={stay} destination={destination} locale={locale} />
-                      {stay.coordinates ? (
-                        <a
-                          className={styles.websiteLink}
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${stay.coordinates.latitude},${stay.coordinates.longitude}`}
-                          aria-label={`${copy.directions} · ${stay.name}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      <h2>{stay.name}</h2>
+                    </div>
+  
+                    {typeLabel ? <span className={styles.typeBadge}>{typeLabel}</span> : null}
+  
+                    {stay.formattedAddress ? (
+                      <p className={styles.address}>
+                        <MapPin size={16} aria-hidden="true" />
+                        <span>{stay.formattedAddress}</span>
+                      </p>
+                    ) : null}
+  
+                    {availablePhotos.length > 0 ? (
+                      <button
+                        className={styles.galleryButton}
+                        type="button"
+                        onClick={(event) => openGallery(stay, event.currentTarget)}
+                      >
+                        <Images size={16} aria-hidden="true" />
+                        {photoCopy.viewPhotos}
+                      </button>
+                    ) : null}
+                    <div className={styles.primaryActions}>
+                      <button
+                        className={`button button--secondary ${styles.detailAction}`}
+                        type="button"
+                        aria-label={`${detailCopy.view}: ${stay.name}`}
+                        ref={(element) => {
+                          // Return focus to the same property after the results are restored.
+                          if (element && restoreDetailKey.current === stay.key) {
+                            restoreDetailKey.current = null;
+                            element.focus();
+                          }
+                        }}
+                        onClick={() => openDetail(stay.key)}
+                      >
+                        {detailCopy.view}
+                      </button>
+    
+                      <button
+                        className="button button--secondary"
+                        type="button"
+                        aria-label={`${comparisonCopy.select}: ${stay.name}`}
+                        aria-pressed={comparedKeys.includes(stay.key)}
+                        disabled={
+                          !comparedKeys.includes(stay.key) && comparedKeys.length >= MAX_COMPARED_STAYS
+                        }
+                        onClick={() => toggleComparison(stay.key)}
+                      >
+                        {comparisonCopy.select}
+                      </button>
+                    </div>
+                    <div className={styles.cardFooter}>
+                      {distance ? (
+                        <span
+                          className={styles.distance}
+                          aria-label={`${copy.distance}: ${distance}`}
                         >
-                          <MapPin size={15} aria-hidden="true" />
-                          {copy.directions}
-                        </a>
-                      ) : null}
-                      {stay.website ? (
-                        <a
-                          className={styles.websiteLink}
-                          href={stay.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {copy.website}
-                          <ExternalLink size={14} aria-hidden="true" />
-                        </a>
-                      ) : null}
+                          <Navigation size={15} aria-hidden="true" />
+                          {distance}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      <div className={styles.cardActions}>
+                        <SaveStayButton stay={stay} destination={destination} locale={locale} />
+                        {stay.coordinates ? (
+                          <a
+                            className={styles.websiteLink}
+                            href={`https://www.google.com/maps/dir/?api=1&destination=${stay.coordinates.latitude},${stay.coordinates.longitude}`}
+                            aria-label={`${copy.directions} · ${stay.name}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <MapPin size={15} aria-hidden="true" />
+                            {copy.directions}
+                          </a>
+                        ) : null}
+                        {stay.website ? (
+                          <a
+                            className={styles.websiteLink}
+                            href={stay.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {copy.website}
+                            <ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </article>
