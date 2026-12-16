@@ -2,8 +2,10 @@ import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './compare-stays.module.css';
 
+// Bound side-by-side comparisons to three properties for a manageable layout.
 export const MAX_COMPARED_STAYS = 3;
 
+// Keep comparison labels and uncertainty notices consistent across supported languages.
 export function compareStayCopy(locale) {
   if (locale === 'ar') {
     return {
@@ -72,6 +74,7 @@ export function CompareStays({
   const accommodation = getAccommodationPageCopy(locale);
   const types = accommodation.types;
   const photoCopy = getAccommodationPhotoCopy(locale);
+  // Describe each comparison row with a value extractor; missing values use the unknown label.
   const rows = [
     { label: accommodation.filterLabel, value: (stay) => types[stay.accommodationType] },
     { label: copy.address, value: (stay) => stay.formattedAddress },
@@ -83,6 +86,7 @@ export function CompareStays({
         return count ? String(count) : null;
       },
     },
+    // A directory result cannot establish an actual room price, capacity or availability.
     { label: copy.price, value: () => null },
     { label: copy.capacity, value: () => null },
     { label: copy.availability, value: () => null },
@@ -99,6 +103,7 @@ export function CompareStays({
       <p role="status">
         {stays.length} / {MAX_COMPARED_STAYS} · {copy.hint}
       </p>
+      {/* A single selection remains removable; the comparison table needs multiple properties. */}
       {stays.length === 1 ? (
         <button type="button" onClick={() => onRemove(stays[0].key)}>
           {copy.remove}: {stays[0].name}
