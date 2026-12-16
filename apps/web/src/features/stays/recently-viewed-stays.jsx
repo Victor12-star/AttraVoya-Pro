@@ -40,11 +40,14 @@ const COPY = {
   },
 };
 
+// Display explicit property-view history from consent-gated local storage, not passive tracking.
 export function RecentlyViewedStays({ locale }) {
+  // Use the same change notifications as favourites to reflect clearing or consent withdrawal.
   const snapshot = useSyncExternalStore(subscribeSavedStays, recentStaysSnapshot, () => '[]');
   const rows = JSON.parse(snapshot);
   const [failed, setFailed] = useState(false);
   const copy = COPY[locale] ?? COPY.en;
+  // Hide the history section when no retained records remain.
   if (!rows.length) return null;
 
   return (
@@ -60,6 +63,7 @@ export function RecentlyViewedStays({ locale }) {
           return <StayCollectionCard key={savedStayKey(row)} row={row} href={href} label={label} />;
         })}
       </ul>
+      {/* Clearing browsing history is independent of deleting saved favourites. */}
       <button
         type="button"
         className="button button--secondary"
