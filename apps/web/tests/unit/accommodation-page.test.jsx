@@ -629,7 +629,10 @@ it('preserves exact supplier identity and does not collapse delimiter-colliding 
   expect(result.status).toBe('success');
   const stays = result.data.stays;
   expect(stays.map((stay) => stay.name)).toEqual([
-    'First Hotel', 'Second Hotel', 'Whitespace Hotel', 'Control Hotel',
+    'First Hotel',
+    'Second Hotel',
+    'Whitespace Hotel',
+    'Control Hotel',
   ]);
   expect(new Set(stays.map((stay) => stay.key)).size).toBe(4);
   expect(stays.map((stay) => stay.externalId)).toEqual(['c', 'b:c', null, null]);
