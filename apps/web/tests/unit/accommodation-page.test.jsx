@@ -11,7 +11,7 @@ vi.mock('../../src/lib/api-client.js', () => ({
   },
 }));
 
-const { AccommodationPage } =
+const { AccommodationPage, requestAccommodation } =
   await import('../../src/features/destinations/accommodation-page.jsx');
 
 const messages = {
@@ -612,4 +612,28 @@ describe('AccommodationPage', () => {
     );
     await waitFor(() => expect(mocks.getNearbyAccommodation).not.toHaveBeenCalled());
   });
+});
+
+it('preserves exact supplier identity and does not collapse delimiter-colliding properties', async () => {
+  const response = accommodationResponse();
+  const base = response.accommodation.results[0];
+  response.accommodation.results = [
+    { ...base, provider: 'a:b', externalId: 'c', name: 'First Hotel' },
+    { ...base, provider: 'a', externalId: 'b:c', name: 'Second Hotel' },
+    { ...base, provider: 'a', externalId: 'b:c', name: 'Duplicate Hotel' },
+    { ...base, externalId: ' hotel-one', name: 'Whitespace Hotel' },
+    { ...base, externalId: 'hotel\u00001', name: 'Control Hotel' },
+  ];
+  mocks.getNearbyAccommodation.mockResolvedValue(response);
+  const result = await requestAccommodation(destination, 'en', null);
+  expect(result.status).toBe('success');
+  const stays = result.data.stays;
+  expect(stays.map((stay) => stay.name)).toEqual([
+    'First Hotel',
+    'Second Hotel',
+    'Whitespace Hotel',
+    'Control Hotel',
+  ]);
+  expect(new Set(stays.map((stay) => stay.key)).size).toBe(4);
+  expect(stays.map((stay) => stay.externalId)).toEqual(['c', 'b:c', null, null]);
 });
