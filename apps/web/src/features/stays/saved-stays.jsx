@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { Heart } from 'lucide-react';
 
@@ -14,6 +13,9 @@ import {
 
 import { buildDestinationContextHref } from '../destinations/destination-route.js';
 import { parseStayPropertySelection } from '../destinations/stay-property-selection.js';
+
+import { StayCollectionCard } from './stay-collection-card.jsx';
+import styles from './stay-collection.module.css';
 
 const COPY = {
   en: {
@@ -109,33 +111,32 @@ export function SavedStays({ locale }) {
   const [status, setStatus] = useState('');
   const copy = COPY[locale] ?? COPY.en;
   return (
-    <section aria-labelledby="saved-stays-title">
+    <section className={styles.collection} aria-labelledby="saved-stays-title">
       <h2 id="saved-stays-title">{copy.title}</h2>
       <p>{copy.notice}</p>
       {rows.length ? (
-        <ul>
-          {rows.map((row) => (
-            <li key={savedStayKey(row)}>
-              <strong>{row.name}</strong>
-              <p>{`${row.city}, ${row.country}`}</p>
-              <Link href={savedStayDestination(row)} prefetch={false}>
-                {savedStayDestination(row).startsWith('/accommodation?')
-                  ? `${copy.reopen}: ${row.name}`
-                  : `${copy.explore} ${row.city}`}
-              </Link>
-              <button
-                type="button"
-                className="button button--secondary"
-                aria-label={`${copy.remove}: ${row.name}`}
-                onClick={() => setStatus(toggleSavedStay(row))}
-              >
-                {copy.remove}
-              </button>
-            </li>
-          ))}
+        <ul className={styles.list}>
+          {rows.map((row) => {
+            const href = savedStayDestination(row);
+            const label = href.startsWith('/accommodation?')
+              ? `${copy.reopen}: ${row.name}`
+              : `${copy.explore} ${row.city}`;
+            return (
+              <StayCollectionCard key={savedStayKey(row)} row={row} href={href} label={label}>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  aria-label={`${copy.remove}: ${row.name}`}
+                  onClick={() => setStatus(toggleSavedStay(row))}
+                >
+                  {copy.remove}
+                </button>
+              </StayCollectionCard>
+            );
+          })}
         </ul>
       ) : (
-        <p>{copy.empty}</p>
+        <p className={styles.empty}>{copy.empty}</p>
       )}
       {status && status !== 'success' ? <p role="status">{copy[status]}</p> : null}
     </section>
