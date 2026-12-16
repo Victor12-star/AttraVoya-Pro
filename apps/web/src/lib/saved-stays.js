@@ -23,6 +23,9 @@ export function savedStayRecord(stay, destination) {
   const city = boundedText(destination?.name, 120);
   const country = boundedText(destination?.countryCode, 2).toUpperCase();
   if (!provider || provider === 'unknown' || !externalId || !name || !city) return null;
+  // Preserve the exact supplier identity accepted by direct property links.
+  if (provider !== stay.provider || externalId !== stay.externalId) return null;
+  if (/\p{Cc}/u.test(`${provider}${externalId}`)) return null;
   if (!/^[A-Z]{2}$/.test(country)) return null;
   // Public search-centre coordinates allow a fresh lookup of the same property.
   // Older saved records without coordinates remain valid and use city discovery.
