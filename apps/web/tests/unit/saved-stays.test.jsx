@@ -129,3 +129,26 @@ it('renders identity-only cards without storing or displaying unsupported proper
   expect(screen.getByRole('button', { name: 'Remove saved stay: Example Hotel' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Clear Stay history' })).toBeVisible();
 });
+
+it('rejects malformed supplier identities in both local collections without altering valid IDs', () => {
+  saveCookieConsent({ preferences: true });
+  const invalid = [
+    { ...stay, provider: ' geoapify' },
+    { ...stay, externalId: 'property-1 ' },
+    { ...stay, provider: 'geo\u0000apify' },
+    { ...stay, externalId: 'property\n1' },
+  ];
+  for (const candidate of invalid) {
+    expect(savedStayRecord(candidate, destination)).toBeNull();
+    rememberViewedStay(candidate, destination);
+    expect(toggleSavedStay({ ...candidate, city: 'Stockholm', country: 'SE' })).toBe('error');
+  }
+  expect(readRecentStays()).toEqual([]);
+  expect(readSavedStays()).toEqual([]);
+  const valid = { ...stay, externalId: 'property/1?x=2' };
+  const rows = [...invalid, valid].map((row) => ({ ...row, city: 'Stockholm', country: 'SE' }));
+  localStorage.setItem(SAVED_STAYS_KEY, JSON.stringify(rows));
+  localStorage.setItem(RECENT_STAYS_KEY, JSON.stringify(rows));
+  expect(readSavedStays()).toEqual([{ ...valid, city: 'Stockholm', country: 'SE' }]);
+  expect(readRecentStays()).toEqual(readSavedStays());
+});
