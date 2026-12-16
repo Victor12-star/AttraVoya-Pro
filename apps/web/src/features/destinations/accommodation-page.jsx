@@ -37,7 +37,7 @@ import { sortDirectoryStays, StayDirectorySort } from './stay-directory-sort.jsx
 import { filterStaysByDistance, StayDistanceFilter } from './stay-distance-filter.jsx';
 import { filterStaysByFacility, StayFacilityFilter } from './stay-facility-filter.jsx';
 import { StayFilterPanel } from './stay-filter-panel.jsx';
-import { matchStayProperty, missingStayPropertyText } from './stay-property-selection.js';
+import { matchStayProperty, missingStayPropertyText, parseStayPropertySelection } from './stay-property-selection.js';
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
 
@@ -150,8 +150,9 @@ function normalizeAccommodationPlace(place, index) {
   const name = textValue(place?.name, 180);
   if (!name) return null;
 
-  const provider = textValue(place?.provider, 40) ?? 'unknown';
-  const externalId = textValue(place?.externalId, 240);
+  const identity = parseStayPropertySelection(place?.provider, place?.externalId);
+  const provider = identity?.provider ?? textValue(place?.provider, 40) ?? 'unknown';
+  const externalId = identity?.externalId ?? null;
   const latitude = finiteNumber(place?.latitude);
   const longitude = finiteNumber(place?.longitude);
   const formattedAddress = textValue(place?.formattedAddress, 500);
@@ -159,10 +160,11 @@ function normalizeAccommodationPlace(place, index) {
   const website = propertyWebsite(place?.website)?.href ?? null;
   const accommodationType = textValue(place?.accommodationType, 60);
   const photos = normalizeAccommodationPhotos(place?.photos);
-  const fallbackKey = `${name}:${latitude ?? ''}:${longitude ?? ''}:${index}`;
+  // Keep ephemeral directory keys separate from exact supplier identities.
+  const fallbackKey = JSON.stringify(['directory', name, latitude, longitude, index]);
 
   return {
-    key: externalId ? `${provider}:${externalId}` : fallbackKey,
+    key: identity ? JSON.stringify(['supplier', provider, externalId]) : fallbackKey,
     provider,
     externalId,
     name,
