@@ -194,7 +194,9 @@ function normalizeAccommodationPlaces(rows) {
 
   const seen = new Set();
   const stays = [];
-  rows.forEach((place, index) => {
+  // Do not process more records than the directory request allows, even if a
+  // provider returns an unexpectedly large result set.
+  rows.slice(0, SEARCH_LIMIT).forEach((place, index) => {
     const stay = normalizeAccommodationPlace(place, index);
     if (!stay || seen.has(stay.key)) return;
     seen.add(stay.key);
@@ -337,6 +339,21 @@ export function AccommodationPage({
   const galleryPhotos =
     galleryStay?.photos?.filter((photo) => !failedPhotoUrls?.has(photo.url)) ?? [];
   const activePhoto = galleryPhotos[activePhotoIndex] ?? null;
+
+  // Gallery and comparison interactions should not recompute directory filters.
+  const stays = useMemo(() => accommodationState.data?.stays ?? [], [accommodationState.data]);
+  const distanceStays = useMemo(
+    () => filterStaysByDistance(stays, distanceLimit),
+    [stays, distanceLimit],
+  );
+  const filteredStays = useMemo(
+    () => filterStaysByFacility(distanceStays, facility),
+    [distanceStays, facility],
+  );
+  const visibleStays = useMemo(
+    () => sortDirectoryStays(filteredStays, sortOrder, locale),
+    [filteredStays, sortOrder, locale],
+  );
 
   useEffect(() => {
     if (!destination) return;
@@ -538,10 +555,6 @@ export function AccommodationPage({
     );
   }
 
-  const stays = accommodationState.data?.stays ?? [];
-  const distanceStays = filterStaysByDistance(stays, distanceLimit);
-  const filteredStays = filterStaysByFacility(distanceStays, facility);
-  const visibleStays = sortDirectoryStays(filteredStays, sortOrder, locale);
   const comparisonCopy = compareStayCopy(locale);
   // A new provider result set invalidates selections, even if property IDs repeat.
   const comparedKeys = comparison.data === accommodationState.data ? comparison.keys : [];
