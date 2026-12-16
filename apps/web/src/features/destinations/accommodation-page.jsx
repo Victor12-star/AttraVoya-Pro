@@ -793,16 +793,16 @@ export function AccommodationPage({
                       </span>
                       <h2>{stay.name}</h2>
                     </div>
-  
+
                     {typeLabel ? <span className={styles.typeBadge}>{typeLabel}</span> : null}
-  
+
                     {stay.formattedAddress ? (
                       <p className={styles.address}>
                         <MapPin size={16} aria-hidden="true" />
                         <span>{stay.formattedAddress}</span>
                       </p>
                     ) : null}
-  
+
                     {availablePhotos.length > 0 ? (
                       <button
                         className={styles.galleryButton}
@@ -815,7 +815,7 @@ export function AccommodationPage({
                     ) : null}
                     <div className={styles.primaryActions}>
                       <button
-                        className={`button button--secondary ${styles.detailAction}`}
+                        className={`button button--accent ${styles.detailAction}`}
                         type="button"
                         aria-label={`${detailCopy.view}: ${stay.name}`}
                         ref={(element) => {
@@ -829,14 +829,15 @@ export function AccommodationPage({
                       >
                         {detailCopy.view}
                       </button>
-    
+
                       <button
                         className="button button--secondary"
                         type="button"
                         aria-label={`${comparisonCopy.select}: ${stay.name}`}
                         aria-pressed={comparedKeys.includes(stay.key)}
                         disabled={
-                          !comparedKeys.includes(stay.key) && comparedKeys.length >= MAX_COMPARED_STAYS
+                          !comparedKeys.includes(stay.key) &&
+                          comparedKeys.length >= MAX_COMPARED_STAYS
                         }
                         onClick={() => toggleComparison(stay.key)}
                       >
