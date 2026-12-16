@@ -37,7 +37,11 @@ import { sortDirectoryStays, StayDirectorySort } from './stay-directory-sort.jsx
 import { filterStaysByDistance, StayDistanceFilter } from './stay-distance-filter.jsx';
 import { filterStaysByFacility, StayFacilityFilter } from './stay-facility-filter.jsx';
 import { StayFilterPanel } from './stay-filter-panel.jsx';
-import { matchStayProperty, missingStayPropertyText, parseStayPropertySelection } from './stay-property-selection.js';
+import {
+  matchStayProperty,
+  missingStayPropertyText,
+  parseStayPropertySelection,
+} from './stay-property-selection.js';
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
 
