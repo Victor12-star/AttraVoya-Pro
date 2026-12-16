@@ -8,6 +8,7 @@ import { calculateStayCost, stayCostBudgetTotal, STAY_CHARGES } from './true-sta
 import styles from './true-stay-cost.module.css';
 import { ARABIC_LABELS, COPY } from './true-stay-cost-copy.js';
 
+// Keep mandatory charge labels distinct from deposits and payment timing.
 const LABELS = {
   base: ['Base price for the entire stay', 'Grundpris för hela vistelsen'],
   tax: ['Taxes excluding city tax', 'Skatter utöver stadsskatt'],
@@ -21,6 +22,7 @@ const LABELS = {
   dueAtProperty: ['Part of total payable at property', 'Del av totalpriset som betalas på boendet'],
 };
 
+// Collect a user-entered estimate, not live supplier rates or a payment authorization.
 export function TrueStayCost({
   locale = 'en',
   fixedCurrency = '',
@@ -29,16 +31,19 @@ export function TrueStayCost({
   const sv = locale === 'sv';
   const copy = COPY[locale] ?? COPY.en;
   const titleId = useId();
+  // Planner integrations can lock the currency; standalone estimates require a selection.
   const [selectedCurrency, setCurrency] = useState('');
   const currency = fixedCurrency || selectedCurrency;
   const [confirmed, setConfirmed] = useState(false);
   const [entries, setEntries] = useState(/** @type {Record<string, string>} */ ({}));
+  // The pure calculator validates all inputs and computes integer minor-unit totals.
   const result = calculateStayCost(currency, entries);
   const fields = [...STAY_CHARGES, 'deposit', 'dueAtProperty'];
   const budgetTotal = stayCostBudgetTotal(result);
   const budgetCurrencyLabel = copy.budgetCurrency;
   const confirmationLabel = copy.confirmation;
 
+  // Convert minor units only for localized display; the calculation retains integer precision.
   /** @param {bigint} amount */
   function money(amount) {
     return new Intl.NumberFormat(locale, {
@@ -107,6 +112,7 @@ export function TrueStayCost({
           </label>
         ))}
       </div>
+      {/* Present invalid, incomplete and inconsistent estimates separately from complete totals. */}
       <div className={styles.summary} role="status" aria-live="polite">
         {result?.invalid.length ? <p>{copy.invalid}</p> : null}
         {result?.inconsistent ? <p>{copy.inconsistent}</p> : null}
@@ -120,6 +126,7 @@ export function TrueStayCost({
           </>
         ) : null}
       </div>
+      {/* Only transfer an exactly representable total after explicit customer confirmation. */}
       {onApply && fixedCurrency ? (
         <>
           <label>
