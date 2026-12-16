@@ -783,12 +783,13 @@ export function AccommodationPage({
                       {/* Remote property-media domains are provider-controlled and cannot be statically allowlisted. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={coverPhoto.url}
+                        key={coverPhoto.url}
+                        src={coverPhoto.thumbnailUrl}
                         alt={coverAlt}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        onError={() => markPhotoUnavailable(coverPhoto.url)}
+                        onError={(event) => handleThumbnailError(event, coverPhoto)}
                       />
                       <span className={styles.photoCount}>
                         <Images size={15} aria-hidden="true" />

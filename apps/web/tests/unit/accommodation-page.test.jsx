@@ -373,7 +373,7 @@ describe('AccommodationPage', () => {
     await screen.findByRole('heading', { name: 'Example Hotel', level: 2 });
     expect(screen.getByRole('img', { name: 'Example Hotel exterior' })).toHaveAttribute(
       'src',
-      'https://media.example.com/hotel/exterior.jpg',
+      'https://media.example.com/hotel/exterior-thumb.jpg',
     );
     expect(screen.queryByRole('img', { name: 'Unsafe image' })).not.toBeInTheDocument();
 
@@ -381,6 +381,10 @@ describe('AccommodationPage', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Example Hotel photos' });
     expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByRole('img', { name: 'Example Hotel exterior' })).toHaveAttribute(
+      'src',
+      'https://media.example.com/hotel/exterior.jpg',
+    );
     expect(screen.getByText('Exterior')).toBeInTheDocument();
     expect(screen.getByText('1 of 3')).toBeInTheDocument();
     expect(screen.getByText('Photo source: Authorized Stay Provider media')).toBeInTheDocument();
@@ -443,7 +447,11 @@ describe('AccommodationPage', () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
 
     await screen.findByRole('heading', { name: 'Example Hotel', level: 2 });
-    fireEvent.error(screen.getByRole('img', { name: 'Example Hotel exterior' }));
+    const cover = screen.getByRole('img', { name: 'Example Hotel exterior' });
+    expect(cover).toHaveAttribute('src', 'https://media.example.com/hotel/exterior-thumb.jpg');
+    fireEvent.error(cover);
+    expect(cover).toHaveAttribute('src', 'https://media.example.com/hotel/exterior.jpg');
+    fireEvent.error(cover);
     expect(
       await screen.findByRole('img', { name: 'Example Hotel room interior' }),
     ).toBeInTheDocument();
