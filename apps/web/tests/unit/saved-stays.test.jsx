@@ -16,6 +16,8 @@ import {
 import { RecentlyViewedStays } from '../../src/features/stays/recently-viewed-stays.jsx';
 import { SavedStays, SaveStayButton } from '../../src/features/stays/saved-stays.jsx';
 
+import { parseStayPropertySelection } from '../../src/features/destinations/stay-property-selection.js';
+
 const stay = { provider: 'geoapify', externalId: 'property-1', name: 'Example Hotel' };
 const destination = { name: 'Stockholm', countryCode: 'SE' };
 
@@ -151,4 +153,30 @@ it('rejects malformed supplier identities in both local collections without alte
   localStorage.setItem(RECENT_STAYS_KEY, JSON.stringify(rows));
   expect(readSavedStays()).toEqual([{ ...valid, city: 'Stockholm', country: 'SE' }]);
   expect(readRecentStays()).toEqual(readSavedStays());
+});
+
+it('uses the same supplier identity rules for direct links and saved records', () => {
+  const identities = [
+    ['geoapify', 'property/1?x=2'],
+    ['a:b', 'c'],
+    ['a', 'b:c'],
+    ['p'.repeat(40), 'x'.repeat(240)],
+    ['p'.repeat(41), 'id'],
+    ['geoapify', 'x'.repeat(241)],
+    ['unknown', 'id'],
+    ['', 'id'],
+    ['geoapify', ''],
+    [' geoapify', 'id'],
+    ['geoapify', 'id '],
+    ['geoapify', 'id\u0000'],
+    [null, 'id'],
+    ['geoapify', 123],
+  ];
+  for (const [provider, externalId] of identities) {
+    const selection = parseStayPropertySelection(provider, externalId);
+    const record = savedStayRecord({ ...stay, provider, externalId }, destination);
+    expect(record ? { provider: record.provider, externalId: record.externalId } : null).toEqual(
+      selection,
+    );
+  }
 });
