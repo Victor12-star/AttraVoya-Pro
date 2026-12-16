@@ -17,6 +17,7 @@ import { createTripSpendingSnapshotRepository } from '../trips/trip-spending-sna
 import { previewFlightBudget, previewSavedTripFlight } from '../planner/flight-budget-preview.js';
 import { flightSearchSchema } from './flights.schema.js';
 
+// Bound request frequency, opaque reference formats, stored offers and reference lifetime.
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
 const referenceSchema = z.object({ reference: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
 const passengerRequestSchema = passengerDraftSchema
@@ -30,16 +31,19 @@ const MAX_SESSION_REFERENCES = 40;
 const MAX_RESULTS = 20;
 const TTL_MS = 5 * 60_000;
 
+// Reject responses that cross the isolated, non-bookable provider boundary.
 function assertSandbox(value) {
   if (value?.provider !== 'duffel' || value.mode !== 'TEST' || value.bookable !== false) {
     throw new ProviderResponseError('Unexpected flight sandbox result.');
   }
 }
 
+// References belong to both the authenticated user and the exact session that created them.
 function sameIdentity(a, b) {
   return a.userId === b.userId && a.sessionId === b.sessionId;
 }
 
+// Project a restricted public view rather than exposing supplier IDs or internal snapshots.
 function publicOffer(offer) {
   assertSandbox(offer);
   return {
@@ -75,6 +79,7 @@ export async function isolatedFlightReviewRoutes(
     now = Date.now,
   },
 ) {
+  // Registration requires both the test environment and explicit caller opt-in.
   if (process.env.NODE_ENV !== 'test' || integrationTestOnly !== true) {
     throw new Error('Flight review requires explicit test-only registration.');
   }
@@ -90,18 +95,22 @@ export async function isolatedFlightReviewRoutes(
     throw new TypeError('Flight review dependencies are required.');
   }
 
+  // Optional budget preview uses the existing trip snapshot service rather than client-supplied totals.
   const readTrip = tripClient
     ? createTripSpendingSnapshotService(createTripSpendingSnapshotRepository(tripClient))
     : null;
   const verifyIdentity = createSessionBoundIdentity({ sessionRepository });
+  // Short-lived references exist only in process memory, not a persistent booking database.
   const references = new Map();
 
+  // Delete expired references before admitting work or looking up a review.
   function prune(time) {
     for (const [reference, entry] of references) {
       if (entry.expiresAt <= time) references.delete(reference);
     }
   }
 
+  // Enforce global and per-session capacity to bound the in-memory reference store.
   function assertCapacity(identity, incoming) {
     let owned = 0;
     for (const entry of references.values()) {
@@ -113,21 +122,25 @@ export async function isolatedFlightReviewRoutes(
     }
   }
 
+  // Prevent caching of session-bound search and review responses.
   async function noStore(_request, reply) {
     reply.header('Cache-Control', 'private, no-store');
   }
 
+  // Verify session identity and enforce the injected search admission policy.
   async function authorize(request) {
     const identity = await verifyIdentity(request);
     if ((await admitSearch(request)) !== true) throw new AuthenticationError();
     return identity;
   }
 
+  // Revalidate the session after asynchronous work before returning or saving a result.
   async function recheck(request, identity) {
     const current = await verifyIdentity(request);
     if (!sameIdentity(current, identity)) throw new AuthenticationError();
   }
 
+  // Search produces bounded, non-bookable views and unpredictable server-owned references.
   app.post('/search', {
     onRequest: [noStore],
     schema: { body: flightSearchSchema },
@@ -145,6 +158,7 @@ export async function isolatedFlightReviewRoutes(
       await recheck(request, identity);
       const time = now();
       prune(time);
+      // Restrict each public reference to both the supplier expiry and the local lifetime.
       const candidates = result.offers.slice(0, MAX_RESULTS).map((offer) => {
         const view = publicOffer(offer);
         const expiresAt = Math.min(Date.parse(offer.expiresAt), time + TTL_MS);
@@ -172,6 +186,7 @@ export async function isolatedFlightReviewRoutes(
     },
   });
 
+  // Review consumes a search reference, refreshes the same offer and issues a new review reference.
   app.post('/review', {
     onRequest: [noStore],
     schema: {
@@ -215,6 +230,7 @@ export async function isolatedFlightReviewRoutes(
         throw new ProviderResponseError('Unexpected flight review result.');
       }
 
+      // Optional baggage inventory belongs to this refreshed offer, not the original search result.
       const view = publicOffer(result);
       const baggageOptions = provider.listBaggageOptions(result);
       const reviewExpiresAt = Math.min(expiry, entry.expiresAt);
@@ -246,6 +262,7 @@ export async function isolatedFlightReviewRoutes(
     },
   });
 
+  // Register draft itinerary operations only when the isolated itinerary dependency is supplied.
   if (itinerary) {
     const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
     const change = { tripId: id, itemId: id, version: z.iso.datetime() };
@@ -294,6 +311,7 @@ export async function isolatedFlightReviewRoutes(
       },
     });
   }
+  // Validate the passenger draft against a fresh review; return aggregate evidence only.
   app.post('/passengers/validate', {
     onRequest: [noStore],
     bodyLimit: 8192,
@@ -327,11 +345,13 @@ export async function isolatedFlightReviewRoutes(
         throw new ProviderResponseError('Unexpected passenger validation result.');
       }
 
+      // Preview optional charges only when the caller supplied a selection for this review.
       const baggagePreview =
         baggageSelections === undefined
           ? null
           : provider.previewBaggageOptions(entry.review, baggageSelections, { passengers });
 
+      // Resolve saved-trip or session budget context on the server before previewing spending.
       let budgetPreview = null;
       if (baggagePreview && entry.tripId) {
         if (!readTrip) throw new NotFoundError();
@@ -345,6 +365,7 @@ export async function isolatedFlightReviewRoutes(
         });
         budgetPreview = previewFlightBudget(context, identity, reference, baggagePreview);
       }
+      // Do not return a result if the session changed or the reference expired during budget work.
       await recheck(request, identity);
       if (entry.expiresAt <= now()) throw new NotFoundError();
       return reply.send({
