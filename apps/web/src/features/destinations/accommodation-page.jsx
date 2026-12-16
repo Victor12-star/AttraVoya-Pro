@@ -334,6 +334,21 @@ export function AccommodationPage({
     galleryStay?.photos?.filter((photo) => !failedPhotoUrls?.has(photo.url)) ?? [];
   const activePhoto = galleryPhotos[activePhotoIndex] ?? null;
 
+  // Gallery and comparison interactions should not recompute directory filters.
+  const stays = useMemo(() => accommodationState.data?.stays ?? [], [accommodationState.data]);
+  const distanceStays = useMemo(
+    () => filterStaysByDistance(stays, distanceLimit),
+    [stays, distanceLimit],
+  );
+  const filteredStays = useMemo(
+    () => filterStaysByFacility(distanceStays, facility),
+    [distanceStays, facility],
+  );
+  const visibleStays = useMemo(
+    () => sortDirectoryStays(filteredStays, sortOrder, locale),
+    [filteredStays, sortOrder, locale],
+  );
+
   useEffect(() => {
     if (!destination) return;
     // Cancel obsolete browser requests as well as guarding state against late
@@ -534,10 +549,6 @@ export function AccommodationPage({
     );
   }
 
-  const stays = accommodationState.data?.stays ?? [];
-  const distanceStays = filterStaysByDistance(stays, distanceLimit);
-  const filteredStays = filterStaysByFacility(distanceStays, facility);
-  const visibleStays = sortDirectoryStays(filteredStays, sortOrder, locale);
   const comparisonCopy = compareStayCopy(locale);
   // A new provider result set invalidates selections, even if property IDs repeat.
   const comparedKeys = comparison.data === accommodationState.data ? comparison.keys : [];
