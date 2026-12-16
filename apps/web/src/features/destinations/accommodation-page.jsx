@@ -36,6 +36,7 @@ import { buildStayNearbyHref } from './stay-nearby-origin.js';
 import { sortDirectoryStays, StayDirectorySort } from './stay-directory-sort.jsx';
 import { filterStaysByDistance, StayDistanceFilter } from './stay-distance-filter.jsx';
 import { filterStaysByFacility, StayFacilityFilter } from './stay-facility-filter.jsx';
+import { StayFilterPanel } from './stay-filter-panel.jsx';
 import { matchStayProperty, missingStayPropertyText } from './stay-property-selection.js';
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
@@ -695,7 +696,16 @@ export function AccommodationPage({
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay ? (
-          <>
+          <StayFilterPanel
+            locale={locale}
+            changed={Boolean(distanceLimit || facility || sortOrder !== 'nearest')}
+            onReset={() => {
+              if (distanceLimit || facility) setComparison({ data: null, keys: [] });
+              setDistanceLimit('');
+              setFacility('');
+              setSortOrder('nearest');
+            }}
+          >
             <StayDistanceFilter
               locale={locale}
               limit={distanceLimit}
@@ -722,7 +732,7 @@ export function AccommodationPage({
                 setComparison({ data: null, keys: [] });
               }}
             />
-          </>
+          </StayFilterPanel>
         ) : null}
 
         {accommodationState.status === 'success' && !detailStay && comparedStays.length > 0 ? (
