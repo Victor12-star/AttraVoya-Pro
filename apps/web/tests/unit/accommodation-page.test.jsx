@@ -155,6 +155,28 @@ describe('AccommodationPage', () => {
     expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
   });
 
+  it('preserves local refinements across gallery interactions without fetching again', async () => {
+    mocks.getNearbyAccommodation.mockResolvedValue(accommodationPhotoResponse());
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+
+    const panel = await screen.findByRole('region', { name: 'Refine current results' });
+    const controls = within(panel);
+    const distance = controls.getByRole('combobox', { name: 'Distance from selected destination' });
+    const sort = controls.getByRole('combobox', { name: 'Sort accommodation' });
+    fireEvent.change(distance, { target: { value: '3000' } });
+    fireEvent.change(sort, { target: { value: 'reverse' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'View photos: Example Hotel' }));
+    expect(await screen.findByRole('dialog', { name: 'Example Hotel photos' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close photos' }));
+
+    expect(distance).toHaveValue('3000');
+    expect(sort).toHaveValue('reverse');
+    expect(screen.getByRole('heading', { name: 'Example Hotel' })).toBeVisible();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+  });
+
   it('retains the property actions in the responsive result card', async () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
     const heading = await screen.findByRole('heading', { name: 'Example Hotel' });
