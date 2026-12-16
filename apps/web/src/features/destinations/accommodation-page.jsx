@@ -188,7 +188,9 @@ function normalizeAccommodationPlaces(rows) {
 
   const seen = new Set();
   const stays = [];
-  rows.forEach((place, index) => {
+  // Do not process more records than the directory request allows, even if a
+  // provider returns an unexpectedly large result set.
+  rows.slice(0, SEARCH_LIMIT).forEach((place, index) => {
     const stay = normalizeAccommodationPlace(place, index);
     if (!stay || seen.has(stay.key)) return;
     seen.add(stay.key);
