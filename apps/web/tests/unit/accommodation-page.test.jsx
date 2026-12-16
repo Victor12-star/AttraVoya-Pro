@@ -571,6 +571,25 @@ describe('AccommodationPage', () => {
     },
   );
 
+  it('limits oversized provider responses to the requested directory result count', async () => {
+    const response = accommodationResponse();
+    const base = response.accommodation.results[0];
+    response.accommodation.results = Array.from({ length: 60 }, (_, index) => ({
+      ...base,
+      externalId: `hotel-${index}`,
+      name: `Provider Hotel ${index}`,
+    }));
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+
+    expect(await screen.findByRole('heading', { name: 'Provider Hotel 23' })).toBeVisible();
+    expect(screen.getAllByRole('heading', { name: /^Provider Hotel \d+$/ })).toHaveLength(24);
+    expect(screen.queryByRole('heading', { name: 'Provider Hotel 24' })).toBeNull();
+    expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+    expect(mocks.getNearbyAccommodation.mock.calls[0][0].limit).toBe(24);
+  });
+
   it('ignores a delayed retry after the traveller selects another property type', async () => {
     let finishRetry;
     const pending = new Promise((resolve) => {
