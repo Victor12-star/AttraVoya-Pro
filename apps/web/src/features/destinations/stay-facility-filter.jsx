@@ -25,16 +25,19 @@ const COPY = {
   },
 };
 
+// Offer only supported facilities actually reported in the current result set.
 export function reportedFacilityOptions(stays) {
   const reported = new Set(stays.flatMap((stay) => normalizeStayAmenities(stay.amenities)));
   return SMART_AMENITIES.filter((item) => reported.has(item.code));
 }
 
+// Missing evidence cannot satisfy an explicit facility filter; an unsupported filter is ignored.
 export function filterStaysByFacility(stays, facility) {
   if (!SMART_AMENITIES.some((item) => item.code === facility)) return stays;
   return stays.filter((stay) => normalizeStayAmenities(stay.amenities).includes(facility));
 }
 
+// Keep this input controlled by the parent so facility changes refine local results only.
 export function StayFacilityFilter({ stays, locale, facility, onChange, empty }) {
   const copy = COPY[locale] ?? COPY.en;
   const labelIndex = locale === 'ar' ? 2 : locale === 'sv' ? 1 : 0;
