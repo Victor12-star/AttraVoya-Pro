@@ -7,7 +7,7 @@ import styles from './stay-collection.module.css';
  * Saved collections deliberately retain public identity rather than property
  * photographs or room prices. Use a neutral icon instead of misleading imagery.
  */
-export function StayCollectionCard({ row, href, label, children }) {
+export function StayCollectionCard({ row, href, label, children = null }) {
   return (
     <li className={styles.card}>
       <div className={styles.identity}>
