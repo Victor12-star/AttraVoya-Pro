@@ -18,7 +18,7 @@ const places = cases.map(([type, , category]) => ({
 }));
 
 describe('Exact accommodation directory categories', () => {
-  it.each(cases)('queries %s using %s and filters unrelated results', async (type, group, category) => {
+  it.each(cases)('searches %s through %s only', async (type, group, category) => {
     const searchNearby = vi.fn().mockResolvedValue({ results: places });
     const provider = createGeoapifyAccommodationProvider({ placesProvider: { searchNearby } });
 
