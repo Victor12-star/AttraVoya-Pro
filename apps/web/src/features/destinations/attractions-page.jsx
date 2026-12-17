@@ -16,11 +16,15 @@ import { PLACE_CATEGORY_GROUPS } from '@attravoya/constants';
 import { apiClient } from '../../lib/api-client.js';
 import { getAttractionsPageCopy } from './attractions-page-copy.js';
 import { buildDestinationHref } from './destination-route.js';
-import { matchLandmark, PlacePhoto, VisitLinks } from './place-visit.jsx';
+import { matchLandmark, PlacePhoto, VisitLinks, usePlacePhotos } from './place-visit.jsx';
+import { ExperienceCategoryGrid, ExperienceCover, EXPERIENCE_CATEGORIES, experienceLabels } from './experience-categories.jsx';
+import { Nightlife } from './nightlife.jsx';
 import styles from './attractions-page.module.css';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
+const EMPTY_RESULTS = Object.freeze([]);
+
 
 /**
  * @typedef {object} AttractionDestination
@@ -59,7 +63,9 @@ function safeWebsite(value) {
 
   try {
     const url = new URL(candidate);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
+      ? url.toString()
+      : null;
   } catch {
     return null;
   }
@@ -94,6 +100,7 @@ function normalizeAttraction(place, index) {
     latitude,
     longitude,
     name,
+    city: textValue(place?.city, 80),
     formattedAddress,
     distanceMeters: distanceMeters !== null && distanceMeters >= 0 ? distanceMeters : null,
     website,
@@ -132,7 +139,8 @@ function normalizeAttractions(rows, destinationName) {
   const seen = new Set();
   const locations = new Set();
   const attractions = [];
-  rows.forEach((place, index) => {
+  // Bound provider rows before normalizing and deduplicating the visible cards.
+  rows.slice(0, SEARCH_LIMIT).forEach((place, index) => {
     const attraction = normalizeAttraction(place, index);
     if (!attraction || seen.has(attraction.key)) return;
     const landmark = matchLandmark(attraction);
@@ -161,13 +169,14 @@ function normalizeAttractions(rows, destinationName) {
  * Fetch attraction data through the shared backend API client. Provider credentials never enter the browser.
  * @param {AttractionDestination} destination
  * @param {string} locale
+ * @param {string} categoryGroup
  * @returns {Promise<AttractionState>}
  */
-async function requestAttractions(destination, locale) {
+async function requestAttractions(destination, locale, categoryGroup) {
   try {
     const response = /** @type {any} */ (
       await apiClient.getNearbyPlaces({
-        categoryGroup: PLACE_CATEGORY_GROUPS.ATTRACTIONS,
+        categoryGroup,
         latitude: destination.latitude,
         longitude: destination.longitude,
         radiusMeters: SEARCH_RADIUS_METERS,
@@ -176,7 +185,9 @@ async function requestAttractions(destination, locale) {
       })
     );
     const places = response?.places ?? null;
-    const attractions = normalizeAttractions(places?.results, destination.name);
+    // A malformed provider reply is a failure, not proof there are no venues.
+    if (!Array.isArray(places?.results)) throw new Error('Invalid places response');
+    const attractions = normalizeAttractions(places.results, destination.name);
     return {
       status: attractions.length > 0 ? 'success' : 'empty',
       data: {
@@ -210,6 +221,11 @@ function destinationText(template, destinationName) {
  */
 export function AttractionsPage({ destination, locale = 'en', messages }) {
   const copy = getAttractionsPageCopy(locale);
+  const [selected, setSelected] = useState(PLACE_CATEGORY_GROUPS.ATTRACTIONS);
+  const [attempt, setAttempt] = useState(0);
+  const bars = selected === PLACE_CATEGORY_GROUPS.BARS;
+  const category = EXPERIENCE_CATEGORIES.find((item) => item.group === selected);
+  const categoryLabel = experienceLabels(locale)[EXPERIENCE_CATEGORIES.indexOf(category)];
   const [attractionsState, setAttractionsState] = useState(
     /** @type {AttractionState} */ ({
       status: destination ? 'loading' : 'idle',
@@ -222,23 +238,36 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
   );
 
   useEffect(() => {
-    if (!destination) return;
+    // Bars use the existing venue panel; other categories request only the selected group.
+    if (!destination || bars) return;
     let active = true;
+    setAttractionsState({ status: 'loading', data: null });
 
-    void requestAttractions(destination, locale).then((nextState) => {
+    void requestAttractions(destination, locale, selected).then((nextState) => {
       if (active) setAttractionsState(nextState);
     });
 
     return () => {
       active = false;
     };
-  }, [destination, locale]);
+  }, [destination, locale, selected, attempt, bars]);
 
   function retryAttractions() {
     if (!destination) return;
     setAttractionsState({ status: 'loading', data: null });
-    void requestAttractions(destination, locale).then(setAttractionsState);
+    // Route retries through the same effect so obsolete responses cannot overwrite new categories.
+    setAttempt((value) => value + 1);
   }
+
+  function selectCategory(group) {
+    if (group === selected) return;
+    setAttractionsState({ status: 'loading', data: null });
+    setSelected(group);
+  }
+
+  // Use real, coordinate-checked photos when available for newly selected categories.
+  const photoRows = category && !bars ? attractionsState.data?.attractions ?? EMPTY_RESULTS : EMPTY_RESULTS;
+  const photos = usePlacePhotos(photoRows, selected, locale, destination?.countryCode);
 
   if (!destination) {
     return (
@@ -256,7 +285,7 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
     );
   }
 
-  const attractions = attractionsState.data?.attractions ?? [];
+  const attractions = attractionsState.data?.attractions ?? EMPTY_RESULTS;
   const providerName = providerDisplayName(attractionsState.data?.provider);
   const backHref = buildDestinationHref(destination);
 
@@ -271,13 +300,13 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
         <header className={styles.hero}>
           <div>
             <span className="eyebrow">{messages.navigation.thingsToDo}</span>
-            <h1 id="attractions-title">{destinationText(copy.title, destination.name)}</h1>
+            <h1 id="attractions-title">{categoryLabel ? `${categoryLabel} · ${destination.name}` : destinationText(copy.title, destination.name)}</h1>
             <p>{copy.intro}</p>
           </div>
           <div className={styles.heroMeta}>
             <span>
               <Navigation size={15} aria-hidden="true" />
-              {copy.searchArea}
+              {bars ? (locale === 'sv' ? 'Inom 15 km' : '15 km') : copy.searchArea}
             </span>
             {providerName ? <span>{providerName}</span> : null}
             {attractionsState.status === 'success' ? (
@@ -288,14 +317,17 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
           </div>
         </header>
 
-        {attractionsState.status === 'loading' || attractionsState.status === 'idle' ? (
+        <ExperienceCategoryGrid destination={destination} locale={locale} selected={selected} onSelect={selectCategory} />
+        {bars ? <Nightlife key={JSON.stringify([destination.latitude, destination.longitude, locale])} destination={destination} locale={locale} messages={messages} kind="bars" website={copy.website} /> : null}
+
+        {!bars && (attractionsState.status === 'loading' || attractionsState.status === 'idle') ? (
           <div className={styles.feedback} role="status" aria-live="polite">
             <LoaderCircle className={styles.spin} size={26} aria-hidden="true" />
             <span>{messages.common.loading}</span>
           </div>
         ) : null}
 
-        {attractionsState.status === 'error' ? (
+        {!bars && attractionsState.status === 'error' ? (
           <div className={styles.feedback} role="alert">
             <Landmark size={28} aria-hidden="true" />
             <strong>{messages.common.unavailable}</strong>
@@ -311,7 +343,7 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
           </div>
         ) : null}
 
-        {attractionsState.status === 'empty' ? (
+        {!bars && attractionsState.status === 'empty' ? (
           <div className={styles.feedback} role="status">
             <MapPin size={28} aria-hidden="true" />
             <span>{copy.noResults}</span>
@@ -326,13 +358,13 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
           </div>
         ) : null}
 
-        {attractionsState.status === 'success' ? (
+        {!bars && attractionsState.status === 'success' ? (
           <div className={styles.grid} aria-live="polite">
             {attractions.map((attraction) => {
               const distance = formatDistance(numberFormatter, attraction.distanceMeters);
               return (
                 <article className={styles.card} key={attraction.key}>
-                  <PlacePhoto place={attraction} />
+                  <PlacePhoto place={attraction} locale={locale} fallback={photos.get(attraction)} illustration={<ExperienceCover key={category?.photo ?? 37405426} photo={category?.photo ?? 37405426} locale={locale} />} />
                   <div className={styles.cardHeading}>
                     <span className={styles.cardIcon} aria-hidden="true">
                       <Landmark size={20} />
@@ -365,7 +397,7 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
                         className={styles.websiteLink}
                         href={attraction.website}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         {copy.website}
                         <ExternalLink size={14} aria-hidden="true" />
