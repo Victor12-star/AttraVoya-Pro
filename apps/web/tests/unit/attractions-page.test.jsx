@@ -131,11 +131,35 @@ describe('AttractionsPage', () => {
     expect(mocks.getNearbyPlaces).toHaveBeenCalledTimes(2);
   });
 
+  it('reuses the existing bars search without enabling nightclub results', async () => {
+    const response = attractionsResponse();
+    const [first] = response.places.results;
+    mocks.getNearbyPlaces
+      .mockResolvedValueOnce(response)
+      .mockResolvedValueOnce({
+        places: { provider: 'geoapify', results: [{ ...first, name: 'Example Bar' }] },
+      });
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    await screen.findByRole('heading', { name: 'Vasa Museum' });
+    fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
+    expect(await screen.findByRole('heading', { name: 'Example Bar' })).toBeVisible();
+    expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryGroup: 'bars', radiusMeters: 15000 }),
+    );
+    expect(mocks.getNearbyPlaces).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('heading', { name: 'Vasa Museum' })).toBeNull();
+  });
+
   it('ignores a delayed response after the customer selects another category', async () => {
     let finish;
     mocks.getNearbyPlaces
       .mockResolvedValueOnce(attractionsResponse())
-      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      )
       .mockResolvedValueOnce({
         places: { results: [{ name: 'Selected landmark', externalId: 'landmark' }] },
       });
