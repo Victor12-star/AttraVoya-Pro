@@ -1,5 +1,8 @@
 'use client';
 
+// The Stay directory owns interactive search, local refinements, property details and media.
+// Live data comes through the backend; directory results alone never authorize a booking.
+
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -45,9 +48,11 @@ import {
 import { SmartStay } from './smart-stay.jsx';
 import { propertyWebsite } from './stay-booking-transparency.jsx';
 
+// Bound the search area and result sizes before rendering supplier data.
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
 const MAX_PROPERTY_PHOTOS = 24;
+// Restrict photo labels to known categories and keep gallery keyboard navigation accessible.
 const PHOTO_CATEGORIES = new Set(['EXTERIOR', 'ROOM', 'BED', 'BATHROOM', 'INTERIOR', 'OTHER']);
 const MODAL_FOCUSABLE_SELECTOR = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 const FILTER_TYPES = Object.freeze([null, ...DIRECTORY_TYPES]);
@@ -68,6 +73,7 @@ const FILTER_TYPES = Object.freeze([null, ...DIRECTORY_TYPES]);
 
 /** @typedef {{status: 'idle'|'loading'|'success'|'empty'|'error', data: any}} AccommodationState */
 
+// Validate bounded display text; do not use this helper to rewrite supplier identifiers.
 /** @param {unknown} value @param {number} maxLength */
 function textValue(value, maxLength) {
   if (typeof value !== 'string') return null;
@@ -75,6 +81,7 @@ function textValue(value, maxLength) {
   return normalized && normalized.length <= maxLength ? normalized : null;
 }
 
+// Accept numeric values or nonempty numeric strings; reject missing and nonfinite values.
 /** @param {unknown} value */
 function finiteNumber(value) {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
@@ -99,6 +106,7 @@ function safePhotoUrl(value) {
   }
 }
 
+// Format the provider label for display only, not for property matching.
 /** @param {unknown} provider */
 function providerDisplayName(provider) {
   const value = String(provider ?? '')
@@ -108,6 +116,7 @@ function providerDisplayName(provider) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : null;
 }
 
+// Unknown supplier photo categories use the neutral fallback label.
 /** @param {unknown} value */
 function photoCategory(value) {
   const normalized = String(value ?? '')
@@ -116,6 +125,7 @@ function photoCategory(value) {
   return PHOTO_CATEGORIES.has(normalized) ? normalized : 'OTHER';
 }
 
+// Convert supplier media into a safe, attributed photo record with a thumbnail fallback.
 /** @param {any} photo @param {number} index */
 function normalizeAccommodationPhoto(photo, index) {
   const url = safePhotoUrl(photo?.url);
@@ -133,6 +143,7 @@ function normalizeAccommodationPhoto(photo, index) {
   };
 }
 
+// Bound and deduplicate media by URL so repeated or excessive photos cannot fill the gallery.
 /** @param {unknown} rows */
 function normalizeAccommodationPhotos(rows) {
   if (!Array.isArray(rows)) return [];
@@ -149,6 +160,7 @@ function normalizeAccommodationPhotos(rows) {
   return photos.slice(0, MAX_PROPERTY_PHOTOS);
 }
 
+// Normalize untrusted property fields and retain exact identities only when they pass validation.
 /** @param {any} place @param {number} index */
 function normalizeAccommodationPlace(place, index) {
   const name = textValue(place?.name, 180);
@@ -188,6 +200,7 @@ function normalizeAccommodationPlace(place, index) {
   };
 }
 
+// Discard invalid or duplicate properties and put unknown distances after known distances.
 /** @param {unknown} rows */
 function normalizeAccommodationPlaces(rows) {
   if (!Array.isArray(rows)) return [];
@@ -297,22 +310,27 @@ export function AccommodationPage({
   initialType = null,
   initialProperty = null,
 }) {
+  // Resolve translated labels separately from provider data.
   const copy = getAccommodationPageCopy(locale);
   const photoCopy = getAccommodationPhotoCopy(locale);
   const detailCopy = getAccommodationDetailCopy(locale);
+  // Property type and retry trigger a provider request; distance, facility and sort stay local.
   const [selectedType, setSelectedType] = useState(() => parseDirectoryType(initialType));
   const [attempt, setAttempt] = useState(0);
   const [distanceLimit, setDistanceLimit] = useState('');
   const [facility, setFacility] = useState('');
   const [sortOrder, setSortOrder] = useState('nearest');
+  // Associate comparisons with a specific result set to prevent stale selections.
   const [comparison, setComparison] = useState(
     /** @type {{data: any, keys: string[]}} */ ({ data: null, keys: [] }),
   );
+  // Track the selected property and any exact identity requested by an incoming link.
   const [detailKey, setDetailKey] = useState(/** @type {string|null} */ (null));
   const pendingProperty = useRef(initialProperty);
   const [propertyMissing, setPropertyMissing] = useState(false);
   const detailBackRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const restoreDetailKey = useRef(/** @type {string|null} */ (null));
+  // Keep the gallery selection, failed media and keyboard focus references in the parent.
   const [galleryStay, setGalleryStay] = useState(/** @type {any|null} */ (null));
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [photoFailures, setPhotoFailures] = useState(
@@ -322,6 +340,7 @@ export function AccommodationPage({
   const galleryCloseButtonRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const galleryTriggerRef = useRef(/** @type {HTMLButtonElement|null} */ (null));
   const galleryWasOpenRef = useRef(false);
+  // Distinguish loading, empty, successful and failed responses instead of inventing inventory.
   const [accommodationState, setAccommodationState] = useState(
     /** @type {AccommodationState} */ ({
       status: destination ? 'loading' : 'idle',
@@ -332,6 +351,7 @@ export function AccommodationPage({
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
     [locale],
   );
+  // Scope unavailable photos to the destination so unrelated searches can display their own media.
   const photoScope = destination
     ? `${destination.provider ?? ''}:${destination.externalId ?? ''}:${destination.slug}`
     : '';
@@ -382,10 +402,12 @@ export function AccommodationPage({
     return () => controller.abort();
   }, [destination, locale, selectedType, attempt]);
 
+  // Move keyboard focus to the detail view's back control when a property opens.
   useEffect(() => {
     if (detailKey) detailBackRef.current?.focus();
   }, [detailKey]);
 
+  // Manage modal focus and keyboard listeners for the lifetime of the open gallery.
   useEffect(() => {
     if (!galleryStay) {
       if (galleryWasOpenRef.current) {
@@ -440,6 +462,7 @@ export function AccommodationPage({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [galleryStay]);
 
+  // Changing the provider-side property type clears refinements and old detail/gallery selection.
   /** @param {string|null} nextType */
   function chooseType(nextType) {
     if (nextType === selectedType) return;
@@ -455,6 +478,7 @@ export function AccommodationPage({
     setSelectedType(nextType);
   }
 
+  // Reset the local view and increment the attempt counter to request fresh data.
   function retryAccommodation() {
     if (!destination) return;
     setDistanceLimit('');
@@ -468,6 +492,7 @@ export function AccommodationPage({
     setAttempt((value) => value + 1);
   }
 
+  // Open the existing property gallery only if usable supplier photographs remain.
   /** @param {any} stay @param {HTMLButtonElement} trigger */
   function openGallery(stay, trigger) {
     const availablePhotos = stay?.photos?.filter((photo) => !failedPhotoUrls?.has(photo.url)) ?? [];
@@ -478,6 +503,7 @@ export function AccommodationPage({
     setActivePhotoIndex(0);
   }
 
+  // Reset the gallery position so the next open starts from its first usable photo.
   function closeGallery() {
     setGalleryStay(null);
     setActivePhotoIndex(0);
@@ -527,6 +553,7 @@ export function AccommodationPage({
     markPhotoUnavailable(photo.url);
   }
 
+  // Wrap navigation within the available photo list, including after a media failure.
   function previousPhoto() {
     if (galleryPhotos.length === 0) return;
     setActivePhotoIndex((current) =>
@@ -534,11 +561,13 @@ export function AccommodationPage({
     );
   }
 
+  // Move forward cyclically without requesting new property results.
   function nextPhoto() {
     if (galleryPhotos.length === 0) return;
     setActivePhotoIndex((current) => (current + 1) % galleryPhotos.length);
   }
 
+  // Invalid destination context must not produce a provider search or misleading result list.
   if (!destination) {
     return (
       <section className={styles.page} aria-labelledby="accommodation-unavailable-title">
@@ -614,6 +643,7 @@ export function AccommodationPage({
           </div>
         </header>
 
+        {/* Explain the difference between directory data and confirmed bookable inventory. */}
         {!inventoryDataAvailable ? (
           <div className={styles.notice} role="note">
             <Info size={18} aria-hidden="true" />
@@ -621,6 +651,7 @@ export function AccommodationPage({
           </div>
         ) : null}
 
+        {/* Property types change the provider query; the later refinement panel is local only. */}
         <div className={styles.filters}>
           <span className={styles.filterLabel}>{copy.filterLabel}</span>
           <div className={styles.filterList}>
@@ -643,6 +674,7 @@ export function AccommodationPage({
           </div>
         </div>
 
+        {/* Render distinct request outcomes so errors are not mistaken for an empty search. */}
         {accommodationState.status === 'loading' || accommodationState.status === 'idle' ? (
           <div className={styles.feedback} role="status" aria-live="polite">
             <LoaderCircle className={styles.spin} size={26} aria-hidden="true" />
@@ -683,6 +715,7 @@ export function AccommodationPage({
 
         {propertyMissing ? <p role="status">{missingStayPropertyText(locale)}</p> : null}
 
+        {/* Details reuse the current property record and keep cost estimation separate. */}
         {accommodationState.status === 'success' && detailStay ? (
           <div className={detailStyles.view}>
             <button
@@ -714,6 +747,7 @@ export function AccommodationPage({
           </div>
         ) : null}
 
+        {/* Local filters refine current results without requesting inventory again. */}
         {accommodationState.status === 'success' && !detailStay ? (
           <StayFilterPanel
             locale={locale}
@@ -754,6 +788,7 @@ export function AccommodationPage({
           </StayFilterPanel>
         ) : null}
 
+        {/* Comparisons are limited to properties selected from the current provider response. */}
         {accommodationState.status === 'success' && !detailStay && comparedStays.length > 0 ? (
           <CompareStays
             stays={comparedStays}
@@ -766,10 +801,12 @@ export function AccommodationPage({
           />
         ) : null}
 
+        {/* Recommendations are derived from visible properties, not invented supplier offers. */}
         {accommodationState.status === 'success' && !detailStay ? (
           <SmartStay stays={visibleStays} locale={locale} onView={openDetail} />
         ) : null}
 
+        {/* Render normalized property cards and their available actions. */}
         {accommodationState.status === 'success' && !detailStay ? (
           <div className={styles.grid} aria-live="polite">
             {visibleStays.map((stay) => {

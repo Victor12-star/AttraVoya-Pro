@@ -1,3 +1,4 @@
+// Labels describe reported geographic distance, not estimated journey time.
 const COPY = {
   en: {
     label: 'Distance from selected destination',
@@ -22,6 +23,7 @@ const COPY = {
   },
 };
 
+// Limits are stored in metres so filtering uses the same unit as provider records.
 const LIMITS = ['1000', '3000', '5000'];
 
 /**
@@ -41,8 +43,10 @@ export function filterStaysByDistance(stays, limit) {
   });
 }
 
+// Render a controlled filter; changing it does not initiate a network request.
 export function StayDistanceFilter({ locale, limit, onChange, empty }) {
   const copy = COPY[locale] ?? COPY.en;
+  // Convert metre thresholds to localized kilometre labels for display only.
   const formatter = new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilometer' });
 
   return (

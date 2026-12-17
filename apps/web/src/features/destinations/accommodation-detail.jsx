@@ -14,6 +14,7 @@ import { StayBookingTransparency } from './stay-booking-transparency.jsx';
 export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery, onPhotoError }) {
   const copy = getAccommodationPageCopy(locale);
   const photoCopy = getAccommodationPhotoCopy(locale);
+  // Show a compact preview; the parent gallery owns the complete validated media list.
   const visiblePhotos = photos.slice(0, 3);
   const type = stay.accommodationType ? copy.types[stay.accommodationType] : null;
 
@@ -30,6 +31,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
           </p>
         ) : null}
       </header>
+      {/* Display actual property media or an explicit unavailable state, never unrelated stock photos. */}
       {visiblePhotos.length ? (
         <>
           <div className={styles.mosaic} data-count={visiblePhotos.length}>
@@ -68,6 +70,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
           <span>{photoCopy.noPhotos}</span>
         </div>
       )}
+      {/* Keep family suitability and booking transparency separate from the photo presentation. */}
       <p className={styles.notice}>{copy.dataNotice}</p>
       <FamilyFit key={stay.key ?? stay.name} amenities={stay.amenities} locale={locale} />
       <StayBookingTransparency website={stay.website} locale={locale} />

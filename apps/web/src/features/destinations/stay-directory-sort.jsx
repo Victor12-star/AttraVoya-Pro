@@ -1,3 +1,4 @@
+// Localized sort options deliberately exclude unsupported prices and ratings.
 const COPY = {
   en: {
     label: 'Sort accommodation',
@@ -27,12 +28,14 @@ const COPY = {
  * Prices and ratings are deliberately not offered without provider evidence.
  */
 export function sortDirectoryStays(stays, order, locale = 'en') {
+  // Locale-aware comparison sorts names naturally without mutating the provider result array.
   const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true });
   const result = [...stays];
   if (order === 'name' || order === 'reverse') {
     const direction = order === 'reverse' ? -1 : 1;
     return result.sort((a, b) => direction * collator.compare(a.name, b.name));
   }
+  // Missing or invalid distances sort last rather than being presented as zero.
   function distance(stay) {
     const value = stay.distanceMeters;
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return Infinity;
@@ -41,6 +44,7 @@ export function sortDirectoryStays(stays, order, locale = 'en') {
   return result.sort((a, b) => distance(a) - distance(b) || 0);
 }
 
+// Report the visible count while keeping sorting controlled by the directory.
 export function StayDirectorySort({ locale, order, onChange, visible, total }) {
   const copy = COPY[locale] ?? COPY.en;
   const number = new Intl.NumberFormat(locale);

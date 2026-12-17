@@ -3,6 +3,7 @@ import { SlidersHorizontal } from 'lucide-react';
 
 import styles from './stay-filter-panel.module.css';
 
+// Keep interface labels localized without changing the filter contract.
 const COPY = {
   en: {
     title: 'Refine current results',
@@ -23,6 +24,7 @@ const COPY = {
  * The directory continues to own filter values and comparison invalidation.
  */
 export function StayFilterPanel({ locale, changed, onReset, children }) {
+  // Generate a unique accessible heading association for each panel instance.
   const titleId = useId();
   const copy = COPY[locale] ?? COPY.en;
   return (
@@ -41,6 +43,7 @@ export function StayFilterPanel({ locale, changed, onReset, children }) {
           {copy.reset}
         </button>
       </div>
+      {/* The caller supplies controlled inputs; this wrapper does not own search state. */}
       <div className={styles.controls}>{children}</div>
     </section>
   );
