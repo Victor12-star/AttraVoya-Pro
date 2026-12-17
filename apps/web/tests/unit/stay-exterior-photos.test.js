@@ -167,16 +167,8 @@ it.each([
     'Östra Järnvägsgatan, 111 23 Stockholm',
     'Clarion Hotel Sign, Stockholm 2024.jpg',
   ],
-  [
-    'Amaranten',
-    'Kungsholmsgatan, 112 28 Stockholm',
-    'Clarion-hotel-amaranten-stockholm.jpg',
-  ],
-  [
-    'Långholmen',
-    'Långholmsmuren, 117 37 Stockholm',
-    'Langholmen Hotel.jpg',
-  ],
+  ['Amaranten', 'Kungsholmsgatan, 112 28 Stockholm', 'Clarion-hotel-amaranten-stockholm.jpg'],
+  ['Långholmen', 'Långholmsmuren, 117 37 Stockholm', 'Langholmen Hotel.jpg'],
   [
     'Marriott Courtyard',
     'Drottningholmsvägen, 112 19 Stockholm',
