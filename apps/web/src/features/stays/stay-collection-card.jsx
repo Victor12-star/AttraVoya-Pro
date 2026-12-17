@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { BedDouble, MapPin } from 'lucide-react';
 
+import { StayIllustrativePhoto } from './stay-illustrative-photo.jsx';
 import styles from './stay-collection.module.css';
 
 /**
  * Saved collections deliberately retain public identity rather than property
- * photographs or room prices. Use a neutral icon instead of misleading imagery.
- * @param {{ row: { name: string, city: string, country: string }, href: string, label: string, children?: import('react').ReactNode }} props
+ * photographs or room prices. A labelled generic image is not property evidence.
+ * @param {{ row: { name: string, city: string, country: string }, href: string, label: string, locale?: string, children?: import('react').ReactNode }} props
  */
-export function StayCollectionCard({ row, href, label, children = null }) {
+export function StayCollectionCard({ row, href, label, locale = 'en', children = null }) {
   return (
     <li className={styles.card}>
+      <StayIllustrativePhoto locale={locale} compact />
       <div className={styles.identity}>
         <span className={styles.icon} aria-hidden="true">
           <BedDouble size={22} />
