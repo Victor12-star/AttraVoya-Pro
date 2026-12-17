@@ -33,7 +33,8 @@ The directory no longer repeats stock bedrooms as property covers. Seven Stockho
 
 ### Additional reviewed sources (2026-12-17)
 
-- [Haymarket by Scandic photograph](https://commons.wikimedia.org/wiki/File:Haymarket_by_Scandic_(hotel),_H%C3%B6torget,_Stockholm.jpg): Ssu, CC BY-SA 4.0; [official property page](https://www.scandichotels.com/en/hotels/haymarket-by-scandic), Hötorget 13–15.
-- [Scandic Victoria Tower photograph](https://commons.wikimedia.org/wiki/File:Scandic_Victoria_Tower_juli_2022.jpg): Johannes Scherman, CC BY-SA 4.0; [official property page](https://www.scandichotels.com/en/hotels/scandic-victoria-tower), Arne Beurlings torg 3, Kista.
+Haymarket by Scandic: Commons file Haymarket by Scandic (hotel), Hötorget, Stockholm.jpg; creator Ssu; licence CC BY-SA 4.0; address Hötorget 13–15, Stockholm.
 
-The individual source descriptions and licence pages were reviewed. Runtime metadata checks remain mandatory; the catalogue does not guarantee image download availability. Kista is accepted only for the corresponding reviewed property, and street names must match at a complete name boundary.
+Scandic Victoria Tower: Commons file Scandic Victoria Tower juli 2022.jpg; creator Johannes Scherman; licence CC BY-SA 4.0; address Arne Beurlings torg 3, Kista.
+
+The exact file titles and official property URLs are recorded in stay-exterior-photos.js. Runtime metadata checks remain mandatory; the catalogue does not guarantee image download availability. Kista is accepted only for the corresponding reviewed property, and street names must match at a complete name boundary.
