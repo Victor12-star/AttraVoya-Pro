@@ -21,7 +21,8 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../../lib/api-client.js';
 import { rememberViewedStay } from '../../lib/saved-stays.js';
-import { StayIllustrativePhoto } from '../stays/stay-illustrative-photo.jsx';
+import { StayExteriorPhoto } from '../stays/stay-illustrative-photo.jsx';
+import { curatedStayWebsite, findStayExteriorPhotos } from '../stays/stay-exterior-photos.js';
 import { SaveStayButton } from '../stays/saved-stays.jsx';
 import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 import { AccommodationDetail } from './accommodation-detail.jsx';
@@ -227,7 +228,7 @@ function normalizeAccommodationPlaces(rows) {
 /**
  * Fetch accommodation location data through the dedicated backend API.
  * Provider credentials and inventory assumptions never enter the browser.
- * @param {Pick<AccommodationDestination, 'latitude'|'longitude'>} destination
+ * @param {{latitude: number, longitude: number, countryCode?: string}} destination
  * @param {string} locale
  * @param {string|null} accommodationType
  * @returns {Promise<AccommodationState>}
@@ -257,7 +258,11 @@ export async function requestAccommodation(
     if (!Array.isArray(accommodation?.results)) {
       return { status: 'error', data: null };
     }
-    const normalized = normalizeAccommodationPlaces(accommodation.results);
+    const normalized = normalizeAccommodationPlaces(accommodation.results).map((stay) => {
+      // Use a reviewed property-specific official page when its public identity matches.
+      const official = curatedStayWebsite(stay, destination.countryCode);
+      return official ? { ...stay, website: official } : stay;
+    });
     if (accommodation.results.length && !normalized.length) {
       return { status: 'error', data: null };
     }
@@ -366,6 +371,22 @@ export function AccommodationPage({
 
   // Gallery and comparison interactions should not recompute directory filters.
   const stays = useMemo(() => accommodationState.data?.stays ?? [], [accommodationState.data]);
+  const [exteriorState, setExteriorState] = useState(
+    /** @type {{stays: any[], photos: Map<string, any>}} */ ({ stays: [], photos: new Map() }),
+  );
+  const country = destination?.countryCode;
+  useEffect(() => {
+    if (!stays.length || !country) return;
+    const controller = new AbortController();
+    // Photo discovery is optional and cannot block the accommodation search itself.
+    void findStayExteriorPhotos(stays, locale, country, controller.signal)
+      .then((photos) => {
+        if (!controller.signal.aborted) setExteriorState({ stays, photos });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [stays, locale, country]);
+  const exteriorPhotos = exteriorState.stays === stays ? exteriorState.photos : null;
   const distanceStays = useMemo(
     () => filterStaysByDistance(stays, distanceLimit),
     [stays, distanceLimit],
@@ -738,6 +759,7 @@ export function AccommodationPage({
               stay={detailStay}
               photos={detailStay.photos.filter((photo) => !failedPhotoUrls?.has(photo.url))}
               locale={locale}
+              exteriorCredit={exteriorPhotos?.get(detailStay.key)}
               onOpenGallery={(trigger) => openGallery(detailStay, trigger)}
               onPhotoError={markPhotoUnavailable}
             />
@@ -819,7 +841,10 @@ export function AccommodationPage({
               const availablePhotos = stay.photos.filter(
                 (photo) => !failedPhotoUrls?.has(photo.url),
               );
-              const coverPhoto = availablePhotos[0] ?? null;
+              const exteriorCredit = exteriorPhotos?.get(stay.key);
+              const exterior = availablePhotos.find((photo) => photo.category === 'EXTERIOR');
+              const supplierCover = exteriorCredit ? null : availablePhotos[0];
+              const coverPhoto = exterior ?? supplierCover ?? null;
               const coverAlt = coverPhoto
                 ? (coverPhoto.alt ??
                   `${stay.name} — ${photoCopy.categories[coverPhoto.category] ?? photoCopy.categories.OTHER}`)
@@ -851,7 +876,7 @@ export function AccommodationPage({
                       </span>
                     </button>
                   ) : (
-                    <StayIllustrativePhoto type={stay.accommodationType} locale={locale} />
+                    <StayExteriorPhoto name={stay.name} credit={exteriorCredit} locale={locale} />
                   )}
 
                   <div className={styles.cardContent}>

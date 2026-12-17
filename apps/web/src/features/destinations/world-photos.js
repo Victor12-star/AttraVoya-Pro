@@ -118,7 +118,8 @@ function titlesFor(place, kind) {
 
 // Only public venue and city names are sent. Compare coordinates locally, never by title alone.
 export async function findPhotos(places, kind, locale, country, signal, request = fetch) {
-  const radius = kind === 'beach' ? 1200 : kind === 'bars' || kind === 'nightclubs' ? 100 : 350;
+  const tightRadius = ['bars', 'nightclubs', 'stay-exterior'].includes(kind);
+  const radius = kind === 'beach' ? 1200 : tightRadius ? 100 : 350;
   const pending = places
     .filter(
       (p) =>
@@ -174,6 +175,8 @@ export async function findPhotos(places, kind, locale, country, signal, request 
       ) {
         continue;
       }
+      // Accommodation covers must explicitly describe an exterior, not a room or lobby.
+      if (kind === 'stay-exterior' && !isExteriorFilename(file)) continue;
       const names = new Set([normalize(page.title)]);
       for (const alias of aliases) {
         if (!alias.tofragment && alias.to === page.title) names.add(normalize(alias.from));
@@ -223,4 +226,36 @@ export async function findPhotos(places, kind, locale, country, signal, request 
     }
   }
   return result;
+}
+
+// A Wikipedia lead image may depict a room or logo. Only explicit exterior candidates qualify.
+export function isExteriorFilename(file) {
+  const ext = /exterior|façade|facade|fassade|fasad|exteriör|entrance|front view|front building/iu;
+  const interior = /interior|interiör|lobby|bedroom|guest.room|restaurant|logo|inside/iu;
+  return ext.test(file) && !interior.test(file);
+}
+
+// Curated, exact file titles still require valid live licence and author metadata.
+export async function findCommonsFileCredits(names, signal, request = fetch) {
+  const titles = [...new Set(names)].slice(0, 24);
+  if (!titles.length) return new Map();
+  const response = await query(
+    'commons.wikimedia',
+    {
+      titles: titles.map((name) => `File:${name}`).join('|'),
+      prop: 'imageinfo',
+      iiprop: 'url|extmetadata',
+      iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|Attribution|Restrictions',
+    },
+    signal,
+    request,
+  );
+  const credits = new Map();
+  for (const page of response.pages ?? []) {
+    const credit = readCredit(page);
+    if (credit && titles.some((title) => normalize(title) === normalize(credit.file))) {
+      credits.set(normalize(credit.file), credit);
+    }
+  }
+  return credits;
 }

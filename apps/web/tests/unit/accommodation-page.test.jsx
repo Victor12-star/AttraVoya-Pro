@@ -3,12 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   getNearbyAccommodation: vi.fn(),
+  findStayExteriorPhotos: vi.fn(),
 }));
 
 vi.mock('../../src/lib/api-client.js', () => ({
   apiClient: {
     getNearbyAccommodation: mocks.getNearbyAccommodation,
   },
+}));
+
+vi.mock('../../src/features/stays/stay-exterior-photos.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  findStayExteriorPhotos: mocks.findStayExteriorPhotos,
 }));
 
 const { AccommodationPage, requestAccommodation } =
@@ -131,6 +137,8 @@ function accommodationPhotoResponse() {
 
 describe('AccommodationPage', () => {
   beforeEach(() => {
+    mocks.findStayExteriorPhotos.mockReset();
+    mocks.findStayExteriorPhotos.mockResolvedValue(new Map());
     mocks.getNearbyAccommodation.mockReset();
     mocks.getNearbyAccommodation.mockResolvedValue(accommodationResponse());
   });
@@ -280,8 +288,7 @@ describe('AccommodationPage', () => {
     expect(
       screen.getAllByText('Property photos are not available from this provider.'),
     ).toHaveLength(2);
-    expect(screen.getAllByText('Illustrative photo')).toHaveLength(2);
-    expect(document.querySelectorAll('img[alt=""]')).toHaveLength(2);
+    expect(document.querySelectorAll('img')).toHaveLength(0);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
@@ -414,13 +421,33 @@ describe('AccommodationPage', () => {
     expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a matched exterior without exposing an invented supplier gallery', async () => {
+    mocks.findStayExteriorPhotos.mockImplementation(async (stays) => {
+      const hotel = stays.find((stay) => stay.name === 'Example Hotel');
+      return new Map([
+        [
+          hotel.key,
+          { directory: '1/12', file: 'Hotel_exterior.jpg', author: 'Creator', license: 'by/4.0' },
+        ],
+      ]);
+    });
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const photo = await screen.findByRole('img', { name: 'Example Hotel — Exterior' });
+    expect(photo).toHaveAttribute('src', expect.stringContaining('Hotel_exterior.jpg'));
+    expect(screen.getByRole('link', { name: 'Creator' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /View photos/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Example Hotel' }));
+    expect(screen.getByRole('img', { name: 'Example Hotel — Exterior' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /View photos/ })).toBeNull();
+  });
+
   it('keeps property details usable without provider photos', async () => {
     render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
     const trigger = await screen.findByRole('button', { name: 'View details: Central Hostel' });
     fireEvent.click(trigger);
     expect(screen.getByRole('heading', { name: 'Central Hostel' })).toBeVisible();
     expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
-    expect(screen.getByText('Illustrative photo')).toBeVisible();
+    expect(document.querySelector('img')).toBeNull();
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByRole('button', { name: /View photos/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to results' }));
@@ -525,7 +552,7 @@ describe('AccommodationPage', () => {
     expect(
       await screen.findByText('Property photos are not available from this provider.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Illustrative photo')).toBeVisible();
+    expect(document.querySelector('img')).toBeNull();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'View photos' })).not.toBeInTheDocument();
     expect(

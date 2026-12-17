@@ -4,54 +4,70 @@ import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 
 import { getAccommodationPhotoCopy } from '../destinations/accommodation-photo-copy.js';
-import { stayCategories } from './stay-catalog.js';
 import styles from './stay-illustrative-photo.module.css';
 
-// Use only the existing curated category assets, not an arbitrary supplier or user URL.
-export function illustrativeStayImage(type) {
-  return (
-    stayCategories.find((category) => category.type && category.type === type)?.image ??
-    stayCategories.find((category) => category.id === 'hotel')?.image
-  );
-}
-
-// These images are never property evidence or members of a real property gallery.
-/** @param {{type?: string|null, locale?: string, wide?: boolean, compact?: boolean}} props */
-export function StayIllustrativePhoto({
-  type = null,
+// Exterior photographs have a separate source and never become supplier gallery evidence.
+/** @param {{credit?: any, name?: string, locale?: string, wide?: boolean, compact?: boolean}} props */
+export function StayExteriorPhoto({
+  credit = null,
+  name = '',
   locale = 'en',
   wide = false,
   compact = false,
 }) {
   const copy = getAccommodationPhotoCopy(locale);
-  const url = illustrativeStayImage(type);
+  const file = credit ? encodeURIComponent(credit.file) : '';
+  const src = credit
+    ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${credit.directory}/${file}/960px-${file}`
+    : '';
   const [failedUrl, setFailedUrl] = useState('');
-  const available = Boolean(url && failedUrl !== url);
+  const available = Boolean(src && failedUrl !== src);
+  const zero = credit?.license === 'zero/1.0';
 
   return (
     <figure className={styles.figure} data-wide={wide} data-compact={compact}>
       <div className={styles.frame}>
         {available ? (
           <>
-            {/* The visible caption identifies this decorative image as illustrative. */}
+            {/* Use the licensed property photograph, not a generic bedroom image. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={url}
-              alt=""
+              src={src}
+              alt={`${name} — ${copy.categories.EXTERIOR}`}
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              onError={() => setFailedUrl(url ?? '')}
+              onError={() => setFailedUrl(src)}
             />
-            <span className={styles.label}>{copy.illustrative}</span>
+            <span className={styles.label}>{copy.categories.EXTERIOR}</span>
           </>
         ) : (
           <ImageOff size={28} aria-hidden="true" />
         )}
       </div>
       <figcaption className={styles.caption}>
-        <span>{copy.noPhotos}</span>
-        {available ? <span> · Pexels</span> : null}
+        {available ? (
+          <>
+            <a
+              href={`https://commons.wikimedia.org/wiki/File:${file}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {credit.author}
+            </a>
+            {' · '}
+            <a
+              href={`https://creativecommons.org/${zero ? 'publicdomain' : 'licenses'}/${credit.license}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {zero ? 'CC0 1.0' : `CC ${credit.license.toUpperCase().replace('/', ' ')}`}
+            </a>
+            {' · Wikimedia Commons'}
+          </>
+        ) : (
+          <span>{copy.noPhotos}</span>
+        )}
       </figcaption>
     </figure>
   );

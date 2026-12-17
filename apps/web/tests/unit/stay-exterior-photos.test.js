@@ -1,0 +1,127 @@
+import { expect, it, vi } from 'vitest';
+
+import {
+  curatedExteriorFile,
+  curatedStayWebsite,
+  findStayExteriorPhotos,
+} from '../../src/features/stays/stay-exterior-photos.js';
+import { isExteriorFilename } from '../../src/features/destinations/world-photos.js';
+
+const hotel = {
+  key: 'hotel',
+  name: 'Comfort Hotel Xpress Stockholm Central',
+  accommodationType: 'HOTEL',
+  formattedAddress: 'Comfort Hotel Xpress Stockholm Central, Kungsbron, 111 64 Stockholm, Sweden',
+  coordinates: { latitude: 59.332, longitude: 18.056 },
+  photos: [],
+};
+const file = 'Comfort Hotel Xpress og World Trade Center, Stockholm 2024.jpg';
+const metadata = {
+  Artist: { value: '<a>Creator</a>' },
+  LicenseShortName: { value: 'CC BY-SA 4.0' },
+  LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' },
+};
+const reply = (pages) => ({ ok: true, json: async () => ({ query: { pages } }) });
+
+it('matches the exact Comfort Hotel address and its official property page', () => {
+  expect(curatedExteriorFile(hotel, 'SE')).toBe(file);
+  expect(curatedStayWebsite(hotel, 'SE')).toBe(
+    'https://www.strawberryhotels.com/hotels/sweden/stockholm/comfort-hotel-xpress-stockholm-central/',
+  );
+});
+
+it.each([
+  { name: 'Comfort Hotel Xpress Other Branch' },
+  { formattedAddress: 'Kungsbron, Gothenburg, Sweden' },
+  { formattedAddress: 'Stockholm, Wrong Street, Sweden' },
+  { accommodationType: 'HOSTEL' },
+])('rejects a mismatched property identity %j', (change) => {
+  expect(curatedExteriorFile({ ...hotel, ...change }, 'SE')).toBeNull();
+  expect(curatedStayWebsite({ ...hotel, ...change }, 'SE')).toBeNull();
+});
+
+it('does not use a Swedish match for another country', () => {
+  expect(curatedExteriorFile(hotel, 'NO')).toBeNull();
+});
+
+it.each(['Hotel room.jpg', 'Hotel lobby.jpg', 'Hotel exterior interior.jpg', 'Hotel logo.jpg'])(
+  'rejects non-exterior filenames %s',
+  (name) => {
+    expect(isExteriorFilename(name)).toBe(false);
+  },
+);
+
+it('loads the curated image only with acceptable author and licence metadata', async () => {
+  const request = vi.fn().mockResolvedValue(
+    reply([
+      {
+        title: `File:${file}`,
+        imageinfo: [
+          {
+            url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+            extmetadata: metadata,
+          },
+        ],
+      },
+    ]),
+  );
+  const results = await findStayExteriorPhotos([hotel], 'en', 'SE', undefined, request);
+  expect(results.get(hotel.key)?.author).toBe('Creator');
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+  expect(request.mock.calls[0][0].href).not.toContain('59.332');
+});
+
+it('rejects an otherwise matched image without commercial reuse rights', async () => {
+  const request = vi.fn().mockResolvedValue(
+    reply([
+      {
+        title: `File:${file}`,
+        imageinfo: [
+          {
+            url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+            extmetadata: { ...metadata, LicenseShortName: { value: 'CC BY-NC 4.0' } },
+          },
+        ],
+      },
+    ]),
+  );
+  expect((await findStayExteriorPhotos([hotel], 'en', 'SE', undefined, request)).size).toBe(0);
+});
+
+it('checks exact article names and coordinates for worldwide exterior candidates', async () => {
+  const venue = { ...hotel, name: 'Example Inn', formattedAddress: 'Sydney, Australia' };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(
+      reply([
+        {
+          title: venue.name,
+          coordinates: [{ lat: 59.332, lon: 18.056 }],
+          pageimage: 'Example Inn exterior.jpg',
+        },
+      ]),
+    )
+    .mockResolvedValueOnce(
+      reply([
+        {
+          title: 'File:Example Inn exterior.jpg',
+          imageinfo: [
+            {
+              url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Example_Inn_exterior.jpg',
+              extmetadata: metadata,
+            },
+          ],
+        },
+      ]),
+    );
+  const results = await findStayExteriorPhotos([venue], 'en', 'AU', undefined, request);
+  expect(results.get(venue.key)?.file).toBe('Example_Inn_exterior.jpg');
+});
+
+it('does not request third-party images when a supplier exterior already exists', async () => {
+  const request = vi.fn();
+  const supplied = { ...hotel, photos: [{ category: 'EXTERIOR' }] };
+  expect((await findStayExteriorPhotos([supplied], 'en', 'SE', undefined, request)).size).toBe(0);
+  expect(request).not.toHaveBeenCalled();
+});

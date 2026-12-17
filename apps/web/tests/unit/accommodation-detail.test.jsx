@@ -39,7 +39,7 @@ it('previews three provider photos and delegates the full gallery to its parent'
   expect(onPhotoError).toHaveBeenCalledWith(photos[0].url);
 });
 
-it('retains property information and labels illustrative photos without inventing live rates', () => {
+it('retains property information without inventing images or live rates', () => {
   const onOpenGallery = vi.fn();
   render(
     <AccommodationDetail
@@ -49,11 +49,7 @@ it('retains property information and labels illustrative photos without inventin
       onPhotoError={vi.fn()}
     />,
   );
-  expect(screen.getByText('Illustrative photo')).toBeVisible();
-  expect(document.querySelector('img[alt=""]')).toHaveAttribute(
-    'src',
-    expect.stringContaining('images.pexels.com/photos/19889107/'),
-  );
+  expect(document.querySelector('img')).toBeNull();
   expect(screen.queryByRole('img')).toBeNull();
   expect(screen.queryByRole('button', { name: /View photos/ })).toBeNull();
   expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
