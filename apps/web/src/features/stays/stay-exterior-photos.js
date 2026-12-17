@@ -48,13 +48,17 @@ function normalize(value) {
 function matchStockholmStay(stay, country) {
   if (country !== 'SE' || stay.accommodationType !== 'HOTEL') return null;
   const address = normalize(stay.formattedAddress);
-  if (!address.includes('stockholm')) return null;
+  // Check a separate locality component, not a city word embedded in the hotel name.
+  const parts = address.split(',').map((part) => part.trim());
+  if (!parts.some((part) => /^(?:\d{3}\s?\d{2}\s+)?stockholm(?: municipality)?$/u.test(part))) {
+    return null;
+  }
   const name = normalize(stay.name);
   return (
     stockholm.find(
       (entry) =>
         entry.names.some((alias) => normalize(alias) === name) &&
-        address.includes(normalize(entry.street)),
+        parts.some((part) => part.includes(normalize(entry.street))),
     ) ?? null
   );
 }
