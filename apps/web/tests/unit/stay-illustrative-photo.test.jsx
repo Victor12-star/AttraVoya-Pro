@@ -20,7 +20,7 @@ describe('Illustrative stay photography', () => {
   it('labels examples without making a real gallery available', () => {
     const { container } = render(<StayIllustrativePhoto type="HOSTEL" />);
     expect(screen.getByText('Illustrative photo')).toBeVisible();
-    expect(screen.getByText(/Property photos are not available/)).toBeVisible();
+    expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
     expect(screen.queryByRole('button')).toBeNull();
   });
@@ -30,7 +30,7 @@ describe('Illustrative stay photography', () => {
     fireEvent.error(container.querySelector('img'));
     expect(container.querySelector('img')).toBeNull();
     expect(screen.queryByText('Illustrative photo')).toBeNull();
-    expect(screen.getByText(/Property photos are not available/)).toBeVisible();
+    expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
   });
 
   it('localizes the illustrative label', () => {
