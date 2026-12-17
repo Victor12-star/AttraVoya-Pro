@@ -128,6 +128,24 @@ it('does not request third-party images when a supplier exterior already exists'
 
 it.each([
   {
+    name: 'Unique Hotel',
+    address: 'Kammakargatan 62, 111 24 Stockholm, Sweden',
+    file: 'Bergslagen 5, Stockholm.JPG',
+    website: 'https://uniquehotel.se/unique-hotel-kammakargatan-62/',
+  },
+  {
+    name: 'Scandic Go Upplandsgatan',
+    address: 'Scandic Go Upplandsgatan, Wallingatan, 111 23 Stockholm, Sweden',
+    file: 'Barnhuset 25, Stockholm.JPG',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-go-upplandsgatan-4',
+  },
+  {
+    name: 'Scandic Go, Upplandsgatan 4',
+    address: 'Upplandsgatan 4, Stockholm, Sweden',
+    file: 'Barnhuset 25, Stockholm.JPG',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-go-upplandsgatan-4',
+  },
+  {
     name: 'Blique by Nobis',
     address: 'Gävlegatan 18, 113 30 Stockholm, Sweden',
     file: 'Philipshuset, Gävlegatan, april 2022b.jpg',
@@ -238,5 +256,27 @@ it('does not assign the former Philips building photo to another property', () =
   ).toBeNull();
   expect(
     curatedExteriorFile({ ...stay, formattedAddress: 'Another Street, Stockholm' }, 'SE'),
+  ).toBeNull();
+});
+
+it('does not confuse other Unique or Scandic Go branches with the curated buildings', () => {
+  const unique = {
+    ...hotel,
+    name: 'Unique Hotel',
+    formattedAddress: 'Jungfrugatan 7A, Stockholm',
+  };
+  const scandic = {
+    ...hotel,
+    name: 'Scandic Go, Sankt Eriksgatan 20',
+    formattedAddress: 'Sankt Eriksgatan 20, Stockholm',
+  };
+  expect(curatedExteriorFile(unique, 'SE')).toBeNull();
+  expect(curatedStayWebsite(unique, 'SE')).toBeNull();
+  expect(curatedExteriorFile(scandic, 'SE')).toBeNull();
+  expect(
+    curatedExteriorFile({ ...scandic, formattedAddress: 'Wallingatan, Stockholm' }, 'SE'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...unique, formattedAddress: 'Kammakargatan 62, Gothenburg' }, 'SE'),
   ).toBeNull();
 });

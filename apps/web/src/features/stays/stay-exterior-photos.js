@@ -8,6 +8,21 @@ import { findApprovedStayMedia } from './approved-stay-media.js';
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
 const stockholm = [
+  // Historic building photograph at Kammakargatan 62, not the second Unique Hotel on Jungfrugatan.
+  {
+    names: ['Unique Hotel', 'Unique Hotel Kammakargatan'],
+    street: 'Kammakargatan',
+    file: 'Bergslagen 5, Stockholm.JPG',
+    website: 'https://uniquehotel.se/unique-hotel-kammakargatan-62/',
+  },
+  // Barnhuset 25 is the verified building at Upplandsgatan 4, photographed before the Scandic Go rebrand.
+  {
+    names: ['Scandic Go Upplandsgatan', 'Scandic Go, Upplandsgatan 4'],
+    street: 'Upplandsgatan',
+    alternateStreet: 'Wallingatan',
+    file: 'Barnhuset 25, Stockholm.JPG',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-go-upplandsgatan-4',
+  },
   // The hotel occupies the former Philips building; the 2022 Commons photo shows its courtyard exterior.
   {
     names: ['Blique by Nobis'],
