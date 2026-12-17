@@ -26,6 +26,7 @@ export const PLACE_CATEGORY_GROUPS = Object.freeze({
   NATURE: 'nature',
   ZOOS_AQUARIUMS: 'zoosAquariums',
   SIGHTSEEING: 'sightseeing',
+  OUTDOOR: 'outdoor',
   ATMS: 'atms',
   PARKING: 'parking',
   AIRPORTS: 'airports',
