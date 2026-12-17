@@ -228,7 +228,7 @@ function normalizeAccommodationPlaces(rows) {
 /**
  * Fetch accommodation location data through the dedicated backend API.
  * Provider credentials and inventory assumptions never enter the browser.
- * @param {Pick<AccommodationDestination, 'latitude'|'longitude'> & {countryCode?: string}} destination
+ * @param {{latitude: number, longitude: number, countryCode?: string}} destination
  * @param {string} locale
  * @param {string|null} accommodationType
  * @returns {Promise<AccommodationState>}
@@ -842,9 +842,9 @@ export function AccommodationPage({
                 (photo) => !failedPhotoUrls?.has(photo.url),
               );
               const exteriorCredit = exteriorPhotos?.get(stay.key);
-              const coverPhoto =
-                availablePhotos.find((photo) => photo.category === 'EXTERIOR') ??
-                (exteriorCredit ? null : availablePhotos[0] ?? null);
+              const supplierExterior = availablePhotos.find((photo) => photo.category === 'EXTERIOR');
+              const supplierCover = exteriorCredit ? null : availablePhotos[0];
+              const coverPhoto = supplierExterior ?? supplierCover ?? null;
               const coverAlt = coverPhoto
                 ? (coverPhoto.alt ??
                   `${stay.name} — ${photoCopy.categories[coverPhoto.category] ?? photoCopy.categories.OTHER}`)
@@ -876,11 +876,7 @@ export function AccommodationPage({
                       </span>
                     </button>
                   ) : (
-                    <StayExteriorPhoto
-                      name={stay.name}
-                      credit={exteriorCredit}
-                      locale={locale}
-                    />
+                    <StayExteriorPhoto name={stay.name} credit={exteriorCredit} locale={locale} />
                   )}
 
                   <div className={styles.cardContent}>
