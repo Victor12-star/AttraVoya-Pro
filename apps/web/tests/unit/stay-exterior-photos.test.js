@@ -155,3 +155,53 @@ it('rejects similar street names rather than matching a substring', () => {
   const stay = { ...hotel, formattedAddress: 'Kungsbronfake 1, Stockholm, Sweden' };
   expect(curatedExteriorFile(stay, 'SE')).toBeNull();
 });
+
+it.each([
+  [
+    'Elite Palace Hotel',
+    'Sankt Eriksgatan, 100 31 Stockholm',
+    'Elite Palace Hotel, Stockholm, april 2022.jpg',
+  ],
+  [
+    'Clarion Hotel Sign',
+    'Östra Järnvägsgatan, 111 23 Stockholm',
+    'Clarion Hotel Sign, Stockholm 2024.jpg',
+  ],
+  [
+    'Amaranten',
+    'Kungsholmsgatan, 112 28 Stockholm',
+    'Clarion-hotel-amaranten-stockholm.jpg',
+  ],
+  [
+    'Långholmen',
+    'Långholmsmuren, 117 37 Stockholm',
+    'Langholmen Hotel.jpg',
+  ],
+  [
+    'Marriott Courtyard',
+    'Drottningholmsvägen, 112 19 Stockholm',
+    'Courtyard Marriot Hotell 2010a.jpg',
+  ],
+  [
+    'Waterfront Hotel',
+    'Nils Ericsons Plan, 111 64 Stockholm',
+    'Radisson Blu Waterfront Hotel Stockholm - 2015 -Holmstad A.JPG',
+  ],
+  [
+    'Elite Hotel Carolina Tower',
+    'Hagaplan, 113 68 Stockholm',
+    'Elite Hotel Carolina Tower, juni 2018a.jpg',
+  ],
+  [
+    'Elite Hotel Carolina Tower',
+    'Eugeniavägen 6, 171 64 Solna',
+    'Elite Hotel Carolina Tower, juni 2018a.jpg',
+  ],
+])('matches the live directory address for %s', (name, address, image) => {
+  const stay = { ...hotel, name, formattedAddress: `${name}, ${address}, Sweden` };
+  expect(curatedExteriorFile(stay, 'SE')).toBe(image);
+  expect(curatedStayWebsite(stay, 'SE')).toMatch(/^https:\/\//u);
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Wrong Street, Stockholm' }, 'SE'),
+  ).toBeNull();
+});
