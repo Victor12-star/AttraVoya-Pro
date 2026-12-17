@@ -24,7 +24,7 @@ const stockholm = [
   },
   {
     names: ['Elite Palace Hotel', 'Elite Palace Hotel Stockholm'],
-    street: 'Eriksgatan',
+    street: 'Sankt Eriksgatan',
     file: 'Elite Palace Hotel, Stockholm, april 2022.jpg',
     website: 'https://www.elite.se/en/hotels/stockholm/elite-palace-hotel-stockholm/',
   },
@@ -48,6 +48,44 @@ const stockholm = [
     file: 'Scandic Victoria Tower juli 2022.jpg',
     website: 'https://www.scandichotels.com/en/hotels/scandic-victoria-tower',
   },
+  {
+    names: ['Clarion Hotel Sign'],
+    street: 'Östra Järnvägsgatan',
+    file: 'Clarion Hotel Sign, Stockholm 2024.jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/stockholm/clarion-hotel-sign/',
+  },
+  {
+    names: ['Amaranten', 'Clarion Hotel Amaranten'],
+    street: 'Kungsholmsgatan',
+    file: 'Clarion-hotel-amaranten-stockholm.jpg',
+    website: 'https://www.strawberry.se/hotell/sverige/stockholm/clarion-hotel-amaranten/',
+  },
+  {
+    names: ['Långholmen', 'Långholmen Hotell'],
+    street: 'Långholmsmuren',
+    file: 'Langholmen Hotel.jpg',
+    website: 'https://langholmen.com/',
+  },
+  {
+    names: ['Marriott Courtyard', 'Courtyard Stockholm Kungsholmen'],
+    street: 'Drottningholmsvägen',
+    file: 'Courtyard Marriot Hotell 2010a.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/stocy-courtyard-stockholm-kungsholmen/photos/',
+  },
+  {
+    names: ['Waterfront Hotel', 'Radisson Blu Waterfront Hotel'],
+    street: 'Nils Ericsons Plan',
+    file: 'Radisson Blu Waterfront Hotel Stockholm - 2015 -Holmstad A.JPG',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-blu-stockholm-net-zero',
+  },
+  {
+    names: ['Elite Hotel Carolina Tower'],
+    street: 'Hagaplan',
+    alternateStreet: 'Eugeniavägen',
+    locality: 'Solna',
+    file: 'Elite Hotel Carolina Tower, juni 2018a.jpg',
+    website: 'https://www.elite.se/hotell/stockholm/elite-hotel-carolina-tower-stockholm/',
+  },
 ];
 
 function normalize(value) {
@@ -56,6 +94,14 @@ function normalize(value) {
     .normalize('NFC')
     .trim()
     .toLowerCase();
+}
+
+// The supplier can name a different entrance street for the same property.
+function matchesStreet(entry, parts) {
+  const streets = [entry.street, entry.alternateStreet].filter(Boolean).map(normalize);
+  return streets.some((street) =>
+    parts.some((part) => part === street || part.startsWith(`${street} `)),
+  );
 }
 
 function matchStockholmStay(stay, country) {
@@ -71,10 +117,7 @@ function matchStockholmStay(stay, country) {
       (entry) =>
         entry.names.some((alias) => normalize(alias) === name) &&
         (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
-        parts.some(
-          (part) =>
-            part === normalize(entry.street) || part.startsWith(`${normalize(entry.street)} `),
-        ),
+        matchesStreet(entry, parts),
     ) ?? null
   );
 }
