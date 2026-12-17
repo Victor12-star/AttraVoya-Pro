@@ -279,7 +279,9 @@ function matchesExteriorFile(place, page) {
     isExteriorFilename(file.replaceAll('_', ' ')) &&
     title.includes(name) &&
     Array.isArray(page.coordinates) &&
-    page.coordinates.some((point) => nearby(place, point, 100))
+    page.coordinates.some(
+      (point) => (!point.globe || point.globe === 'earth') && nearby(place, point, 100),
+    )
   );
 }
 
