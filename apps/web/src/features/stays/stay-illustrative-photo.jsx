@@ -45,8 +45,8 @@ export function StayIllustrativePhoto({ type = null, locale = 'en', wide = false
         )}
       </div>
       <figcaption className={styles.caption}>
-        {copy.noPhotos}
-        {available ? ' · Pexels' : ''}
+        <span>{copy.noPhotos}</span>
+        {available ? <span> · Pexels</span> : null}
       </figcaption>
     </figure>
   );
