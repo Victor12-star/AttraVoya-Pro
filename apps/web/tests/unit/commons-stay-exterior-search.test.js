@@ -74,7 +74,7 @@ it('stops additional searches after an upstream failure', async () => {
   expect(request).toHaveBeenCalledTimes(1);
 });
 
-it('keeps already matched photographs visible before direct searches finish', async () => {
+it('publishes the initial results before direct file searches finish', async () => {
   const stay = {
     key: 'example',
     name: place.name,
@@ -82,8 +82,11 @@ it('keeps already matched photographs visible before direct searches finish', as
     coordinates: { latitude: place.latitude, longitude: place.longitude },
     photos: [],
   };
-  const request = vi.fn().mockResolvedValueOnce(reply([])).mockResolvedValueOnce(reply([page]));
   const publish = vi.fn();
+  const request = vi.fn().mockResolvedValueOnce(reply([])).mockImplementationOnce(() => {
+    expect(publish).toHaveBeenCalledWith(new Map());
+    return Promise.resolve(reply([page]));
+  });
   const result = await findStayExteriorPhotos([stay], 'en', 'AU', undefined, request, publish);
   expect(publish).toHaveBeenCalledWith(new Map());
   expect(result.get(stay.key)?.file).toBe('Example_Apartments_exterior.jpg');
