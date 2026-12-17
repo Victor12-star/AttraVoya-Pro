@@ -120,6 +120,69 @@ const stockholm = [
     file: 'Elite Hotel Carolina Tower, juni 2018a.jpg',
     website: 'https://www.elite.se/hotell/stockholm/elite-hotel-carolina-tower-stockholm/',
   },
+  // Verified property websites are useful even when no reusable exterior is available.
+  // A null file keeps the property in normal licensed photo discovery and never invents media.
+  {
+    names: ['Niro Apart Hotel', 'Niro Hotel Apartments'],
+    street: 'Mariebergsgatan',
+    file: null,
+    website: 'https://www.niroapart.se/',
+  },
+  {
+    names: ['Aiden by Best Western Stockholm City', 'Aiden Stockholm City'],
+    street: 'Alströmergatan',
+    file: null,
+    website: 'https://www.aidenhotels.com/aiden-stockholm-city',
+  },
+  {
+    names: ['Hotel Fridhem'],
+    street: 'Sankt Eriksgatan',
+    file: null,
+    website: 'https://hotelfridhem.se/',
+  },
+  {
+    names: ['Scandic Go, Sankt Eriksgatan 20'],
+    street: 'Sankt Eriksgatan',
+    file: null,
+    website: 'https://www.scandichotels.com/en/hotels/scandic-go-sankt-eriksgatan-20',
+  },
+  {
+    names: ['Sky Hotel Apartments', 'Sky Hotel Apartments, Stockholm', 'Vander Kungsholmen'],
+    street: 'Lindhagensgatan',
+    alternateStreet: 'Ulriksborgsgatan',
+    file: null,
+    website: 'https://skyhotelapartments.se/stockholm',
+  },
+  {
+    names: ['Wasa Park', 'Wasa Park Hotel'],
+    street: 'Sankt Eriksplan',
+    file: null,
+    website: 'https://www.wasaparkhotel.se/en/',
+  },
+  {
+    names: ['Ibis Styles Stockholm Odenplan'],
+    street: 'Västmannagatan',
+    file: null,
+    website: 'https://all.accor.com/hotel/8774/index.en.shtml',
+  },
+  {
+    names: ['Hotel Villa Dahlia', 'Villa Dahlia'],
+    street: 'Tegnérlunden',
+    file: null,
+    website: 'https://hotelvilladahlia.com/en/',
+  },
+  {
+    names: ['Lilla Rådmannen', 'Hotel Lilla Rådmannen', 'Corner Hotel'],
+    street: 'Rådmansgatan',
+    file: null,
+    website: 'https://www.freyshotels.com/corner/en/',
+  },
+  {
+    names: ['Hotel C Stockholm'],
+    street: 'Vasaplan',
+    file: null,
+    website: 'https://www.strawberryhotels.com/hotels/sweden/stockholm/hotel-c-stockholm/',
+  },
 ];
 
 function normalize(value) {
