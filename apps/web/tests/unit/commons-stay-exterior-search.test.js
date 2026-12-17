@@ -83,7 +83,8 @@ it('publishes the initial results before direct file searches finish', async () 
     photos: [],
   };
   const publish = vi.fn();
-  const request = vi.fn().mockResolvedValueOnce(reply([])).mockImplementationOnce(() => {
+  const request = vi.fn().mockResolvedValueOnce(reply([]));
+  request.mockImplementationOnce(() => {
     expect(publish).toHaveBeenCalledWith(new Map());
     return Promise.resolve(reply([page]));
   });
