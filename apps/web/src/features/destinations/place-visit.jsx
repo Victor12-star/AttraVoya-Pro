@@ -1065,7 +1065,9 @@ export function PlacePhoto({
       label={label}
       replacement={placeholder}
     />
-  ) : placeholder;
+  ) : (
+    placeholder
+  );
   const example =
     sample && sample.file !== item?.commons?.file ? (
       <CardImage key={sample.file} commons={sample} label={label} replacement={backup} />
