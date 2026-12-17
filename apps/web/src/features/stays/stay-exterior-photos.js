@@ -71,7 +71,10 @@ function matchStockholmStay(stay, country) {
       (entry) =>
         entry.names.some((alias) => normalize(alias) === name) &&
         (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
-        parts.some((part) => part.startsWith(normalize(entry.street))),
+        parts.some(
+          (part) =>
+            part === normalize(entry.street) || part.startsWith(`${normalize(entry.street)} `),
+        ),
     ) ?? null
   );
 }
