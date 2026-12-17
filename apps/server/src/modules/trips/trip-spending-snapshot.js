@@ -1,6 +1,7 @@
 import { NotFoundError } from '../../errors/app-error.js';
 
 const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
+// Bound the amount of expense data processed by a single snapshot.
 const MAX_EXPENSES = 1000;
 
 function readAmount(value) {
@@ -11,6 +12,7 @@ function readAmount(value) {
   const [whole, fraction = ''] = parts;
   if (parts.length > 2 || !/^\d{1,14}$/.test(whole)) return null;
   if (parts.length === 2 && !/^\d{1,2}$/.test(fraction)) return null;
+  // Parse decimal text directly so fractional amounts are not rounded by floating point.
   const cents = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
   return cents <= MAX_CENTS ? cents : null;
 }
@@ -34,6 +36,7 @@ export function createTripSpendingSnapshotService(repository) {
     }
 
     const record = await repository.getOwnedSpendingSnapshot({ userId, tripId });
+    // Recheck identity at the service boundary even when the repository filters by owner.
     if (!record || record.id !== tripId || record.userId !== userId) {
       throw new NotFoundError('The requested trip was not found.');
     }
@@ -41,6 +44,7 @@ export function createTripSpendingSnapshotService(repository) {
     const currencyCode = record.budgetCurrency?.code;
     const total = readAmount(record.budgetLimit);
     const plans = record.budgetPlans;
+    // Exactly one current plan must establish the protected reserve.
     const reserve =
       Array.isArray(plans) && plans.length === 1 ? readAmount(plans[0].reserveAmount) : null;
 
@@ -53,6 +57,7 @@ export function createTripSpendingSnapshotService(repository) {
     } else if (!Array.isArray(record.expenses) || record.expenses.length > MAX_EXPENSES) {
       reason = 'EXPENSE_LIMIT_EXCEEDED';
     } else {
+      // Refuse a partial or mixed-currency total rather than implying it is complete.
       for (const expense of record.expenses) {
         const amount = readAmount(expense.amount);
         if (expense.currency?.code !== currencyCode) {
@@ -69,6 +74,7 @@ export function createTripSpendingSnapshotService(repository) {
 
     const ready = reason === null && total !== null && reserve !== null;
     const spendable = ready ? total - reserve : 0n;
+    // Clamp available allowance at zero; separate breach flags retain overspending information.
     const remaining = spendable > spent ? spendable - spent : 0n;
     return {
       tripId,
@@ -83,6 +89,7 @@ export function createTripSpendingSnapshotService(repository) {
       recordedTotalBreach: ready ? spent > total : null,
       hasAccommodationExpense:
         ready && record.expenses.some((expense) => expense.category === 'ACCOMMODATION'),
+      // Only known non-flight categories can establish that adding a flight will not double-count it.
       excludesFlightExpenses:
         ready &&
         record.expenses.every((expense) =>
@@ -97,6 +104,7 @@ export function createTripSpendingSnapshotService(repository) {
             'SAFETY_RESERVE',
           ].includes(expense.category),
         ),
+      // Unknown costs remain null, not zero, until a trusted source can reconcile them.
       outstandingCommittedCost: null,
       dailyUnallocatedAllowance: null,
       completeTripCostVerified: false,
