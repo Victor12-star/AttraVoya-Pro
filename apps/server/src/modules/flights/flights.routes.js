@@ -1,6 +1,7 @@
 import { AuthenticationError, ProviderResponseError } from '../../errors/app-error.js';
 import { flightSearchSchema } from './flights.schema.js';
 
+// Limit repeated search requests to protect the provider and server capacity.
 const RATE_LIMIT = Object.freeze({ max: 10, timeWindow: '1 minute' });
 
 /**
@@ -12,6 +13,7 @@ export async function isolatedFlightSearchRoutes(
   app,
   { provider, authenticate, admitSearch, integrationTestOnly },
 ) {
+  // Require explicit test-only registration before exposing the sandbox route.
   if (process.env.NODE_ENV !== 'test' || integrationTestOnly !== true) {
     throw new Error('Flight search requires explicit test-only registration.');
   }
@@ -23,6 +25,7 @@ export async function isolatedFlightSearchRoutes(
     throw new TypeError('Flight search dependencies are required.');
   }
 
+  // Authenticate before searching and prevent caching of customer-specific results.
   app.post('/search', {
     onRequest: [
       async (_request, reply) => {
@@ -33,7 +36,9 @@ export async function isolatedFlightSearchRoutes(
     schema: { body: flightSearchSchema },
     config: { rateLimit: RATE_LIMIT },
     async handler(request, reply) {
+      // Apply the injected admission policy before making an outbound supplier request.
       if ((await admitSearch(request)) !== true) throw new AuthenticationError();
+      // Validate the returned provider, mode and result count before exposing any offers.
       const result = await provider.search(request.body);
       if (
         result?.provider !== 'duffel' ||
@@ -48,6 +53,7 @@ export async function isolatedFlightSearchRoutes(
       ) {
         throw new ProviderResponseError('Unexpected flight sandbox result.');
       }
+      // Project only the fields supported by this isolated search contract.
       return reply.send({
         provider: result.provider,
         mode: 'TEST',
