@@ -7,26 +7,33 @@ const stockholm = [
     names: ['Comfort Hotel Xpress Stockholm Central', 'Comfort Hotel Xpress'],
     street: 'Kungsbron',
     file: 'Comfort Hotel Xpress og World Trade Center, Stockholm 2024.jpg',
+    website:
+      'https://www.strawberryhotels.com/hotels/sweden/stockholm/comfort-hotel-xpress-stockholm-central/',
   },
   {
     names: ['Scandic Grand Central', 'Grand Central by Scandic'],
     street: 'Kungsgatan',
     file: 'Lundbergska huset August 2015 01.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-grand-central',
   },
   {
     names: ['Scandic Continental', 'Hotel Scandic Continental'],
     street: 'Vasagatan',
     file: 'Scandic Continental hotel, Stockholm 2024.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-continental',
   },
   {
     names: ['Elite Palace Hotel', 'Elite Palace Hotel Stockholm'],
     street: 'Eriksgatan',
     file: 'Elite Palace Hotel, Stockholm, april 2022.jpg',
+    website: 'https://www.elite.se/en/hotels/stockholm/elite-palace-hotel-stockholm/',
   },
   {
     names: ['Radisson Blu Royal Viking Hotel', 'Radisson Blu Royal Viking Hotel Stockholm'],
     street: 'Vasagatan',
     file: 'Royal Viking Hotel01.jpg',
+    website:
+      'https://www.radissonhotels.com/en-us/hotels/radisson-blu-stockholm-royal-viking-net-zero',
   },
 ];
 
@@ -38,7 +45,7 @@ function normalize(value) {
     .toLowerCase();
 }
 
-export function curatedExteriorFile(stay, country) {
+function matchStockholmStay(stay, country) {
   if (country !== 'SE' || stay.accommodationType !== 'HOTEL') return null;
   const address = normalize(stay.formattedAddress);
   if (!address.includes('stockholm')) return null;
@@ -48,8 +55,16 @@ export function curatedExteriorFile(stay, country) {
       (entry) =>
         entry.names.some((alias) => normalize(alias) === name) &&
         address.includes(normalize(entry.street)),
-    )?.file ?? null
+    ) ?? null
   );
+}
+
+export function curatedExteriorFile(stay, country) {
+  return matchStockholmStay(stay, country)?.file ?? null;
+}
+
+export function curatedStayWebsite(stay, country) {
+  return matchStockholmStay(stay, country)?.website ?? null;
 }
 
 // Batch public venue names only. Do not send traveller details or destination coordinates.
