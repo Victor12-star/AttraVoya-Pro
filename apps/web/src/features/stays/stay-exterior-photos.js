@@ -8,6 +8,13 @@ import { findApprovedStayMedia } from './approved-stay-media.js';
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
 const stockholm = [
+  // The hotel occupies part of Kungsbrohuset at Västra Järnvägsgatan 17.
+  {
+    names: ['Kungsbron', 'Thon Hotel Kungsbron', 'Thon Partner Hotel Kungsbron'],
+    street: 'Västra Järnvägsgatan',
+    file: 'Kungsbrohuset (Schibstedhuset), Stockholm.jpg',
+    website: 'https://www.thonhotels.com/hotels/sweden/stockholm/thon-hotel-kungsbron/',
+  },
   // Historic building photograph at Kammakargatan 62, not the second Unique Hotel on Jungfrugatan.
   {
     names: ['Unique Hotel', 'Unique Hotel Kammakargatan'],
