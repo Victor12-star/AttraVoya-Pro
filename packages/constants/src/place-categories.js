@@ -22,6 +22,10 @@ export const PLACE_CATEGORY_GROUPS = Object.freeze({
   SUPERMARKETS: 'supermarkets',
   PLAYGROUNDS: 'playgrounds',
   PARKS: 'parks',
+  // Experience aliases remain stable across provider implementations.
+  NATURE: 'nature',
+  ZOOS_AQUARIUMS: 'zoosAquariums',
+  SIGHTSEEING: 'sightseeing',
   ATMS: 'atms',
   PARKING: 'parking',
   AIRPORTS: 'airports',
