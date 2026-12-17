@@ -8,6 +8,13 @@ import { findApprovedStayMedia } from './approved-stay-media.js';
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
 const stockholm = [
+  // The hotel occupies the former Philips building; the 2022 Commons photo shows its courtyard exterior.
+  {
+    names: ['Blique by Nobis'],
+    street: 'Gävlegatan',
+    file: 'Philipshuset, Gävlegatan, april 2022b.jpg',
+    website: 'https://www.bliquebynobis.se/',
+  },
   {
     names: ['Comfort Hotel Xpress Stockholm Central', 'Comfort Hotel Xpress'],
     street: 'Kungsbron',
