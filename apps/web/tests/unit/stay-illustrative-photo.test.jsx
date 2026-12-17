@@ -1,40 +1,48 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import {
-  illustrativeStayImage,
-  StayIllustrativePhoto,
-} from '../../src/features/stays/stay-illustrative-photo.jsx';
-import { stayCategories } from '../../src/features/stays/stay-catalog.js';
+import { StayExteriorPhoto } from '../../src/features/stays/stay-illustrative-photo.jsx';
 
-describe('Illustrative stay photography', () => {
-  it.each(['HOTEL', 'HOSTEL', 'GUEST_HOUSE', 'SHORT_TERM_RENTAL', 'COTTAGE'])(
-    'uses the existing curated image for %s',
-    (type) => {
-      expect(illustrativeStayImage(type)).toBe(
-        stayCategories.find((category) => category.type === type).image,
-      );
-    },
-  );
+const credit = {
+  directory: '1/12',
+  file: 'Hotel_exterior.jpg',
+  author: 'Creator',
+  license: 'by-sa/4.0',
+};
 
-  it('labels examples without making a real gallery available', () => {
-    const { container } = render(<StayIllustrativePhoto type="HOSTEL" />);
-    expect(screen.getByText('Illustrative photo')).toBeVisible();
+describe('Property exterior photography', () => {
+  it('does not present an unrelated image when no exterior is available', () => {
+    const { container } = render(<StayExteriorPhoto />);
+    expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
-    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+  });
+
+  it('displays the actual source and licence without a supplier gallery', () => {
+    render(<StayExteriorPhoto name="Hotel" credit={credit} />);
+    expect(screen.getByRole('img', { name: 'Hotel — Exterior' })).toHaveAttribute(
+      'src',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Hotel_exterior.jpg/960px-Hotel_exterior.jpg',
+    );
+    expect(screen.getByRole('link', { name: 'Creator' })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Hotel_exterior.jpg',
+    );
+    expect(screen.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by-sa/4.0/',
+    );
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('removes a broken example and retains the honest missing-photo notice', () => {
-    const { container } = render(<StayIllustrativePhoto type="COTTAGE" />);
-    fireEvent.error(container.querySelector('img'));
+  it('removes a broken image rather than substituting a generic bedroom', () => {
+    const { container } = render(<StayExteriorPhoto name="Hotel" credit={credit} />);
+    fireEvent.error(screen.getByRole('img'));
     expect(container.querySelector('img')).toBeNull();
-    expect(screen.queryByText('Illustrative photo')).toBeNull();
     expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
   });
 
-  it('localizes the illustrative label', () => {
-    render(<StayIllustrativePhoto locale="sv" />);
-    expect(screen.getByText('Illustrationsbild')).toBeVisible();
+  it('localizes the exterior description', () => {
+    render(<StayExteriorPhoto name="Hotel" credit={credit} locale="sv" />);
+    expect(screen.getByRole('img', { name: 'Hotel — Exteriör' })).toBeVisible();
   });
 });
