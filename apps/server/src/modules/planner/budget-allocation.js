@@ -1,5 +1,6 @@
 const POLICY_KEY = 'attravoya-budget-envelope-v1';
 
+// Permit only unsigned decimal notation, not exponent notation or grouping separators.
 function isNonNegativeDecimal(value) {
   if (!value) return false;
 
@@ -29,6 +30,7 @@ function decimalToScaledInteger(value, scaleDigits, label) {
   }
 
   const [whole, fraction = ''] = normalized.split('.');
+  // Reject excess precision rather than silently accepting a different input amount.
   if (fraction.length > scaleDigits) {
     throw new TypeError(`${label} cannot have more than ${scaleDigits} decimal places.`);
   }
@@ -38,6 +40,7 @@ function decimalToScaledInteger(value, scaleDigits, label) {
   const roundingDigit = fraction.charAt(scaleDigits);
   if (roundingDigit && Number(roundingDigit) >= 5) scaled += 1n;
 
+  // Keep the scaled integer exactly representable when converting back to a number.
   if (scaled > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new RangeError(`${label} is outside the supported planning range.`);
   }
@@ -52,6 +55,7 @@ function formatScaledInteger(value, scaleDigits) {
 }
 
 function buildTargets({ spendableCents, hasChildren }) {
+  // Families split the activity allocation without increasing the overall budget weight.
   const activitiesPercent = hasChildren ? 7 : 10;
   const childrenActivitiesPercent = hasChildren ? 3 : 0;
 
@@ -104,6 +108,7 @@ export function buildBudgetEnvelope(record) {
   const budgetAmount = record.budgetAmount;
   const safetyReservePercent = record.safetyReservePercent;
   const totalCents = decimalToScaledInteger(budgetAmount, 2, 'Budget amount');
+  // Two decimal places of a percentage correspond to whole basis points.
   const reserveBasisPoints = decimalToScaledInteger(
     safetyReservePercent,
     2,
@@ -113,6 +118,7 @@ export function buildBudgetEnvelope(record) {
     throw new RangeError('Safety reserve percent cannot exceed 100 percent.');
   }
 
+  // Round the protected reserve to the nearest cent before distributing the remainder.
   const reserveCents = Number((BigInt(totalCents) * BigInt(reserveBasisPoints) + 5_000n) / 10_000n);
   const spendableCents = totalCents - reserveCents;
   const childrenAges = Object.hasOwn(record, 'childrenAges') ? record.childrenAges : undefined;
@@ -138,6 +144,7 @@ export function buildBudgetEnvelope(record) {
       percentOfSpendable: formatScaledInteger(weightPercent * 100, 2),
       basis: 'PLANNING_TARGET',
     })),
+    // Clearly identify allocations as planning targets, not verified market prices.
     provenance: {
       kind: 'PLANNING_TARGET',
       policyKey: POLICY_KEY,
