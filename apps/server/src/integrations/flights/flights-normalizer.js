@@ -1,5 +1,7 @@
+// Accept three-letter uppercase airport and currency codes at the provider boundary.
 const AIRPORT = /^[A-Z]{3}$/;
 const CURRENCY = /^[A-Z]{3}$/;
+// Require a bounded positive decimal string instead of trusting arbitrary provider price data.
 function validAmount(value) {
   if (typeof value !== 'string' || value.length > 14) return false;
   const parts = value.split('.');
@@ -11,6 +13,7 @@ function validAmount(value) {
   );
 }
 
+// Validate airport codes, carrier name and timestamps before projecting a flight segment.
 function normalizeSegment(segment) {
   const origin = segment?.origin?.iata_code;
   const destination = segment?.destination?.iata_code;
@@ -57,11 +60,13 @@ export function normalizeSandboxOffer(offer, expectedSlices, now = Date.now()) {
     return null;
   }
 
+  // Match every flight leg to the requested endpoints and departure date.
   const slices = [];
   for (const [index, slice] of offer.slices.entries()) {
     if (!Array.isArray(slice?.segments) || !slice.segments.length || slice.segments.length > 8) {
       return null;
     }
+    // Reject the whole offer if any segment is invalid or connections are discontinuous.
     const segments = slice.segments.map(normalizeSegment);
     if (segments.some((segment) => segment === null)) return null;
     const expected = expectedSlices[index];
@@ -77,6 +82,7 @@ export function normalizeSandboxOffer(offer, expectedSlices, now = Date.now()) {
     }
     slices.push({ segments });
   }
+  // Return the normalized test offer without asserting live inventory or booking eligibility.
   return {
     provider: 'duffel',
     mode: 'TEST',
