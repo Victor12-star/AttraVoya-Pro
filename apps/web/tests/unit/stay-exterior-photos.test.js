@@ -128,6 +128,18 @@ it('does not request third-party images when a supplier exterior already exists'
 
 it.each([
   {
+    name: 'Kungsbron',
+    address: 'Kungsbron, Västra Järnvägsgatan, 111 64 Stockholm, Sweden',
+    file: 'Kungsbrohuset (Schibstedhuset), Stockholm.jpg',
+    website: 'https://www.thonhotels.com/hotels/sweden/stockholm/thon-hotel-kungsbron/',
+  },
+  {
+    name: 'Thon Hotel Kungsbron',
+    address: 'Västra Järnvägsgatan 17, 111 64 Stockholm, Sweden',
+    file: 'Kungsbrohuset (Schibstedhuset), Stockholm.jpg',
+    website: 'https://www.thonhotels.com/hotels/sweden/stockholm/thon-hotel-kungsbron/',
+  },
+  {
     name: 'Unique Hotel',
     address: 'Kammakargatan 62, 111 24 Stockholm, Sweden',
     file: 'Bergslagen 5, Stockholm.JPG',
@@ -278,5 +290,18 @@ it('does not confuse other Unique or Scandic Go branches with the curated buildi
   ).toBeNull();
   expect(
     curatedExteriorFile({ ...unique, formattedAddress: 'Kammakargatan 62, Gothenburg' }, 'SE'),
+  ).toBeNull();
+});
+
+it('does not confuse Kungsbron with the nearby bridge or other hotels', () => {
+  const stay = {
+    ...hotel,
+    name: 'Kungsbron',
+    formattedAddress: 'Kungsbron, Stockholm, Sweden',
+  };
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Västra Järnvägsgatan, Gothenburg' }, 'SE'),
   ).toBeNull();
 });
