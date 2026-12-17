@@ -21,7 +21,8 @@ export function StayExteriorPhoto({
   const file = credit && !official ? encodeURIComponent(credit.file) : '';
   let src = '';
   // Official media uses our reviewed local copy; Wikimedia keeps its existing attribution path.
-  if (official && isApprovedMediaPath(credit.assetPath) && isApprovedMediaSource(credit.sourceUrl)) {
+  const approvedPath = official && isApprovedMediaPath(credit.assetPath);
+  if (approvedPath && isApprovedMediaSource(credit.sourceUrl)) {
     src = credit.assetPath;
   } else if (credit && !official) {
     src = `https://upload.wikimedia.org/wikipedia/commons/thumb/${credit.directory}/${file}/960px-${file}`;
