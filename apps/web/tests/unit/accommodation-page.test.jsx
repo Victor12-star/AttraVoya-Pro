@@ -280,6 +280,8 @@ describe('AccommodationPage', () => {
     expect(
       screen.getAllByText('Property photos are not available from this provider.'),
     ).toHaveLength(2);
+    expect(screen.getAllByText('Illustrative photo')).toHaveLength(2);
+    expect(document.querySelectorAll('img[alt=""]')).toHaveLength(2);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
@@ -418,6 +420,7 @@ describe('AccommodationPage', () => {
     fireEvent.click(trigger);
     expect(screen.getByRole('heading', { name: 'Central Hostel' })).toBeVisible();
     expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
+    expect(screen.getByText('Illustrative photo')).toBeVisible();
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByRole('button', { name: /View photos/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to results' }));
@@ -522,6 +525,7 @@ describe('AccommodationPage', () => {
     expect(
       await screen.findByText('Property photos are not available from this provider.'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Illustrative photo')).toBeVisible();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'View photos' })).not.toBeInTheDocument();
     expect(
