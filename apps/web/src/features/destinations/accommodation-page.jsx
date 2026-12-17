@@ -11,7 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  ImageOff,
   Images,
   Info,
   LoaderCircle,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../../lib/api-client.js';
 import { rememberViewedStay } from '../../lib/saved-stays.js';
+import { StayIllustrativePhoto } from '../stays/stay-illustrative-photo.jsx';
 import { SaveStayButton } from '../stays/saved-stays.jsx';
 import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 import { AccommodationDetail } from './accommodation-detail.jsx';
@@ -851,10 +851,7 @@ export function AccommodationPage({
                       </span>
                     </button>
                   ) : (
-                    <div className={styles.photoUnavailable} role="note">
-                      <ImageOff size={24} aria-hidden="true" />
-                      <span>{photoCopy.noPhotos}</span>
-                    </div>
+                    <StayIllustrativePhoto type={stay.accommodationType} locale={locale} />
                   )}
 
                   <div className={styles.cardContent}>

@@ -60,7 +60,15 @@ export function RecentlyViewedStays({ locale }) {
           const label = href.startsWith('/accommodation?')
             ? `${copy.reopen}: ${row.name}`
             : `${copy.explore} ${row.city}`;
-          return <StayCollectionCard key={savedStayKey(row)} row={row} href={href} label={label} />;
+          return (
+            <StayCollectionCard
+              key={savedStayKey(row)}
+              row={row}
+              href={href}
+              label={label}
+              locale={locale}
+            />
+          );
         })}
       </ul>
       {/* Clearing browsing history is independent of deleting saved favourites. */}

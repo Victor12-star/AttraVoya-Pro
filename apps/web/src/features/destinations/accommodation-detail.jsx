@@ -1,5 +1,6 @@
-import { ImageOff, Images, MapPin } from 'lucide-react';
+import { Images, MapPin } from 'lucide-react';
 
+import { StayIllustrativePhoto } from '../stays/stay-illustrative-photo.jsx';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-detail.module.css';
@@ -8,7 +9,7 @@ import { StayBookingTransparency } from './stay-booking-transparency.jsx';
 
 /**
  * Presentation only: the parent supplies normalized provider photos and owns
- * the existing gallery and failed-photo state. Never substitute stock imagery.
+ * the existing gallery and failed-photo state. Label category imagery separately.
  * @param {{stay: any, photos: any[], locale?: string, onOpenGallery: (trigger: HTMLButtonElement) => void, onPhotoError: (url: string) => void}} props
  */
 export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery, onPhotoError }) {
@@ -31,7 +32,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
           </p>
         ) : null}
       </header>
-      {/* Display actual property media or an explicit unavailable state, never unrelated stock photos. */}
+      {/* Keep illustrative imagery separate from verified property media and gallery actions. */}
       {visiblePhotos.length ? (
         <>
           <div className={styles.mosaic} data-count={visiblePhotos.length}>
@@ -65,10 +66,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
           </button>
         </>
       ) : (
-        <div className={styles.empty} role="note">
-          <ImageOff size={28} aria-hidden="true" />
-          <span>{photoCopy.noPhotos}</span>
-        </div>
+        <StayIllustrativePhoto type={stay.accommodationType} locale={locale} wide />
       )}
       {/* Keep family suitability and booking transparency separate from the photo presentation. */}
       <p className={styles.notice}>{copy.dataNotice}</p>

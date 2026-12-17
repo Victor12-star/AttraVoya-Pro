@@ -128,7 +128,13 @@ export function SavedStays({ locale }) {
               ? `${copy.reopen}: ${row.name}`
               : `${copy.explore} ${row.city}`;
             return (
-              <StayCollectionCard key={savedStayKey(row)} row={row} href={href} label={label}>
+              <StayCollectionCard
+                key={savedStayKey(row)}
+                row={row}
+                href={href}
+                label={label}
+                locale={locale}
+              >
                 <button
                   type="button"
                   className="button button--secondary"

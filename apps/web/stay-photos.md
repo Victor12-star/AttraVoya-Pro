@@ -22,3 +22,7 @@ New Pexels assets use the existing permitted image host and [Pexels License](htt
 The existing family beach asset and destination catalog are reused. Existing asset provenance and actual image rendering require review before a production release. The supplied reference screenshots are inspiration only and have not been copied into the application.
 
 Only the hero has priority loading; card images use responsive sizing and lazy loading. A local placeholder preserves the card frame on download failure. Four supported category cards link to the accommodation directory; apartments use the broader short-term rental filter. Other category cards remain explicitly informational. Destination links reuse the existing accommodation discovery route. Directory results do not confirm room inventory or pricing. No external provider credentials, new image hosts or payment logic are introduced.
+
+## Accommodation card fallback photography
+
+The directory and property detail use the existing category images above only when no usable provider photo remains. The localized illustrative label and missing-property-photo caption identify the image as a generic example, not the listed accommodation. Saved and recently viewed cards use a generic hotel-room example because device-local records retain identity rather than property media. Failed downloads show a neutral icon. Illustrative images never enter the property gallery, photo counts, saved records, pricing or availability evidence. No new image host or property-specific media lookup is added.
