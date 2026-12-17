@@ -35,6 +35,19 @@ const stockholm = [
     website:
       'https://www.radissonhotels.com/en-us/hotels/radisson-blu-stockholm-royal-viking-net-zero',
   },
+  {
+    names: ['Haymarket by Scandic'],
+    street: 'Hötorget',
+    file: 'Haymarket by Scandic (hotel), Hötorget, Stockholm.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/haymarket-by-scandic',
+  },
+  {
+    names: ['Scandic Victoria Tower'],
+    street: 'Arne Beurlings torg',
+    locality: 'Kista',
+    file: 'Scandic Victoria Tower juli 2022.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-victoria-tower',
+  },
 ];
 
 function normalize(value) {
@@ -50,15 +63,18 @@ function matchStockholmStay(stay, country) {
   const address = normalize(stay.formattedAddress);
   // Check a separate locality component, not a city word embedded in the hotel name.
   const parts = address.split(',').map((part) => part.trim());
-  if (!parts.some((part) => /^(?:\d{3}\s?\d{2}\s+)?stockholm(?: municipality)?$/u.test(part))) {
-    return null;
-  }
+  const localities = parts.map((part) => part.replace(/^\d{3}\s?\d{2}\s+/u, ''));
+  const central = localities.some((part) => /^stockholm(?: municipality)?$/u.test(part));
   const name = normalize(stay.name);
   return (
     stockholm.find(
       (entry) =>
         entry.names.some((alias) => normalize(alias) === name) &&
-        parts.some((part) => part.includes(normalize(entry.street))),
+        (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
+        parts.some(
+          (part) =>
+            part === normalize(entry.street) || part.startsWith(`${normalize(entry.street)} `),
+        ),
     ) ?? null
   );
 }

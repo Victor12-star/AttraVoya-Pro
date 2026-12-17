@@ -125,3 +125,33 @@ it('does not request third-party images when a supplier exterior already exists'
   expect((await findStayExteriorPhotos([supplied], 'en', 'SE', undefined, request)).size).toBe(0);
   expect(request).not.toHaveBeenCalled();
 });
+
+it.each([
+  {
+    name: 'Haymarket by Scandic',
+    address: 'Hötorget 13-15, Stockholm, Sweden',
+    file: 'Haymarket by Scandic (hotel), Hötorget, Stockholm.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/haymarket-by-scandic',
+  },
+  {
+    name: 'Scandic Victoria Tower',
+    address: 'Arne Beurlings torg 3, 164 40 Kista, Sweden',
+    file: 'Scandic Victoria Tower juli 2022.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-victoria-tower',
+  },
+])('matches the verified address and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'SE')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'SE')).toBe(entry.website);
+  expect(curatedExteriorFile(stay, 'NO')).toBeNull();
+});
+
+it('does not use a central Stockholm property for an unrelated Kista listing', () => {
+  const stay = { ...hotel, formattedAddress: 'Kungsbron 1, Kista, Sweden' };
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+});
+
+it('rejects similar street names rather than matching a substring', () => {
+  const stay = { ...hotel, formattedAddress: 'Kungsbronfake 1, Stockholm, Sweden' };
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+});
