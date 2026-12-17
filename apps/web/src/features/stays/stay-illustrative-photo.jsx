@@ -4,7 +4,7 @@ import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 
 import { getAccommodationPhotoCopy } from '../destinations/accommodation-photo-copy.js';
-import { isApprovedMediaPath } from './approved-stay-media.js';
+import { isApprovedMediaPath, isApprovedMediaSource } from './approved-stay-media.js';
 import styles from './stay-illustrative-photo.module.css';
 
 // Exterior photographs have a separate source and never become supplier gallery evidence.
@@ -21,7 +21,7 @@ export function StayExteriorPhoto({
   const file = credit && !official ? encodeURIComponent(credit.file) : '';
   let src = '';
   // Official media uses our reviewed local copy; Wikimedia keeps its existing attribution path.
-  if (official && isApprovedMediaPath(credit.assetPath)) {
+  if (official && isApprovedMediaPath(credit.assetPath) && isApprovedMediaSource(credit.sourceUrl)) {
     src = credit.assetPath;
   } else if (credit && !official) {
     src = `https://upload.wikimedia.org/wikipedia/commons/thumb/${credit.directory}/${file}/960px-${file}`;
