@@ -1,6 +1,11 @@
 // Only reviewed, commercially authorized assets may be added to this registry.
 // Store actual permission evidence privately; the public record contains an opaque reference.
 // An empty registry intentionally displays no official hotel images until rights are confirmed.
+/** @type {Array<{
+ * country: string, accommodationType: string, name: string, address: string,
+ * status: string, scope: string, category: string, permissionRef: string,
+ * approvedOn: string, expiresOn: string|null, assetPath: string, sourceUrl: string, credit: string
+ * }>} */
 const approvedMedia = [];
 
 function normalize(value) {
@@ -14,7 +19,7 @@ function normalize(value) {
 function isSourceUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password;
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash;
   } catch {
     return false;
   }
@@ -23,11 +28,16 @@ function isSourceUrl(value) {
 // Serve reviewed copies from our own origin, not arbitrary remote hotel URLs.
 // No scraping, remote proxy, third-party cookie or new image host is introduced.
 export function isApprovedMediaPath(value) {
-  return typeof value === 'string' && /^\/stay-media\/[a-z0-9][a-z0-9-]*\.(jpg|webp|png)$/u.test(value);
+  const path = /^\/stay-media\/[a-z0-9][a-z0-9-]*\.(jpg|webp|png)$/u;
+  return typeof value === 'string' && path.test(value);
 }
 
 function hasActivePermission(record, today) {
-  const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(value);
+  const validDate = (value) => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  };
   return (
     record.status === 'APPROVED' &&
     record.scope === 'COMMERCIAL_WEB_DISPLAY_AND_LOCAL_COPY' &&
@@ -36,7 +46,8 @@ function hasActivePermission(record, today) {
     /^[a-zA-Z0-9-]{1,80}$/u.test(record.permissionRef) &&
     validDate(record.approvedOn) &&
     record.approvedOn <= today &&
-    (record.expiresOn === null || (validDate(record.expiresOn) && record.expiresOn >= today)) &&
+    (record.expiresOn === null ||
+      (validDate(record.expiresOn) && record.expiresOn >= today)) &&
     isApprovedMediaPath(record.assetPath) &&
     isSourceUrl(record.sourceUrl) &&
     typeof record.credit === 'string' &&
