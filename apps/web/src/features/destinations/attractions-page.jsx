@@ -273,7 +273,7 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
   }
 
   // Enrich directory results with coordinate-checked, licensed photos when available.
-  const photoRows = bars ? EMPTY_RESULTS : (attractionsState.data?.attractions ?? EMPTY_RESULTS);
+  const photoRows = bars ? EMPTY_RESULTS : attractionsState.data?.attractions ?? EMPTY_RESULTS;
   const photos = usePlacePhotos(photoRows, selected, locale, destination?.countryCode ?? '');
 
   if (!destination) {
