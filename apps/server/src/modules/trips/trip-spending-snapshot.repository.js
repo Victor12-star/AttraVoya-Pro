@@ -10,6 +10,7 @@ export function createTripSpendingSnapshotRepository(prismaClient) {
   return {
     async getOwnedSpendingSnapshot({ userId, tripId }) {
       return prismaClient.trip.findFirst({
+        // Scope the parent trip by both identifiers before selecting its private relations.
         where: { id: tripId, userId },
         select: {
           id: true,
@@ -18,10 +19,12 @@ export function createTripSpendingSnapshotRepository(prismaClient) {
           budgetCurrency: { select: { code: true } },
           budgetPlans: {
             where: { isCurrent: true },
+            // A second current plan signals ambiguous reserve data to the snapshot service.
             take: 2,
             select: { reserveAmount: true },
           },
           expenses: {
+            // Fetch one extra row to detect overflow instead of silently truncating expenses.
             take: 1001,
             orderBy: { id: 'asc' },
             select: { category: true, amount: true, currency: { select: { code: true } } },
