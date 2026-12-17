@@ -28,7 +28,8 @@ import styles from './attractions-page.module.css';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
-const EMPTY_RESULTS = Object.freeze([]);
+// Stable empty results prevent redundant photo lookups between renders.
+const EMPTY_RESULTS = /** @type {any[]} */ ([]);
 
 /**
  * @typedef {object} AttractionDestination
