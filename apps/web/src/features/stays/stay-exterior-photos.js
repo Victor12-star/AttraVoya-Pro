@@ -1,4 +1,8 @@
-import { findCommonsFileCredits, findPhotos } from '../destinations/world-photos.js';
+import {
+  findCommonsExteriorPhotos,
+  findCommonsFileCredits,
+  findPhotos,
+} from '../destinations/world-photos.js';
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -132,7 +136,14 @@ export function curatedStayWebsite(stay, country) {
 
 // Batch public venue names only. Do not send traveller details or destination coordinates.
 // Coordinates are checked locally against encyclopedia entries for non-curated candidates.
-export async function findStayExteriorPhotos(stays, locale, country, signal, request = fetch) {
+export async function findStayExteriorPhotos(
+  stays,
+  locale,
+  country,
+  signal,
+  request = fetch,
+  onProgress = /** @type {((photos: Map<string, any>) => void)|undefined} */ (undefined),
+) {
   const pending = stays
     .filter((stay) => !stay.photos?.some((photo) => photo.category === 'EXTERIOR'))
     .slice(0, 24);
@@ -168,6 +179,18 @@ export async function findStayExteriorPhotos(stays, locale, country, signal, req
   if (automatic.status === 'fulfilled') {
     for (const [candidate, credit] of automatic.value) {
       result.set(candidate.stay.key, credit);
+    }
+  }
+  // Publish existing matches before the optional slower file search begins.
+  onProgress?.(new Map(result));
+  const unmatched = other.filter((candidate) => !result.has(candidate.stay.key));
+  const files = await findCommonsExteriorPhotos(unmatched, signal, request);
+  if (!signal?.aborted) {
+    const used = new Set([...result.values()].map((credit) => credit.file));
+    for (const [candidate, credit] of files) {
+      if (used.has(credit.file)) continue;
+      result.set(candidate.stay.key, credit);
+      used.add(credit.file);
     }
   }
   return result;

@@ -259,3 +259,85 @@ export async function findCommonsFileCredits(names, signal, request = fetch) {
   }
   return credits;
 }
+
+// Search file titles directly when a property has no suitable encyclopedia lead image.
+// Keep coordinates local and require a full multiword property name, an exterior label,
+// proximity and acceptable reuse metadata. Camera coordinates alone do not identify a building.
+function photoWords(value) {
+  const words = normalize(value).replace(/[^\p{L}\p{N}]+/gu, ' ');
+  return words.trim();
+}
+
+function matchesExteriorFile(place, page) {
+  if (page.ns !== 6 || typeof page.title !== 'string' || !page.title.startsWith('File:')) {
+    return false;
+  }
+  const file = page.title.slice(5);
+  const title = ` ${photoWords(file)} `;
+  const name = ` ${photoWords(place.name)} `;
+  const isNearby = (point) => {
+    return (!point.globe || point.globe === 'earth') && nearby(place, point, 100);
+  };
+  return (
+    /\.jpe?g$/iu.test(file) &&
+    isExteriorFilename(file.replaceAll('_', ' ')) &&
+    title.includes(name) &&
+    Array.isArray(page.coordinates) &&
+    page.coordinates.some(isNearby)
+  );
+}
+
+export async function findCommonsExteriorPhotos(places, signal, request = fetch) {
+  const candidates = places
+    .filter(
+      (place) =>
+        typeof place.name === 'string' &&
+        place.name.length <= 100 &&
+        photoWords(place.name).split(' ').length >= 2 &&
+        Number.isFinite(place.latitude) &&
+        Number.isFinite(place.longitude),
+    )
+    .slice(0, 24);
+  const result = new Map();
+  const usedFiles = new Set();
+
+  // Bound the additional public API traffic. Requests are sequential and never retried.
+  for (const place of candidates.slice(0, 6)) {
+    if (signal?.aborted) break;
+    try {
+      const response = await query(
+        'commons.wikimedia',
+        {
+          generator: 'search',
+          gsrnamespace: '6',
+          gsrsearch: `intitle:"${photoWords(place.name)}"`,
+          gsrlimit: '8',
+          prop: 'coordinates|imageinfo',
+          coprimary: 'all',
+          colimit: '50',
+          iiprop: 'url|extmetadata',
+          iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|Attribution|Restrictions',
+        },
+        signal,
+        request,
+      );
+      if (signal?.aborted) break;
+      for (const page of (response.pages ?? []).slice(0, 8)) {
+        if (!matchesExteriorFile(place, page)) continue;
+        // Ambiguous nearby listings and duplicate image assignments stay unmatched.
+        if (candidates.filter((candidate) => matchesExteriorFile(candidate, page)).length !== 1) {
+          continue;
+        }
+        const credit = readCredit(page);
+        if (!credit || usedFiles.has(credit.file)) continue;
+        result.set(place, credit);
+        usedFiles.add(credit.file);
+        break;
+      }
+    } catch {
+      // A third-party search outage must not remove accommodation results.
+      break;
+    }
+  }
+  return result;
+}
