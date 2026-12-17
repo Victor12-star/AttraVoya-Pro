@@ -230,10 +230,9 @@ export async function findPhotos(places, kind, locale, country, signal, request 
 
 // A Wikipedia lead image may depict a room or logo. Only explicit exterior candidates qualify.
 export function isExteriorFilename(file) {
-  return (
-    /exterior|façade|facade|fassade|fasad|exteriör|entrance|front view|front building/iu.test(file) &&
-    !/interior|interiör|lobby|bedroom|guest.room|restaurant|logo|inside/iu.test(file)
-  );
+  const exterior = /exterior|façade|facade|fassade|fasad|exteriör|entrance|front view|front building/iu;
+  const interior = /interior|interiör|lobby|bedroom|guest.room|restaurant|logo|inside/iu;
+  return exterior.test(file) && !interior.test(file);
 }
 
 // Curated, exact file titles still require valid live licence and author metadata.
