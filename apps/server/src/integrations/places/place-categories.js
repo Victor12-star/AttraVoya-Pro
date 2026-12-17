@@ -14,6 +14,8 @@ export const PLACE_CATEGORY_GROUPS = Object.freeze({
   [GROUPS.HOSTELS]: ['accommodation.hostel'],
   [GROUPS.GUEST_HOUSES]: ['accommodation.guest_house'],
   [GROUPS.APARTMENTS]: ['accommodation.apartment'],
+  // Search mapped holiday chalets directly, not general lodging or residential buildings.
+  [GROUPS.COTTAGES]: ['accommodation.chalet'],
   [GROUPS.HOSPITALS]: ['healthcare.hospital'],
   [GROUPS.PHARMACIES]: ['healthcare.pharmacy'],
   [GROUPS.POLICE]: ['service.police'],
