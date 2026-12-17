@@ -17,7 +17,12 @@ export function illustrativeStayImage(type) {
 
 // These images are never property evidence or members of a real property gallery.
 /** @param {{type?: string|null, locale?: string, wide?: boolean, compact?: boolean}} props */
-export function StayIllustrativePhoto({ type = null, locale = 'en', wide = false, compact = false }) {
+export function StayIllustrativePhoto({
+  type = null,
+  locale = 'en',
+  wide = false,
+  compact = false,
+}) {
   const copy = getAccommodationPhotoCopy(locale);
   const url = illustrativeStayImage(type);
   const [failedUrl, setFailedUrl] = useState('');
@@ -28,7 +33,7 @@ export function StayIllustrativePhoto({ type = null, locale = 'en', wide = false
       <div className={styles.frame}>
         {available ? (
           <>
-            {/* The curated remote image is decorative; its visible caption explains its provenance. */}
+            {/* The visible caption identifies this decorative image as illustrative. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={url}
