@@ -150,8 +150,7 @@ export async function findStayExteriorPhotos(
   const known = pending
     .map((stay) => ({ stay, file: curatedExteriorFile(stay, country) }))
     .filter((item) => item.file);
-  const other = pending
-    .filter((stay) => !known.some((item) => item.stay === stay))
+  const candidates = pending
     .filter((stay) => stay.coordinates)
     .map((stay) => ({
       name: stay.name,
@@ -159,6 +158,10 @@ export async function findStayExteriorPhotos(
       longitude: stay.coordinates.longitude,
       stay,
     }));
+
+  const other = candidates.filter(
+    (candidate) => !known.some((item) => item.stay === candidate.stay),
+  );
 
   const [curated, automatic] = await Promise.allSettled([
     findCommonsFileCredits(
@@ -183,7 +186,9 @@ export async function findStayExteriorPhotos(
   }
   // Publish existing matches before the optional slower file search begins.
   onProgress?.(new Map(result));
-  const unmatched = other.filter((candidate) => !result.has(candidate.stay.key));
+  // A curated file can be removed or lose its reuse eligibility. Give those properties
+  // the same direct file search opportunity without accepting the rejected image.
+  const unmatched = candidates.filter((candidate) => !result.has(candidate.stay.key));
   const files = await findCommonsExteriorPhotos(unmatched, signal, request);
   if (!signal?.aborted) {
     const used = new Set([...result.values()].map((credit) => credit.file));
