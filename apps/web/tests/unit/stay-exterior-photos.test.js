@@ -211,7 +211,8 @@ it('searches for another licensed exterior if a curated file is unavailable', as
       },
     ],
   };
-  const request = vi.fn().mockResolvedValueOnce(reply([])).mockResolvedValueOnce(reply([page]));
+  const request = vi.fn().mockResolvedValueOnce(reply([]));
+  request.mockResolvedValueOnce(reply([page]));
   const result = await findStayExteriorPhotos([hotel], 'en', 'SE', undefined, request);
   expect(result.get(hotel.key)?.file).toBe(alternate.replaceAll(' ', '_'));
   expect(request).toHaveBeenCalledTimes(2);
