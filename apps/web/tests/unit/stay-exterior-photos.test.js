@@ -128,6 +128,12 @@ it('does not request third-party images when a supplier exterior already exists'
 
 it.each([
   {
+    name: 'Blique by Nobis',
+    address: 'Gävlegatan 18, 113 30 Stockholm, Sweden',
+    file: 'Philipshuset, Gävlegatan, april 2022b.jpg',
+    website: 'https://www.bliquebynobis.se/',
+  },
+  {
     name: 'Haymarket by Scandic',
     address: 'Hötorget 13-15, Stockholm, Sweden',
     file: 'Haymarket by Scandic (hotel), Hötorget, Stockholm.jpg',
@@ -217,4 +223,20 @@ it('searches for another licensed exterior if a curated file is unavailable', as
   expect(result.get(hotel.key)?.file).toBe(alternate.replaceAll(' ', '_'));
   expect(request).toHaveBeenCalledTimes(2);
   expect(request.mock.calls[1][0].searchParams.get('generator')).toBe('search');
+});
+
+it('does not assign the former Philips building photo to another property', () => {
+  const stay = {
+    ...hotel,
+    name: 'Blique by Nobis',
+    formattedAddress: 'Gävlegatan 18, Stockholm, Sweden',
+  };
+  expect(curatedExteriorFile(stay, 'SE')).toBe('Philipshuset, Gävlegatan, april 2022b.jpg');
+  expect(curatedExteriorFile({ ...stay, name: 'Nobis Hotel' }, 'SE')).toBeNull();
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Gävlegatan 18, Gothenburg' }, 'SE'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Another Street, Stockholm' }, 'SE'),
+  ).toBeNull();
 });
