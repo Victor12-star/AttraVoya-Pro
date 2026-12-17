@@ -88,16 +88,21 @@
   display: flex;
   justify-content: center;
   flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
   padding: clamp(28px, 5vw, 58px);
 }
 
 .destinationCard h1 {
   margin: 10px 0 0;
   font-family: var(--font-display);
-  font-size: clamp(48px, 6vw, 82px);
+  font-size: clamp(26px, 3vw, 44px);
+  /* Size the title from the card width, not the wider destination page. */
+  font-size: clamp(26px, 12cqi, 44px);
   font-weight: 500;
-  line-height: 0.94;
-  letter-spacing: -0.05em;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  /* Exceptionally long names can wrap instead of clipping or overflowing. */
   overflow-wrap: anywhere;
 }
 
