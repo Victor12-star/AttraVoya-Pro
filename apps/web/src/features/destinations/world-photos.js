@@ -118,8 +118,8 @@ function titlesFor(place, kind) {
 
 // Only public venue and city names are sent. Compare coordinates locally, never by title alone.
 export async function findPhotos(places, kind, locale, country, signal, request = fetch) {
-  const radius =
-    kind === 'beach' ? 1200 : ['bars', 'nightclubs', 'stay-exterior'].includes(kind) ? 100 : 350;
+  const tightRadius = ['bars', 'nightclubs', 'stay-exterior'].includes(kind);
+  const radius = kind === 'beach' ? 1200 : tightRadius ? 100 : 350;
   const pending = places
     .filter(
       (p) =>
