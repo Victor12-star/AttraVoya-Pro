@@ -4,6 +4,7 @@ import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 
 import { getAccommodationPhotoCopy } from '../destinations/accommodation-photo-copy.js';
+import { isApprovedMediaPath } from './approved-stay-media.js';
 import styles from './stay-illustrative-photo.module.css';
 
 // Exterior photographs have a separate source and never become supplier gallery evidence.
@@ -16,10 +17,15 @@ export function StayExteriorPhoto({
   compact = false,
 }) {
   const copy = getAccommodationPhotoCopy(locale);
-  const file = credit ? encodeURIComponent(credit.file) : '';
-  const src = credit
-    ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${credit.directory}/${file}/960px-${file}`
-    : '';
+  const official = credit?.source === 'official';
+  const file = credit && !official ? encodeURIComponent(credit.file) : '';
+  let src = '';
+  // Official media uses our reviewed local copy; Wikimedia keeps its existing attribution path.
+  if (official && isApprovedMediaPath(credit.assetPath)) {
+    src = credit.assetPath;
+  } else if (credit && !official) {
+    src = `https://upload.wikimedia.org/wikipedia/commons/thumb/${credit.directory}/${file}/960px-${file}`;
+  }
   const [failedUrl, setFailedUrl] = useState('');
   const available = Boolean(src && failedUrl !== src);
   const zero = credit?.license === 'zero/1.0';
@@ -46,7 +52,11 @@ export function StayExteriorPhoto({
         )}
       </div>
       <figcaption className={styles.caption}>
-        {available ? (
+        {available && official ? (
+          <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">
+            {credit.author}
+          </a>
+        ) : available ? (
           <>
             <a
               href={`https://commons.wikimedia.org/wiki/File:${file}`}
