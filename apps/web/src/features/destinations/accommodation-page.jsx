@@ -379,10 +379,11 @@ export function AccommodationPage({
     if (!stays.length || !country) return;
     const controller = new AbortController();
     // Photo discovery is optional and cannot block the accommodation search itself.
-    void findStayExteriorPhotos(stays, locale, country, controller.signal)
-      .then((photos) => {
-        if (!controller.signal.aborted) setExteriorState({ stays, photos });
-      })
+    const publish = (photos) => {
+      if (!controller.signal.aborted) setExteriorState({ stays, photos });
+    };
+    void findStayExteriorPhotos(stays, locale, country, controller.signal, fetch, publish)
+      .then(publish)
       .catch(() => {});
     return () => controller.abort();
   }, [stays, locale, country]);
