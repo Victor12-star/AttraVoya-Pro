@@ -34,3 +34,13 @@ Haymarket by Scandic: Commons file Haymarket by Scandic (hotel), Hötorget, Stoc
 Scandic Victoria Tower: Commons file Scandic Victoria Tower juli 2022.jpg; creator Johannes Scherman; licence CC BY-SA 4.0; address Arne Beurlings torg 3, Kista.
 
 The exact file titles and official property URLs are recorded in stay-exterior-photos.js. Runtime metadata checks remain mandatory; the catalogue does not guarantee image download availability. Kista is accepted only for the corresponding reviewed property, and street names must match at a complete name boundary.
+
+## Official property media approval
+
+Supplier exteriors remain the first choice. The approved-stay-media.js registry supports hotel-supplied photographs with explicit commercial web display and local-copy permission. It starts empty: no hotel has granted permission through this implementation.
+
+Before adding a record, obtain the owner's or rights holder's written authorization, confirm the depicted property and exterior, retain the original permission evidence privately, and review any attribution, territory, duration and usage restrictions. Record only an opaque permission reference, exact directory name and address, country, accommodation type, approval date, expiry date (or an explicitly indefinite grant), source page and required credit. Add the reviewed JPEG, PNG or WebP under apps/web/public/stay-media with a unique lowercase filename.
+
+Do not enter assets with editorial-only, unclear or incompatible rights. The registry rejects expired, revoked or unapproved entries and ambiguous property identities. Review the asset and grant in code review before deployment. Revocation or expiry also requires removing the public asset, deploying the removal and invalidating applicable caches; the display gate is not an asset access-control system. Do not retain private correspondence or credentials in the repository.
+
+Official photographs are served from our origin and linked to their source, without website scraping, arbitrary external image requests or changes to booking inventory. Existing Commons search remains available for unmatched properties. A missing image stays a neutral placeholder.

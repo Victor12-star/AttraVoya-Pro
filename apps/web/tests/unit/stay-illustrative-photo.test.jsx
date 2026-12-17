@@ -46,3 +46,44 @@ describe('Property exterior photography', () => {
     expect(screen.getByRole('img', { name: 'Hotel — Exteriör' })).toBeVisible();
   });
 });
+
+describe('Official property photography', () => {
+  const official = {
+    source: 'official',
+    assetPath: '/stay-media/example-hotel.jpg',
+    sourceUrl: 'https://example.com/hotel/gallery',
+    author: 'Example Hotel',
+  };
+
+  it('displays the local approved asset and links its hotel source', () => {
+    render(<StayExteriorPhoto name="Example Hotel" credit={official} />);
+    expect(screen.getByRole('img', { name: 'Example Hotel — Exterior' })).toHaveAttribute(
+      'src',
+      official.assetPath,
+    );
+    expect(screen.getByRole('link', { name: 'Example Hotel' })).toHaveAttribute(
+      'href',
+      official.sourceUrl,
+    );
+    expect(screen.queryByText('Wikimedia Commons')).toBeNull();
+  });
+
+  it('rejects a remote image URL presented as an official local asset', () => {
+    const unsafe = { ...official, assetPath: 'https://example.com/hotel.jpg' };
+    render(<StayExteriorPhoto name="Example Hotel" credit={unsafe} />);
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('rejects an unsafe source link even when the asset path is local', () => {
+    const unsafe = { ...official, sourceUrl: 'javascript:alert(1)' };
+    render(<StayExteriorPhoto name="Example Hotel" credit={unsafe} />);
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('shows the neutral placeholder if the approved local asset fails to load', () => {
+    render(<StayExteriorPhoto name="Example Hotel" credit={official} />);
+    fireEvent.error(screen.getByRole('img'));
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByText('Property photos are not available from this provider.')).toBeVisible();
+  });
+});
