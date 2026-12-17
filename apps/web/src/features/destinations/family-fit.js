@@ -1,5 +1,6 @@
 import { STAY_AMENITIES } from '@attravoya/constants';
 
+// Use the shared amenity vocabulary to reject unsupported supplier-specific values.
 const allowed = /** @type {Set<string>} */ (new Set(Object.values(STAY_AMENITIES)));
 
 /**
@@ -12,6 +13,7 @@ export function normalizeStayAmenities(value) {
   return [...new Set(value.filter((item) => typeof item === 'string' && allowed.has(item)))];
 }
 
+// Some family needs cannot be inferred from amenity codes and must remain unconfirmed.
 export const FAMILY_CHECKS = [
   { id: 'occupancy', labels: ['Maximum room occupancy', 'Maximalt antal gäster per rum'] },
   { id: 'beds', labels: ['Bed configuration', 'Sängkonfiguration'] },
@@ -39,6 +41,7 @@ export const FAMILY_CHECKS = [
   },
 ];
 
+// Map each checklist item to reported or unknown evidence, not a room suitability guarantee.
 /** @param {unknown} amenities */
 export function familyFitEvidence(amenities) {
   const reported = new Set(normalizeStayAmenities(amenities));

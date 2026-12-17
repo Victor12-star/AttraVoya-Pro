@@ -6,6 +6,7 @@ import {
 } from './cookie-consent.js';
 import { parseStayPropertySelection } from './stay-property-identity.js';
 
+// Bound device-local favourites and recent history independently.
 const LIMIT = 30;
 const RECENT_LIMIT = 8;
 
@@ -41,10 +42,12 @@ export function savedStayRecord(stay, destination) {
   return validCentre ? { ...record, latitude, longitude } : record;
 }
 
+// Encode both supplier identity fields as a tuple to avoid delimiter collisions.
 export function savedStayKey(stay) {
   return JSON.stringify([stay.provider, stay.externalId]);
 }
 
+// Treat stored JSON as untrusted input and revalidate every retained record after consent checks.
 function readStayCollection(storageKey, limit) {
   if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return [];
   try {
@@ -94,6 +97,7 @@ export function rememberViewedStay(stay, destination) {
   }
 }
 
+// Remove browsing history without affecting favourites; signal browser storage failures.
 export function clearRecentStays() {
   if (typeof window === 'undefined') return false;
   try {
@@ -109,6 +113,7 @@ export function recentStaysSnapshot() {
   return JSON.stringify(readRecentStays());
 }
 
+// Validate again at the write boundary, then add or remove a record within the collection limit.
 export function toggleSavedStay(record) {
   if (typeof window === 'undefined' || !isPreferenceStorageAllowed()) return 'consent';
   const safe = savedStayRecord(record, {
@@ -137,6 +142,7 @@ export function savedStaysSnapshot() {
   return JSON.stringify(readSavedStays());
 }
 
+// Observe cross-tab storage changes and same-tab notifications; return a listener cleanup.
 export function subscribeSavedStays(callback) {
   window.addEventListener('storage', callback);
   window.addEventListener(SAVED_STAYS_EVENT, callback);

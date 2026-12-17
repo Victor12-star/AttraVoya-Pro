@@ -45,14 +45,17 @@ const COPY = {
   },
 };
 
+// Collect temporary preferences and explain matches using the current directory results.
 export function SmartStay({ stays, locale = 'en', onView }) {
   const text = COPY[locale] ?? COPY.en;
   const labelIndex = locale === 'ar' ? 2 : locale === 'sv' ? 1 : 0;
   const copy = getAccommodationPageCopy(locale);
+  // Preferences live in component state and are not written to persistent storage.
   const [open, setOpen] = useState(false);
   const [type, setType] = useState('');
   const [near, setNear] = useState(false);
   const [amenities, setAmenities] = useState(/** @type {string[]} */ ([]));
+  // Delegate ranking to the pure recommendation function instead of requesting another search.
   const rows = recommendStays(stays, { type, amenities, near });
   const selected = type || near || amenities.length > 0;
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
@@ -111,6 +114,7 @@ export function SmartStay({ stays, locale = 'en', onView }) {
               </label>
             ))}
           </fieldset>
+          {/* Announce changed recommendations and distinguish reported evidence from unknowns. */}
           <div aria-live="polite">
             {selected && !rows.length ? <p>{text.empty}</p> : null}
             {rows.length ? (

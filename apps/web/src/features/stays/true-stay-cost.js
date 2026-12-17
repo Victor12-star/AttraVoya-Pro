@@ -1,5 +1,6 @@
 import { getCurrencyMetadata, isKnownCurrencyCode } from '@attravoya/localization';
 
+// Define cost components once; refundable deposits and payment timing are tracked separately.
 export const STAY_CHARGES = /** @type {const} */ ([
   'base',
   'tax',
@@ -21,6 +22,7 @@ export function parseStayAmount(value, digits) {
   if (typeof value !== 'string' || !Number.isInteger(digits) || digits < 0 || digits > 3) {
     return null;
   }
+  // Accept a decimal comma or point, then enforce the currency's permitted precision.
   const normalized = value.trim().replace(',', '.');
   if (!/^\d{1,10}(?:\.\d{1,3})?$/.test(normalized)) return null;
   const [whole, fraction = ''] = normalized.split('.');
@@ -39,10 +41,12 @@ export function calculateStayCost(currency, entries) {
   if (!isKnownCurrencyCode(currency)) return null;
   const digits = getCurrencyMetadata(currency)?.decimalDigits ?? 2;
   const fields = [...STAY_CHARGES, 'deposit', 'dueAtProperty'];
+  // Parse each input independently so incomplete charges are distinguishable from invalid amounts.
   const values = new Map(fields.map((key) => [key, parseStayAmount(entries[key], digits)]));
   const invalid = fields.filter((key) => entries[key]?.trim() && values.get(key) === null);
   const base = values.get('base');
   if (base === 0n) invalid.push('base');
+  // A subtotal may contain unknown charges and must not be presented as a complete estimate.
   const unknown = STAY_CHARGES.filter((key) => values.get(key) === null);
   const subtotal =
     base != null && base > 0n && invalid.length === 0
@@ -50,6 +54,7 @@ export function calculateStayCost(currency, entries) {
       : null;
   const due = values.get('dueAtProperty') ?? null;
   const deposit = values.get('deposit') ?? null;
+  // A complete estimate cannot have a pay-at-property portion greater than its total.
   const inconsistent = subtotal !== null && unknown.length === 0 && due !== null && due > subtotal;
   return {
     digits,
