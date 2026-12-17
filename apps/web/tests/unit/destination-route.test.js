@@ -50,6 +50,36 @@ describe('destination route contract', () => {
     ).toBeNull();
   });
 
+  it.each(['lat', 'lng'])('rejects a missing or blank %s query parameter', (key) => {
+    const url = new URL(buildDestinationHref(stockholm), 'https://attravoya.example');
+    const parse = () =>
+      parseDestinationSelection({ slug: 'stockholm-se', searchParams: url.searchParams });
+
+    url.searchParams.delete(key);
+    expect(parse()).toBeNull();
+
+    url.searchParams.set(key, '');
+    expect(parse()).toBeNull();
+
+    url.searchParams.set(key, '   ');
+    expect(parse()).toBeNull();
+  });
+
+  it.each([null, undefined, '', '   ', true, false, []])(
+    'rejects invalid coordinate input %j when building a route',
+    (latitude) => {
+      expect(() => buildDestinationHref({ ...stockholm, latitude })).toThrow(TypeError);
+    },
+  );
+
+  it('accepts genuine zero coordinates without treating them as missing', () => {
+    const href = buildDestinationHref({ ...stockholm, latitude: 0, longitude: 0 });
+    const url = new URL(href, 'https://attravoya.example');
+    expect(
+      parseDestinationSelection({ slug: 'stockholm-se', searchParams: url.searchParams }),
+    ).toMatchObject({ latitude: 0, longitude: 0 });
+  });
+
   it('preserves destination context for child and main feature entry points', () => {
     expect(buildDestinationChildHref(stockholm, 'safety')).toContain(
       '/destinations/stockholm-se/safety?',
