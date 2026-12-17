@@ -300,6 +300,43 @@ describe('AccommodationPage', () => {
     );
   });
 
+  it.each([
+    ['Hotels', 'HOTEL'],
+    ['Guest houses', 'GUEST_HOUSE'],
+    ['Hostels', 'HOSTEL'],
+    ['Apartments & rentals', 'SHORT_TERM_RENTAL'],
+    ['Cabins & cottages', 'COTTAGE'],
+  ])('searches and displays only %s before restoring all stays', async (label, type) => {
+    const response = accommodationResponse();
+    const [hotel] = response.accommodation.results;
+    response.accommodation.results = [
+      { ...hotel, externalId: 'wanted', name: 'Selected property', accommodationType: type },
+      { ...hotel, externalId: 'unrelated', name: 'Unrelated property', accommodationType: 'OTHER' },
+    ];
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    await screen.findByRole('heading', { name: 'Unrelated property' });
+
+    const button = screen.getByRole('button', { name: label });
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(mocks.getNearbyAccommodation).toHaveBeenLastCalledWith(
+        expect.objectContaining({ types: [type] }),
+        { signal: expect.any(AbortSignal) },
+      ),
+    );
+    expect(await screen.findByRole('heading', { name: 'Selected property' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Unrelated property' })).toBeNull();
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'All stays' }));
+    expect(await screen.findByRole('heading', { name: 'Unrelated property' })).toBeVisible();
+    expect(mocks.getNearbyAccommodation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ types: [] }),
+      { signal: expect.any(AbortSignal) },
+    );
+  });
+
   it.each(['HOTEL', 'HOSTEL', 'UNSUPPORTED'])(
     'applies only supported initial directory filters: %s',
     async (initialType) => {

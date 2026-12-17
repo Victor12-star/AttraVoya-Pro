@@ -15,6 +15,7 @@ export const PLACE_CATEGORY_GROUPS = Object.freeze({
   HOSTELS: 'hostels',
   GUEST_HOUSES: 'guestHouses',
   APARTMENTS: 'apartments',
+  COTTAGES: 'cottages',
   HOSPITALS: 'hospitals',
   PHARMACIES: 'pharmacies',
   POLICE: 'police',

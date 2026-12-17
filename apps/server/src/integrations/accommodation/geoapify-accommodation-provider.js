@@ -1,12 +1,12 @@
-import { ACCOMMODATION_TYPES } from '@attravoya/constants';
+import { ACCOMMODATION_TYPES, PLACE_CATEGORY_GROUPS as GROUPS } from '@attravoya/constants';
 import { normalizeAccommodationPlace } from './accommodation-normalizer.js';
 
 const SUPPORTED_TYPE_GROUPS = Object.freeze({
-  [ACCOMMODATION_TYPES.HOTEL]: 'hotels',
-  [ACCOMMODATION_TYPES.GUEST_HOUSE]: 'guestHouses',
-  [ACCOMMODATION_TYPES.HOSTEL]: 'hostels',
-  [ACCOMMODATION_TYPES.SHORT_TERM_RENTAL]: 'apartments',
-  [ACCOMMODATION_TYPES.COTTAGE]: 'accommodation',
+  [ACCOMMODATION_TYPES.HOTEL]: GROUPS.HOTELS,
+  [ACCOMMODATION_TYPES.GUEST_HOUSE]: GROUPS.GUEST_HOUSES,
+  [ACCOMMODATION_TYPES.HOSTEL]: GROUPS.HOSTELS,
+  [ACCOMMODATION_TYPES.SHORT_TERM_RENTAL]: GROUPS.APARTMENTS,
+  [ACCOMMODATION_TYPES.COTTAGE]: GROUPS.COTTAGES,
 });
 
 export function createGeoapifyAccommodationProvider({ placesProvider }) {
@@ -23,15 +23,20 @@ export function createGeoapifyAccommodationProvider({ placesProvider }) {
       types = /** @type {string[]} */ ([]),
     }) {
       const requestedTypes = [...new Set(types)];
-      const supportedRequestedTypes = requestedTypes.filter((type) => SUPPORTED_TYPE_GROUPS[type]);
-      const unsupportedTypes = requestedTypes.filter((type) => !SUPPORTED_TYPE_GROUPS[type]);
+      const supportedRequestedTypes = requestedTypes.filter((type) =>
+        Object.hasOwn(SUPPORTED_TYPE_GROUPS, type),
+      );
+      const unsupportedTypes = requestedTypes.filter(
+        (type) => !Object.hasOwn(SUPPORTED_TYPE_GROUPS, type),
+      );
 
       // Geoapify accepts multiple categories, but the public places adapter uses
       // stable groups. Query each exact requested group and deduplicate by place
       // ID so we do not mislabel unsupported lodging types such as B&B or resort.
-      const groups = supportedRequestedTypes.length
+      // Only an unfiltered request may search the broad accommodation category.
+      const groups = requestedTypes.length
         ? [...new Set(supportedRequestedTypes.map((type) => SUPPORTED_TYPE_GROUPS[type]))]
-        : ['accommodation'];
+        : [GROUPS.ACCOMMODATION];
 
       const results = [];
       for (const categoryGroup of groups) {
@@ -44,12 +49,11 @@ export function createGeoapifyAccommodationProvider({ placesProvider }) {
           language,
         });
         const normalized = response.results.map(normalizeAccommodationPlace);
-        // The cottage group currently queries general accommodation. Only exact
-        // chalet classifications count as cottages; never return hotels instead.
+        // Enforce the requested classification even if a provider returns mixed results.
         const groupTypes = supportedRequestedTypes.filter(
           (type) => SUPPORTED_TYPE_GROUPS[type] === categoryGroup,
         );
-        const matching = groupTypes.includes(ACCOMMODATION_TYPES.COTTAGE)
+        const matching = requestedTypes.length
           ? normalized.filter((place) => groupTypes.includes(place.accommodationType))
           : normalized;
         results.push(...matching);
