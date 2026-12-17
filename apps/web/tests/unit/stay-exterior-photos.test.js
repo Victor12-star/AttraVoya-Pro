@@ -197,3 +197,24 @@ it.each([
     curatedExteriorFile({ ...stay, formattedAddress: 'Wrong Street, Stockholm' }, 'SE'),
   ).toBeNull();
 });
+
+it('searches for another licensed exterior if a curated file is unavailable', async () => {
+  const alternate = 'Comfort Hotel Xpress Stockholm Central exterior.jpg';
+  const page = {
+    ns: 6,
+    title: `File:${alternate}`,
+    coordinates: [{ lat: 59.332, lon: 18.056 }],
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Alternate.jpg',
+        extmetadata: metadata,
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValueOnce(reply([]));
+  request.mockResolvedValueOnce(reply([page]));
+  const result = await findStayExteriorPhotos([hotel], 'en', 'SE', undefined, request);
+  expect(result.get(hotel.key)?.file).toBe(alternate.replaceAll(' ', '_'));
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(request.mock.calls[1][0].searchParams.get('generator')).toBe('search');
+});
