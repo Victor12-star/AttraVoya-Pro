@@ -842,9 +842,9 @@ export function AccommodationPage({
                 (photo) => !failedPhotoUrls?.has(photo.url),
               );
               const exteriorCredit = exteriorPhotos?.get(stay.key);
-              const supplierExterior = availablePhotos.find((photo) => photo.category === 'EXTERIOR');
+              const exterior = availablePhotos.find((photo) => photo.category === 'EXTERIOR');
               const supplierCover = exteriorCredit ? null : availablePhotos[0];
-              const coverPhoto = supplierExterior ?? supplierCover ?? null;
+              const coverPhoto = exterior ?? supplierCover ?? null;
               const coverAlt = coverPhoto
                 ? (coverPhoto.alt ??
                   `${stay.name} — ${photoCopy.categories[coverPhoto.category] ?? photoCopy.categories.OTHER}`)
