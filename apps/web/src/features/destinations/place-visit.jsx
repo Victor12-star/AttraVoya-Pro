@@ -1029,6 +1029,7 @@ const samples = {
 export function PlacePhoto({
   place,
   fallback = /** @type {any} */ (undefined),
+  illustration = /** @type {any} */ (null),
   kind = '',
   index = 0,
   locale = 'en',
@@ -1041,7 +1042,7 @@ export function PlacePhoto({
   const pool = nightlifeSamples[kind];
   // The final placeholder is local, so even a complete image provider outage preserves the card.
   // Never label this placeholder as a venue photo or retry failed downloads indefinitely.
-  const placeholder = pool || files ? <PhotoUnavailable locale={locale} /> : null;
+  const placeholder = pool || files ? <PhotoUnavailable locale={locale} /> : illustration;
   const backup = pool ? (
     <CardImage
       key={pool[index % pool.length]}
@@ -1064,7 +1065,9 @@ export function PlacePhoto({
       label={label}
       replacement={placeholder}
     />
-  ) : null;
+  ) : (
+    placeholder
+  );
   const example =
     sample && sample.file !== item?.commons?.file ? (
       <CardImage key={sample.file} commons={sample} label={label} replacement={backup} />

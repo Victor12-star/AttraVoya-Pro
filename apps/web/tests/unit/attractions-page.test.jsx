@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -9,6 +9,11 @@ vi.mock('../../src/lib/api-client.js', () => ({
   apiClient: {
     getNearbyPlaces: mocks.getNearbyPlaces,
   },
+}));
+
+// Isolate optional public photo lookups; category tests must not use a live network.
+vi.mock('../../src/features/destinations/world-photos.js', () => ({
+  findPhotos: vi.fn().mockResolvedValue(new Map()),
 }));
 
 const { AttractionsPage } = await import('../../src/features/destinations/attractions-page.jsx');
@@ -72,6 +77,99 @@ describe('AttractionsPage', () => {
   beforeEach(() => {
     mocks.getNearbyPlaces.mockReset();
     mocks.getNearbyPlaces.mockResolvedValue(attractionsResponse());
+  });
+
+  it('shows photographic category controls and preserves the existing destination links', async () => {
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    const categories = screen.getByRole('region', { name: 'Explore by category' });
+    expect(within(categories).getByRole('link', { name: 'Museums' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/museums?'),
+    );
+    expect(within(categories).getByRole('link', { name: 'Beaches' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/beaches?'),
+    );
+    expect(within(categories).getByRole('link', { name: 'Family activities' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/family?'),
+    );
+    const nature = within(categories).getByRole('button', { name: 'Nature & Parks' });
+    expect(nature.querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('images.pexels.com/photos/30186658/'),
+    );
+    fireEvent.error(nature.querySelector('img'));
+    expect(nature.querySelector('img')).toBeNull();
+    expect(nature).toBeEnabled();
+    expect(within(categories).queryByRole('button', { name: 'Nightclubs' })).toBeNull();
+    await screen.findByRole('heading', { name: 'Vasa Museum' });
+  });
+
+  it.each([
+    ['Nature & Parks', 'nature'],
+    ['Sightseeing', 'sightseeing'],
+    ['Zoos & Aquariums', 'zoosAquariums'],
+    ['Outdoor picnics', 'outdoor'],
+  ])('requests only the selected %s category', async (label, categoryGroup) => {
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    await screen.findByRole('heading', { name: 'Vasa Museum' });
+    const button = screen.getByRole('button', { name: label });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith({
+        categoryGroup,
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+        radiusMeters: 10000,
+        limit: 24,
+        language: 'en',
+      });
+    });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    await screen.findByRole('heading', { name: 'Vasa Museum' });
+    expect(mocks.getNearbyPlaces).toHaveBeenCalledTimes(2);
+  });
+
+  it('reuses the existing bars search without enabling nightclub results', async () => {
+    const response = attractionsResponse();
+    const [first] = response.places.results;
+    mocks.getNearbyPlaces.mockResolvedValueOnce(response);
+    mocks.getNearbyPlaces.mockResolvedValueOnce({
+      places: { provider: 'geoapify', results: [{ ...first, name: 'Example Bar' }] },
+    });
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    await screen.findByRole('heading', { name: 'Vasa Museum' });
+    fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
+    expect(await screen.findByRole('heading', { name: 'Example Bar' })).toBeVisible();
+    expect(mocks.getNearbyPlaces).toHaveBeenLastCalledWith(
+      expect.objectContaining({ categoryGroup: 'bars', radiusMeters: 15000 }),
+    );
+    expect(mocks.getNearbyPlaces).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('heading', { name: 'Vasa Museum' })).toBeNull();
+  });
+
+  it('ignores a delayed response after the customer selects another category', async () => {
+    let finish;
+    mocks.getNearbyPlaces
+      .mockResolvedValueOnce(attractionsResponse())
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      )
+      .mockResolvedValueOnce({
+        places: { results: [{ name: 'Selected landmark', externalId: 'landmark' }] },
+      });
+    render(<AttractionsPage destination={destination} locale="en" messages={messages} />);
+    await screen.findByRole('heading', { name: 'Vasa Museum' });
+    fireEvent.click(screen.getByRole('button', { name: 'Nature & Parks' }));
+    await waitFor(() => expect(mocks.getNearbyPlaces).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole('button', { name: 'Sightseeing' }));
+    await screen.findByRole('heading', { name: 'Selected landmark' });
+    await act(async () => finish(attractionsResponse()));
+    expect(screen.queryByRole('heading', { name: 'Vasa Museum' })).toBeNull();
   });
 
   it('collapses identical named locations across provider IDs and retains distinct sites', async () => {

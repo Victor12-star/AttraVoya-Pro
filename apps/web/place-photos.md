@@ -45,3 +45,20 @@ Bars are the only nightlife category exposed in Things to Do. Automated bar phot
 - Nightclubs — [Photo 1](https://images.unsplash.com/photo-1566737236500-c8ac43014a67), [Photo 2](https://images.unsplash.com/photo-1514525253161-7a46d19cd819), [Photo 3](https://images.unsplash.com/photo-1516450360452-9312f5e86fc7), [Photo 4](https://images.unsplash.com/photo-1492684223066-81342ee5ff30), [Photo 5](https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3), [Photo 6](https://images.unsplash.com/photo-1501386761578-eac5c94b800a)
 
 If all remote image candidates fail on a museum, beach or bar card, a local 16:9 placeholder displays a translated photo-unavailable message. It makes no network request and does not claim to depict the venue. Directions and visitor links remain independent of photo availability.
+
+## Experience category cover photographs
+
+These Pexels photographs are illustrative category covers and are not verified photographs of individual destinations or venues. The source IDs are fixed in `experience-categories.jsx`. The app uses coordinate-checked licensed venue media when available and labels illustrative fallbacks. Pexels usage terms: https://www.pexels.com/license/.
+
+| Category           | Original photo                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| Museums            | https://www.pexels.com/photo/art-exhibition-in-museum-16466048/                           |
+| Beaches            | https://www.pexels.com/photo/aerial-view-of-turquoise-and-sandy-beach-4784228/            |
+| Nature and parks   | https://www.pexels.com/photo/lush-green-park-with-pathway-and-pond-30186658/              |
+| Sightseeing        | https://www.pexels.com/photo/tourists-at-the-eiffel-tower-in-paris-daytime-view-37405426/ |
+| Family activities  | https://www.pexels.com/photo/family-relaxing-on-picnic-blanket-outdoors-30478360/         |
+| Bars               | https://www.pexels.com/photo/city-buildings-during-nighttime-14471525/                    |
+| Zoos and aquariums | https://www.pexels.com/photo/a-man-standing-inside-the-aquarium-4653534/                  |
+| Outdoor picnics    | https://www.pexels.com/photo/picnic-in-a-park-16564695/                                   |
+
+Discovery uses the documented Geoapify categories at https://apidocs.geoapify.com/docs/places/. Outdoor discovery currently covers picnic sites and barbecue areas; it is not a tour or activity inventory. No bookable tours, admission prices or availability are inferred from the directory.
