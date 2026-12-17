@@ -35,8 +35,8 @@ export function recommendStays(stays, preferences) {
   if (!type && !desired.length && !preferences.near) return [];
   return stays
     .filter((stay) => !type || stay.accommodationType === type)
-    // Build evidence for each candidate without assuming that unreported facilities are absent.
     .map((stay) => {
+      // Build evidence without assuming that unreported facilities are absent.
       const amenities = normalizeStayAmenities(stay.amenities);
       const matches = desired.filter((item) => amenities.includes(item.code));
       const unknown = desired.filter((item) => !amenities.includes(item.code));
@@ -49,8 +49,8 @@ export function recommendStays(stays, preferences) {
       return { stay, matches, unknown, type, distance };
     })
     .filter((row) => row.type || row.matches.length || (preferences.near && row.distance !== null))
-    // Rank by reported facility matches first; distance breaks ties only if requested.
     .sort((a, b) => {
+      // Rank by facility matches first; distance breaks ties only if requested.
       const evidence = b.matches.length - a.matches.length;
       if (evidence || !preferences.near) return evidence;
       return (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0;
