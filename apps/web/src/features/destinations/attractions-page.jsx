@@ -17,14 +17,18 @@ import { apiClient } from '../../lib/api-client.js';
 import { getAttractionsPageCopy } from './attractions-page-copy.js';
 import { buildDestinationHref } from './destination-route.js';
 import { matchLandmark, PlacePhoto, VisitLinks, usePlacePhotos } from './place-visit.jsx';
-import { ExperienceCategoryGrid, ExperienceCover, EXPERIENCE_CATEGORIES, experienceLabels } from './experience-categories.jsx';
+import {
+  ExperienceCategoryGrid,
+  ExperienceCover,
+  EXPERIENCE_CATEGORIES,
+  experienceLabels,
+} from './experience-categories.jsx';
 import { Nightlife } from './nightlife.jsx';
 import styles from './attractions-page.module.css';
 
 const SEARCH_RADIUS_METERS = 10_000;
 const SEARCH_LIMIT = 24;
 const EMPTY_RESULTS = Object.freeze([]);
-
 
 /**
  * @typedef {object} AttractionDestination
@@ -221,11 +225,13 @@ function destinationText(template, destinationName) {
  */
 export function AttractionsPage({ destination, locale = 'en', messages }) {
   const copy = getAttractionsPageCopy(locale);
-  const [selected, setSelected] = useState(PLACE_CATEGORY_GROUPS.ATTRACTIONS);
+  const [selected, setSelected] = useState(/** @type {string} */ (PLACE_CATEGORY_GROUPS.ATTRACTIONS));
   const [attempt, setAttempt] = useState(0);
   const bars = selected === PLACE_CATEGORY_GROUPS.BARS;
   const category = EXPERIENCE_CATEGORIES.find((item) => item.group === selected);
-  const categoryLabel = experienceLabels(locale)[EXPERIENCE_CATEGORIES.indexOf(category)];
+  const categoryLabel = category
+    ? experienceLabels(locale)[EXPERIENCE_CATEGORIES.indexOf(category)]
+    : null;
   const [attractionsState, setAttractionsState] = useState(
     /** @type {AttractionState} */ ({
       status: destination ? 'loading' : 'idle',
@@ -241,7 +247,6 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
     // Bars use the existing venue panel; other categories request only the selected group.
     if (!destination || bars) return;
     let active = true;
-    setAttractionsState({ status: 'loading', data: null });
 
     void requestAttractions(destination, locale, selected).then((nextState) => {
       if (active) setAttractionsState(nextState);
@@ -259,15 +264,16 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
     setAttempt((value) => value + 1);
   }
 
+  /** @param {string} group */
   function selectCategory(group) {
     if (group === selected) return;
     setAttractionsState({ status: 'loading', data: null });
     setSelected(group);
   }
 
-  // Use real, coordinate-checked photos when available for newly selected categories.
-  const photoRows = category && !bars ? attractionsState.data?.attractions ?? EMPTY_RESULTS : EMPTY_RESULTS;
-  const photos = usePlacePhotos(photoRows, selected, locale, destination?.countryCode);
+  // Enrich directory results with coordinate-checked, licensed photos when available.
+  const photoRows = bars ? EMPTY_RESULTS : (attractionsState.data?.attractions ?? EMPTY_RESULTS);
+  const photos = usePlacePhotos(photoRows, selected, locale, destination?.countryCode ?? '');
 
   if (!destination) {
     return (
@@ -300,13 +306,19 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
         <header className={styles.hero}>
           <div>
             <span className="eyebrow">{messages.navigation.thingsToDo}</span>
-            <h1 id="attractions-title">{categoryLabel ? `${categoryLabel} · ${destination.name}` : destinationText(copy.title, destination.name)}</h1>
+            <h1 id="attractions-title">
+              {categoryLabel
+                ? `${categoryLabel} · ${destination.name}`
+                : destinationText(copy.title, destination.name)}
+            </h1>
             <p>{copy.intro}</p>
           </div>
           <div className={styles.heroMeta}>
             <span>
               <Navigation size={15} aria-hidden="true" />
-              {bars ? (locale === 'sv' ? 'Inom 15 km' : '15 km') : copy.searchArea}
+              {bars
+                ? new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilometer' }).format(15)
+                : copy.searchArea}
             </span>
             {providerName ? <span>{providerName}</span> : null}
             {attractionsState.status === 'success' ? (
@@ -317,8 +329,22 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
           </div>
         </header>
 
-        <ExperienceCategoryGrid destination={destination} locale={locale} selected={selected} onSelect={selectCategory} />
-        {bars ? <Nightlife key={JSON.stringify([destination.latitude, destination.longitude, locale])} destination={destination} locale={locale} messages={messages} kind="bars" website={copy.website} /> : null}
+        <ExperienceCategoryGrid
+          destination={destination}
+          locale={locale}
+          selected={selected}
+          onSelect={selectCategory}
+        />
+        {bars ? (
+          <Nightlife
+            key={JSON.stringify([destination.latitude, destination.longitude, locale])}
+            destination={destination}
+            locale={locale}
+            messages={messages}
+            kind="bars"
+            website={copy.website}
+          />
+        ) : null}
 
         {!bars && (attractionsState.status === 'loading' || attractionsState.status === 'idle') ? (
           <div className={styles.feedback} role="status" aria-live="polite">
@@ -364,7 +390,18 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
               const distance = formatDistance(numberFormatter, attraction.distanceMeters);
               return (
                 <article className={styles.card} key={attraction.key}>
-                  <PlacePhoto place={attraction} locale={locale} fallback={photos.get(attraction)} illustration={<ExperienceCover key={category?.photo ?? 37405426} photo={category?.photo ?? 37405426} locale={locale} />} />
+                  <PlacePhoto
+                    place={attraction}
+                    locale={locale}
+                    fallback={photos.get(attraction)}
+                    illustration={
+                      <ExperienceCover
+                        key={category?.photo ?? 37405426}
+                        photo={category?.photo ?? 37405426}
+                        locale={locale}
+                      />
+                    }
+                  />
                   <div className={styles.cardHeading}>
                     <span className={styles.cardIcon} aria-hidden="true">
                       <Landmark size={20} />
