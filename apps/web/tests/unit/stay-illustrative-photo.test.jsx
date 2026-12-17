@@ -74,6 +74,12 @@ describe('Official property photography', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
+  it('rejects an unsafe source link even when the asset path is local', () => {
+    const unsafe = { ...official, sourceUrl: 'javascript:alert(1)' };
+    render(<StayExteriorPhoto name="Example Hotel" credit={unsafe} />);
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
   it('shows the neutral placeholder if the approved local asset fails to load', () => {
     render(<StayExteriorPhoto name="Example Hotel" credit={official} />);
     fireEvent.error(screen.getByRole('img'));
