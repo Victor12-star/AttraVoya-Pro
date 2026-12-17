@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ValidationError } from '../../errors/app-error.js';
 
+// Cap minor-unit totals at the safe integer range; accept only the supported two-decimal currencies.
 const MAX_AMOUNT = 9007199254740991n;
 const currency = z.enum(['GBP', 'EUR', 'SEK', 'USD']);
 const money = z.string().regex(/^[0-9]{1,14}\.[0-9]{2}$/);
@@ -9,6 +10,7 @@ const serviceId = z.string().regex(/^ase_[A-Za-z0-9]{1,100}$/);
 const passengerId = z.string().regex(/^pas_[A-Za-z0-9]{1,100}$/);
 const segmentId = z.string().regex(/^seg_[A-Za-z0-9]{1,100}$/);
 
+// Validate baggage inventory, quantity limits and its passenger and segment associations.
 const serviceSchema = z.object({
   id: serviceId,
   type: z.literal('baggage'),
@@ -23,10 +25,12 @@ const quantity = z.number().int().min(1).max(20);
 const selectionSchema = z.object({ id: serviceId, quantity }).strict();
 const selectionsSchema = z.array(selectionSchema).max(40);
 
+// Public option selections use bounded positions rather than raw supplier service identifiers.
 const optionIndex = z.number().int().min(0).max(199);
 const optionSelection = z.object({ optionIndex, quantity }).strict();
 export const baggageOptionSelectionsSchema = z.array(optionSelection).max(40);
 
+// Convert validated decimal strings to integer cents for exact arithmetic.
 function cents(value) {
   return BigInt(value.replace('.', ''));
 }
@@ -57,6 +61,7 @@ export function buildBaggagePricePreview(offer, selection, now) {
     return reject();
   }
 
+  // Validate selected quantities and base fare before accumulating any optional charges.
   const parsed = selectionsSchema.safeParse(selection);
   if (!parsed.success) return reject();
   const base = cents(offer.total_amount);
@@ -75,6 +80,7 @@ export function buildBaggagePricePreview(offer, selection, now) {
   const slices = sliceList.safeParse(offer.slices);
   if (!passengers.success || !slices.success) return reject();
 
+  // Build scope sets from the original offer and reject duplicate traveller or segment identifiers.
   const passengerIds = passengers.data.map((item) => item.id);
   const segments = slices.data.flatMap((slice) => slice.segments);
   const segmentIds = segments.map((item) => item.id);
@@ -84,6 +90,7 @@ export function buildBaggagePricePreview(offer, selection, now) {
     return reject();
   }
 
+  // Index only valid baggage services whose currency and scope match the current offer.
   const available = new Map();
   for (const service of services) {
     const checked = serviceSchema.safeParse(service);
@@ -109,6 +116,7 @@ export function buildBaggagePricePreview(offer, selection, now) {
     available.set(item.id, item);
   }
 
+  // Prevent selecting a service twice or charging overlapping traveller/segment coverage.
   let baggage = 0n;
   const seen = new Set();
   const covered = new Set();
@@ -127,8 +135,10 @@ export function buildBaggagePricePreview(offer, selection, now) {
     seen.add(item.id);
     baggage += cents(service.total_amount) * BigInt(item.quantity);
   }
+  // Recheck the combined amount before serializing an exact decimal preview.
   if (base + baggage > MAX_AMOUNT) return reject();
 
+  // Explicitly label the calculated amount as a non-bookable sandbox preview.
   return {
     mode: 'TEST',
     bookable: false,
