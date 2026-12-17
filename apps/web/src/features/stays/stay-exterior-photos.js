@@ -3,6 +3,7 @@ import {
   findCommonsFileCredits,
   findPhotos,
 } from '../destinations/world-photos.js';
+import { findApprovedStayMedia } from './approved-stay-media.js';
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -147,10 +148,20 @@ export async function findStayExteriorPhotos(
   const pending = stays
     .filter((stay) => !stay.photos?.some((photo) => photo.category === 'EXTERIOR'))
     .slice(0, 24);
-  const known = pending
+  // Approved hotel media takes precedence over public photo discovery, but never
+  // overrides an exterior supplied by the accommodation partner.
+  const result = new Map();
+  for (const stay of pending) {
+    const credit = findApprovedStayMedia(stay, country);
+    if (credit) result.set(stay.key, credit);
+  }
+  if (signal?.aborted) return new Map();
+  if (result.size) onProgress?.(new Map(result));
+  const remaining = pending.filter((stay) => !result.has(stay.key));
+  const known = remaining
     .map((stay) => ({ stay, file: curatedExteriorFile(stay, country) }))
     .filter((item) => item.file);
-  const candidates = pending
+  const candidates = remaining
     .filter((stay) => stay.coordinates)
     .map((stay) => ({
       name: stay.name,
@@ -170,8 +181,7 @@ export async function findStayExteriorPhotos(
     ),
     findPhotos(other, 'stay-exterior', locale, country, signal, request),
   ]);
-  const result = new Map();
-  if (signal?.aborted) return result;
+  if (signal?.aborted) return new Map();
   if (curated.status === 'fulfilled') {
     for (const { stay, file } of known) {
       const credit = curated.value.get(normalize(file));
