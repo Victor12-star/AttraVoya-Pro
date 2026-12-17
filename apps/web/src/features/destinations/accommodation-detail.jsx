@@ -1,6 +1,6 @@
 import { Images, MapPin } from 'lucide-react';
 
-import { StayIllustrativePhoto } from '../stays/stay-illustrative-photo.jsx';
+import { StayExteriorPhoto } from '../stays/stay-illustrative-photo.jsx';
 import { getAccommodationPageCopy } from './accommodation-page-copy.js';
 import { getAccommodationPhotoCopy } from './accommodation-photo-copy.js';
 import styles from './accommodation-detail.module.css';
@@ -9,10 +9,17 @@ import { StayBookingTransparency } from './stay-booking-transparency.jsx';
 
 /**
  * Presentation only: the parent supplies normalized provider photos and owns
- * the existing gallery and failed-photo state. Label category imagery separately.
- * @param {{stay: any, photos: any[], locale?: string, onOpenGallery: (trigger: HTMLButtonElement) => void, onPhotoError: (url: string) => void}} props
+ * the existing gallery and failed-photo state. Keep external building imagery separate.
+ * @param {{stay: any, photos: any[], locale?: string, exteriorCredit?: any, onOpenGallery: (trigger: HTMLButtonElement) => void, onPhotoError: (url: string) => void}} props
  */
-export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery, onPhotoError }) {
+export function AccommodationDetail({
+  stay,
+  photos,
+  locale = 'en',
+  exteriorCredit = null,
+  onOpenGallery,
+  onPhotoError,
+}) {
   const copy = getAccommodationPageCopy(locale);
   const photoCopy = getAccommodationPhotoCopy(locale);
   // Show a compact preview; the parent gallery owns the complete validated media list.
@@ -32,7 +39,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
           </p>
         ) : null}
       </header>
-      {/* Keep illustrative imagery separate from verified property media and gallery actions. */}
+      {/* Keep external building imagery separate from supplier gallery actions. */}
       {visiblePhotos.length ? (
         <>
           <div className={styles.mosaic} data-count={visiblePhotos.length}>
@@ -66,7 +73,7 @@ export function AccommodationDetail({ stay, photos, locale = 'en', onOpenGallery
           </button>
         </>
       ) : (
-        <StayIllustrativePhoto type={stay.accommodationType} locale={locale} wide />
+        <StayExteriorPhoto name={stay.name} credit={exteriorCredit} locale={locale} wide />
       )}
       {/* Keep family suitability and booking transparency separate from the photo presentation. */}
       <p className={styles.notice}>{copy.dataNotice}</p>
