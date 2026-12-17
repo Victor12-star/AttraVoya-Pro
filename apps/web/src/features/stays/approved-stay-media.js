@@ -16,10 +16,11 @@ function normalize(value) {
     .toLowerCase();
 }
 
-function isSourceUrl(value) {
+export function isApprovedMediaSource(value) {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash;
+    const hasCredentials = Boolean(url.username || url.password);
+    return url.protocol === 'https:' && !hasCredentials && !url.search && !url.hash;
   } catch {
     return false;
   }
@@ -38,6 +39,8 @@ function hasActivePermission(record, today) {
     const date = new Date(value);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   };
+  const expiresOn = record.expiresOn;
+  const activeExpiry = expiresOn === null || (validDate(expiresOn) && expiresOn >= today);
   return (
     record.status === 'APPROVED' &&
     record.scope === 'COMMERCIAL_WEB_DISPLAY_AND_LOCAL_COPY' &&
@@ -46,10 +49,9 @@ function hasActivePermission(record, today) {
     /^[a-zA-Z0-9-]{1,80}$/u.test(record.permissionRef) &&
     validDate(record.approvedOn) &&
     record.approvedOn <= today &&
-    (record.expiresOn === null ||
-      (validDate(record.expiresOn) && record.expiresOn >= today)) &&
+    activeExpiry &&
     isApprovedMediaPath(record.assetPath) &&
-    isSourceUrl(record.sourceUrl) &&
+    isApprovedMediaSource(record.sourceUrl) &&
     typeof record.credit === 'string' &&
     record.credit.trim().length > 0 &&
     record.credit.length <= 120
