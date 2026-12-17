@@ -22,9 +22,10 @@ export const PLACE_CATEGORY_GROUPS = Object.freeze({
   [GROUPS.PLAYGROUNDS]: ['leisure.playground'],
   [GROUPS.PARKS]: ['leisure.park'],
   // Use documented provider categories rather than guessing activities from venue names.
-  [GROUPS.NATURE]: ['leisure.park', 'national_park'],
+  [GROUPS.NATURE]: ['leisure.park', 'national_park', 'natural.protected_area'],
   [GROUPS.ZOOS_AQUARIUMS]: ['entertainment.zoo', 'entertainment.aquarium'],
   [GROUPS.SIGHTSEEING]: ['tourism.sights', 'tourism.attraction'],
+  [GROUPS.OUTDOOR]: ['leisure.picnic.picnic_site', 'leisure.picnic.bbq'],
   [GROUPS.ATMS]: ['service.financial.atm'],
   [GROUPS.PARKING]: ['parking'],
   [GROUPS.AIRPORTS]: ['airport'],
