@@ -22,7 +22,7 @@ import {
 import { apiClient } from '../../lib/api-client.js';
 import { rememberViewedStay } from '../../lib/saved-stays.js';
 import { StayExteriorPhoto } from '../stays/stay-illustrative-photo.jsx';
-import { findStayExteriorPhotos } from '../stays/stay-exterior-photos.js';
+import { curatedStayWebsite, findStayExteriorPhotos } from '../stays/stay-exterior-photos.js';
 import { SaveStayButton } from '../stays/saved-stays.jsx';
 import { TrueStayCost } from '../stays/true-stay-cost.jsx';
 import { AccommodationDetail } from './accommodation-detail.jsx';
@@ -228,7 +228,7 @@ function normalizeAccommodationPlaces(rows) {
 /**
  * Fetch accommodation location data through the dedicated backend API.
  * Provider credentials and inventory assumptions never enter the browser.
- * @param {Pick<AccommodationDestination, 'latitude'|'longitude'>} destination
+ * @param {Pick<AccommodationDestination, 'latitude'|'longitude'> & {countryCode?: string}} destination
  * @param {string} locale
  * @param {string|null} accommodationType
  * @returns {Promise<AccommodationState>}
@@ -258,7 +258,11 @@ export async function requestAccommodation(
     if (!Array.isArray(accommodation?.results)) {
       return { status: 'error', data: null };
     }
-    const normalized = normalizeAccommodationPlaces(accommodation.results);
+    const normalized = normalizeAccommodationPlaces(accommodation.results).map((stay) => {
+      // Use a reviewed property-specific official page when its public identity matches.
+      const official = curatedStayWebsite(stay, destination.countryCode);
+      return official ? { ...stay, website: official } : stay;
+    });
     if (accommodation.results.length && !normalized.length) {
       return { status: 'error', data: null };
     }
