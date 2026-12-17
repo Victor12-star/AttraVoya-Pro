@@ -24,12 +24,14 @@ function readCandidate(entry) {
     return null;
   }
 
+  // Re-evaluate the evidence rather than trusting a supplied affordability label.
   const gate = evaluateAffordabilityEvidenceGate(entry);
   const policy = gate?.evaluation?.evaluationPolicy;
   if (gate?.evaluation?.evidenceReady !== true || policy?.status !== 'EVALUATED') {
     return null;
   }
 
+  // Normalize category ordering so comparisons require the same cost coverage.
   const categories = gate.evidence.required.map((item) => item.category);
   return {
     destinationId: entry.destinationId,
@@ -61,6 +63,7 @@ export function buildBudgetRecovery(baseline, alternatives) {
   };
   if (!original) return blocked;
 
+  // Compare the upper cost bound against the budget after protecting the reserve.
   const shortfall = positive(original.max - original.spendable);
   const result = {
     status: shortfall === 0n ? 'NO_RECOVERY_NEEDED' : 'NO_VERIFIED_ALTERNATIVE',
@@ -74,6 +77,7 @@ export function buildBudgetRecovery(baseline, alternatives) {
   };
   if (shortfall === 0n) return result;
 
+  // Reject duplicate destination identities rather than arbitrarily selecting one estimate.
   const counts = new Map();
   for (const entry of alternatives) {
     const id = entry?.destinationId;
@@ -84,6 +88,7 @@ export function buildBudgetRecovery(baseline, alternatives) {
   for (const entry of alternatives) {
     if (counts.get(entry?.destinationId) !== 1) continue;
     const candidate = readCandidate(entry);
+    // Only compare like-for-like scope, currency, coverage and spendable budget.
     if (
       !candidate ||
       candidate.destinationId === original.destinationId ||
@@ -99,6 +104,7 @@ export function buildBudgetRecovery(baseline, alternatives) {
     eligible.push(candidate);
   }
 
+  // Rank by the lowest upper cost bound, with a stable destination tie-breaker.
   eligible.sort((a, b) => {
     if (a.max !== b.max) return a.max < b.max ? -1 : 1;
     return a.destinationId.localeCompare(b.destinationId);
@@ -109,6 +115,7 @@ export function buildBudgetRecovery(baseline, alternatives) {
     amountMin: amount(candidate.min),
     amountMax: amount(candidate.max),
     upperBoundReduction: amount(original.max - candidate.max),
+    // Overlapping ranges may reduce the upper bound without establishing a definite saving.
     nonOverlappingRangeReduction: amount(positive(original.min - candidate.max)),
     remainingUpperBoundShortfall: amount(positive(candidate.max - original.spendable)),
     fitsProtectedBudget: candidate.max <= original.spendable,
