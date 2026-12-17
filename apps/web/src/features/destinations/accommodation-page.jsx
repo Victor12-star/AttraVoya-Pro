@@ -257,10 +257,14 @@ export async function requestAccommodation(
     if (!Array.isArray(accommodation?.results)) {
       return { status: 'error', data: null };
     }
-    const stays = normalizeAccommodationPlaces(accommodation.results);
-    if (accommodation.results.length && !stays.length) {
+    const normalized = normalizeAccommodationPlaces(accommodation.results);
+    if (accommodation.results.length && !normalized.length) {
       return { status: 'error', data: null };
     }
+    // Do not show unrelated property types even if an older backend returns mixed results.
+    const stays = accommodationType
+      ? normalized.filter((stay) => stay.accommodationType === accommodationType)
+      : normalized;
     return {
       status: stays.length > 0 ? 'success' : 'empty',
       data: {
