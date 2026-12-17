@@ -264,7 +264,9 @@ export async function findCommonsFileCredits(names, signal, request = fetch) {
 // Keep coordinates local and require a full multiword property name, an exterior label,
 // proximity and acceptable reuse metadata. Camera coordinates alone do not identify a building.
 function photoWords(value) {
-  return normalize(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return normalize(value)
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 }
 
 function matchesExteriorFile(place, page) {
@@ -274,14 +276,13 @@ function matchesExteriorFile(place, page) {
   const file = page.title.slice(5);
   const title = ` ${photoWords(file)} `;
   const name = ` ${photoWords(place.name)} `;
+  const isNearby = (point) => (!point.globe || point.globe === 'earth') && nearby(place, point, 100);
   return (
     /\.jpe?g$/iu.test(file) &&
     isExteriorFilename(file.replaceAll('_', ' ')) &&
     title.includes(name) &&
     Array.isArray(page.coordinates) &&
-    page.coordinates.some(
-      (point) => (!point.globe || point.globe === 'earth') && nearby(place, point, 100),
-    )
+    page.coordinates.some(isNearby)
   );
 }
 
