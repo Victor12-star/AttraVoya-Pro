@@ -4,6 +4,7 @@ import { buildBudgetEnvelope } from './budget-allocation.js';
 
 const MAX_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
 const money = z.string().regex(/^[0-9]{1,14}\.[0-9]{2}$/);
+// Require a complete reconciled spending summary; reject unexpected fields.
 const spendingSchema = z
   .object({
     currencyCode: z.string().regex(/^[A-Z]{3}$/),
@@ -36,6 +37,7 @@ function nonNegative(value) {
 export function buildBudgetGuard(record, spending) {
   const envelope = buildBudgetEnvelope(record);
   const input = spendingSchema.parse(spending);
+  // Never combine amounts from different currencies without a reconciled conversion.
   if (input.currencyCode !== envelope.currencyCode) {
     throw new TypeError('Spending currency must match the budget currency.');
   }
@@ -44,12 +46,15 @@ export function buildBudgetGuard(record, spending) {
   const spendable = toCents(envelope.spendableBudget);
   const recorded = toCents(input.recordedSpend);
   const committed = toCents(input.outstandingCommittedCost);
+  // Recorded expenses and outstanding commitments are disjoint inputs to this total.
   const allocated = recorded + committed;
   if (allocated > MAX_CENTS) throw new RangeError('Combined spending exceeds planning range.');
 
   const remaining = nonNegative(spendable - allocated);
   const reserveAtRisk = nonNegative(allocated - spendable);
+  // Actual spending breaches are separate from risks introduced by unpaid commitments.
   const reserveUsed = nonNegative(recorded - spendable);
+  // Prioritize actual overspending before projected risk and exhausted allowance.
   let status = 'WITHIN_PROTECTED_BUDGET';
   if (recorded > total) status = 'TOTAL_BUDGET_EXCEEDED';
   else if (recorded > spendable) status = 'RESERVE_BREACHED';
@@ -57,6 +62,7 @@ export function buildBudgetGuard(record, spending) {
   else if (allocated > spendable) status = 'RESERVE_AT_RISK';
   else if (remaining === 0n) status = 'NO_UNALLOCATED_BUDGET';
 
+  // Round down to whole cents per day; no remaining days means no daily estimate.
   const dailyAllowance =
     input.remainingDays === 0 ? null : formatCents(remaining / BigInt(input.remainingDays));
 
@@ -77,6 +83,7 @@ export function buildBudgetGuard(record, spending) {
     allocatedAboveTotal: formatCents(nonNegative(allocated - total)),
     remainingDays: input.remainingDays,
     dailyUnallocatedAllowance: dailyAllowance,
+    // These calculations do not establish current supplier prices or complete trip cost.
     provenance: {
       basis: 'RECORDED_SPEND_AND_OUTSTANDING_COMMITMENTS',
       forecast: false,
