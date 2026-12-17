@@ -7,11 +7,20 @@ import { PLACE_CATEGORY_GROUPS } from './place-categories.js';
 // Keep public category validation and provider mappings in agreement.
 describe('Experience discovery category groups', () => {
   it.each([
-    [GROUPS.NATURE, ['leisure.park', 'national_park', 'natural.protected_area']],
-    [GROUPS.SIGHTSEEING, ['tourism.sights', 'tourism.attraction']],
-    [GROUPS.ZOOS_AQUARIUMS, ['entertainment.zoo', 'entertainment.aquarium']],
-    [GROUPS.OUTDOOR, ['leisure.picnic.picnic_site', 'leisure.picnic.bbq']],
-  ])('accepts and maps %s without broadening the existing categories', (group, categories) => {
+    {
+      group: GROUPS.NATURE,
+      categories: ['leisure.park', 'national_park', 'natural.protected_area'],
+    },
+    { group: GROUPS.SIGHTSEEING, categories: ['tourism.sights', 'tourism.attraction'] },
+    {
+      group: GROUPS.ZOOS_AQUARIUMS,
+      categories: ['entertainment.zoo', 'entertainment.aquarium'],
+    },
+    {
+      group: GROUPS.OUTDOOR,
+      categories: ['leisure.picnic.picnic_site', 'leisure.picnic.bbq'],
+    },
+  ])('accepts and maps $group', ({ group, categories }) => {
     const query = placesNearbyQuerySchema.safeParse({
       categoryGroup: group,
       latitude: 59.3293,
