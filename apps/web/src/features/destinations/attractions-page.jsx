@@ -68,9 +68,8 @@ function safeWebsite(value) {
 
   try {
     const url = new URL(candidate);
-    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
-      ? url.toString()
-      : null;
+    if (url.username || url.password) return null;
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
   } catch {
     return null;
   }
@@ -226,7 +225,8 @@ function destinationText(template, destinationName) {
  */
 export function AttractionsPage({ destination, locale = 'en', messages }) {
   const copy = getAttractionsPageCopy(locale);
-  const [selected, setSelected] = useState(/** @type {string} */ (PLACE_CATEGORY_GROUPS.ATTRACTIONS));
+  const initialCategory = /** @type {string} */ (PLACE_CATEGORY_GROUPS.ATTRACTIONS);
+  const [selected, setSelected] = useState(initialCategory);
   const [attempt, setAttempt] = useState(0);
   const bars = selected === PLACE_CATEGORY_GROUPS.BARS;
   const category = EXPERIENCE_CATEGORIES.find((item) => item.group === selected);
@@ -273,7 +273,8 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
   }
 
   // Enrich directory results with coordinate-checked, licensed photos when available.
-  const photoRows = bars ? EMPTY_RESULTS : attractionsState.data?.attractions ?? EMPTY_RESULTS;
+  const attractions = attractionsState.data?.attractions ?? EMPTY_RESULTS;
+  const photoRows = bars ? EMPTY_RESULTS : attractions;
   const photos = usePlacePhotos(photoRows, selected, locale, destination?.countryCode ?? '');
 
   if (!destination) {
@@ -292,7 +293,6 @@ export function AttractionsPage({ destination, locale = 'en', messages }) {
     );
   }
 
-  const attractions = attractionsState.data?.attractions ?? EMPTY_RESULTS;
   const providerName = providerDisplayName(attractionsState.data?.provider);
   const backHref = buildDestinationHref(destination);
 
