@@ -87,6 +87,8 @@ function slugSegment(value) {
  * @param {number} maximum
  */
 function finiteCoordinate(value, minimum, maximum) {
+  // Missing URL values must not coerce to zero and silently change the search location.
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const coordinate = Number(value);
   return Number.isFinite(coordinate) && coordinate >= minimum && coordinate <= maximum
     ? coordinate
