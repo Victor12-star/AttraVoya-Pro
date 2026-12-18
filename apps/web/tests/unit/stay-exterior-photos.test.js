@@ -1726,3 +1726,203 @@ it('checks curated Italian credits without falling back to unreviewed discovery 
   expect((await findStayExteriorPhotos([stay], 'it', 'IT', undefined, request)).size).toBe(0);
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+// Milan must match the property name and exact address, and never broaden Italy discovery.
+it.each([
+  {
+    name: 'Park Hyatt Milan',
+    address: 'Via Tommaso Grossi 1, 20121 Milan, Italy',
+    street: 'Via Tommaso Grossi',
+    number: '1',
+    postal: '20121',
+    file: 'Park Hyatt Milan.JPG',
+    website: 'https://www.hyatt.com/park-hyatt/en-US/milph-park-hyatt-milan/hotel-info',
+  },
+  {
+    name: 'Grand Hotel et de Milan',
+    address: 'Via Manzoni 29, 20121 Milan, Italy',
+    street: 'Via Manzoni',
+    number: '29',
+    postal: '20121',
+    file: null,
+    website: 'https://www.grandhoteletdemilan.it/en/f/location-and-contacts.html',
+  },
+  {
+    name: 'Excelsior Hotel Gallia',
+    address: "Piazza Duca d'Aosta 9, 20124 Milan, Italy",
+    street: "Piazza Duca d'Aosta",
+    number: '9',
+    postal: '20124',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/millc-excelsior-hotel-gallia-a-luxury-collection-hotel-milan/overview/',
+  },
+  {
+    name: 'Hotel Principe di Savoia',
+    address: 'Piazza della Repubblica 17, 20124 Milan, Italy',
+    street: 'Piazza della Repubblica',
+    number: '17',
+    postal: '20124',
+    file: null,
+    website: 'https://www.dorchestercollection.com/it/milan/hotel-principe-di-savoia',
+  },
+  {
+    name: 'Palazzo Cordusio Gran Meliá',
+    address: 'Piazza Cordusio 2, 20123 Milan, Italy',
+    street: 'Piazza Cordusio',
+    number: '2',
+    postal: '20123',
+    file: null,
+    website: 'https://www.melia.com/en/hotels/italy/milan/palazzo-cordusio-gran-melia',
+  },
+  {
+    name: 'Palazzo Touring Club Milan, A Radisson Collection Hotel',
+    address: 'Corso Italia 10, 20122 Milan, Italy',
+    street: 'Corso Italia',
+    number: '10',
+    postal: '20122',
+    file: null,
+    website:
+      'https://www.radissonhotels.com/en-us/hotels/radisson-collection-milan-palazzo-touring-club',
+  },
+  {
+    name: 'Casa Baglioni Milan',
+    address: 'Via dei Giardini 21, 20121 Milan, Italy',
+    street: 'Via dei Giardini',
+    number: '21',
+    postal: '20121',
+    file: null,
+    website: 'https://milan.baglionihotels.com/it/camere',
+  },
+  {
+    name: 'Hotel Amico',
+    address: 'Via Varesina 214, 20156 Milan, Italy',
+    street: 'Via Varesina',
+    number: '214',
+    postal: '20156',
+    file: null,
+    website: 'https://www.hotelamicomilano.eu/',
+  },
+  {
+    name: 'Hotel Auriga',
+    address: 'Via Giovanni Battista Pirelli 7, 20124 Milan, Italy',
+    street: 'Via Giovanni Battista Pirelli',
+    number: '7',
+    postal: '20124',
+    file: null,
+    website: 'https://www.auriga-milano.com/',
+  },
+  {
+    name: 'Hotel Berna',
+    address: 'Via Napo Torriani 18, 20124 Milan, Italy',
+    street: 'Via Napo Torriani',
+    number: '18',
+    postal: '20124',
+    file: null,
+    website: 'https://uvethotels.com/hotelberna/en/contacts/',
+  },
+  {
+    name: 'Hotel Regina',
+    address: 'Via Cesare Correnti 13, 20123 Milan, Italy',
+    street: 'Via Cesare Correnti',
+    number: '13',
+    postal: '20123',
+    file: null,
+    website: 'https://www.hotelregina.it/en/where-we-are/',
+  },
+  {
+    name: 'Hotel Manzoni',
+    address: 'Via Santo Spirito 20, 20121 Milan, Italy',
+    street: 'Via Santo Spirito',
+    number: '20',
+    postal: '20121',
+    file: null,
+    website: 'https://hotelmanzoni.com/contatti/',
+  },
+  {
+    name: 'Sina De La Ville',
+    address: 'Via Hoepli 6, 20121 Milan, Italy',
+    street: 'Via Hoepli',
+    number: '6',
+    postal: '20121',
+    file: null,
+    website: 'https://www.sinahotels.com/en/h/sina-de-la-ville-milan/location.html',
+  },
+  {
+    name: 'Hotel Spadari al Duomo',
+    address: 'Via Spadari 11, 20123 Milan, Italy',
+    street: 'Via Spadari',
+    number: '11',
+    postal: '20123',
+    file: null,
+    website: 'https://www.spadarihotel.com/en/contact-us/',
+  },
+  {
+    name: 'Rosa Grand Milano',
+    address: 'Piazza Fontana 3, 20122 Milan, Italy',
+    street: 'Piazza Fontana',
+    number: '3',
+    postal: '20122',
+    file: null,
+    website: 'https://collezione.starhotels.com/en/our-hotels/rosa-grand-milan/contacts.html',
+  },
+  {
+    name: 'Tivoli President Milano',
+    address: 'Largo Augusto 10, 20122 Milan, Italy',
+    street: 'Largo Augusto',
+    number: '10',
+    postal: '20122',
+    file: null,
+    website: 'https://www.tivolihotels.com/en/tivoli-president-milano-hotel',
+  },
+  {
+    name: 'The Westin Palace, Milan',
+    address: 'Piazza della Repubblica 20, 20124 Milan, Italy',
+    street: 'Piazza della Repubblica',
+    number: '20',
+    postal: '20124',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/milwi-the-westin-palace-milan/overview/?EM=DNM_WESTINPALACEMILAN.COM',
+  },
+])('matches the Milan record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'IT')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'IT')).toBe(entry.website);
+  for (const city of ['Milano', 'Milano MI', 'Milan (MI)', 'Milan MI']) {
+    const split = {
+      ...stay,
+      formattedAddress: `${entry.street}, ${entry.number}, ${entry.postal} ${city}, Italy`,
+    };
+    expect(curatedExteriorFile(split, 'IT')).toBe(entry.file);
+    expect(curatedStayWebsite(split, 'IT')).toBe(entry.website);
+  }
+  expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'IT')).toBeNull();
+  for (const address of [
+    `${entry.street} 999, Milan`,
+    `${entry.street}, 999, Milano`,
+    `${entry.street}, Milano`,
+    `${entry.street} ${entry.number}, Rome`,
+    `${entry.street} ${entry.number}, Metropolitan City of Milan`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+  }
+});
+
+it('uses the verified new Tivoli website for the exact former NH Collection address', () => {
+  const stay = {
+    ...hotel,
+    name: 'NH Collection Milano President',
+    formattedAddress: 'Largo Augusto, 10, Milano MI',
+  };
+  expect(curatedStayWebsite(stay, 'IT')).toBe(
+    'https://www.tivolihotels.com/en/tivoli-president-milano-hotel',
+  );
+  expect(curatedExteriorFile(stay, 'IT')).toBeNull();
+  expect(
+    curatedStayWebsite({ ...stay, formattedAddress: 'Largo Augusto, 11, Milano MI' }, 'IT'),
+  ).toBeNull();
+});
