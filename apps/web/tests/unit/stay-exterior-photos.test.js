@@ -2629,3 +2629,310 @@ it('distinguishes Naples hotels sharing the same street', () => {
     ),
   ).toBeNull();
 });
+
+it.each([
+  {
+    name: 'NH Collection Brussels Centre',
+    address: 'Boulevard Adolphe Max 7, 1000 Brussels, Belgium',
+    street: 'Boulevard Adolphe Max',
+    number: '7',
+    postal: '1000',
+    file: 'Belgique - Bruxelles - Hôtel Atlanta - 01.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-brussels-centre/map',
+    alternate: 'Adolphe Maxlaan',
+    locality: null,
+  },
+  {
+    name: 'Corinthia Brussels',
+    address: 'Rue Royale 103, 1000 Brussels, Belgium',
+    street: 'Rue Royale',
+    number: '103',
+    postal: '1000',
+    file: "Façade de l'Astoria, 2011.jpg",
+    website: 'https://www.corinthia.com/en-gb/brussels/contact-us/',
+    alternate: 'Koningsstraat',
+    locality: null,
+  },
+  {
+    name: 'Hotel Espérance',
+    address: 'Rue du Finistère 1/3, 1000 Brussels, Belgium',
+    street: 'Rue du Finistère',
+    number: '1/3',
+    postal: '1000',
+    file: "Bruxelles - L'espérance - Façade.jpg",
+    website: 'https://www.hotel-esperance.be/contact-uk/?lang=en',
+    alternate: 'Finisterraestraat',
+    locality: null,
+  },
+  {
+    name: 'Hotel Fleur de Ville',
+    address: 'Rue du Fossé aux Loups 46, 1000 Brussels, Belgium',
+    street: 'Rue du Fossé aux Loups',
+    number: '46',
+    postal: '1000',
+    file: "Caisse Générale d'Épargne et de Retraite 02.JPG",
+    website: 'https://www.hotelfleurdeville.com/en/contact/',
+    alternate: 'Wolvengracht',
+    locality: null,
+  },
+  {
+    name: 'The Hotel Brussels',
+    address: 'Boulevard de Waterloo 38, 1000 Brussels, Belgium',
+    street: 'Boulevard de Waterloo',
+    number: '38',
+    postal: '1000',
+    file: 'The Hotel Brussels.jpg',
+    website: 'https://thehotel-brussels.be/',
+    alternate: 'Waterloolaan',
+    locality: null,
+  },
+  {
+    name: 'Hotel Amigo',
+    address: "Rue de l'Amigo 1-3, 1000 Brussels, Belgium",
+    street: "Rue de l'Amigo",
+    number: '1-3',
+    postal: '1000',
+    file: 'Hotel Amigo, Brussels.jpg',
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-amigo/',
+    alternate: 'Vruntstraat',
+    locality: null,
+  },
+  {
+    name: 'Hotel Le Plaza',
+    address: 'Boulevard Adolphe Max 118-126, 1000 Brussels, Belgium',
+    street: 'Boulevard Adolphe Max',
+    number: '118-126',
+    postal: '1000',
+    file: 'Belgique - Bruxelles - Hôtel Plaza - 01.jpg',
+    website: 'https://www.leplaza-brussels.be/en/contact/',
+    alternate: 'Adolphe Maxlaan',
+    locality: null,
+  },
+  {
+    name: 'Brussels Marriott Hotel Grand Place',
+    address: 'Rue Auguste Orts 3-7, 1000 Brussels, Belgium',
+    street: 'Rue Auguste Orts',
+    number: '3-7',
+    postal: '1000',
+    file: 'Brussels Marriott Hotel Grand Place - View of the facade from Rue de la Bourse with pedestrian street traffic.jpg',
+    website:
+      'https://www.marriott.com/en-us/hotels/brudt-brussels-marriott-hotel-grand-place/overview/',
+    alternate: 'Auguste Ortsstraat',
+    locality: null,
+  },
+  {
+    name: 'Radisson Collection Hotel, Grand Place Brussels',
+    address: 'Rue du Fossé aux Loups 47, 1000 Brussels, Belgium',
+    street: 'Rue du Fossé aux Loups',
+    number: '47',
+    postal: '1000',
+    file: 'Radisson Collection Grand Place Hotel Brussels.01.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-collection-grand-place-brussels',
+    alternate: 'Wolvengracht',
+    locality: null,
+  },
+  {
+    name: 'OPO Hotel',
+    address: 'Rue Sainte-Catherine 1, 1000 Brussels, Belgium',
+    street: 'Rue Sainte-Catherine',
+    number: '1',
+    postal: '1000',
+    file: 'Anciens grands magasins « À La Vierge Noire », 21 novembre 2024 (01).jpg',
+    website: 'https://www.opohotel.be/get-in-touch',
+    alternate: 'Sint-Katelijnestraat',
+    locality: null,
+  },
+  {
+    name: 'NH Brussels EU Berlaymont',
+    address: 'Boulevard Charlemagne 11-19, 1000 Brussels, Belgium',
+    street: 'Boulevard Charlemagne',
+    number: '11-19',
+    postal: '1000',
+    file: 'Silken Berlaymont Brussels.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-brussels-eu-berlaymont/map',
+    alternate: 'Karel de Grotelaan',
+    locality: null,
+  },
+  {
+    name: 'Hotel Indigo Brussels - City',
+    address: 'Place Charles Rogier 20, 1210 Brussels, Belgium',
+    street: 'Place Charles Rogier',
+    number: '20',
+    postal: '1210',
+    file: null,
+    website: 'https://www.ihg.com/hotelindigo/hotels/gb/en/brussels/brupr/hoteldetail/directions',
+    alternate: 'Karel Rogierplein',
+    locality: 'Saint-Josse-ten-Noode',
+  },
+  {
+    name: 'DoubleTree by Hilton Brussels City',
+    address: 'Rue Gineste 3, 1210 Brussels, Belgium',
+    street: 'Rue Gineste',
+    number: '3',
+    postal: '1210',
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/brudtdi-doubletree-brussels-city/hotel-location/',
+    alternate: 'Ginestestraat',
+    locality: 'Saint-Josse-ten-Noode',
+  },
+  {
+    name: 'ibis Styles Brussels Centre Rogier',
+    address: 'Rue des Croisades 2, 1210 Brussels, Belgium',
+    street: 'Rue des Croisades',
+    number: '2',
+    postal: '1210',
+    file: null,
+    website: 'https://all.accor.com/hotel/C3B7/index.en.shtml',
+    alternate: 'Kruisvaartenstraat',
+    locality: 'Saint-Josse-ten-Noode',
+  },
+  {
+    name: 'Mercure Brussels Centre Rogier',
+    address: 'Rue du Progres 9, 1210 Brussels, Belgium',
+    street: 'Rue du Progres',
+    number: '9',
+    postal: '1210',
+    file: null,
+    website: 'https://all.accor.com/hotel/C3B9/index.en.shtml',
+    alternate: 'Vooruitgangstraat',
+    locality: 'Saint-Josse-ten-Noode',
+  },
+  {
+    name: 'Hotel Le Dôme',
+    address: 'Boulevard du Jardin Botanique 9-12-13, 1000 Brussels, Belgium',
+    street: 'Boulevard du Jardin Botanique',
+    number: '9-12-13',
+    postal: '1000',
+    file: null,
+    website: 'https://www.hotel-le-dome.be/en/location/',
+    alternate: 'Kruidtuinlaan',
+    locality: null,
+  },
+  {
+    name: 'Hilton Brussels Grand Place',
+    address: "Carrefour de l'Europe 3, 1000 Brussels, Belgium",
+    street: "Carrefour de l'Europe",
+    number: '3',
+    postal: '1000',
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/brugrhi-hilton-brussels-grand-place/hotel-location/',
+    alternate: 'Europakruispunt',
+    locality: null,
+  },
+  {
+    name: 'ibis Brussels City Centre',
+    address: 'Rue Joseph Plateau 2, 1000 Brussels, Belgium',
+    street: 'Rue Joseph Plateau',
+    number: '2',
+    postal: '1000',
+    file: null,
+    website: 'https://all.accor.com/hotel/1454/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Novotel Brussels City Centre',
+    address: 'Rue de la Vierge Noire 32, 1000 Brussels, Belgium',
+    street: 'Rue de la Vierge Noire',
+    number: '32',
+    postal: '1000',
+    file: null,
+    website: 'https://all.accor.com/hotel/2122/index.en.shtml',
+    alternate: 'Zwarte Lievevrouwstraat',
+    locality: null,
+  },
+  {
+    name: 'Catalonia Brussels',
+    address: 'Avenue du Haut-Pont 2, 1060 Brussels, Belgium',
+    street: 'Avenue du Haut-Pont',
+    number: '2',
+    postal: '1060',
+    file: null,
+    website: 'https://www.cataloniahotels.com/en/hotel/catalonia-brussels',
+    alternate: 'Hoge Bruglaan',
+    locality: 'Saint-Gilles',
+  },
+  {
+    name: 'Motel One Brussels',
+    address: 'Rue Royale 120, 1000 Brussels, Belgium',
+    street: 'Rue Royale',
+    number: '120',
+    postal: '1000',
+    file: null,
+    website: 'https://www.motel-one.com/en/hotels/brussels/hotel-brussels/',
+    alternate: 'Koningsstraat',
+    locality: null,
+  },
+  {
+    name: 'ibis Brussels Centre Gare Midi',
+    address: "Rue d'Angleterre 2-20, 1060 Brussels, Belgium",
+    street: "Rue d'Angleterre",
+    number: '2-20',
+    postal: '1060',
+    file: null,
+    website: 'https://all.accor.com/hotel/3152/index.en.shtml',
+    alternate: null,
+    locality: 'Saint-Gilles',
+  },
+  {
+    name: 'Hotel Hubert Grand Place',
+    address: "Rue d'Arenberg 18, 1000 Brussels, Belgium",
+    street: "Rue d'Arenberg",
+    number: '18',
+    postal: '1000',
+    file: null,
+    website: 'https://www.hotelhubert-brussels.be/contact-location',
+    alternate: 'Rue Arenberg',
+    locality: null,
+  },
+])('matches the Brussels hotel and exact Belgian street number for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  for (const city of ['Brussels', 'Bruxelles', 'Brussel', entry.locality].filter(Boolean)) {
+    for (const street of [entry.street, entry.alternate].filter(Boolean)) {
+      for (const formattedAddress of [
+        `${street} ${entry.number}, ${entry.postal} ${city}, Belgium`,
+        `${street}, ${entry.number}, B-${entry.postal} ${city}, Belgium`,
+        `${entry.number} ${street}, ${entry.postal} ${city}`,
+        `${street} ${entry.number}, ${city}`,
+      ]) {
+        expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBe(entry.file);
+        expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBe(entry.website);
+      }
+    }
+  }
+  for (const formattedAddress of [
+    `${entry.street}, Brussels`,
+    `${entry.street} 999, Brussels`,
+    `${entry.street} ${entry.number}, 9999 Brussels`,
+    `${entry.street} ${entry.number}, Antwerp`,
+    `${entry.street} ${entry.number}, Brussels-Capital Region`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBeNull();
+  }
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'BE')).toBeNull();
+});
+it('does not confuse Brussels hotels on the same street or with similar names', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Fleur de Ville',
+    formattedAddress: 'Rue du Fossé aux Loups 47, 1000 Bruxelles',
+  };
+  expect(curatedExteriorFile(stay, 'BE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'BE')).toBeNull();
+  expect(
+    curatedExteriorFile({ ...stay, name: 'Radisson Collection Hotel, Grand Place Brussels' }, 'BE'),
+  ).toBe('Radisson Collection Grand Place Hotel Brussels.01.jpg');
+  const indigo = {
+    ...hotel,
+    name: 'Hotel Indigo Brussels - City',
+    formattedAddress: 'Karel Rogierplein 20, 1210 Sint-Joost-ten-Node',
+  };
+  expect(curatedStayWebsite(indigo, 'BE')).toBe(
+    'https://www.ihg.com/hotelindigo/hotels/gb/en/brussels/brupr/hoteldetail/directions',
+  );
+  expect(
+    curatedStayWebsite({ ...indigo, formattedAddress: 'Karel Rogierplein 20, 1000 Brussel' }, 'BE'),
+  ).toBeNull();
+});

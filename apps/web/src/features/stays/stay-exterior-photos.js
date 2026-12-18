@@ -5,7 +5,7 @@ import {
 } from '../destinations/world-photos.js';
 import { findApprovedStayMedia } from './approved-stay-media.js';
 
-/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, houseNumbers?: string[], file: string|null, website: string|null }} CuratedStayEntry */
+/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], file: string|null, website: string|null }} CuratedStayEntry */
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -1893,6 +1893,297 @@ const naples = [
   },
 ];
 
+// Brussels uses bilingual streets, exact civic numbers and four-digit Belgian postal codes.
+/** @type {CuratedStayEntry[]} */
+const brussels = [
+  {
+    names: [
+      'NH Collection Brussels Centre',
+      'NH Collection Brussels Center',
+      'NH Atlanta Brussels',
+    ],
+    street: 'Boulevard Adolphe Max',
+    houseNumbers: ['7'],
+    file: 'Belgique - Bruxelles - Hôtel Atlanta - 01.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-brussels-centre/map',
+    alternateStreet: 'Adolphe Maxlaan',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Corinthia Brussels',
+      'Corinthia Grand Hotel Astoria Brussels',
+      'Hotel Astoria Brussels',
+      'Grand Hotel Astoria',
+    ],
+    street: 'Rue Royale',
+    houseNumbers: ['103'],
+    file: "Façade de l'Astoria, 2011.jpg",
+    website: 'https://www.corinthia.com/en-gb/brussels/contact-us/',
+    alternateStreet: 'Koningsstraat',
+    postalCode: '1000',
+  },
+  {
+    names: ['Hotel Espérance', 'Hotel Esperance', 'Hôtel Espérance', 'Hotel Esperance Brussels'],
+    street: 'Rue du Finistère',
+    houseNumbers: ['1/3', '1-3'],
+    file: "Bruxelles - L'espérance - Façade.jpg",
+    website: 'https://www.hotel-esperance.be/contact-uk/?lang=en',
+    alternateStreet: 'Finisterraestraat',
+    postalCode: '1000',
+  },
+  {
+    names: ['Hotel Fleur de Ville', 'Hôtel Fleur de Ville', 'Hotel Fleur de Ville Brussels'],
+    street: 'Rue du Fossé aux Loups',
+    houseNumbers: ['46'],
+    file: "Caisse Générale d'Épargne et de Retraite 02.JPG",
+    website: 'https://www.hotelfleurdeville.com/en/contact/',
+    alternateStreet: 'Wolvengracht',
+    postalCode: '1000',
+  },
+  {
+    names: ['The Hotel Brussels', 'The Hotel. Brussels', 'The Hotel'],
+    street: 'Boulevard de Waterloo',
+    houseNumbers: ['38'],
+    file: 'The Hotel Brussels.jpg',
+    website: 'https://thehotel-brussels.be/',
+    alternateStreet: 'Waterloolaan',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Hotel Amigo',
+      'Hotel Amigo Brussels',
+      'Rocco Forte Hotel Amigo',
+      'Hotel Amigo, a Rocco Forte Hotel',
+    ],
+    street: "Rue de l'Amigo",
+    houseNumbers: ['1-3'],
+    file: 'Hotel Amigo, Brussels.jpg',
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-amigo/',
+    alternateStreet: 'Vruntstraat',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Hotel Le Plaza',
+      'Le Plaza Hotel Brussels',
+      'Hotel Le Plaza Brussels',
+      'Le Plaza Brussels',
+    ],
+    street: 'Boulevard Adolphe Max',
+    houseNumbers: ['118-126'],
+    file: 'Belgique - Bruxelles - Hôtel Plaza - 01.jpg',
+    website: 'https://www.leplaza-brussels.be/en/contact/',
+    alternateStreet: 'Adolphe Maxlaan',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Brussels Marriott Hotel Grand Place',
+      'Marriott Brussels Grand Place',
+      'Brussels Marriott Grand Place',
+    ],
+    street: 'Rue Auguste Orts',
+    houseNumbers: ['3-7'],
+    file: 'Brussels Marriott Hotel Grand Place - View of the facade from Rue de la Bourse with pedestrian street traffic.jpg',
+    website:
+      'https://www.marriott.com/en-us/hotels/brudt-brussels-marriott-hotel-grand-place/overview/',
+    alternateStreet: 'Auguste Ortsstraat',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Radisson Collection Hotel, Grand Place Brussels',
+      'Radisson Collection Hotel Grand Place Brussels',
+      'Radisson Collection Grand Place Brussels',
+      'Radisson Blu Royal Hotel Brussels',
+    ],
+    street: 'Rue du Fossé aux Loups',
+    houseNumbers: ['47'],
+    file: 'Radisson Collection Grand Place Hotel Brussels.01.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-collection-grand-place-brussels',
+    alternateStreet: 'Wolvengracht',
+    postalCode: '1000',
+  },
+  {
+    names: ['OPO Hotel', 'OPO Hotel Brussels'],
+    street: 'Rue Sainte-Catherine',
+    houseNumbers: ['1', '1-3'],
+    file: 'Anciens grands magasins « À La Vierge Noire », 21 novembre 2024 (01).jpg',
+    website: 'https://www.opohotel.be/get-in-touch',
+    alternateStreet: 'Sint-Katelijnestraat',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'NH Brussels EU Berlaymont',
+      'NH Brussels Berlaymont',
+      'NH Hotel Brussels EU Berlaymont',
+      'Silken Berlaymont Brussels',
+    ],
+    street: 'Boulevard Charlemagne',
+    houseNumbers: ['11-19'],
+    file: 'Silken Berlaymont Brussels.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-brussels-eu-berlaymont/map',
+    alternateStreet: 'Karel de Grotelaan',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Hotel Indigo Brussels - City',
+      'Hotel Indigo Brussels - City Centre',
+      'Hotel Indigo Brussels City',
+      'Hotel Indigo Brussels City Centre',
+    ],
+    street: 'Place Charles Rogier',
+    houseNumbers: ['20'],
+    file: null,
+    website: 'https://www.ihg.com/hotelindigo/hotels/gb/en/brussels/brupr/hoteldetail/directions',
+    alternateStreet: 'Karel Rogierplein',
+    locality: 'Saint-Josse-ten-Noode',
+    postalCode: '1210',
+    alternateLocality: 'Sint-Joost-ten-Node',
+  },
+  {
+    names: [
+      'DoubleTree by Hilton Brussels City',
+      'DoubleTree by Hilton Brussels - City',
+      'DoubleTree Brussels City',
+    ],
+    street: 'Rue Gineste',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/brudtdi-doubletree-brussels-city/hotel-location/',
+    alternateStreet: 'Ginestestraat',
+    locality: 'Saint-Josse-ten-Noode',
+    postalCode: '1210',
+    alternateLocality: 'Sint-Joost-ten-Node',
+  },
+  {
+    names: [
+      'ibis Styles Brussels Centre Rogier',
+      'Hotel Siru',
+      'Hotel Siru Brussels',
+      'Hôtel Siru',
+    ],
+    street: 'Rue des Croisades',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://all.accor.com/hotel/C3B7/index.en.shtml',
+    alternateStreet: 'Kruisvaartenstraat',
+    locality: 'Saint-Josse-ten-Noode',
+    postalCode: '1210',
+    alternateLocality: 'Sint-Joost-ten-Node',
+  },
+  {
+    names: [
+      'Mercure Brussels Centre Rogier',
+      'Hotel des Colonies Brussels by Mercure',
+      'Hotel des Colonies',
+    ],
+    street: 'Rue du Progres',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://all.accor.com/hotel/C3B9/index.en.shtml',
+    alternateStreet: 'Vooruitgangstraat',
+    locality: 'Saint-Josse-ten-Noode',
+    postalCode: '1210',
+    alternateLocality: 'Sint-Joost-ten-Node',
+  },
+  {
+    names: ['Hotel Le Dôme', 'Hotel Le Dome', 'Hôtel Le Dôme', 'Hotel Le Dome Brussels'],
+    street: 'Boulevard du Jardin Botanique',
+    houseNumbers: ['9-12-13', '12-13'],
+    file: null,
+    website: 'https://www.hotel-le-dome.be/en/location/',
+    alternateStreet: 'Kruidtuinlaan',
+    postalCode: '1000',
+  },
+  {
+    names: ['Hilton Brussels Grand Place', 'Hilton Grand Place Brussels'],
+    street: "Carrefour de l'Europe",
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/brugrhi-hilton-brussels-grand-place/hotel-location/',
+    alternateStreet: 'Europakruispunt',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'ibis Brussels City Centre',
+      'Ibis Brussels Centre Sainte Catherine',
+      'ibis Brussels City Center',
+    ],
+    street: 'Rue Joseph Plateau',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1454/index.en.shtml',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Novotel Brussels City Centre',
+      'Novotel Brussels City Center',
+      'Novotel Brussels Centre Tour Noire',
+    ],
+    street: 'Rue de la Vierge Noire',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://all.accor.com/hotel/2122/index.en.shtml',
+    alternateStreet: 'Zwarte Lievevrouwstraat',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'Catalonia Brussels',
+      'Hotel Catalonia Brussels',
+      'Catalonia Brussels Hotel',
+      'Hotel Catalonia Forum',
+    ],
+    street: 'Avenue du Haut-Pont',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.cataloniahotels.com/en/hotel/catalonia-brussels',
+    alternateStreet: 'Hoge Bruglaan',
+    locality: 'Saint-Gilles',
+    postalCode: '1060',
+    alternateLocality: 'Sint-Gillis',
+  },
+  {
+    names: ['Motel One Brussels', 'Motel One Brussel', 'Motel One Bruxelles'],
+    street: 'Rue Royale',
+    houseNumbers: ['120'],
+    file: null,
+    website: 'https://www.motel-one.com/en/hotels/brussels/hotel-brussels/',
+    alternateStreet: 'Koningsstraat',
+    postalCode: '1000',
+  },
+  {
+    names: [
+      'ibis Brussels Centre Gare Midi',
+      'ibis Brussels Centre Gare du Midi',
+      'Ibis Brussels Midi',
+    ],
+    street: "Rue d'Angleterre",
+    houseNumbers: ['2-20'],
+    file: null,
+    website: 'https://all.accor.com/hotel/3152/index.en.shtml',
+    locality: 'Saint-Gilles',
+    postalCode: '1060',
+    alternateLocality: 'Sint-Gillis',
+  },
+  {
+    names: ['Hotel Hubert Grand Place', 'Hotel Hubert', 'Hotel Hubert-Grand Place'],
+    street: "Rue d'Arenberg",
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://www.hotelhubert-brussels.be/contact-location',
+    alternateStreet: 'Rue Arenberg',
+    postalCode: '1000',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -1947,6 +2238,7 @@ const curatedCities = [
     localities: ['naples', 'napoli', 'naples na', 'napoli na', 'naples (na)', 'napoli (na)'],
     entries: naples,
   },
+  { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
 ];
 
 function normalize(value) {
@@ -1973,12 +2265,19 @@ function matchesStreet(entry, parts, country) {
       if (part === street) {
         // Dutch suppliers may put the house number in a separate comma-delimited component.
         const next = matchingParts[index + 1]?.replace(/[–—]/gu, '-').replace(/\s+/gu, '');
-        // Italy requires an explicit reviewed number, including a separate comma-delimited number.
-        if (country === 'IT') return Boolean(next && entry.houseNumbers?.includes(next));
+        // Italy and Belgium require an explicit reviewed number, including a separate comma-delimited number.
+        if (country === 'IT' || country === 'BE') {
+          return Boolean(next && entry.houseNumbers?.includes(next));
+        }
         if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
           return entry.houseNumbers.includes(next);
         }
         return true; // Some providers omit the house number.
+      }
+      // Belgian listings can place the reviewed civic number before the street.
+      if (country === 'BE' && part.endsWith(` ${street}`)) {
+        const houseNumber = part.slice(0, -street.length - 1).replace(/[–—]/gu, '-');
+        return Boolean(entry.houseNumbers?.includes(houseNumber));
       }
       if (!part.startsWith(`${street} `)) return false;
       if (!entry.houseNumbers) return true; // Preserve the established Stockholm matches.
@@ -1993,8 +2292,16 @@ function matchCuratedStay(stay, country) {
   const address = normalize(stay.formattedAddress);
   // Check a separate locality component, not a city word embedded in the hotel name.
   const parts = address.split(',').map((part) => part.trim());
-  // Dutch postal codes use four digits followed by two letters (e.g. 1012 AB).
-  const postcode = country === 'NL' ? /^\d{4}\s?[a-z]{2}\s+/u : /^\d{3}\s?\d{2}\s+/u;
+  // Belgium has four-digit postcodes; the optional country prefix is used in some addresses.
+  const belgianPostcode = /^(?:(?:be|b)-)?(\d{4})(?:\s+|$)/u;
+  const postcode =
+    country === 'BE'
+      ? belgianPostcode
+      : country === 'NL'
+        ? /^\d{4}\s?[a-z]{2}\s+/u
+        : /^\d{3}\s?\d{2}\s+/u;
+  const postalCodes =
+    country === 'BE' ? parts.flatMap((part) => part.match(belgianPostcode)?.[1] ?? []) : [];
   const localities = parts.map((part) => part.replace(postcode, ''));
   const name = normalize(stay.name);
   // Refuse ambiguous identities instead of choosing the first matching city or branch.
@@ -2005,7 +2312,14 @@ function matchCuratedStay(stay, country) {
       return catalogue.entries.filter(
         (entry) =>
           entry.names.some((alias) => normalize(alias) === name) &&
-          (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
+          (central ||
+            (entry.locality && localities.includes(normalize(entry.locality))) ||
+            (country === 'BE' &&
+              entry.alternateLocality &&
+              localities.includes(normalize(entry.alternateLocality)))) &&
+          (country !== 'BE' ||
+            !entry.postalCode ||
+            postalCodes.every((code) => code === entry.postalCode)) &&
           matchesStreet(entry, parts, country),
       );
     });
