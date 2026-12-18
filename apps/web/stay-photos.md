@@ -424,3 +424,31 @@ Website-only records (retain the neutral placeholder if supplier or independentl
 - [Ruzzini Palace Hotel](https://www.ruzzinipalace.com/contacts), Castello 5866. [Heritage authority](https://veneto.cultura.gov.it/province/venezia/palazzo-ruzzini-priuli) identifies protected publicly visitable property; reproduction permission not established.
 
 The exact-address catalogue is not a count of the live provider results. Confirm actual hotel matches, image rendering and coverage on authenticated staging before publishing a coverage percentage. No synthetic or borrowed hotel imagery was introduced.
+
+### Naples reviewed sources (2026-12-18)
+
+Nineteen exact hotel and official website records. Twenty-one candidate Commons photographs and their metadata were inspected. No new Naples exterior was approved: several show properties recorded in the Italian heritage inventory for which additional reproduction permission has not been established, modern architecture, unrelated/interior views, or custom/unsupported attribution. This does not imply that every photograph is prohibited. It preserves the conservative Italy-specific photo policy until direct permission or suitable independently authorized images are available. Website-only entries never replace existing supplier or independently authorized media.
+
+Website-only records:
+
+- [Eurostars Hotel Excelsior](https://www.eurostarshotels.co.uk/eurostars-hotel-excelsior.html), Via Partenope 48. [Official heritage inventory](https://catalogo.cultura.gov.it/detail/ArchitecturalOrLandscapeHeritage/1500630536) identifies this building; separate reproduction rights not established.
+- [Grand Hotel Santa Lucia](https://www.santalucia.it/en/location-and-contacts/), Via Partenope 46. [Official heritage inventory](https://catalogo.cultura.gov.it/detail/ArchitecturalOrLandscapeHeritage/1500630560) and hotel history identify the historic property; the Commons candidate also requires custom attribution.
+- [Grand Hotel Vesuvio](https://www.vesuvio.it/en/contacts/), Via Partenope 45. Postwar exterior and custom attribution metadata; no cleared exterior.
+- [UNA Hotels Napoli](https://www.unaitalianhospitality.com/en/hotels/una-hotels-napoli), Piazza Giuseppe Garibaldi 9. Candidate exterior requires custom attribution which current validation does not accept.
+- [Grand Hotel Parker's](https://en.grandhotelparkers.it/parker-s), Corso Vittorio Emanuele 135. [Official heritage inventory](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1500391608); no suitable cleared current exterior.
+- [Renaissance Naples Hotel Mediterraneo](https://www.marriott.com/en-us/hotels/napbr-renaissance-naples-hotel-mediterraneo/overview/), Via Ponte di Tappia 25. Candidate photograph uses unsupported public-domain metadata and architectural rights are uncertain.
+- [NH Napoli Panorama](https://www.nh-hotels.com/en/hotel/nh-napoli-panorama), Via Medina 70. Modern tower and uncertain architecture rights; no cleared image.
+- [BW Signature Collection Hotel Paradiso](https://www.hotelparadisonapoli.it/en/map-directions.aspx), Via Catullo 11. Reviewed candidates depict the view from the property, not the hotel exterior.
+- [Palazzo Caracciolo Naples, Tapestry Collection by Hilton](https://www.hilton.com/en/hotels/napitup-palazzo-caracciolo-naples/hotel-location/), Via Carbonara 112. [Official heritage inventory](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1500458055); commercial reproduction permissions not established.
+- [Hotel Piazza Bellini](https://www.hotelpiazzabellini.com/), Via S.M. di Costantinopoli 101. [Official heritage inventory](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1500027556); commercial reproduction permissions not established.
+- [Grand Hotel Oriente](https://www.grandhoteloriente.it/en/location-e-contacts/), Via Armando Diaz 44. No suitable cleared current exterior.
+- [Hotel San Francesco Al Monte](https://sanfrancescoalmonte.it/how-to-reach-us.html), Corso Vittorio Emanuele 328. Former convent; no independently cleared exterior.
+- [Decumani Hotel de Charme](https://www.decumani.com/en/contacts/), Via San Giovanni Maggiore Pignatelli 15. Available Commons palace candidate is an interior image, not the hotel front.
+- [Hotel Palazzo Alabardieri](https://www.palazzoalabardieri.it/en), Via Alabardieri 38. No suitable cleared current exterior.
+- [Palazzo Salgar](https://www.palazzosalgar.com/en/contact-us/), Via Nuova Marina 120. No suitable cleared current exterior.
+- [Palazzo Turchini](https://www.palazzoturchini.it/en/contact-hotel-palazzo-turchini-in-naples/), Via Medina 21/22. No suitable cleared current exterior; combined civic number is exact.
+- [Chiaja Hotel de Charme](https://www.hotelchiaja.it/en/), Via Chiaia 216. No suitable cleared current exterior.
+- [Starhotels Terminus](https://www.starhotels.com/en/our-hotels/terminus-naples/location.html), Piazza Garibaldi 91. Available historical images do not verify the current exterior.
+- [B&B Hotel Napoli](https://www.hotel-bb.com/en/hotel/napoli), Piazza Garibaldi 32. Commons hotel-chain imagery is of the interior, not the exterior.
+
+The exact-address catalogue is not a count of the live provider results. Confirm actual hotel matches and rendering on authenticated staging before publishing a coverage percentage. No synthetic or borrowed hotel imagery was introduced.
