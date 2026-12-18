@@ -3236,3 +3236,289 @@ it('keeps neighbouring Antwerp hotels distinct and refuses the former Century Ho
   };
   expect(curatedExteriorFile(botanic, 'BE')).toBeNull();
 });
+
+it.each([
+  {
+    name: 'NH Brugge',
+    address: 'Boeveriestraat 2, 8000 Bruges, Belgium',
+    street: 'Boeveriestraat',
+    number: '2',
+    postal: '8000',
+    file: 'Brugge Boeveriestraat 2 Refugium Sint-Andriesabdij.JPG',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-brugge',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Relais Bourgondisch Cruyce',
+    address: 'Wollestraat 41-47, 8000 Bruges, Belgium',
+    street: 'Wollestraat',
+    number: '41-47',
+    postal: '8000',
+    file: 'Belgium-6047 - Hotel Relais Bourgondisch Cruyce (13902353033).jpg',
+    website: 'https://www.relaisbourgondischcruyce.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel De Orangerie',
+    address: 'Kartuizerinnenstraat 10, 8000 Bruges, Belgium',
+    street: 'Kartuizerinnenstraat',
+    number: '10',
+    postal: '8000',
+    file: 'Bruges 20190109 042.jpg',
+    website: 'https://hotelorangerie.be/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel De Tuilerieën',
+    address: 'Dijver 7, 8000 Bruges, Belgium',
+    street: 'Dijver',
+    number: '7',
+    postal: '8000',
+    file: 'Hotel de Tuilerieën in Brügge 2019.jpg',
+    website: 'https://www.hoteltuilerieen.com/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Duc de Bourgogne',
+    address: 'Huidenvettersplein 12, 8000 Bruges, Belgium',
+    street: 'Huidenvettersplein',
+    number: '12',
+    postal: '8000',
+    file: 'Brugge Duc de Bourgogne R01.jpg',
+    website: 'https://ducdebourgogne.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Navarra Bruges',
+    address: 'Sint-Jakobsstraat 41, 8000 Bruges, Belgium',
+    street: 'Sint-Jakobsstraat',
+    number: '41',
+    postal: '8000',
+    file: '"Grand Hôtel du Commerce" of "Grand Hôtel", heden "Hotel Navarra" - Sint-Jakobsstraat 41 - Brugge - 29674.JPG',
+    website: 'https://www.hotelnavarra.com/about-us',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Crowne Plaza Brugge',
+    address: 'Burg 10, 8000 Bruges, Belgium',
+    street: 'Burg',
+    number: '10',
+    postal: '8000',
+    file: 'Crowne Plaza Brugge, September 2024 01.jpg',
+    website: 'https://www.ihg.com/crowneplaza/hotels/us/en/brugge/ostbe/hoteldetail',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Dukes’ Palace',
+    address: 'Prinsenhof 8, 8000 Bruges, Belgium',
+    street: 'Prinsenhof',
+    number: '8',
+    postal: '8000',
+    file: 'Prinsenhof (Palast) 1 Brügge.jpg',
+    website: 'https://hoteldukespalace.com/contact/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Montanus',
+    address: 'Nieuwe Gentweg 78, 8000 Bruges, Belgium',
+    street: 'Nieuwe Gentweg',
+    number: '78',
+    postal: '8000',
+    file: null,
+    website: 'https://www.montanus.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Sablon',
+    address: 'Kopstraat 10, 8000 Bruges, Belgium',
+    street: 'Kopstraat',
+    number: '10',
+    postal: '8000',
+    file: null,
+    website: 'https://www.hotelsablon.be/en',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: "Martin's Relais",
+    address: 'Genthof 4a, 8000 Bruges, Belgium',
+    street: 'Genthof',
+    number: '4a',
+    postal: '8000',
+    file: null,
+    website:
+      'https://www.martinshotels.com/en/page/martins-relais/martins-relais-bruges-hotel-boutique-hotel.26630.html',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: "Martin's Brugge",
+    address: 'Oude Burg 5, 8000 Bruges, Belgium',
+    street: 'Oude Burg',
+    number: '5',
+    postal: '8000',
+    file: null,
+    website:
+      'https://www.martinshotels.com/en/page/martins-brugge/martins-brugge-3-hotel-bruges-official-website.26630.html',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Grand Hotel Casselbergh',
+    address: 'Hoogstraat 6, 8000 Bruges, Belgium',
+    street: 'Hoogstraat',
+    number: '6',
+    postal: '8000',
+    file: null,
+    website: 'https://www.grandhotelcasselbergh.be/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Aragon',
+    address: 'Naaldenstraat 22, 8000 Bruges, Belgium',
+    street: 'Naaldenstraat',
+    number: '22',
+    postal: '8000',
+    file: null,
+    website: 'https://www.aragon.be/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: "Dukes' Academie",
+    address: 'Wijngaardstraat 7-9, 8000 Bruges, Belgium',
+    street: 'Wijngaardstraat',
+    number: '7-9',
+    postal: '8000',
+    file: null,
+    website: 'https://www.dukesacademie.com/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'The Pand Hotel',
+    address: 'Pandreitje 16, 8000 Bruges, Belgium',
+    street: 'Pandreitje',
+    number: '16',
+    postal: '8000',
+    file: null,
+    website: 'https://pandhotel.com/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'ibis budget Brugge Centrum Station',
+    address: 'Marie Popelinplantsoen 4, 8000 Bruges, Belgium',
+    street: 'Marie Popelinplantsoen',
+    number: '4',
+    postal: '8000',
+    file: null,
+    website: 'https://all.accor.com/hotel/5046/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'ibis Styles Brugge Centrum',
+    address: 'Katelijnestraat 65a, 8000 Bruges, Belgium',
+    street: 'Katelijnestraat',
+    number: '65a',
+    postal: '8000',
+    file: null,
+    website: 'https://all.accor.com/hotel/1047/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Novotel Brugge Centrum',
+    address: 'Katelijnestraat 65b, 8000 Bruges, Belgium',
+    street: 'Katelijnestraat',
+    number: '65b',
+    postal: '8000',
+    file: null,
+    website: 'https://all.accor.com/hotel/1033/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+])('matches the Bruges hotel and exact Belgian street number for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  for (const city of ['Bruges', 'Brugge', 'Brügge'].filter(Boolean)) {
+    for (const street of [entry.street, entry.alternate].filter(Boolean)) {
+      for (const formattedAddress of [
+        `${street} ${entry.number}, ${entry.postal} ${city}, Belgium`,
+        `${street}, ${entry.number}, B-${entry.postal} ${city}, Belgium`,
+        `${entry.number} ${street}, ${entry.postal} ${city}`,
+        `${street} ${entry.number}, ${city}`,
+      ]) {
+        expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBe(entry.file);
+        expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBe(entry.website);
+      }
+    }
+  }
+  for (const formattedAddress of [
+    `${entry.street}, Bruges`,
+    `${entry.street} 999, Bruges`,
+    `${entry.street} ${entry.number}, 9999 Bruges`,
+    `${entry.street} ${entry.number}, Brussels`,
+    `${entry.street} ${entry.number}, Bruges Province`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBeNull();
+  }
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'BE')).toBeNull();
+});
+it('does not reuse a shared hotel address or confuse nearby Bruges properties', () => {
+  const ibis = {
+    ...hotel,
+    name: 'ibis Styles Brugge Centrum',
+    formattedAddress: 'Katelijnestraat 65a, 8000 Brugge',
+  };
+  const novotel = {
+    ...hotel,
+    name: 'Novotel Brugge Centrum',
+    formattedAddress: 'Katelijnestraat 65b, 8000 Brugge',
+  };
+  expect(curatedStayWebsite(ibis, 'BE')).toBe('https://all.accor.com/hotel/1047/index.en.shtml');
+  expect(curatedStayWebsite(novotel, 'BE')).toBe('https://all.accor.com/hotel/1033/index.en.shtml');
+  expect(
+    curatedStayWebsite({ ...ibis, formattedAddress: novotel.formattedAddress }, 'BE'),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite({ ...novotel, formattedAddress: ibis.formattedAddress }, 'BE'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...ibis, formattedAddress: 'Katelijnestraat 65, 8000 Bruges' }, 'BE'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...novotel, formattedAddress: 'Katelijnestraat 65, 8000 Bruges' }, 'BE'),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite({ ...ibis, formattedAddress: 'Katelijnestraat 65, 8000 Bruges' }, 'BE'),
+  ).toBe('https://all.accor.com/hotel/1047/index.en.shtml');
+  expect(
+    curatedStayWebsite({ ...novotel, formattedAddress: 'Katelijnestraat 65, 8000 Bruges' }, 'BE'),
+  ).toBe('https://all.accor.com/hotel/1033/index.en.shtml');
+  const palace = {
+    ...hotel,
+    name: "Hotel Dukes' Palace",
+    formattedAddress: 'Prinsenhof 8, 8000 Brugge',
+  };
+  expect(curatedExteriorFile(palace, 'BE')).toBe('Prinsenhof (Palast) 1 Brügge.jpg');
+  expect(curatedExteriorFile({ ...palace, name: "Dukes' Academie" }, 'BE')).toBeNull();
+  expect(
+    curatedStayWebsite(
+      { ...palace, name: 'Hotel Sablon', formattedAddress: 'Noordzandstraat 21, 8000 Bruges' },
+      'BE',
+    ),
+  ).toBeNull();
+});
