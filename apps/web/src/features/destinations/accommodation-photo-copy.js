@@ -4,6 +4,7 @@ const COPY = Object.freeze({
   en: {
     illustrative: 'Illustrative photo',
     viewPhotos: 'View photos',
+    websitePhotos: 'Check official website for photos',
     noPhotos: 'Property photos are not available from this provider.',
     galleryTitle: '{property} photos',
     close: 'Close photos',
@@ -23,6 +24,7 @@ const COPY = Object.freeze({
   sv: {
     illustrative: 'Illustrationsbild',
     viewPhotos: 'Visa bilder',
+    websitePhotos: 'Se bilder på den officiella webbplatsen',
     noPhotos: 'Bilder på boendet är inte tillgängliga från den här leverantören.',
     galleryTitle: 'Bilder på {property}',
     close: 'Stäng bilder',
@@ -42,6 +44,7 @@ const COPY = Object.freeze({
   es: {
     illustrative: 'Foto ilustrativa',
     viewPhotos: 'Ver fotos',
+    websitePhotos: 'Consulta las fotos en la web oficial',
     noPhotos: 'Este proveedor no ofrece fotos del alojamiento.',
     galleryTitle: 'Fotos de {property}',
     close: 'Cerrar fotos',
@@ -61,6 +64,7 @@ const COPY = Object.freeze({
   fr: {
     illustrative: 'Photo illustrative',
     viewPhotos: 'Voir les photos',
+    websitePhotos: 'Consulter les photos sur le site officiel',
     noPhotos: 'Les photos de l’hébergement ne sont pas disponibles auprès de ce fournisseur.',
     galleryTitle: 'Photos de {property}',
     close: 'Fermer les photos',
@@ -80,6 +84,7 @@ const COPY = Object.freeze({
   de: {
     illustrative: 'Beispielfoto',
     viewPhotos: 'Fotos ansehen',
+    websitePhotos: 'Fotos auf der offiziellen Website suchen',
     noPhotos: 'Dieser Anbieter stellt keine Unterkunftsfotos bereit.',
     galleryTitle: 'Fotos von {property}',
     close: 'Fotos schließen',
@@ -99,6 +104,7 @@ const COPY = Object.freeze({
   it: {
     illustrative: 'Foto illustrativa',
     viewPhotos: 'Vedi foto',
+    websitePhotos: 'Cerca le foto sul sito ufficiale',
     noPhotos: 'Le foto della struttura non sono disponibili da questo provider.',
     galleryTitle: 'Foto di {property}',
     close: 'Chiudi foto',
@@ -118,6 +124,7 @@ const COPY = Object.freeze({
   pt: {
     illustrative: 'Foto ilustrativa',
     viewPhotos: 'Ver fotos',
+    websitePhotos: 'Consultar fotos no site oficial',
     noPhotos: 'As fotos do alojamento não estão disponíveis neste fornecedor.',
     galleryTitle: 'Fotos de {property}',
     close: 'Fechar fotos',
@@ -137,6 +144,7 @@ const COPY = Object.freeze({
   pl: {
     illustrative: 'Zdjęcie poglądowe',
     viewPhotos: 'Zobacz zdjęcia',
+    websitePhotos: 'Sprawdź zdjęcia na oficjalnej stronie',
     noPhotos: 'Ten dostawca nie udostępnia zdjęć obiektu.',
     galleryTitle: 'Zdjęcia {property}',
     close: 'Zamknij zdjęcia',
@@ -156,6 +164,7 @@ const COPY = Object.freeze({
   nl: {
     illustrative: 'Voorbeeldfoto',
     viewPhotos: 'Foto’s bekijken',
+    websitePhotos: 'Bekijk foto’s op de officiële website',
     noPhotos: 'Deze aanbieder levert geen foto’s van de accommodatie.',
     galleryTitle: 'Foto’s van {property}',
     close: 'Foto’s sluiten',
@@ -175,6 +184,7 @@ const COPY = Object.freeze({
   no: {
     illustrative: 'Illustrasjonsfoto',
     viewPhotos: 'Se bilder',
+    websitePhotos: 'Se etter bilder på det offisielle nettstedet',
     noPhotos: 'Denne leverandøren har ikke bilder av overnattingsstedet.',
     galleryTitle: 'Bilder av {property}',
     close: 'Lukk bilder',
@@ -194,6 +204,7 @@ const COPY = Object.freeze({
   da: {
     illustrative: 'Illustrationsfoto',
     viewPhotos: 'Se billeder',
+    websitePhotos: 'Se efter billeder på den officielle hjemmeside',
     noPhotos: 'Denne udbyder har ikke billeder af overnatningsstedet.',
     galleryTitle: 'Billeder af {property}',
     close: 'Luk billeder',
@@ -213,6 +224,7 @@ const COPY = Object.freeze({
   fi: {
     illustrative: 'Kuvituskuva',
     viewPhotos: 'Näytä kuvat',
+    websitePhotos: 'Katso kuvia viralliselta verkkosivustolta',
     noPhotos: 'Tämä palveluntarjoaja ei tarjoa majoituspaikan kuvia.',
     galleryTitle: 'Kuvat: {property}',
     close: 'Sulje kuvat',
@@ -232,6 +244,7 @@ const COPY = Object.freeze({
   tr: {
     illustrative: 'Temsili fotoğraf',
     viewPhotos: 'Fotoğrafları gör',
+    websitePhotos: 'Fotoğraflar için resmî siteye bakın',
     noPhotos: 'Bu sağlayıcı konaklama fotoğrafları sunmuyor.',
     galleryTitle: '{property} fotoğrafları',
     close: 'Fotoğrafları kapat',
@@ -251,6 +264,7 @@ const COPY = Object.freeze({
   ar: {
     illustrative: 'صورة توضيحية',
     viewPhotos: 'عرض الصور',
+    websitePhotos: 'تحقق من الصور على الموقع الرسمي',
     noPhotos: 'صور مكان الإقامة غير متاحة من هذا المزود.',
     galleryTitle: 'صور {property}',
     close: 'إغلاق الصور',
@@ -270,6 +284,7 @@ const COPY = Object.freeze({
   hi: {
     illustrative: 'उदाहरणात्मक तस्वीर',
     viewPhotos: 'फ़ोटो देखें',
+    websitePhotos: 'फ़ोटो के लिए आधिकारिक वेबसाइट देखें',
     noPhotos: 'इस प्रदाता से प्रॉपर्टी की तस्वीरें उपलब्ध नहीं हैं।',
     galleryTitle: '{property} की तस्वीरें',
     close: 'तस्वीरें बंद करें',
@@ -289,6 +304,7 @@ const COPY = Object.freeze({
   ja: {
     illustrative: 'イメージ写真',
     viewPhotos: '写真を見る',
+    websitePhotos: '公式サイトで写真を確認',
     noPhotos: 'このプロバイダーから宿泊施設の写真は提供されていません。',
     galleryTitle: '{property}の写真',
     close: '写真を閉じる',
@@ -308,6 +324,7 @@ const COPY = Object.freeze({
   ko: {
     illustrative: '예시 사진',
     viewPhotos: '사진 보기',
+    websitePhotos: '공식 웹사이트에서 사진 확인',
     noPhotos: '이 제공업체에서는 숙소 사진을 제공하지 않습니다.',
     galleryTitle: '{property} 사진',
     close: '사진 닫기',
@@ -327,6 +344,7 @@ const COPY = Object.freeze({
   zh: {
     illustrative: '示意照片',
     viewPhotos: '查看照片',
+    websitePhotos: '前往官方网站查看照片',
     noPhotos: '此提供商暂未提供住宿照片。',
     galleryTitle: '{property}照片',
     close: '关闭照片',
