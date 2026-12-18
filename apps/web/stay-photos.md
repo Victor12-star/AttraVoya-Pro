@@ -487,3 +487,37 @@ Website-only records (retain the neutral placeholder if supplier or independentl
 - [Hotel Hubert Grand Place](https://www.hotelhubert-brussels.be/contact-location), Rue d'Arenberg 18. Candidate prominently displays former Scandic branding; no suitable current exterior.
 
 The exact-address catalogue is not a count of the live provider results. Confirm actual hotel matches, image rendering and coverage on authenticated staging before publishing a coverage percentage. No synthetic or borrowed hotel imagery was introduced.
+
+### Antwerp reviewed sources (2026-12-18)
+
+Twenty-two precisely identified hotels: seven actual exterior photographs and fifteen official website-only records. Reviewed 25 candidate Commons images, retaining the Belgium screening documented above. Exterior photos range from 2010 to 2023; do not claim current appearance or separate property permission. The former Century Hotel is now [a&o Antwerpen Centraal](https://www.aohostels.com/en/antwerp/antwerp-centraal/) at Pelikaanstraat 20: excluded from this hotel-only catalogue, and older photographs are not reused for the hostel. Rejected interior views, distant street scenes, non-hotel buildings and unidentified façades.
+
+Reviewed exterior photograph records:
+
+- [Botanic Sanctuary Antwerp](https://www.botanicantwerp.be/contact/), Leopoldstraat 26, 2000: [Botanic Sanctuary Antwerp.jpg](https://commons.wikimedia.org/wiki/File:Botanic_Sanctuary_Antwerp.jpg), LouisCartier, CC BY-SA 4.0, 2022. Front entrance photographed from Mechelseplein in 2022; use the official GPS entrance address only, not the distinct postal address.
+- [Hilton Antwerp Old Town](https://www.hilton.com/en-gb/hotels/anrhitw-hilton-antwerp-old-town/), Groenplaats 32, 2000: [Hilton Antwerp Old Town.jpg](https://commons.wikimedia.org/wiki/File:Hilton_Antwerp_Old_Town.jpg), APK, CC BY-SA 4.0, 2023. Hotel dome with Hilton sign and street-facing façade on Groenplaats.
+- [Hyllit Hotel](https://www.hyllithotel.be/en/), De Keyserlei 28-30, 2018: [Hyllit Hotel Antwerp (2).jpg](https://commons.wikimedia.org/wiki/File:Hyllit_Hotel_Antwerp_%282%29.jpg), Vasyatka1, CC BY-SA 4.0, 2016. Street-facing corner and visible hotel sign in a wide 2016 view.
+- [Leonardo Hotel Antwerpen](https://www.leonardo-hotels.com/antwerp/leonardo-hotel-antwerpen), De Keyserlei 59, 2018: [Leonardo Hotel Antwerpen (1).jpg](https://commons.wikimedia.org/wiki/File:Leonardo_Hotel_Antwerpen_%281%29.jpg), Vasyatka1, CC BY-SA 4.0, 2016. The photographer identifies the precise corner building opposite the train station. 2016 exterior predates later refurbishment.
+- [Radisson Blu Hotel, Antwerp City Centre](https://www.radissonhotels.com/en-us/hotels/radisson-blu-antwerp), Koningin Astridplein 7, 2018: [Radisson Blu Astrid Hotel, Antwerp.jpg](https://commons.wikimedia.org/wiki/File:Radisson_Blu_Astrid_Hotel%2C_Antwerp.jpg), Jiří Komárek, CC BY-SA 4.0, 2016. Identifiable full frontage on Astridplein; older 2016 exterior.
+- [De Keyser Hotel](https://www.dekeyserhotel.be/), De Keyserlei 66-70, 2018: [View of the De Keyser Hotel in Antwerp.jpg](https://commons.wikimedia.org/wiki/File:View_of_the_De_Keyser_Hotel_in_Antwerp.jpg), agracier - NO VIEWS derivative work: Vasyatka1, CC BY-SA 4.0, 2013. Street-facing 2013 façade and sign; derivative image credits both contributors. Official website currently shows a coming-soon page with a booking link, not a room-photo gallery.
+- [Park Inn by Radisson Antwerp City Centre](https://www.radissonhotels.com/en-us/hotels/park-inn-antwerp), Koningin Astridplein 14, 2018: [Building at Koningin Astridplein.jpg](https://commons.wikimedia.org/wiki/File:Building_at_Koningin_Astridplein.jpg), Mark Ahsmann, CC BY-SA 3.0, 2010. 2010 street-facing building with clearly identifiable Park Inn sign on the roof. Do not confuse it with the sister Radisson Blu property at number 7.
+
+Website-only hotel records:
+
+- [Hotel FRANQ](https://www.hotelfranq.com/), Kipdorp 10-12, 2000. No suitable independently reviewed photo.
+- [Hotel Julien](https://www.hotel-julien.com/), Korte Nieuwstraat 24, 2000. No suitable independently reviewed photo.
+- [Hotel Rubens - Grote Markt](https://www.hotelrubensantwerp.be/en), Oude Beurs 29, 2000. Official site notes expansion works; no verified contemporary façade photo.
+- [Sapphire House Antwerp](https://www.marriott.com/en-us/hotels/anrak-sapphire-house-antwerp-autograph-collection/overview/), Lange Nieuwstraat 20-24, 2000. No suitable independently reviewed photo.
+- [Lindner Hotel Antwerp](https://www.lindnerhotels.com/en/hotels/lindner-hotel-antwerp), Lange Kievitstraat 125, 2018. No suitable independently reviewed photo.
+- [Hampton by Hilton Antwerp Central Station](https://www.hilton.com/en/hotels/anrcshx-hampton-antwerp-central-station/), Pelikaanstraat 10-16, 2018. No dedicated verified image; do not borrow nearby hotel or railway station images.
+- [NH Collection Antwerp Centre](https://www.nh-collection.com/en/hotel/nh-collection-antwerp-centre), Pelikaanstraat 84, 2018. No suitable independently reviewed photo.
+- [ibis budget Antwerpen Centraal Station](https://all.accor.com/hotel/6192/index.en.shtml), Lange Kievitstraat 145, 2018. No suitable independently reviewed photo.
+- [B&B HOTEL Antwerpen Centrum](https://www.hotel-bb.com/en/hotel/antwerpen-centrum), Frankrijklei 36, 2000. No suitable independently reviewed photo.
+- [Holiday Inn Express Antwerp - City Centre](https://www.ihg.com/holidayinnexpress/hotels/gb/en/antwerp/anrcc/hoteldetail), Frankrijklei 4-6, 2000. No suitable independently reviewed photo.
+- [Mercure Antwerpen City Center](https://all.accor.com/hotel/C7G0/index.en.shtml), Frankrijklei 53, 2000. Official operator reports November 2026 opening; no verified current exterior.
+- [Moxy Antwerp](https://www.marriott.com/en-us/hotels/anrox-moxy-antwerp/overview/), Jan Van Gentstraat 16, 2000. No suitable independently reviewed photo.
+- [Hotel Pilar](https://www.hotelpilar.be/), Leopold de Waelplaats 34, 2000. No suitable independently reviewed photo.
+- [Hotel O Kathedral](https://www.hotelokathedral.com/en), Handschoenmarkt 3/7, 2000. No verified property frontage.
+- [Theater Hotel](https://www.theater-hotel.be/en/), Arenbergstraat 30, 2000. No suitable independently reviewed photo.
+
+These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
