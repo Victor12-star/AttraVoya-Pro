@@ -758,23 +758,21 @@ it.each([
   ).toBeNull();
 });
 
-it.each([
-  'Anton-Wilhelm-Amo-Straße',
-  'Anton-Wilhelm-Amo-Strasse',
-  'Mohrenstraße',
-  'Mohrenstrasse',
-])('matches the Hilton only at its reviewed address on %s', (street) => {
-  const stay = {
-    ...hotel,
-    name: 'Hilton Berlin',
-    formattedAddress: `${street} 30, 10117 Berlin, Germany`,
-  };
-  expect(curatedExteriorFile(stay, 'DE')).toBe('Berlin-Gendarmenmarkt, Hilton-Hotel.JPG');
-  expect(
-    curatedExteriorFile({ ...stay, formattedAddress: `${street} 31, Berlin` }, 'DE'),
-  ).toBeNull();
-  expect(curatedExteriorFile({ ...stay, name: 'Hampton by Hilton Berlin' }, 'DE')).toBeNull();
-});
+it.each(['Anton-Wilhelm-Amo-Straße', 'Anton-Wilhelm-Amo-Strasse', 'Mohrenstraße', 'Mohrenstrasse'])(
+  'matches the Hilton only at its reviewed address on %s',
+  (street) => {
+    const stay = {
+      ...hotel,
+      name: 'Hilton Berlin',
+      formattedAddress: `${street} 30, 10117 Berlin, Germany`,
+    };
+    expect(curatedExteriorFile(stay, 'DE')).toBe('Berlin-Gendarmenmarkt, Hilton-Hotel.JPG');
+    expect(
+      curatedExteriorFile({ ...stay, formattedAddress: `${street} 31, Berlin` }, 'DE'),
+    ).toBeNull();
+    expect(curatedExteriorFile({ ...stay, name: 'Hampton by Hilton Berlin' }, 'DE')).toBeNull();
+  },
+);
 
 it('recognizes the previous Hotel am Steinplatz name at the correct building only', () => {
   const stay = {
