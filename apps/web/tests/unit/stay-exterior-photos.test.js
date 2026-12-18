@@ -3829,3 +3829,120 @@ it('does not confuse different Ghent hotels, addresses or the nearby castle', ()
     curatedExteriorFile({ ...novotel, formattedAddress: 'Goudenleeuwplein 52, 9000 Gent' }, 'BE'),
   ).toBeNull();
 });
+
+// Wikimedia can return one lead image for distinct encyclopedia articles. Test the hotel
+// resolver with both discovery stages, including snapshots sent to the cards during loading.
+const exteriorCredit = (name) => ({
+  title: `File:${name}`,
+  ns: 6,
+  imageinfo: [
+    {
+      url: `https://upload.wikimedia.org/wikipedia/commons/1/12/${encodeURIComponent(name.replaceAll(' ', '_'))}`,
+      extmetadata: metadata,
+    },
+  ],
+});
+
+const discoveredHotel = (key, name, latitude) => ({
+  ...hotel,
+  key,
+  name,
+  formattedAddress: 'Example Street 1, Example City',
+  coordinates: { latitude, longitude: 18.056 },
+});
+
+const article = (stay, image) => ({
+  title: stay.name,
+  coordinates: [{ lat: stay.coordinates.latitude, lon: stay.coordinates.longitude }],
+  pageimage: image,
+});
+
+it.each([false, true])(
+  'withholds a lead image shared by two hotels before either progress or direct-search display (reverse=%s)',
+  async (reverse) => {
+    const first = discoveredHotel('first', 'Example Inn', 59.332);
+    const second = discoveredHotel('second', 'Harbour Hotel', 59.34);
+    const third = discoveredHotel('third', 'Garden Hotel', 59.35);
+    const shared = 'Example Inn exterior.jpg';
+    const unique = 'Garden Hotel exterior.jpg';
+    const alternative = 'Harbour Hotel facade.jpg';
+    const progress = vi.fn();
+    const articles = [article(first, shared), article(second, shared), article(third, unique)];
+    const request = vi.fn(async (url) => {
+      if (url.hostname.endsWith('.wikipedia.org'))
+        return reply(reverse ? articles.reverse() : articles);
+      if (url.searchParams.has('generator')) {
+        const name = url.searchParams.get('gsrsearch');
+        if (name.includes(first.name.toLowerCase())) {
+          return reply([
+            { ...exteriorCredit(shared), coordinates: article(first, shared).coordinates },
+          ]);
+        }
+        if (name.includes(second.name.toLowerCase())) {
+          return reply([
+            {
+              ...exteriorCredit(alternative),
+              coordinates: article(second, alternative).coordinates,
+            },
+          ]);
+        }
+        return reply([]);
+      }
+      return reply([exteriorCredit(shared), exteriorCredit(unique)]);
+    });
+    const results = await findStayExteriorPhotos(
+      [first, second, third],
+      'en',
+      'AU',
+      undefined,
+      request,
+      progress,
+    );
+    expect(results.has(first.key)).toBe(false);
+    expect(results.get(second.key)?.file).toBe(alternative.replaceAll(' ', '_'));
+    expect(results.get(third.key)?.file).toBe(unique.replaceAll(' ', '_'));
+    expect(progress).toHaveBeenCalledTimes(1);
+    expect([...progress.mock.calls[0][0].values()].map((credit) => credit.file)).toEqual([
+      unique.replaceAll(' ', '_'),
+    ]);
+    expect(request.mock.calls.some(([url]) => url.searchParams.has('generator'))).toBe(true);
+  },
+);
+
+it.each([false, true])(
+  'reserves a curated file from automatic use by a different hotel (curated property present=%s)',
+  async (includeCurated) => {
+    const actual = {
+      ...hotel,
+      key: 'eggers',
+      name: 'Hotel Eggers',
+      formattedAddress: 'Drottningtorget 2-4, Göteborg',
+    };
+    const impostor = discoveredHotel('other', 'Hotel Eggers', 59.34);
+    const photo = 'Façade of Hotel Eggers in Gothenburg 1.jpg';
+    const progress = vi.fn();
+    const request = vi.fn(async (url) => {
+      if (url.hostname.endsWith('.wikipedia.org')) return reply([article(impostor, photo)]);
+      if (url.searchParams.has('generator')) {
+        return reply([
+          { ...exteriorCredit(photo), coordinates: article(impostor, photo).coordinates },
+        ]);
+      }
+      return reply([exteriorCredit(photo)]);
+    });
+    const results = await findStayExteriorPhotos(
+      includeCurated ? [impostor, actual] : [impostor],
+      'en',
+      'SE',
+      undefined,
+      request,
+      progress,
+    );
+    expect(results.has(impostor.key)).toBe(false);
+    expect(results.size).toBe(includeCurated ? 1 : 0);
+    expect(results.get(actual.key)?.file).toBe(
+      includeCurated ? photo.replaceAll(' ', '_') : undefined,
+    );
+    expect(progress.mock.calls.every(([snapshot]) => !snapshot.has(impostor.key))).toBe(true);
+  },
+);
