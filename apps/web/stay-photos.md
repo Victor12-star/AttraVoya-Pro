@@ -212,3 +212,37 @@ Website-only records (photo discovery remains available; neutral placeholder if 
 [Hotel Breitner](https://hotelbreitner.nl/?lang=en), Breitnerstraat 23. The reviewed street scene does not provide a clear hotel frontage.
 
 Grand Hotel Central was omitted because [a recent local report](https://dagblad010.nl/Rotterdam%20%26%20Regio/grand-hotel-central-voorlopig-in-gebruik-als-kledingoutlet) identifies the premises as a former hotel rather than a currently verified accommodation. Dutch postcode and house-number rules remain unchanged. Actual provider matches and live rendering need an authenticated staging review; the candidate counts do not measure live directory coverage.
+
+### The Hague reviewed sources (2026-12-18)
+
+Eight individually reviewed genuine exterior photographs and four verified official website-only records extend the Dutch catalogue. Public Commons previews were visually checked against each named property, addresses and licence metadata reviewed, including source credit and restrictions. Current provider matching, live rendering and coverage remain unverified. Older photographs depict the building at the time photographed, not current signage, rooms, amenities or availability. Runtime licence validation remains mandatory.
+
+NH Den Haag, Prinses Margrietplantsoen 100: [NH Den Haag Entrance.jpg](https://commons.wikimedia.org/wiki/File:NH_Den_Haag_Entrance.jpg), BrokenSegue, 2026, CC BY-SA 4.0. [Official property page](https://www.nh-hotels.com/en/hotel/nh-den-haag/map).
+
+Leonardo Hotel Den Haag Babylon, Bezuidenhoutseweg 53: [Hampshire Hotel - Babylon Den Haag.jpg](https://commons.wikimedia.org/wiki/File:Hampshire_Hotel_-_Babylon_Den_Haag.jpg), DDJJ, 2015, CC BY-SA 4.0. [Official property page](https://www.leonardo-hotels.com/the-hague/leonardo-hotel-den-haag-babylon).
+
+TRIBE Den Haag Centraal, Spui 180: [Mercure Hotel Spui The Hague 2020 2.jpg](https://commons.wikimedia.org/wiki/File:Mercure_Hotel_Spui_The_Hague_2020_2.jpg), Steven Lek, 2020, CC BY-SA 4.0. [Official property page](https://all.accor.com/hotel/1317/index.en.shtml).
+
+Hilton The Hague, Zeestraat 35: [Hilton Den Haag.JPG](https://commons.wikimedia.org/wiki/File:Hilton_Den_Haag.JPG), Pvt pauline, 2010, CC BY-SA 3.0. [Official property page](https://www.hilton.com/en/hotels/amshhhi-hilton-the-hague/).
+
+voco The Hague, Kneuterdijk 8: [Hotel Voco, Den Haag.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Voco%2C_Den_Haag.jpg), Walkuraxx, 2021, CC BY-SA 4.0. [Official property page](https://thehague.vocohotels.com/).
+
+Hotel Indigo The Hague - Palace Noordeinde, Noordeinde 33: [Noordeinde 33 The Hague 2020.jpg](https://commons.wikimedia.org/wiki/File:Noordeinde_33_The_Hague_2020.jpg), Steven Lek, 2020, CC BY-SA 4.0. [Official property page](https://thehague.hotelindigo.com/en/contact-en/).
+
+Grand Hotel Amrâth Kurhaus, Gevers Deynootplein 30: [Kurhaus Hotel in stadsdeel Scheveningen, 's-Gravenhage Augustus 2016 B.jpg](https://commons.wikimedia.org/wiki/File:Kurhaus_Hotel_in_stadsdeel_Scheveningen%2C_%27s-Gravenhage_Augustus_2016_B.jpg), Mr. Documents Uploader, 2016, CC BY-SA 4.0. [Official property page](https://www.amrathkurhaus.com/en/contact).
+
+Hotel Des Indes, Lange Voorhout 54-56: [Hotel des Indes, The Hague.jpg](https://commons.wikimedia.org/wiki/File:Hotel_des_Indes%2C_The_Hague.jpg), Steven Lek, 2017, CC BY-SA 4.0. [Official property page](https://www.hoteldesindesthehague.com/about-us/contact).
+
+TRIBE Den Haag Centraal opened under its new name in March 2026. The [mayor's opening speech](https://janvanzanen.denhaag.nl/opening-tribe-den-haag-centraal/) identifies the former Mercure and explicitly confirms the exterior is substantially unchanged; the 2020 photograph is of that building, not the current branding. The 2015 Babylon image shows the property under its earlier name; the [current Leonardo page](https://www.leonardo-hotels.com/the-hague/leonardo-hotel-den-haag-babylon) confirms the same street address. [Hotel Indigo](https://thehague.hotelindigo.com/en/home/) confirms it occupies the former bank at Noordeinde 33. The Kurhaus hotel is in Scheveningen, a locality accepted only for the explicitly reviewed coastal hotels; central city properties cannot match based only on Scheveningen.
+
+Website-only records (retain the neutral placeholder when no suitable photo is available):
+
+[Bilderberg Europa Hotel](https://www.bilderberg.nl/en/den-haag/europa-hotel-scheveningen/route-contact/), Zwolsestraat 2: the reviewed 2017 photo is a close-up of balcony decoration rather than a whole hotel exterior.
+
+[Leonardo Royal Hotel Den Haag Promenade](https://www.leonardo-hotels.com/the-hague/leonardo-royal-hotel-den-haag-promenade), Van Stolkweg 1: the 2008 Crowne Plaza photo has custom attribution metadata rejected by the current runtime guard.
+
+[ibis Den Haag City Centre](https://all.accor.com/hotel/3701/index.en.shtml), Jan Hendrikstraat 10: no reviewed suitable licensed exterior found.
+
+[Inntel Hotels Den Haag Marina Beach](https://www.inntelhotels.nl/denhaagmarinabeach/en/contact-location/), Strandweg 1: the reviewed 2020 image shows the building under construction.
+
+No substitute street, beach or generic hotel images are used. The existing Dutch postcode parsing and strict house-number matching remain unchanged. Actual provider matches and live rendering need an authenticated staging review.
