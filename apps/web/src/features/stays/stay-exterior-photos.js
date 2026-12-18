@@ -2607,9 +2607,12 @@ const ghent = [
       'Hotel Gravensteen Ghent',
       'Hotel Gravensteen Gent',
       'Gravensteen Hotel',
+      'Gravensteen',
     ],
     street: 'Jan Breydelstraat',
-    houseNumbers: ['35'],
+    // Heritage inventory #19258 identifies the building at 35–37. The provider lists 35;37.
+    // Keep number 9 and incomplete or different number combinations unmatched.
+    houseNumbers: ['35', '35-37', '35;37'],
     file: 'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg',
     website: 'https://gravensteen.be/en/p/contact',
     postalCode: '9000',
@@ -2917,10 +2920,16 @@ function matchCuratedStay(stay, country) {
       : country === 'NL'
         ? /^\d{4}\s?[a-z]{2}\s+/u
         : /^\d{3}\s?\d{2}\s+/u;
-  const postalCodes =
-    country === 'BE' ? parts.flatMap((part) => part.match(belgianPostcode)?.[1] ?? []) : [];
-  const localities = parts.map((part) => part.replace(postcode, ''));
   const name = normalize(stay.name);
+  // A provider can prepend the property name to its address. In Belgium, a name
+  // beginning with four digits (1898 The Post) is not an additional postcode.
+  const postalCodes =
+    country === 'BE'
+      ? parts.flatMap((part, index) =>
+          index === 0 && part === name ? [] : (part.match(belgianPostcode)?.[1] ?? []),
+        )
+      : [];
+  const localities = parts.map((part) => part.replace(postcode, ''));
   // Refuse ambiguous identities instead of choosing the first matching city or branch.
   const matches = curatedCities
     .filter((catalogue) => catalogue.country === country)
