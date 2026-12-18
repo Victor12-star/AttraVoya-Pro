@@ -677,3 +677,156 @@ it.each([
   const results = await findStayExteriorPhotos([stay], 'sv', 'SE', undefined, request);
   expect(results.get(stay.key)?.license).toBe(path);
 });
+
+// The Berlin entries must not leak into unrelated countries, cities or hotel branches.
+it.each([
+  {
+    name: 'Park Inn by Radisson Berlin Alexanderplatz',
+    address: 'Alexanderplatz 7, Berlin, Germany',
+    file: 'Park Inn by Radisson Berlin Alexanderplatz.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/park-inn-berlin-alexanderplatz',
+  },
+  {
+    name: 'Hotel Adlon Kempinski Berlin',
+    address: 'Unter den Linden 77, Berlin, Germany',
+    file: '(20250604) Hotel Adlon Berlin at Pariser Platz.jpg',
+    website: 'https://www.kempinski.com/en/hotel-adlon/overview/hotel-information/location',
+  },
+  {
+    name: 'Motel One Berlin-Alexanderplatz',
+    address: 'Grunerstraße 11, Berlin, Germany',
+    file: 'Hotel Motel One Berlin-Alexanderplatz.jpg',
+    website: 'https://www.motel-one.com/en/hotels/berlin/hotel-berlin-alexanderplatz/',
+  },
+  {
+    name: 'Hampton by Hilton Berlin City Centre Alexanderplatz',
+    address: 'Otto-Braun-Straße 69, Berlin, Germany',
+    file: 'Hampton by Hilton Berlin City Centre Alexanderplatz Entrance (September 2022).jpg',
+    website:
+      'https://www.hilton.com/en/hotels/berhxhx-hampton-berlin-city-centre-alexanderplatz/hotel-location/',
+  },
+  {
+    name: 'InterContinental Berlin',
+    address: 'Budapester Straße 2, Berlin, Germany',
+    file: '2022-07-26-Hotel-Interconti-Berlin.jpg',
+    website:
+      'https://www.ihg.com/intercontinental/hotels/us/en/berlin/berha/hoteldetail/directions',
+  },
+  {
+    name: 'Steigenberger Hotel Am Kanzleramt',
+    address: 'Ella-Trebe-Straße 5, Berlin, Germany',
+    file: '2023 Steigenberger Hotel Berlin.jpg',
+    website: 'https://hrewards.com/en/steigenberger-hotel-am-kanzleramt-berlin',
+  },
+  {
+    name: 'Hotel Berlin, Berlin',
+    address: 'Lützowplatz 17, Berlin, Germany',
+    file: 'Luetzowplatz.Hotel.Berlin.Berlin.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-individuals-berlin',
+  },
+  {
+    name: 'Hilton Berlin',
+    address: 'Anton-Wilhelm-Amo-Straße 30, Berlin, Germany',
+    file: 'Berlin-Gendarmenmarkt, Hilton-Hotel.JPG',
+    website: 'https://www.hilton.com/en/hotels/berhitw-hilton-berlin/hotel-location/',
+  },
+  {
+    name: 'Roomers Berlin Steinplatz, Autograph Collection',
+    address: 'Steinplatz 4, Berlin, Germany',
+    file: 'Charlottenburg Hotel am Steinplatz-001.JPG',
+    website:
+      'https://www.marriott.com/en-us/hotels/berak-roomers-berlin-steinplatz-autograph-collection/overview/',
+  },
+])('matches the Berlin exterior and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'DE')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'DE')).toBe(entry.website);
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+  expect(curatedExteriorFile({ ...stay, accommodationType: 'HOSTEL' }, 'DE')).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace(', Berlin', ', Hamburg') },
+      'DE',
+    ),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace(/\d+, Berlin/u, '999, Berlin') },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it.each([
+  'Anton-Wilhelm-Amo-Straße',
+  'Anton-Wilhelm-Amo-Strasse',
+  'Mohrenstraße',
+  'Mohrenstrasse',
+])('matches the Hilton only at its reviewed address on %s', (street) => {
+  const stay = {
+    ...hotel,
+    name: 'Hilton Berlin',
+    formattedAddress: `${street} 30, 10117 Berlin, Germany`,
+  };
+  expect(curatedExteriorFile(stay, 'DE')).toBe('Berlin-Gendarmenmarkt, Hilton-Hotel.JPG');
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: `${street} 31, Berlin` }, 'DE'),
+  ).toBeNull();
+  expect(curatedExteriorFile({ ...stay, name: 'Hampton by Hilton Berlin' }, 'DE')).toBeNull();
+});
+
+it('recognizes the previous Hotel am Steinplatz name at the correct building only', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel am Steinplatz',
+    formattedAddress: 'Steinplatz 4, 10623 Berlin, Germany',
+  };
+  expect(curatedExteriorFile(stay, 'DE')).toBe('Charlottenburg Hotel am Steinplatz-001.JPG');
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Steinplatz 7, Berlin' }, 'DE'),
+  ).toBeNull();
+});
+
+it('preserves public domain credits and rejects restricted Berlin exterior files', async () => {
+  const stay = {
+    ...hotel,
+    name: 'Hampton by Hilton Berlin City Centre Alexanderplatz',
+    formattedAddress: 'Otto-Braun-Strasse 69, 10178 Berlin',
+    coordinates: undefined,
+  };
+  const page = {
+    title: 'File:Hampton by Hilton Berlin City Centre Alexanderplatz Entrance (September 2022).jpg',
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+        extmetadata: {
+          Artist: { value: 'Benoît Prieur' },
+          LicenseShortName: { value: 'CC0' },
+          LicenseUrl: { value: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+        },
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  const result = await findStayExteriorPhotos([stay], 'de', 'DE', undefined, request);
+  expect(result.get(stay.key)?.license).toBe('zero/1.0');
+  expect(result.get(stay.key)?.author).toBe('Benoît Prieur');
+  const restricted = vi.fn().mockResolvedValue(
+    reply([
+      {
+        ...page,
+        imageinfo: [
+          {
+            ...page.imageinfo[0],
+            extmetadata: {
+              ...page.imageinfo[0].extmetadata,
+              Restrictions: { value: 'Restricted' },
+            },
+          },
+        ],
+      },
+    ]),
+  );
+  expect((await findStayExteriorPhotos([stay], 'de', 'DE', undefined, restricted)).size).toBe(0);
+});
