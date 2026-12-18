@@ -3006,9 +3006,30 @@ export async function findStayExteriorPhotos(
       if (credit) result.set(stay.key, credit);
     }
   }
+  // Reserve reviewed file titles even when their exact property is absent from this batch.
+  // An automatic match must never assign another hotel's curated photo to a different property.
+  const used = new Set(
+    curatedCities.flatMap(({ entries }) =>
+      entries.flatMap(({ file }) => (file ? [normalize(file)] : [])),
+    ),
+  );
+  for (const credit of result.values()) used.add(normalize(credit.file));
   if (automatic.status === 'fulfilled') {
+    // Different encyclopedia pages can share a lead image. Withhold an ambiguous file
+    // from every automatic match rather than trusting whichever property appears first.
+    const counts = new Map();
+    for (const credit of automatic.value.values()) {
+      const file = normalize(credit.file);
+      counts.set(file, (counts.get(file) ?? 0) + 1);
+    }
+    for (const [file, count] of counts) {
+      if (count > 1) used.add(file);
+    }
     for (const [candidate, credit] of automatic.value) {
+      const file = normalize(credit.file);
+      if (used.has(file)) continue;
       result.set(candidate.stay.key, credit);
+      used.add(file);
     }
   }
   // Publish existing matches before the optional slower file search begins.
@@ -3018,11 +3039,12 @@ export async function findStayExteriorPhotos(
   const unmatched = candidates.filter((candidate) => !result.has(candidate.stay.key));
   const files = await findCommonsExteriorPhotos(unmatched, signal, request);
   if (!signal?.aborted) {
-    const used = new Set([...result.values()].map((credit) => credit.file));
     for (const [candidate, credit] of files) {
-      if (used.has(credit.file)) continue;
+      // The slower search must also respect curated reservations and earlier ambiguities.
+      const file = normalize(credit.file);
+      if (used.has(file)) continue;
       result.set(candidate.stay.key, credit);
-      used.add(credit.file);
+      used.add(file);
     }
   }
   return result;
