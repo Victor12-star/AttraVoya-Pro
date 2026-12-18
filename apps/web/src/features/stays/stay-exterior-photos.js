@@ -780,6 +780,146 @@ const theHague = [
   },
 ];
 
+// Utrecht has two NH hotels; keep separate verified streets and property names.
+/** @type {CuratedStayEntry[]} */
+const utrecht = [
+  {
+    names: ['NH Utrecht', 'NH Hotel Utrecht', 'Hotel NH Utrecht'],
+    street: 'Jaarbeursplein',
+    houseNumbers: ['24'],
+    file: 'NH Hotel Utrecht in november 2026.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-utrecht',
+  },
+  {
+    names: ['Park Plaza Utrecht', 'Park Plaza Hotel Utrecht', 'Hotel Park Plaza Utrecht'],
+    street: 'Westplein',
+    houseNumbers: ['50'],
+    file: 'Park Plaza Hotel Utrecht.jpg',
+    website: 'https://www.parkplazautrecht.com/contact/',
+  },
+  {
+    names: [
+      'Grand Hotel Karel V',
+      'Grand Hotel Karel V Utrecht',
+      'Hotel Karel V',
+      'Karel V Utrecht',
+    ],
+    street: 'Geertebolwerk',
+    houseNumbers: ['1'],
+    file: 'Grand-hotel-karel-V-utrecht-2025.jpg',
+    website: 'https://www.karelv.nl/en/about-us/location',
+  },
+  {
+    names: [
+      'Hampton by Hilton Utrecht Central Station',
+      'Hampton Inn Utrecht',
+      'Hampton by Hilton Utrecht',
+    ],
+    street: 'Boven Catharijnepoort',
+    houseNumbers: ['4'],
+    file: 'Hampton Inn Utrecht.jpg',
+    website:
+      'https://www.hilton.com/en/hotels/amsunhx-hampton-utrecht-central-station/hotel-location/',
+  },
+  {
+    names: ['Van der Valk Hotel Utrecht', 'Van der Valk Utrecht', 'Hotel Utrecht'],
+    street: 'Winthontlaan',
+    houseNumbers: ['4-6', '4', '6'],
+    file: 'VanDerValkUtrecht.jpg',
+    website: 'https://www.vandervalkhotelutrecht.com/',
+  },
+  {
+    names: ['Bunk Hotel Utrecht', 'Bunk Utrecht', 'Bunk Hotel'],
+    street: 'Catharijnekade',
+    houseNumbers: ['9'],
+    file: 'Bunk Hotel Utrecht.jpg',
+    website: 'https://wearebunk.com/contact/',
+  },
+  {
+    names: [
+      'NH Centre Utrecht',
+      'NH Utrecht Centre',
+      'NH Centre Utrecht Hotel',
+      'Hotel des Pays-Bas',
+    ],
+    street: 'Janskerkhof',
+    houseNumbers: ['10'],
+    file: 'HotelDesPaysBas.Utrecht.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-centre-utrecht',
+  },
+  {
+    names: [
+      'Anne&Max Boutique Hotel',
+      'Anne & Max Boutique Hotel',
+      'Anne&Max Boutique Hotel Utrecht',
+      'Hotel Simple',
+      'Hotel Dom',
+    ],
+    street: 'Domstraat',
+    houseNumbers: ['4'],
+    file: 'Domstraat 4.JPG',
+    website: 'https://www.annemax.nl/en/annemax-boutique-hotel/',
+  },
+  {
+    names: ['Mother Goose Hotel', 'Mother Goose Hotel Utrecht', 'Mother Goose Utrecht'],
+    street: 'Ganzenmarkt',
+    houseNumbers: ['26'],
+    file: 'Ubica Utrecht 2015.JPG',
+    website: 'https://www.mothergoosehotel.com/en/contact',
+  },
+  {
+    names: [
+      'Inntel Hotels Utrecht Centre',
+      'Inntel Hotel Utrecht Centre',
+      'Inntel Hotels Utrecht Center',
+    ],
+    street: 'Smakkelaarshoek',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.inntelhotels.nl/utrechtcentre/contact-locatie/',
+  },
+  {
+    names: ['ibis Utrecht', 'ibis Hotel Utrecht', 'Hotel ibis Utrecht'],
+    street: 'Bizetlaan',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.accor-ena-groups.com/en/hotel/ibis-utrecht/',
+  },
+  {
+    names: ['Eye Hotel', 'Eye Hotel Utrecht'],
+    street: 'Wijde Begijnestraat',
+    houseNumbers: ['1-3', '1', '3'],
+    file: null,
+    website: 'https://www.eyehotel.nl/en/contact',
+  },
+  {
+    names: [
+      'Court Hotel',
+      'Court Hotel City Centre Utrecht',
+      'Court Hotel Utrecht',
+      'Court Hotel City Centre',
+    ],
+    street: 'Korte Nieuwstraat',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.courthotel.nl/en/contact',
+  },
+  {
+    names: ['The Nox Hotel', 'The Nox Hotel Utrecht', 'The Nox'],
+    street: 'Keistraat',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.thenoxhotel.com/en/contact',
+  },
+  {
+    names: ['Hotel Beijers', 'Hotel Beijers Utrecht'],
+    street: 'Achter Sint Pieter',
+    houseNumbers: ['140'],
+    file: null,
+    website: 'https://www.hotelbeijers.com/contact/',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -801,6 +941,7 @@ const curatedCities = [
     localities: ['the hague', 'den haag', "'s-gravenhage", '’s-gravenhage', 's-gravenhage'],
     entries: theHague,
   },
+  { country: 'NL', localities: ['utrecht'], entries: utrecht },
 ];
 
 function normalize(value) {
