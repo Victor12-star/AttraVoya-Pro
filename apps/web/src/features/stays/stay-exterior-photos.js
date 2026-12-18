@@ -2607,9 +2607,12 @@ const ghent = [
       'Hotel Gravensteen Ghent',
       'Hotel Gravensteen Gent',
       'Gravensteen Hotel',
+      'Gravensteen',
     ],
     street: 'Jan Breydelstraat',
-    houseNumbers: ['35'],
+    // Heritage inventory #19258 identifies the building at 35–37. The provider lists 35;37.
+    // Keep number 9 and incomplete or different number combinations unmatched.
+    houseNumbers: ['35', '35-37', '35;37'],
     file: 'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg',
     website: 'https://gravensteen.be/en/p/contact',
     postalCode: '9000',
@@ -2917,10 +2920,16 @@ function matchCuratedStay(stay, country) {
       : country === 'NL'
         ? /^\d{4}\s?[a-z]{2}\s+/u
         : /^\d{3}\s?\d{2}\s+/u;
-  const postalCodes =
-    country === 'BE' ? parts.flatMap((part) => part.match(belgianPostcode)?.[1] ?? []) : [];
-  const localities = parts.map((part) => part.replace(postcode, ''));
   const name = normalize(stay.name);
+  // A provider can prepend the property name to its address. In Belgium, a name
+  // beginning with four digits (1898 The Post) is not an additional postcode.
+  const postalCodes =
+    country === 'BE'
+      ? parts.flatMap((part, index) =>
+          index === 0 && part === name ? [] : (part.match(belgianPostcode)?.[1] ?? []),
+        )
+      : [];
+  const localities = parts.map((part) => part.replace(postcode, ''));
   // Refuse ambiguous identities instead of choosing the first matching city or branch.
   const matches = curatedCities
     .filter((catalogue) => catalogue.country === country)
@@ -3006,9 +3015,30 @@ export async function findStayExteriorPhotos(
       if (credit) result.set(stay.key, credit);
     }
   }
+  // Reserve reviewed file titles even when their exact property is absent from this batch.
+  // An automatic match must never assign another hotel's curated photo to a different property.
+  const used = new Set(
+    curatedCities.flatMap(({ entries }) =>
+      entries.flatMap(({ file }) => (file ? [normalize(file)] : [])),
+    ),
+  );
+  for (const credit of result.values()) used.add(normalize(credit.file));
   if (automatic.status === 'fulfilled') {
+    // Different encyclopedia pages can share a lead image. Withhold an ambiguous file
+    // from every automatic match rather than trusting whichever property appears first.
+    const counts = new Map();
+    for (const credit of automatic.value.values()) {
+      const file = normalize(credit.file);
+      counts.set(file, (counts.get(file) ?? 0) + 1);
+    }
+    for (const [file, count] of counts) {
+      if (count > 1) used.add(file);
+    }
     for (const [candidate, credit] of automatic.value) {
+      const file = normalize(credit.file);
+      if (used.has(file)) continue;
       result.set(candidate.stay.key, credit);
+      used.add(file);
     }
   }
   // Publish existing matches before the optional slower file search begins.
@@ -3018,11 +3048,12 @@ export async function findStayExteriorPhotos(
   const unmatched = candidates.filter((candidate) => !result.has(candidate.stay.key));
   const files = await findCommonsExteriorPhotos(unmatched, signal, request);
   if (!signal?.aborted) {
-    const used = new Set([...result.values()].map((credit) => credit.file));
     for (const [candidate, credit] of files) {
-      if (used.has(credit.file)) continue;
+      // The slower search must also respect curated reservations and earlier ambiguities.
+      const file = normalize(credit.file);
+      if (used.has(file)) continue;
       result.set(candidate.stay.key, credit);
-      used.add(credit.file);
+      used.add(file);
     }
   }
   return result;

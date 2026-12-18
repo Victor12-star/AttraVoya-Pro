@@ -585,3 +585,13 @@ Website-only hotel records:
 - [ibis budget Gent Centrum Dampoort](https://ibisbudgetgent.be/eng), Koopvaardijlaan 29, 9000. Shares the address with an Adagio aparthotel; no reused or generic image.
 
 These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
+
+## Automatic exterior uniqueness
+
+Exact curated Commons file titles are reserved for their reviewed property. An unrelated automatic encyclopedia or direct-file match cannot use a reserved file, even when its reviewed hotel is absent from that result batch. If different automatic hotel records share an encyclopedia lead image, the resolver withholds that image from both and may seek independent alternatives using the existing conservative search. Ambiguous files remain blocked during the slower direct search, including while progressive card updates are displayed. Supplier-provided and approved hotel media retain their established precedence; this guard does not change supplier inventory or promise cross-session image uniqueness. No new photographs are introduced by this safeguard.
+
+## Live staging provider reconciliation
+
+On 18 December 2026 the public staging accommodation directory loaded 24 Gothenburg results (three exterior records) and 23 Ghent results (two exterior records). Hotel Eggers, Clarion Hotel Post and Marriott Ghent images loaded on their property details with source and licence credits. Hotel Harmony's website fallback appeared on its card and detail view. These are point-in-time directory observations, not inventory-wide coverage or authenticated-user verification.
+
+The live Geoapify address for 1898 The Post includes its full name before Graslei 16. The four-digit name prefix was incorrectly parsed as an additional Belgian postcode. Ignore only the exact leading hotel name for the postcode check; still reject incorrect supplied postcodes and address numbers. The named Gravensteen provider record at Jan Breydelstraat 35;37 identifies the reviewed hotel building: the [official hotel site](https://gravensteen.be/en/p/contact) confirms number 35, and the [Flemish heritage inventory #19258](https://inventaris.onroerenderfgoed.be/erfgoedobjecten/19258) explicitly identifies the building at 35–37. Permit the exact documented provider range; do not match the other Gravensteen record at number 9 or a standalone number 37. The Novotel provider record lacks a civic number, so it remains unmatched rather than relaxing exact-address safeguards. No new photographs were acquired.
