@@ -2936,3 +2936,303 @@ it('does not confuse Brussels hotels on the same street or with similar names', 
     curatedStayWebsite({ ...indigo, formattedAddress: 'Karel Rogierplein 20, 1000 Brussel' }, 'BE'),
   ).toBeNull();
 });
+
+it.each([
+  {
+    name: 'Botanic Sanctuary Antwerp',
+    address: 'Leopoldstraat 26, 2000 Antwerp, Belgium',
+    street: 'Leopoldstraat',
+    number: '26',
+    postal: '2000',
+    file: 'Botanic Sanctuary Antwerp.jpg',
+    website: 'https://www.botanicantwerp.be/contact/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hilton Antwerp Old Town',
+    address: 'Groenplaats 32, 2000 Antwerp, Belgium',
+    street: 'Groenplaats',
+    number: '32',
+    postal: '2000',
+    file: 'Hilton Antwerp Old Town.jpg',
+    website: 'https://www.hilton.com/en-gb/hotels/anrhitw-hilton-antwerp-old-town/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hyllit Hotel',
+    address: 'De Keyserlei 28-30, 2018 Antwerp, Belgium',
+    street: 'De Keyserlei',
+    number: '28-30',
+    postal: '2018',
+    file: 'Hyllit Hotel Antwerp (2).jpg',
+    website: 'https://www.hyllithotel.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Leonardo Hotel Antwerpen',
+    address: 'De Keyserlei 59, 2018 Antwerp, Belgium',
+    street: 'De Keyserlei',
+    number: '59',
+    postal: '2018',
+    file: 'Leonardo Hotel Antwerpen (1).jpg',
+    website: 'https://www.leonardo-hotels.com/antwerp/leonardo-hotel-antwerpen',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Radisson Blu Hotel, Antwerp City Centre',
+    address: 'Koningin Astridplein 7, 2018 Antwerp, Belgium',
+    street: 'Koningin Astridplein',
+    number: '7',
+    postal: '2018',
+    file: 'Radisson Blu Astrid Hotel, Antwerp.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-blu-antwerp',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'De Keyser Hotel',
+    address: 'De Keyserlei 66-70, 2018 Antwerp, Belgium',
+    street: 'De Keyserlei',
+    number: '66-70',
+    postal: '2018',
+    file: 'View of the De Keyser Hotel in Antwerp.jpg',
+    website: 'https://www.dekeyserhotel.be/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Park Inn by Radisson Antwerp City Centre',
+    address: 'Koningin Astridplein 14, 2018 Antwerp, Belgium',
+    street: 'Koningin Astridplein',
+    number: '14',
+    postal: '2018',
+    file: 'Building at Koningin Astridplein.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/park-inn-antwerp',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel FRANQ',
+    address: 'Kipdorp 10-12, 2000 Antwerp, Belgium',
+    street: 'Kipdorp',
+    number: '10-12',
+    postal: '2000',
+    file: null,
+    website: 'https://www.hotelfranq.com/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Julien',
+    address: 'Korte Nieuwstraat 24, 2000 Antwerp, Belgium',
+    street: 'Korte Nieuwstraat',
+    number: '24',
+    postal: '2000',
+    file: null,
+    website: 'https://www.hotel-julien.com/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Rubens - Grote Markt',
+    address: 'Oude Beurs 29, 2000 Antwerp, Belgium',
+    street: 'Oude Beurs',
+    number: '29',
+    postal: '2000',
+    file: null,
+    website: 'https://www.hotelrubensantwerp.be/en',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Sapphire House Antwerp',
+    address: 'Lange Nieuwstraat 20-24, 2000 Antwerp, Belgium',
+    street: 'Lange Nieuwstraat',
+    number: '20-24',
+    postal: '2000',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/anrak-sapphire-house-antwerp-autograph-collection/overview/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Lindner Hotel Antwerp',
+    address: 'Lange Kievitstraat 125, 2018 Antwerp, Belgium',
+    street: 'Lange Kievitstraat',
+    number: '125',
+    postal: '2018',
+    file: null,
+    website: 'https://www.lindnerhotels.com/en/hotels/lindner-hotel-antwerp',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hampton by Hilton Antwerp Central Station',
+    address: 'Pelikaanstraat 10-16, 2018 Antwerp, Belgium',
+    street: 'Pelikaanstraat',
+    number: '10-16',
+    postal: '2018',
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/anrcshx-hampton-antwerp-central-station/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'NH Collection Antwerp Centre',
+    address: 'Pelikaanstraat 84, 2018 Antwerp, Belgium',
+    street: 'Pelikaanstraat',
+    number: '84',
+    postal: '2018',
+    file: null,
+    website: 'https://www.nh-collection.com/en/hotel/nh-collection-antwerp-centre',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'ibis budget Antwerpen Centraal Station',
+    address: 'Lange Kievitstraat 145, 2018 Antwerp, Belgium',
+    street: 'Lange Kievitstraat',
+    number: '145',
+    postal: '2018',
+    file: null,
+    website: 'https://all.accor.com/hotel/6192/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'B&B HOTEL Antwerpen Centrum',
+    address: 'Frankrijklei 36, 2000 Antwerp, Belgium',
+    street: 'Frankrijklei',
+    number: '36',
+    postal: '2000',
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/antwerpen-centrum',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Holiday Inn Express Antwerp - City Centre',
+    address: 'Frankrijklei 4-6, 2000 Antwerp, Belgium',
+    street: 'Frankrijklei',
+    number: '4-6',
+    postal: '2000',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/antwerp/anrcc/hoteldetail',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Mercure Antwerpen City Center',
+    address: 'Frankrijklei 53, 2000 Antwerp, Belgium',
+    street: 'Frankrijklei',
+    number: '53',
+    postal: '2000',
+    file: null,
+    website: 'https://all.accor.com/hotel/C7G0/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Moxy Antwerp',
+    address: 'Jan Van Gentstraat 16, 2000 Antwerp, Belgium',
+    street: 'Jan Van Gentstraat',
+    number: '16',
+    postal: '2000',
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/anrox-moxy-antwerp/overview/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Pilar',
+    address: 'Leopold de Waelplaats 34, 2000 Antwerp, Belgium',
+    street: 'Leopold de Waelplaats',
+    number: '34',
+    postal: '2000',
+    file: null,
+    website: 'https://www.hotelpilar.be/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel O Kathedral',
+    address: 'Handschoenmarkt 3/7, 2000 Antwerp, Belgium',
+    street: 'Handschoenmarkt',
+    number: '3/7',
+    postal: '2000',
+    file: null,
+    website: 'https://www.hotelokathedral.com/en',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Theater Hotel',
+    address: 'Arenbergstraat 30, 2000 Antwerp, Belgium',
+    street: 'Arenbergstraat',
+    number: '30',
+    postal: '2000',
+    file: null,
+    website: 'https://www.theater-hotel.be/en/',
+    alternate: null,
+    locality: null,
+  },
+])('matches the Antwerp hotel and exact Belgian street number for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  for (const city of ['Antwerp', 'Antwerpen', 'Anvers'].filter(Boolean)) {
+    for (const street of [entry.street, entry.alternate].filter(Boolean)) {
+      for (const formattedAddress of [
+        `${street} ${entry.number}, ${entry.postal} ${city}, Belgium`,
+        `${street}, ${entry.number}, B-${entry.postal} ${city}, Belgium`,
+        `${entry.number} ${street}, ${entry.postal} ${city}`,
+        `${street} ${entry.number}, ${city}`,
+      ]) {
+        expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBe(entry.file);
+        expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBe(entry.website);
+      }
+    }
+  }
+  for (const formattedAddress of [
+    `${entry.street}, Antwerp`,
+    `${entry.street} 999, Antwerp`,
+    `${entry.street} ${entry.number}, 9999 Antwerp`,
+    `${entry.street} ${entry.number}, Brussels`,
+    `${entry.street} ${entry.number}, Antwerp Province`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBeNull();
+  }
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'BE')).toBeNull();
+});
+it('keeps neighbouring Antwerp hotels distinct and refuses the former Century Hotel identity', () => {
+  const park = {
+    ...hotel,
+    name: 'Park Inn by Radisson Antwerp City Centre',
+    formattedAddress: 'Koningin Astridplein 14, 2018 Antwerpen',
+  };
+  expect(curatedExteriorFile(park, 'BE')).toBe('Building at Koningin Astridplein.jpg');
+  expect(
+    curatedExteriorFile(
+      { ...park, formattedAddress: 'Koningin Astridplein 7, 2018 Antwerpen' },
+      'BE',
+    ),
+  ).toBeNull();
+  expect(curatedExteriorFile({ ...park, name: 'Radisson Blu Astrid Hotel' }, 'BE')).toBeNull();
+  expect(
+    curatedStayWebsite(
+      { ...park, name: 'Century Hotel', formattedAddress: 'Pelikaanstraat 20, 2018 Antwerpen' },
+      'BE',
+    ),
+  ).toBeNull();
+  const botanic = {
+    ...hotel,
+    name: 'Botanic Sanctuary Antwerp',
+    formattedAddress: 'Leopoldstraat 45, 2000 Antwerp',
+  };
+  expect(curatedExteriorFile(botanic, 'BE')).toBeNull();
+});
