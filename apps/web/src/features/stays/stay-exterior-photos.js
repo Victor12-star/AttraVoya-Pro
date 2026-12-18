@@ -5,8 +5,11 @@ import {
 } from '../destinations/world-photos.js';
 import { findApprovedStayMedia } from './approved-stay-media.js';
 
+/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, houseNumbers?: string[], file: string|null, website: string }} CuratedStayEntry */
+
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
+/** @type {CuratedStayEntry[]} */
 const stockholm = [
   // The hotel occupies part of Kungsbrohuset at Västra Järnvägsgatan 17.
   {
@@ -187,6 +190,7 @@ const stockholm = [
 
 // Independently reviewed Gothenburg hotel exteriors (source and licence details in stay-photos.md).
 // Do not match Upper House to Gothia Towers even though the hotels share a building complex.
+/** @type {CuratedStayEntry[]} */
 const gothenburg = [
   {
     names: ['Gothia Towers', 'Hotel Gothia Towers', 'Gothia Towers Hotel'],
@@ -244,6 +248,7 @@ function normalize(value) {
 }
 
 // The supplier can name a different entrance street for the same property.
+/** @param {CuratedStayEntry} entry @param {string[]} parts */
 function matchesStreet(entry, parts) {
   const streets = [entry.street, entry.alternateStreet].filter(Boolean).map(normalize);
   return streets.some((street) =>
