@@ -172,3 +172,43 @@ DoubleTree by Hilton Amsterdam - NDSM Wharf, NDSM-Plein 28: [DoubleTree by Hilto
 NH Collection Amsterdam Barbizon Palace, Prins Hendrikkade 59-72: [Barbizon Palace - Amsterdam (NL32) - 2024-11-28 - 1.jpg](https://commons.wikimedia.org/wiki/File:Barbizon_Palace_-_Amsterdam_%28NL32%29_-_2024-11-28_-_1.jpg), Chabe01, 2024, CC BY-SA 4.0. [Official property page](https://www.nh-hotels.com/en/hotel/nh-collection-amsterdam-barbizon-palace).
 
 The 2018 Krasnapolsky image predates the Anantara branding. The 2011 ibis Centre photograph shows the building extension over the Central Station tracks, whereas the Stopera photo shows its distinct street frontage in 2024. The Hotel Jakarta and Stopera years use the Commons file timestamps because capture dates were not explicitly supplied. Multiple buildings or neighbouring premises can be visible in street and waterside views; each file belongs only to its matched hotel. Dutch postcode formats and separately supplied house numbers are recognized only for the Netherlands, with conflicting explicit numbers rejected. Supplier gallery priority, missing-photo fallback, and credit links remain unchanged. These eleven candidate records do not establish live directory coverage; actual provider matches and rendering need an authenticated staging review.
+
+### Rotterdam reviewed sources (2026-12-18)
+
+Twelve individually reviewed exterior photographs and three official website-only records extend the Dutch catalogue. Public Commons previews were visually checked, the actual Commons file metadata retrieved, and official addresses reviewed. All selected files had a supported commercial reuse licence, creator and no restrictions or custom attribution field in the retrieved metadata. Runtime licence validation remains mandatory. The historic and shared-building images show the actual property at the date photographed, not current signage, rooms, facilities or availability. CC BY and CC BY-SA require attribution and applicable share-alike compliance for adapted images.
+
+Hotel New York, Koninginnenhoofd 1: [Hotel New York (Rotterdam) - 2025.jpg](https://commons.wikimedia.org/wiki/File:Hotel_New_York_%28Rotterdam%29_-_2025.jpg), Thomas Dahlstrøm Nielsen, 2025, CC BY 4.0. [Official property page](https://hotelnewyork.com/contact/).
+
+Hilton Rotterdam, Weena 10: [Rotterdam Hilton 2023 2.jpg](https://commons.wikimedia.org/wiki/File:Rotterdam_Hilton_2023_2.jpg), Someone Not Awful, 2023, CC BY-SA 4.0. [Official property page](https://www.hilton.com/en/hotels/rtmhitw-hilton-rotterdam/).
+
+citizenM Rotterdam, Gelderseplein 50: [Citizen M hotel @ Rotterdam (30582346335).jpg](https://commons.wikimedia.org/wiki/File:Citizen_M_hotel_%40_Rotterdam_%2830582346335%29.jpg), Guilhem Vellut from Annecy, France, 2016, CC BY 2.0. [Official property page](https://www.marriott.com/en-us/hotels/rtmcm-citizenm-rotterdam/overview/).
+
+NH Atlanta Rotterdam, Aert van Nesstraat 4: [Rotterdam (03.08.2025) 13.jpg](https://commons.wikimedia.org/wiki/File:Rotterdam_%2803.08.2025%29_13.jpg), Gargarapalvin, 2025, CC BY-SA 4.0. [Official property page](https://www.nh-hotels.com/en/hotel/nh-atlanta-rotterdam).
+
+Novotel Rotterdam Brainpark, K.P. van der Mandelelaan 150: [Hotel Novotel Rotterdam Brainpark.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Novotel_Rotterdam_Brainpark.jpg), Choinowski, 2014, CC BY-SA 4.0. [Official property page](https://all.accor.com/hotel/1134/index.en.shtml).
+
+nhow Rotterdam, Wilhelminakade 137: [De Rotterdam, September 2019 - 01.jpg](https://commons.wikimedia.org/wiki/File:De_Rotterdam%2C_September_2019_-_01.jpg), Martin Falbisoner, 2019, CC BY-SA 4.0. [Official property page](https://www.nhow-hotels.com/en/nhow-rotterdam/contact).
+
+Rotterdam Marriott Hotel, Weena 686: [Millennium Tower aan het Weena in Rotterdam.jpg](https://commons.wikimedia.org/wiki/File:Millennium_Tower_aan_het_Weena_in_Rotterdam.jpg), Choinowski, 2020, CC BY-SA 4.0. [Official property page](https://www.marriott.com/en-us/hotels/rtmmn-rotterdam-marriott-hotel/overview/).
+
+DoubleTree by Hilton Rotterdam Centre, Leuvehaven 80: [Inntel Hotels Rotterdam Centre @ Rotterdam (30528104926).jpg](https://commons.wikimedia.org/wiki/File:Inntel_Hotels_Rotterdam_Centre_%40_Rotterdam_%2830528104926%29.jpg), Guilhem Vellut from Annecy, France, 2016, CC BY 2.0. [Official property page](https://www.hilton.com/en/hotels/rtmdtdi-doubletree-rotterdam-centre/).
+
+Suite Hotel Pincoffs, Stieltjesstraat 34: [2025 Stieltjesstraat, Rotterdam vanaf Halfrond naar Stieltjesplein met Suite Hotel Pincoffs Rotterdam op de hoek.jpg](https://commons.wikimedia.org/wiki/File:2025_Stieltjesstraat%2C_Rotterdam_vanaf_Halfrond_naar_Stieltjesplein_met_Suite_Hotel_Pincoffs_Rotterdam_op_de_hoek.jpg), Marcel Douwe Dekker, 2025, CC BY-SA 4.0. [Official property page](https://www.hotelpincoffs.nl/en/contact).
+
+Room Mate Bruno, Wilhelminakade 52: [Pakhuismeesteren Wilhelminapier Rotterdam 2020.jpg](https://commons.wikimedia.org/wiki/File:Pakhuismeesteren_Wilhelminapier_Rotterdam_2020.jpg), Joris, 2020, CC BY-SA 4.0. [Official property page](https://room-matehotels.com/gb/hotel-bruno-rotterdam/).
+
+ss Rotterdam, 3e Katendrechtsehoofd 25: [Rotterdam (ship, 1959) as Hotel.jpg](https://commons.wikimedia.org/wiki/File:Rotterdam_%28ship%2C_1959%29_as_Hotel.jpg), Thomas Dahlstrøm Nielsen, 2025, CC BY 4.0. [Official property page](https://ssrotterdam.com/directions-contact/directions/).
+
+Bilderberg Parkhotel Rotterdam, Westersingel 70: [Rotterdam-Parkhotel, Mecanoo 1.jpg](https://commons.wikimedia.org/wiki/File:Rotterdam-Parkhotel%2C_Mecanoo_1.jpg), Peter Christian Riemann, 1995, CC BY-SA 4.0. [Official property page](https://www.bilderberg.nl/en/rotterdam/parkhotel-rotterdam/route-contact/).
+
+The [nhow property information](https://www.nhow-hotels.com/en/nhow-rotterdam/about) locates the hotel in De Rotterdam, and [Marriott](https://www.marriott.com/hotels/hotel-rooms/rtmmn-rotterdam-marriott-hotel/) confirms its rooms are in the Millennium Tower. The Room Mate Bruno building is the former Pakhuismeesteren warehouse, confirmed by its [renovation contractor](https://www.volkerwessels.com/sites/vw_corporate/files/2024-04/Annual%20report%202018.pdf#page=85). These are shared structures; the images are not evidence of exclusive hotel use. The ss Rotterdam is a permanently moored hotel vessel, not a generic cruise image. The 1995 Bilderberg Parkhotel tower photograph is historical and does not establish current branding or facilities. The 2016 Inntel Hotel photograph shows the former hotel building before the DoubleTree rebrand; the [September 2025 reopening report](https://www.dehavenloods.nl/nieuws/algemeen/60608/in-een-klap-heeft-rotterdam-twee-hilton-hotels-in-de-leuvehaven) identifies the separate neighbouring Haven Hotel (former Mainport). No photograph is shared between those hotel records.
+
+Website-only records (photo discovery remains available; neutral placeholder if none qualifies):
+
+[Haven Hotel Rotterdam](https://www.hilton.com/en/hotels/rtmccqq-haven-hotel-rotterdam/), Leuvehaven 77. The former Mainport became Haven Hotel in 2025. The reviewed public-domain façade detail files do not meet the supported runtime licence metadata and full exterior requirements.
+
+[Leonardo Hotel Rotterdam Savoy](https://www.leonardo-hotels.com/rotterdam/leonardo-hotel-rotterdam-savoy), Hoogstraat 81. The old Savoy night photograph has a custom attribution field rejected by the current runtime guard and does not establish current branding.
+
+[Hotel Breitner](https://hotelbreitner.nl/?lang=en), Breitnerstraat 23. The reviewed street scene does not provide a clear hotel frontage.
+
+Grand Hotel Central was omitted because [a recent local report](https://dagblad010.nl/Rotterdam%20%26%20Regio/grand-hotel-central-voorlopig-in-gebruik-als-kledingoutlet) identifies the premises as a former hotel rather than a currently verified accommodation. Dutch postcode and house-number rules remain unchanged. Actual provider matches and live rendering need an authenticated staging review; the candidate counts do not measure live directory coverage.
