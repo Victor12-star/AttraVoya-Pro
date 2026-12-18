@@ -246,3 +246,43 @@ Website-only records (retain the neutral placeholder when no suitable photo is a
 [Inntel Hotels Den Haag Marina Beach](https://www.inntelhotels.nl/denhaagmarinabeach/en/contact-location/), Strandweg 1: the reviewed 2020 image shows the building under construction.
 
 No substitute street, beach or generic hotel images are used. The existing Dutch postcode parsing and strict house-number matching remain unchanged. Actual provider matches and live rendering need an authenticated staging review.
+
+### Utrecht reviewed sources (2026-12-18)
+
+Nine individually reviewed genuine building exterior photographs and six verified official website-only records extend the Dutch catalogue. Public Commons previews and actual licence metadata were reviewed, including source credit and restrictions. Some are historic photographs or show mixed-use structures, so they establish the real building, not present-day signage, rooms, services or availability. Runtime licence validation remains mandatory. Actual accommodation-provider matches, live card rendering and directory coverage remain unverified.
+
+NH Utrecht, Jaarbeursplein 24: [NH Hotel Utrecht in november 2026.jpg](https://commons.wikimedia.org/wiki/File:NH_Hotel_Utrecht_in_november_2026.jpg), Choinowski, 2026, CC BY-SA 4.0. [Official property page](https://www.nh-hotels.com/en/hotel/nh-utrecht).
+
+Park Plaza Utrecht, Westplein 50: [Park Plaza Hotel Utrecht.jpg](https://commons.wikimedia.org/wiki/File:Park_Plaza_Hotel_Utrecht.jpg), Choinowski, 2015, CC BY-SA 4.0. [Official property page](https://www.parkplazautrecht.com/contact/).
+
+Grand Hotel Karel V, Geertebolwerk 1: [Grand-hotel-karel-V-utrecht-2025.jpg](https://commons.wikimedia.org/wiki/File:Grand-hotel-karel-V-utrecht-2025.jpg), Kaethe17, 2025, CC BY 4.0. [Official property page](https://www.karelv.nl/en/about-us/location).
+
+Hampton by Hilton Utrecht Central Station, Boven Catharijnepoort 4: [Hampton Inn Utrecht.jpg](https://commons.wikimedia.org/wiki/File:Hampton_Inn_Utrecht.jpg), APK, 2023, CC BY-SA 4.0. [Official property page](https://www.hilton.com/en/hotels/amsunhx-hampton-utrecht-central-station/hotel-location/).
+
+Van der Valk Hotel Utrecht, Winthontlaan 4-6: [VanDerValkUtrecht.jpg](https://commons.wikimedia.org/wiki/File:VanDerValkUtrecht.jpg), Choinowski, 2019, CC BY-SA 4.0. [Official property page](https://www.vandervalkhotelutrecht.com/).
+
+Bunk Hotel Utrecht, Catharijnekade 9: [Bunk Hotel Utrecht.jpg](https://commons.wikimedia.org/wiki/File:Bunk_Hotel_Utrecht.jpg), APK, 2023, CC BY-SA 4.0. [Official property page](https://wearebunk.com/contact/).
+
+NH Centre Utrecht, Janskerkhof 10: [HotelDesPaysBas.Utrecht.jpg](https://commons.wikimedia.org/wiki/File:HotelDesPaysBas.Utrecht.jpg), China Crisis, 2009, CC BY-SA 3.0. [Official property page](https://www.nh-hotels.com/en/hotel/nh-centre-utrecht).
+
+Anne&Max Boutique Hotel, Domstraat 4: [Domstraat 4.JPG](https://commons.wikimedia.org/wiki/File:Domstraat_4.JPG), CumulusNL, 2011, CC BY-SA 3.0. [Official property page](https://www.annemax.nl/en/annemax-boutique-hotel/).
+
+Mother Goose Hotel, Ganzenmarkt 26: [Ubica Utrecht 2015.JPG](https://commons.wikimedia.org/wiki/File:Ubica_Utrecht_2015.JPG), Michielderoo, 2015, CC BY-SA 4.0. [Official property page](https://www.mothergoosehotel.com/en/contact).
+
+The 2026 NH Utrecht image shows the actual tower; the 2015 Park Plaza exterior includes street works in the foreground. The Hampton photograph shows the Poortgebouw mixed-use building at Hoog Catharijne, which [Hilton](https://www.hilton.com/en/hotels/amsunhx-hampton-utrecht-central-station/hotel-location/) confirms as its location; it does not imply the hotel occupies the entire structure. Bunk is in the former Westerkerk and the reviewed photograph shows the church conversion, not a generic church photograph. NH Centre Utrecht occupies the [Janskerkhof 10 hotel building](https://commons.wikimedia.org/wiki/Category:Janskerkhof_10,_Utrecht); the 2009 exterior shows its historical façade. The 2011 Anne&Max image shows the [Domstraat 4 registered historic house](https://commons.wikimedia.org/wiki/Category:Domstraat_4,_Utrecht), not current hotel branding; the official hotel page confirms that address and its 2024 opening. The former Hotel Simple and Hotel Dom names appear at the same address in the [booking history](https://www.hotel.com.au/utrecht/anneandmax-boutique-hotel.htm). [Mother Goose](https://www.mothergoosehotel.com/en/about-us) confirms taking over the Ubica buildings in 2014; the 2015 photograph shows both buildings (including number 26, the verified official address) but not the alley entrance.
+
+Website-only records (retain the neutral placeholder if no qualifying photo is available):
+
+[Inntel Hotels Utrecht Centre](https://www.inntelhotels.nl/utrechtcentre/contact-locatie/), Smakkelaarshoek 24. No suitable verified licensed exterior found in this review.
+
+[ibis Utrecht](https://www.accor-ena-groups.com/en/hotel/ibis-utrecht/), Bizetlaan 1. The reviewed Commons files mainly depict mural artwork rather than the hotel frontage.
+
+[Eye Hotel](https://www.eyehotel.nl/en/contact), Wijde Begijnestraat 1-3. No suitable verified licensed exterior found in this review.
+
+[Court Hotel](https://www.courthotel.nl/en/contact), Korte Nieuwstraat 14. No suitable verified licensed exterior found in this review.
+
+[The Nox Hotel](https://www.thenoxhotel.com/en/contact), Keistraat 8. No suitable verified licensed exterior found in this review.
+
+[Hotel Beijers](https://www.hotelbeijers.com/contact/), Achter Sint Pieter 140. No suitable verified licensed exterior found in this review.
+
+No substitute street, mural or generic hotel images are used. The existing Dutch postcode parsing and house-number guards remain unchanged, and NH Utrecht and NH Centre Utrecht must not be confused. Authenticated staging visual verification remains outstanding.
