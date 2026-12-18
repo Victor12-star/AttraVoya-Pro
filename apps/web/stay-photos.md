@@ -585,3 +585,7 @@ Website-only hotel records:
 - [ibis budget Gent Centrum Dampoort](https://ibisbudgetgent.be/eng), Koopvaardijlaan 29, 9000. Shares the address with an Adagio aparthotel; no reused or generic image.
 
 These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
+
+## Automatic exterior uniqueness
+
+Exact curated Commons file titles are reserved for their reviewed property. An unrelated automatic encyclopedia or direct-file match cannot use a reserved file, even when its reviewed hotel is absent from that result batch. If different automatic hotel records share an encyclopedia lead image, the resolver withholds that image from both and may seek independent alternatives using the existing conservative search. Ambiguous files remain blocked during the slower direct search, including while progressive card updates are displayed. Supplier-provided and approved hotel media retain their established precedence; this guard does not change supplier inventory or promise cross-session image uniqueness. No new photographs are introduced by this safeguard.
