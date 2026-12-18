@@ -5,7 +5,7 @@ import {
 } from '../destinations/world-photos.js';
 import { findApprovedStayMedia } from './approved-stay-media.js';
 
-/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, houseNumbers?: string[], file: string|null, website: string }} CuratedStayEntry */
+/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, houseNumbers?: string[], file: string|null, website: string|null }} CuratedStayEntry */
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -229,6 +229,84 @@ const gothenburg = [
   },
 ];
 
+// Malmö photo sources have individually checked reuse licences and exact property addresses.
+// Mayfair's exterior is verified, but its advertised official site could not be opened.
+/** @type {CuratedStayEntry[]} */
+const malmo = [
+  {
+    names: ['Mayfair Hotel Tunneln', 'Mayfair Hotel', 'Hotel Mayfair Tunneln'],
+    street: 'Adelgatan',
+    houseNumbers: ['4'],
+    file: 'Entrance to Tunneln hotel on Adelgatan, Malmö.jpg',
+    website: null,
+  },
+  {
+    names: [
+      'Clarion Hotel Malmö Live',
+      'Clarion Hotel Malmo Live',
+      'Clarion Hotel & Congress Malmö Live',
+    ],
+    street: 'Dag Hammarskjölds torg',
+    houseNumbers: ['2'],
+    file: 'Clarion Hotel Malmö Live (17018821194).jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/malmo/clarion-hotel-malmo-live/',
+  },
+  {
+    names: ['Scandic Triangeln', 'Hotel Scandic Triangeln', 'Scandic Triangeln Malmö'],
+    street: 'Triangeln',
+    houseNumbers: ['2'],
+    file: 'Scandic Hotell Triangeln.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-triangeln',
+  },
+  {
+    names: ['Scandic Kramer', 'Hotel Scandic Kramer', 'Hotel Kramer', 'Hotell Kramer'],
+    street: 'Stortorget',
+    houseNumbers: ['7'],
+    file: 'Kramer4.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-kramer',
+  },
+  {
+    names: ['Elite Hotel Savoy', 'Elite Hotel Savoy Malmö', 'Hotel Savoy'],
+    street: 'Norra Vallgatan',
+    houseNumbers: ['62'],
+    file: 'Hotel Savoy, Malmö.jpg',
+    website: 'https://www.elite.se/en/hotels/malmo/elite-hotel-savoy/',
+  },
+  {
+    names: ['Elite Plaza Hotel', 'Elite Plaza Hotel Malmö', 'Elite Plaza Hotel Malmo'],
+    street: 'Gustav Adolfs torg',
+    houseNumbers: ['49'],
+    file: 'Elite Plaza Hotel, Malmo.JPG',
+    website: 'https://www.elite.se/en/hotels/malmo/elite-plaza-hotel-malmo/',
+  },
+  {
+    names: ['Comfort Hotel Malmö', 'Comfort Hotel Malmo'],
+    street: 'Carlsgatan',
+    houseNumbers: ['10 c', '10c'],
+    file: 'Comfort Hotel Malmö (02).jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/malmo/comfort-hotel-malmo/',
+  },
+  {
+    names: [
+      'Malmö Arena Hotel',
+      'Malmo Arena Hotel',
+      'Best Western Malmö Arena Hotel',
+      'Best Western Malmo Arena Hotel',
+    ],
+    street: 'Hyllie Boulevard',
+    houseNumbers: ['12'],
+    file: 'Malmö Arena Hotel.jpg',
+    website: 'https://malmoarenahotel.com/en/practical-information/',
+  },
+  {
+    names: ['Home Hotel Temperance', 'Clarion Collection Hotel Temperance'],
+    street: 'Engelbrektsgatan',
+    houseNumbers: ['16'],
+    file: 'Clarion Collection Hotel Temperance.jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/malmo/home-hotel-temperance/',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -236,6 +314,11 @@ const curatedCities = [
     country: 'SE',
     localities: ['göteborg', 'gothenburg', 'göteborgs kommun', 'gothenburg municipality'],
     entries: gothenburg,
+  },
+  {
+    country: 'SE',
+    localities: ['malmö', 'malmo', 'malmö kommun', 'malmö municipality', 'malmo municipality'],
+    entries: malmo,
   },
 ];
 

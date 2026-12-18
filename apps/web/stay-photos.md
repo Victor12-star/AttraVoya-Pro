@@ -94,3 +94,27 @@ Scandic Europa, Nils Ericsonsgatan 21: [Nils Ericsonsgatan 21-19 i Göteborg 01.
 Scandic Opalen, Engelbrektsgatan 73: [Goteborg Scandic Opalen.jpg](https://commons.wikimedia.org/wiki/File:Goteborg_Scandic_Opalen.jpg), Andrzej Otrębski, 2017-09-19, CC BY-SA 4.0. [Hotel](https://www.scandichotels.com/en/hotels/scandic-opalen).
 
 The Scandic Europa file depicts the shared street frontage at numbers 21–19. The Gothia Towers image belongs only to Gothia Towers, not Upper House. Matching requires Sweden, HOTEL, an exact reviewed name, a separate Gothenburg/Göteborg locality and the street. Explicit house numbers must be among the verified numbers; street-only addresses are accepted when the provider omits the number. Runtime metadata checks, attribution and the missing-photo fallback still apply. Five curated candidates are not a claim that five additional properties are present in live directory results; verify the actual provider results and rendered images in authenticated staging.
+
+### Malmö reviewed sources (2026-12-18)
+
+This batch extends the independent Swedish city catalogue with nine reviewed property exterior candidates. Existing supplier media takes precedence. The photos document the exterior at the dates shown; they are not current room, facility or availability evidence. Wikimedia Commons author/licence/restriction metadata must pass at runtime, and credits and licence links remain visible. CC BY and CC BY-SA permit commercial reuse subject to their attribution and applicable share-alike conditions.
+
+Mayfair Hotel Tunneln, Adelgatan 4: [Entrance to Tunneln hotel on Adelgatan, Malmö.jpg](https://commons.wikimedia.org/wiki/File:Entrance_to_Tunneln_hotel_on_Adelgatan,_Malm%C3%B6.jpg), OleNeitzel, 2025-04-15, CC BY 4.0. [Directory address and advertised domain](https://thatsup.se/malmo/hotell/mayfair-hotel-tunneln); the advertised hotel homepage could not be opened during review, so no curated website is provided.
+
+Clarion Hotel Malmö Live, Dag Hammarskjölds torg 2: [Clarion Hotel Malmö Live (17018821194).jpg](https://commons.wikimedia.org/wiki/File:Clarion_Hotel_Malm%C3%B6_Live_%2817018821194%29.jpg), Håkan Dahlström, 2015-05-14, CC BY 2.0. [Official hotel page](https://www.strawberryhotels.com/hotels/sweden/malmo/clarion-hotel-malmo-live/).
+
+Scandic Triangeln, Triangeln 2: [Scandic Hotell Triangeln.jpg](https://commons.wikimedia.org/wiki/File:Scandic_Hotell_Triangeln.jpg), Johan Jönsson (Julle), 2016-05-16, CC BY-SA 4.0. [Official hotel page](https://www.scandichotels.com/en/hotels/scandic-triangeln).
+
+Scandic Kramer, Stortorget 7: [Kramer4.jpg](https://commons.wikimedia.org/wiki/File:Kramer4.jpg), Lars A, 2024-04-16, CC BY-SA 4.0. [Official hotel page](https://www.scandichotels.com/en/hotels/scandic-kramer).
+
+Elite Hotel Savoy, Norra Vallgatan 62: [Hotel Savoy, Malmö.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Savoy,_Malm%C3%B6.jpg), Jorchr, 2012-06-28, CC BY-SA 3.0. [Official hotel page](https://www.elite.se/en/hotels/malmo/elite-hotel-savoy/).
+
+Elite Plaza Hotel, Gustav Adolfs torg 49: [Elite Plaza Hotel, Malmo.JPG](https://commons.wikimedia.org/wiki/File:Elite_Plaza_Hotel,_Malmo.JPG), Jin Zan, 2014-01-23, CC BY-SA 3.0. [Official hotel page](https://www.elite.se/en/hotels/malmo/elite-plaza-hotel-malmo/).
+
+Comfort Hotel Malmö, Carlsgatan 10 c: [Comfort Hotel Malmö (02).jpg](https://commons.wikimedia.org/wiki/File:Comfort_Hotel_Malm%C3%B6_%2802%29.jpg), Jiří Komárek, 2016-08-03, CC BY-SA 4.0. [Official hotel page](https://www.strawberryhotels.com/hotels/sweden/malmo/comfort-hotel-malmo/).
+
+Malmö Arena Hotel, Hyllie Boulevard 12: [Malmö Arena Hotel.jpg](https://commons.wikimedia.org/wiki/File:Malm%C3%B6_Arena_Hotel.jpg), Jorchr, 2015-03-04, CC BY-SA 3.0. [Official hotel page](https://malmoarenahotel.com/en/practical-information/).
+
+Home Hotel Temperance, Engelbrektsgatan 16: [Clarion Collection Hotel Temperance.jpg](https://commons.wikimedia.org/wiki/File:Clarion_Collection_Hotel_Temperance.jpg), Vogler, 2021-03-04, CC BY-SA 4.0. [Official hotel page](https://www.strawberryhotels.com/hotels/sweden/malmo/home-hotel-temperance/).
+
+The 2021 Temperance photograph predates the Home Hotel branding; the official hotel page and Commons caption both identify Engelbrektsgatan 16. The Mayfair entrance photograph is usable independently of the unverified live hotel website. The hotel-only city matcher recognizes Malmö and Malmo spellings, requires the verified street and rejects conflicting supplied house numbers. Tests also protect the neighbouring Scandic Stortorget property. Nine candidate records do not establish live directory coverage; actual provider matches and rendering need an authenticated staging review.

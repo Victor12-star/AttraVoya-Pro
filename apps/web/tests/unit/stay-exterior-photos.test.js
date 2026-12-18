@@ -524,3 +524,156 @@ it('checks Gothenburg file credits before showing the property exterior', async 
   );
   expect((await findStayExteriorPhotos([stay], 'sv', 'SE', undefined, restricted)).size).toBe(0);
 });
+
+// The Malmö catalogue uses the same strict identity checks as Gothenburg.
+it.each([
+  {
+    name: 'Mayfair Hotel Tunneln',
+    address: 'Adelgatan 4, Malmö, Sweden',
+    file: 'Entrance to Tunneln hotel on Adelgatan, Malmö.jpg',
+    website: null,
+  },
+  {
+    name: 'Clarion Hotel Malmö Live',
+    address: 'Dag Hammarskjölds torg 2, Malmö, Sweden',
+    file: 'Clarion Hotel Malmö Live (17018821194).jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/malmo/clarion-hotel-malmo-live/',
+  },
+  {
+    name: 'Scandic Triangeln',
+    address: 'Triangeln 2, Malmö, Sweden',
+    file: 'Scandic Hotell Triangeln.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-triangeln',
+  },
+  {
+    name: 'Scandic Kramer',
+    address: 'Stortorget 7, Malmö, Sweden',
+    file: 'Kramer4.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-kramer',
+  },
+  {
+    name: 'Elite Hotel Savoy',
+    address: 'Norra Vallgatan 62, Malmö, Sweden',
+    file: 'Hotel Savoy, Malmö.jpg',
+    website: 'https://www.elite.se/en/hotels/malmo/elite-hotel-savoy/',
+  },
+  {
+    name: 'Elite Plaza Hotel',
+    address: 'Gustav Adolfs torg 49, Malmö, Sweden',
+    file: 'Elite Plaza Hotel, Malmo.JPG',
+    website: 'https://www.elite.se/en/hotels/malmo/elite-plaza-hotel-malmo/',
+  },
+  {
+    name: 'Comfort Hotel Malmö',
+    address: 'Carlsgatan 10 c, Malmö, Sweden',
+    file: 'Comfort Hotel Malmö (02).jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/malmo/comfort-hotel-malmo/',
+  },
+  {
+    name: 'Malmö Arena Hotel',
+    address: 'Hyllie Boulevard 12, Malmö, Sweden',
+    file: 'Malmö Arena Hotel.jpg',
+    website: 'https://malmoarenahotel.com/en/practical-information/',
+  },
+  {
+    name: 'Home Hotel Temperance',
+    address: 'Engelbrektsgatan 16, Malmö, Sweden',
+    file: 'Clarion Collection Hotel Temperance.jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/malmo/home-hotel-temperance/',
+  },
+])('matches the Malmö exterior and reviewed website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'SE')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'SE')).toBe(entry.website);
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace(', Malmö', ', Malmo') },
+      'SE',
+    ),
+  ).toBe(entry.file);
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace(', Malmö', ', Gothenburg') },
+      'SE',
+    ),
+  ).toBeNull();
+  expect(curatedExteriorFile(stay, 'DK')).toBeNull();
+  expect(curatedExteriorFile({ ...stay, accommodationType: 'HOSTEL' }, 'SE')).toBeNull();
+});
+
+it('does not confuse Scandic Kramer and Scandic Stortorget on the same square', () => {
+  const stay = { ...hotel, name: 'Scandic Kramer', formattedAddress: 'Stortorget 7, Malmö' };
+  expect(curatedExteriorFile(stay, 'SE')).toBe('Kramer4.jpg');
+  expect(curatedExteriorFile({ ...stay, name: 'Scandic Stortorget' }, 'SE')).toBeNull();
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Stortorget 15, Malmö' }, 'SE'),
+  ).toBeNull();
+});
+
+it('accepts verified Comfort Hotel Malmö house-number formats only', () => {
+  const stay = { ...hotel, name: 'Comfort Hotel Malmo', formattedAddress: 'Carlsgatan 10C, Malmö' };
+  expect(curatedExteriorFile(stay, 'SE')).toBe('Comfort Hotel Malmö (02).jpg');
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Carlsgatan 10 A, Malmö' }, 'SE'),
+  ).toBeNull();
+  expect(curatedExteriorFile({ ...stay, formattedAddress: 'Carlsgatan, Malmö' }, 'SE')).toBe(
+    'Comfort Hotel Malmö (02).jpg',
+  );
+});
+
+it('recognizes the Temperance rebrand only at its verified Malmö address', () => {
+  const stay = {
+    ...hotel,
+    name: 'Clarion Collection Hotel Temperance',
+    formattedAddress: 'Engelbrektsgatan 16, Malmö',
+  };
+  expect(curatedExteriorFile(stay, 'SE')).toBe('Clarion Collection Hotel Temperance.jpg');
+  expect(curatedStayWebsite(stay, 'SE')).toBe(
+    'https://www.strawberryhotels.com/hotels/sweden/malmo/home-hotel-temperance/',
+  );
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Engelbrektsgatan 73, Göteborg' }, 'SE'),
+  ).toBeNull();
+});
+
+it.each([
+  [
+    'Clarion Hotel Malmö Live',
+    'Dag Hammarskjölds torg 2, Malmö',
+    'Clarion Hotel Malmö Live (17018821194).jpg',
+    'CC BY 2.0',
+    'by/2.0',
+  ],
+  [
+    'Elite Hotel Savoy',
+    'Norra Vallgatan 62, Malmö',
+    'Hotel Savoy, Malmö.jpg',
+    'CC BY-SA 3.0',
+    'by-sa/3.0',
+  ],
+  [
+    'Mayfair Hotel Tunneln',
+    'Adelgatan 4, Malmö',
+    'Entrance to Tunneln hotel on Adelgatan, Malmö.jpg',
+    'CC BY 4.0',
+    'by/4.0',
+  ],
+])('checks commercial licence metadata for %s', async (name, address, filename, licence, path) => {
+  const stay = { ...hotel, name, formattedAddress: address, coordinates: undefined };
+  const page = {
+    title: `File:${filename}`,
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+        extmetadata: {
+          ...metadata,
+          LicenseShortName: { value: licence },
+          LicenseUrl: { value: `https://creativecommons.org/licenses/${path}/` },
+        },
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  const results = await findStayExteriorPhotos([stay], 'sv', 'SE', undefined, request);
+  expect(results.get(stay.key)?.license).toBe(path);
+});
