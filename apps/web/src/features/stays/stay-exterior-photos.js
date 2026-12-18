@@ -393,6 +393,125 @@ const berlin = [
   },
 ];
 
+// Amsterdam photographs were visually reviewed against their named properties and official addresses.
+// Keep similarly named ibis properties separate; never reuse an image for a different hotel.
+/** @type {CuratedStayEntry[]} */
+const amsterdam = [
+  {
+    names: ['Hotel Jakarta Amsterdam', 'Hotel Jakarta Amsterdam by WestCord', 'Hotel Jakarta'],
+    street: 'Javakade',
+    houseNumbers: ['766'],
+    file: 'Hotel Jakarta Amsterdam.jpg',
+    website: 'https://hoteljakarta.com/contact-and-accessibility/',
+  },
+  {
+    names: [
+      'Anantara Grand Hotel Krasnapolsky Amsterdam',
+      'Grand Hotel Krasnapolsky',
+      'NH Collection Amsterdam Grand Hotel Krasnapolsky',
+      'Hotel Krasnapolsky',
+    ],
+    street: 'Dam',
+    houseNumbers: ['9'],
+    file: 'Hotel Krasnapolsky Amsterdam 2018.jpg',
+    website: 'https://www.anantara.com/en/grand-hotel-krasnapolsky-amsterdam?lang=en',
+  },
+  {
+    names: [
+      'InterContinental Amstel Amsterdam',
+      'Amstel Hotel',
+      'InterContinental Amstel Amsterdam, an IHG Hotel',
+      'Hotel Amstel',
+    ],
+    street: 'Professor Tulpplein',
+    houseNumbers: ['1'],
+    file: 'Amstel Hotel 20150911.jpg',
+    website:
+      'https://www.ihg.com/intercontinental/hotels/us/en/amsterdam/amsha/hoteldetail/directions',
+  },
+  {
+    names: [
+      'Park Plaza Victoria Amsterdam',
+      'Victoria Hotel Amsterdam',
+      'Park Plaza Victoria Hotel Amsterdam',
+    ],
+    street: 'Damrak',
+    houseNumbers: ['1-5', '1', '5'],
+    file: 'Victoria Hotel Amsterdam.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/park-plaza-victoria-amsterdam',
+  },
+  {
+    names: [
+      "De L'Europe Amsterdam",
+      'De L’Europe Amsterdam',
+      "Hotel de l'Europe",
+      'Hotel de l’Europe',
+    ],
+    street: 'Nieuwe Doelenstraat',
+    houseNumbers: ['2-14', '2', '14'],
+    file: "Hôtel de l'Europe.jpg",
+    website: 'https://www.deleurope.com/contact/',
+  },
+  {
+    names: [
+      'ibis Amsterdam Centre',
+      'Ibis Amsterdam Central Station',
+      'Ibis Amsterdam Centre Hotel',
+    ],
+    street: 'Stationsplein',
+    houseNumbers: ['49'],
+    file: 'Hotel Ibis, Amsterdam.jpg',
+    website: 'https://all.accor.com/hotel/1556/index.en.shtml',
+  },
+  {
+    names: ['ibis Amsterdam Centre Stopera', 'Ibis Amsterdam Stopera'],
+    street: 'Valkenburgerstraat',
+    houseNumbers: ['68'],
+    file: 'Ibis Amsterdam Centre Stopera.jpg',
+    website: 'https://all.accor.com/hotel/3044/index.en.shtml',
+  },
+  {
+    names: ['Hotel Okura Amsterdam', 'Hotel Okura'],
+    street: 'Ferdinand Bolstraat',
+    houseNumbers: ['333'],
+    file: 'Hotel Okura Amsterdam - Amstel Canal.jpg',
+    website: 'https://www.okura.nl/contact',
+  },
+  {
+    names: [
+      'Mövenpick Hotel Amsterdam City Centre',
+      'Movenpick Hotel Amsterdam City Centre',
+      'Mövenpick Hotel Amsterdam',
+    ],
+    street: 'Piet Heinkade',
+    houseNumbers: ['11'],
+    file: 'Mövenpick Hotel Amsterdam (Q111410214) - 5.jpg',
+    website: 'https://movenpick.accor.com/en/hotels/amsterdam/B4I7.html',
+  },
+  {
+    names: [
+      'DoubleTree by Hilton Amsterdam - NDSM Wharf',
+      'DoubleTree by Hilton Hotel Amsterdam - NDSM Wharf',
+      'DoubleTree by Hilton Amsterdam NDSM Wharf',
+    ],
+    street: 'NDSM-Plein',
+    houseNumbers: ['28'],
+    file: 'DoubleTree by Hilton Hotel Amsterdam - NDSM Wharf.jpg',
+    website: 'https://www.hilton.com/en/hotels/amsaddi-doubletree-amsterdam-ndsm-wharf/',
+  },
+  {
+    names: [
+      'NH Collection Amsterdam Barbizon Palace',
+      'NH Barbizon Palace',
+      'Barbizon Palace Hotel',
+    ],
+    street: 'Prins Hendrikkade',
+    houseNumbers: ['59-72', '59', '72'],
+    file: 'Barbizon Palace - Amsterdam (NL32) - 2024-11-28 - 1.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-amsterdam-barbizon-palace',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -407,6 +526,7 @@ const curatedCities = [
     entries: malmo,
   },
   { country: 'DE', localities: ['berlin'], entries: berlin },
+  { country: 'NL', localities: ['amsterdam'], entries: amsterdam },
 ];
 
 function normalize(value) {
@@ -429,8 +549,15 @@ function matchesStreet(entry, parts, country) {
     .map(normalize)
     .map(streetSpelling);
   return streets.some((street) =>
-    matchingParts.some((part) => {
-      if (part === street) return true; // Some providers omit the house number.
+    matchingParts.some((part, index) => {
+      if (part === street) {
+        // Dutch suppliers may put the house number in a separate comma-delimited component.
+        const next = matchingParts[index + 1]?.replace(/[–—]/gu, '-').replace(/\s+/gu, '');
+        if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
+          return entry.houseNumbers.includes(next);
+        }
+        return true; // Some providers omit the house number.
+      }
       if (!part.startsWith(`${street} `)) return false;
       if (!entry.houseNumbers) return true; // Preserve the established Stockholm matches.
       const houseNumber = part.slice(street.length + 1).replace(/[–—]/gu, '-');
@@ -444,7 +571,9 @@ function matchCuratedStay(stay, country) {
   const address = normalize(stay.formattedAddress);
   // Check a separate locality component, not a city word embedded in the hotel name.
   const parts = address.split(',').map((part) => part.trim());
-  const localities = parts.map((part) => part.replace(/^\d{3}\s?\d{2}\s+/u, ''));
+  // Dutch postal codes use four digits followed by two letters (e.g. 1012 AB).
+  const postcode = country === 'NL' ? /^\d{4}\s?[a-z]{2}\s+/u : /^\d{3}\s?\d{2}\s+/u;
+  const localities = parts.map((part) => part.replace(postcode, ''));
   const name = normalize(stay.name);
   // Refuse ambiguous identities instead of choosing the first matching city or branch.
   const matches = curatedCities
