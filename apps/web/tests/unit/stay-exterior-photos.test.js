@@ -418,3 +418,109 @@ it.each([
   };
   expect(curatedStayWebsite(outsideStockholm, 'SE')).toBeNull();
 });
+
+// A city catalogue is independent of the existing Stockholm matches.
+it.each([
+  {
+    name: 'Gothia Towers',
+    address: 'Mässans gata 24, 412 51 Göteborg, Sweden',
+    file: 'Gothia Towers.jpg',
+    website: 'https://en.gothiatowers.com/',
+  },
+  {
+    name: 'Hôtel Eggers',
+    address: 'Drottningtorget 2-4, 411 03 Göteborg, Sweden',
+    file: 'Façade of Hotel Eggers in Gothenburg 1.jpg',
+    website: 'https://hoteleggers.se/en/about-us/how-to-find-us/',
+  },
+  {
+    name: 'Clarion Hotel Post',
+    address: 'Drottningtorget 10, 411 03 Göteborg, Sweden',
+    file: 'Entrance to Clarion Hotel Post in Gothenburg 1.jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/gothenburg/clarion-hotel-post/',
+  },
+  {
+    name: 'Scandic Europa',
+    address: 'Nils Ericsonsgatan 21, 411 06 Göteborg, Sweden',
+    file: 'Nils Ericsonsgatan 21-19 i Göteborg 01.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-europa',
+  },
+  {
+    name: 'Scandic Opalen',
+    address: 'Engelbrektsgatan 73, 412 52 Göteborg, Sweden',
+    file: 'Goteborg Scandic Opalen.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-opalen',
+  },
+])('matches the Gothenburg exterior and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'SE')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'SE')).toBe(entry.website);
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace('Göteborg', 'Gothenburg') },
+      'SE',
+    ),
+  ).toBe(entry.file);
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace('Göteborg', 'Stockholm') },
+      'SE',
+    ),
+  ).toBeNull();
+  expect(curatedExteriorFile({ ...stay, accommodationType: 'HOSTEL' }, 'SE')).toBeNull();
+});
+
+it('does not confuse Eggers and Clarion Post on the same square', () => {
+  const stay = { ...hotel, name: 'Hotel Eggers', formattedAddress: 'Drottningtorget 10, Göteborg' };
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Drottningtorget, Göteborg' }, 'SE'),
+  ).toBe('Façade of Hotel Eggers in Gothenburg 1.jpg');
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Drottningtorget 2–4, Göteborg' }, 'SE'),
+  ).toBe('Façade of Hotel Eggers in Gothenburg 1.jpg');
+});
+
+it('does not assign Gothia Towers photography to Upper House', () => {
+  const stay = { ...hotel, name: 'Upper House', formattedAddress: 'Mässans gata 24, Göteborg' };
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+});
+
+it('checks Gothenburg file credits before showing the property exterior', async () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Eggers',
+    formattedAddress: 'Drottningtorget 2-4, Göteborg',
+    coordinates: undefined,
+  };
+  const page = {
+    title: 'File:Façade of Hotel Eggers in Gothenburg 1.jpg',
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Hotel.jpg',
+        extmetadata: metadata,
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  const result = await findStayExteriorPhotos([stay], 'sv', 'SE', undefined, request);
+  expect(result.get(stay.key)?.author).toBe('Creator');
+  expect(result.get(stay.key)?.file).toBe('Façade_of_Hotel_Eggers_in_Gothenburg_1.jpg');
+  const restricted = vi.fn().mockResolvedValue(
+    reply([
+      {
+        ...page,
+        imageinfo: [
+          {
+            ...page.imageinfo[0],
+            extmetadata: { ...metadata, Restrictions: { value: 'Restricted' } },
+          },
+        ],
+      },
+    ]),
+  );
+  expect((await findStayExteriorPhotos([stay], 'sv', 'SE', undefined, restricted)).size).toBe(0);
+});
