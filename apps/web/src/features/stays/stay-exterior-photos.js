@@ -1711,6 +1711,188 @@ const venice = [
   },
 ];
 
+// Naples properties retain website links when no cleared exterior photograph is available.
+/** @type {CuratedStayEntry[]} */
+const naples = [
+  {
+    names: [
+      'Eurostars Hotel Excelsior',
+      'Eurostars Excelsior',
+      'Hotel Excelsior',
+      'Hotel Excelsior Naples',
+    ],
+    street: 'Via Partenope',
+    houseNumbers: ['48'],
+    file: null,
+    website: 'https://www.eurostarshotels.co.uk/eurostars-hotel-excelsior.html',
+  },
+  {
+    names: ['Grand Hotel Santa Lucia', 'Grand Hotel Santa Lucia Naples'],
+    street: 'Via Partenope',
+    houseNumbers: ['46'],
+    file: null,
+    website: 'https://www.santalucia.it/en/location-and-contacts/',
+  },
+  {
+    names: ['Grand Hotel Vesuvio', 'Grand Hotel Vesuvio Naples', 'Grande Albergo Vesuvio'],
+    street: 'Via Partenope',
+    houseNumbers: ['45'],
+    file: null,
+    website: 'https://www.vesuvio.it/en/contacts/',
+  },
+  {
+    names: ['UNA Hotels Napoli', 'UNA Hotel Napoli', 'UNAHOTELS Napoli', 'UNA Hotels Naples'],
+    street: 'Piazza Giuseppe Garibaldi',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.unaitalianhospitality.com/en/hotels/una-hotels-napoli',
+    alternateStreet: 'Piazza Garibaldi',
+  },
+  {
+    names: [
+      "Grand Hotel Parker's",
+      'Grand Hotel Parker’s',
+      'Grand Hotel Parkers',
+      "Grand Hotel Parker's Naples",
+    ],
+    street: 'Corso Vittorio Emanuele',
+    houseNumbers: ['135'],
+    file: null,
+    website: 'https://en.grandhotelparkers.it/parker-s',
+    alternateStreet: 'C.so Vittorio Emanuele',
+  },
+  {
+    names: [
+      'Renaissance Naples Hotel Mediterraneo',
+      'Renaissance Naples Mediterraneo',
+      'Renaissance Hotel Mediterraneo',
+    ],
+    street: 'Via Ponte di Tappia',
+    houseNumbers: ['25'],
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/napbr-renaissance-naples-hotel-mediterraneo/overview/',
+  },
+  {
+    names: ['NH Napoli Panorama', 'NH Naples Panorama', 'NH Napoli Ambassador'],
+    street: 'Via Medina',
+    houseNumbers: ['70'],
+    file: null,
+    website: 'https://www.nh-hotels.com/en/hotel/nh-napoli-panorama',
+  },
+  {
+    names: [
+      'BW Signature Collection Hotel Paradiso',
+      'Hotel Paradiso, BW Signature Collection',
+      'Hotel Paradiso Naples',
+      'Hotel Paradiso Napoli',
+    ],
+    street: 'Via Catullo',
+    houseNumbers: ['11'],
+    file: null,
+    website: 'https://www.hotelparadisonapoli.it/en/map-directions.aspx',
+  },
+  {
+    names: [
+      'Palazzo Caracciolo Naples, Tapestry Collection by Hilton',
+      'Palazzo Caracciolo Naples',
+      'Palazzo Caracciolo Napoli',
+      'Palazzo Caracciolo MGallery',
+    ],
+    street: 'Via Carbonara',
+    houseNumbers: ['112'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/napitup-palazzo-caracciolo-naples/hotel-location/',
+  },
+  {
+    names: [
+      'Hotel Piazza Bellini',
+      'Hotel Piazza Bellini & Apartments',
+      'Hotel Piazza Bellini and Apartments',
+    ],
+    street: 'Via S.M. di Costantinopoli',
+    houseNumbers: ['101'],
+    file: null,
+    website: 'https://www.hotelpiazzabellini.com/',
+    alternateStreet: 'Via Santa Maria di Costantinopoli',
+  },
+  {
+    names: ['Grand Hotel Oriente', 'Grand Hotel Oriente Naples'],
+    street: 'Via Armando Diaz',
+    houseNumbers: ['44'],
+    file: null,
+    website: 'https://www.grandhoteloriente.it/en/location-e-contacts/',
+    alternateStreet: 'Via Diaz',
+  },
+  {
+    names: [
+      'Hotel San Francesco Al Monte',
+      'San Francesco Al Monte',
+      'Hotel San Francesco al Monte',
+    ],
+    street: 'Corso Vittorio Emanuele',
+    houseNumbers: ['328'],
+    file: null,
+    website: 'https://sanfrancescoalmonte.it/how-to-reach-us.html',
+    alternateStreet: 'C.so Vittorio Emanuele',
+  },
+  {
+    names: [
+      'Decumani Hotel de Charme',
+      'Hotel Decumani de Charme',
+      'Decumani Hotel de Charme Naples',
+    ],
+    street: 'Via San Giovanni Maggiore Pignatelli',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.decumani.com/en/contacts/',
+  },
+  {
+    names: ['Hotel Palazzo Alabardieri', 'Palazzo Alabardieri'],
+    street: 'Via Alabardieri',
+    houseNumbers: ['38'],
+    file: null,
+    website: 'https://www.palazzoalabardieri.it/en',
+  },
+  {
+    names: ['Palazzo Salgar', 'Hotel Palazzo Salgar'],
+    street: 'Via Nuova Marina',
+    houseNumbers: ['120'],
+    file: null,
+    website: 'https://www.palazzosalgar.com/en/contact-us/',
+  },
+  {
+    names: ['Palazzo Turchini', 'Hotel Palazzo Turchini'],
+    street: 'Via Medina',
+    houseNumbers: ['21/22'],
+    file: null,
+    website: 'https://www.palazzoturchini.it/en/contact-hotel-palazzo-turchini-in-naples/',
+  },
+  {
+    names: ['Chiaja Hotel de Charme', 'Chiaia Hotel de Charme', 'Hotel Chiaja de Charme'],
+    street: 'Via Chiaia',
+    houseNumbers: ['216'],
+    file: null,
+    website: 'https://www.hotelchiaja.it/en/',
+  },
+  {
+    names: ['Starhotels Terminus', 'Starhotels Hotel Terminus', 'Hotel Terminus Naples'],
+    street: 'Piazza Garibaldi',
+    houseNumbers: ['91'],
+    file: null,
+    website: 'https://www.starhotels.com/en/our-hotels/terminus-naples/location.html',
+    alternateStreet: 'Piazza Giuseppe Garibaldi',
+  },
+  {
+    names: ['B&B Hotel Napoli', 'B&B Hotel Naples', 'B&B HOTEL Napoli'],
+    street: 'Piazza Garibaldi',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/napoli',
+    alternateStreet: 'Piazza Giuseppe Garibaldi',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -1759,6 +1941,11 @@ const curatedCities = [
     country: 'IT',
     localities: ['venice', 'venezia', 'venice ve', 'venezia ve', 'venice (ve)', 'venezia (ve)'],
     entries: venice,
+  },
+  {
+    country: 'IT',
+    localities: ['naples', 'napoli', 'naples na', 'napoli na', 'naples (na)', 'napoli (na)'],
+    entries: naples,
   },
 ];
 
