@@ -2407,6 +2407,189 @@ const antwerp = [
   },
 ];
 
+// Bruges properties use exact civic numbers; the hotel names distinguish shared addresses.
+/** @type {CuratedStayEntry[]} */
+const bruges = [
+  {
+    names: ['NH Brugge', 'NH Hotel Brugge', 'NH Bruges'],
+    street: 'Boeveriestraat',
+    houseNumbers: ['2'],
+    file: 'Brugge Boeveriestraat 2 Refugium Sint-Andriesabdij.JPG',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-brugge',
+    postalCode: '8000',
+  },
+  {
+    names: [
+      'Relais Bourgondisch Cruyce',
+      'Hotel Relais Bourgondisch Cruyce',
+      'Relais Bourgondisch Cruyce Hotel',
+    ],
+    street: 'Wollestraat',
+    houseNumbers: ['41-47', '41'],
+    file: 'Belgium-6047 - Hotel Relais Bourgondisch Cruyce (13902353033).jpg',
+    website: 'https://www.relaisbourgondischcruyce.be/en/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel De Orangerie', 'Hotel De Orangerie Bruges', 'Hotel De Orangerie Brugge'],
+    street: 'Kartuizerinnenstraat',
+    houseNumbers: ['10'],
+    file: 'Bruges 20190109 042.jpg',
+    website: 'https://hotelorangerie.be/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel De Tuilerieën', 'Hotel De Tuilerieen', 'De Tuilerieën', 'De Tuilerieen'],
+    street: 'Dijver',
+    houseNumbers: ['7'],
+    file: 'Hotel de Tuilerieën in Brügge 2019.jpg',
+    website: 'https://www.hoteltuilerieen.com/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel Duc de Bourgogne', 'Duc de Bourgogne', 'Hotel Restaurant Duc de Bourgogne'],
+    street: 'Huidenvettersplein',
+    houseNumbers: ['12'],
+    file: 'Brugge Duc de Bourgogne R01.jpg',
+    website: 'https://ducdebourgogne.be/en/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel Navarra Bruges', 'Hotel Navarra Brugge', 'Hotel Navarra'],
+    street: 'Sint-Jakobsstraat',
+    houseNumbers: ['41'],
+    file: '"Grand Hôtel du Commerce" of "Grand Hôtel", heden "Hotel Navarra" - Sint-Jakobsstraat 41 - Brugge - 29674.JPG',
+    website: 'https://www.hotelnavarra.com/about-us',
+    postalCode: '8000',
+  },
+  {
+    names: ['Crowne Plaza Brugge', 'Crowne Plaza Bruges', 'Crowne Plaza Brugge, an IHG Hotel'],
+    street: 'Burg',
+    houseNumbers: ['10'],
+    file: 'Crowne Plaza Brugge, September 2024 01.jpg',
+    website: 'https://www.ihg.com/crowneplaza/hotels/us/en/brugge/ostbe/hoteldetail',
+    postalCode: '8000',
+  },
+  {
+    names: [
+      'Hotel Dukes’ Palace',
+      "Hotel Dukes' Palace",
+      "Dukes' Palace Brugge",
+      "Dukes' Palace Bruges",
+      'Dukes Palace Bruges',
+      "Dukes' Palace",
+    ],
+    street: 'Prinsenhof',
+    houseNumbers: ['8'],
+    file: 'Prinsenhof (Palast) 1 Brügge.jpg',
+    website: 'https://hoteldukespalace.com/contact/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel Montanus', 'Hotel Montanus Brugge', 'Montanus Hotel'],
+    street: 'Nieuwe Gentweg',
+    houseNumbers: ['78'],
+    file: null,
+    website: 'https://www.montanus.be/en/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel Sablon', 'Hotel Sablon Bruges', 'Hotel Sablon Brugge'],
+    street: 'Kopstraat',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.hotelsablon.be/en',
+    postalCode: '8000',
+  },
+  {
+    names: ["Martin's Relais", "Martin's Relais Brugge", "Martin's Relais Bruges"],
+    street: 'Genthof',
+    houseNumbers: ['4a', '4 a'],
+    file: null,
+    website:
+      'https://www.martinshotels.com/en/page/martins-relais/martins-relais-bruges-hotel-boutique-hotel.26630.html',
+    postalCode: '8000',
+  },
+  {
+    names: ["Martin's Brugge", "Martin's Bruges", "Martin's Brugge Hotel"],
+    street: 'Oude Burg',
+    houseNumbers: ['5'],
+    file: null,
+    website:
+      'https://www.martinshotels.com/en/page/martins-brugge/martins-brugge-3-hotel-bruges-official-website.26630.html',
+    postalCode: '8000',
+  },
+  {
+    names: [
+      'Grand Hotel Casselbergh',
+      'Grand Hotel Casselbergh Brugge',
+      'Grand Hotel Casselbergh Bruges',
+    ],
+    street: 'Hoogstraat',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.grandhotelcasselbergh.be/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Hotel Aragon', 'Aragon Hotel', 'Aragon Hotel Brugge'],
+    street: 'Naaldenstraat',
+    houseNumbers: ['22'],
+    file: null,
+    website: 'https://www.aragon.be/',
+    postalCode: '8000',
+  },
+  {
+    names: [
+      "Dukes' Academie",
+      "Hotel Dukes' Academie",
+      'Hotel Academie Brugge',
+      "Dukes' Academie Bruges",
+    ],
+    street: 'Wijngaardstraat',
+    houseNumbers: ['7-9', '7'],
+    file: null,
+    website: 'https://www.dukesacademie.com/',
+    postalCode: '8000',
+  },
+  {
+    names: ['The Pand Hotel', 'Pand Hotel', 'The Pand Hotel Bruges'],
+    street: 'Pandreitje',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://pandhotel.com/',
+    postalCode: '8000',
+  },
+  {
+    names: [
+      'ibis budget Brugge Centrum Station',
+      'ibis budget Bruges Centre Station',
+      'ibis budget Bruges Centrum Station',
+    ],
+    street: 'Marie Popelinplantsoen',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://all.accor.com/hotel/5046/index.en.shtml',
+    postalCode: '8000',
+  },
+  {
+    names: ['ibis Styles Brugge Centrum', 'ibis Styles Bruges Centre', 'ibis Brugge Centrum'],
+    street: 'Katelijnestraat',
+    houseNumbers: ['65a', '65 a', '65'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1047/index.en.shtml',
+    postalCode: '8000',
+  },
+  {
+    names: ['Novotel Brugge Centrum', 'Novotel Bruges Centre', 'Novotel Bruges Centrum'],
+    street: 'Katelijnestraat',
+    houseNumbers: ['65b', '65 b', '65'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1033/index.en.shtml',
+    postalCode: '8000',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -2463,6 +2646,7 @@ const curatedCities = [
   },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
+  { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
 ];
 
 function normalize(value) {
