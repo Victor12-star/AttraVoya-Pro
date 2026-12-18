@@ -50,3 +50,19 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+/* Keep the action beside the missing-photo status, even on narrow cards. */
+.websiteFallback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 36px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.websiteFallback svg {
+  flex-shrink: 0;
+}
