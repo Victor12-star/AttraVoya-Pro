@@ -2399,3 +2399,233 @@ it('requires the correct Venice sestiere and exact civic number', () => {
     curatedStayWebsite({ ...sagredo, formattedAddress: 'Campo Santa Sofia 4198, Venezia' }, 'IT'),
   ).toBeNull();
 });
+
+it.each([
+  {
+    name: 'Eurostars Hotel Excelsior',
+    address: 'Via Partenope 48, 80121 Naples, Italy',
+    street: 'Via Partenope',
+    number: '48',
+    postal: '80121',
+    file: null,
+    website: 'https://www.eurostarshotels.co.uk/eurostars-hotel-excelsior.html',
+  },
+  {
+    name: 'Grand Hotel Santa Lucia',
+    address: 'Via Partenope 46, 80121 Naples, Italy',
+    street: 'Via Partenope',
+    number: '46',
+    postal: '80121',
+    file: null,
+    website: 'https://www.santalucia.it/en/location-and-contacts/',
+  },
+  {
+    name: 'Grand Hotel Vesuvio',
+    address: 'Via Partenope 45, 80121 Naples, Italy',
+    street: 'Via Partenope',
+    number: '45',
+    postal: '80121',
+    file: null,
+    website: 'https://www.vesuvio.it/en/contacts/',
+  },
+  {
+    name: 'UNA Hotels Napoli',
+    address: 'Piazza Giuseppe Garibaldi 9, 80142 Naples, Italy',
+    street: 'Piazza Giuseppe Garibaldi',
+    number: '9',
+    postal: '80142',
+    file: null,
+    website: 'https://www.unaitalianhospitality.com/en/hotels/una-hotels-napoli',
+  },
+  {
+    name: "Grand Hotel Parker's",
+    address: 'Corso Vittorio Emanuele 135, 80121 Naples, Italy',
+    street: 'Corso Vittorio Emanuele',
+    number: '135',
+    postal: '80121',
+    file: null,
+    website: 'https://en.grandhotelparkers.it/parker-s',
+  },
+  {
+    name: 'Renaissance Naples Hotel Mediterraneo',
+    address: 'Via Ponte di Tappia 25, 80133 Naples, Italy',
+    street: 'Via Ponte di Tappia',
+    number: '25',
+    postal: '80133',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/napbr-renaissance-naples-hotel-mediterraneo/overview/',
+  },
+  {
+    name: 'NH Napoli Panorama',
+    address: 'Via Medina 70, 80133 Naples, Italy',
+    street: 'Via Medina',
+    number: '70',
+    postal: '80133',
+    file: null,
+    website: 'https://www.nh-hotels.com/en/hotel/nh-napoli-panorama',
+  },
+  {
+    name: 'BW Signature Collection Hotel Paradiso',
+    address: 'Via Catullo 11, 80122 Naples, Italy',
+    street: 'Via Catullo',
+    number: '11',
+    postal: '80122',
+    file: null,
+    website: 'https://www.hotelparadisonapoli.it/en/map-directions.aspx',
+  },
+  {
+    name: 'Palazzo Caracciolo Naples, Tapestry Collection by Hilton',
+    address: 'Via Carbonara 112, 80139 Naples, Italy',
+    street: 'Via Carbonara',
+    number: '112',
+    postal: '80139',
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/napitup-palazzo-caracciolo-naples/hotel-location/',
+  },
+  {
+    name: 'Hotel Piazza Bellini',
+    address: 'Via S.M. di Costantinopoli 101, 80138 Naples, Italy',
+    street: 'Via S.M. di Costantinopoli',
+    number: '101',
+    postal: '80138',
+    file: null,
+    website: 'https://www.hotelpiazzabellini.com/',
+  },
+  {
+    name: 'Grand Hotel Oriente',
+    address: 'Via Armando Diaz 44, 80134 Naples, Italy',
+    street: 'Via Armando Diaz',
+    number: '44',
+    postal: '80134',
+    file: null,
+    website: 'https://www.grandhoteloriente.it/en/location-e-contacts/',
+  },
+  {
+    name: 'Hotel San Francesco Al Monte',
+    address: 'Corso Vittorio Emanuele 328, 80135 Naples, Italy',
+    street: 'Corso Vittorio Emanuele',
+    number: '328',
+    postal: '80135',
+    file: null,
+    website: 'https://sanfrancescoalmonte.it/how-to-reach-us.html',
+  },
+  {
+    name: 'Decumani Hotel de Charme',
+    address: 'Via San Giovanni Maggiore Pignatelli 15, 80134 Naples, Italy',
+    street: 'Via San Giovanni Maggiore Pignatelli',
+    number: '15',
+    postal: '80134',
+    file: null,
+    website: 'https://www.decumani.com/en/contacts/',
+  },
+  {
+    name: 'Hotel Palazzo Alabardieri',
+    address: 'Via Alabardieri 38, 80121 Naples, Italy',
+    street: 'Via Alabardieri',
+    number: '38',
+    postal: '80121',
+    file: null,
+    website: 'https://www.palazzoalabardieri.it/en',
+  },
+  {
+    name: 'Palazzo Salgar',
+    address: 'Via Nuova Marina 120, 80133 Naples, Italy',
+    street: 'Via Nuova Marina',
+    number: '120',
+    postal: '80133',
+    file: null,
+    website: 'https://www.palazzosalgar.com/en/contact-us/',
+  },
+  {
+    name: 'Palazzo Turchini',
+    address: 'Via Medina 21/22, 80132 Naples, Italy',
+    street: 'Via Medina',
+    number: '21/22',
+    postal: '80132',
+    file: null,
+    website: 'https://www.palazzoturchini.it/en/contact-hotel-palazzo-turchini-in-naples/',
+  },
+  {
+    name: 'Chiaja Hotel de Charme',
+    address: 'Via Chiaia 216, 80121 Naples, Italy',
+    street: 'Via Chiaia',
+    number: '216',
+    postal: '80121',
+    file: null,
+    website: 'https://www.hotelchiaja.it/en/',
+  },
+  {
+    name: 'Starhotels Terminus',
+    address: 'Piazza Garibaldi 91, 80142 Naples, Italy',
+    street: 'Piazza Garibaldi',
+    number: '91',
+    postal: '80142',
+    file: null,
+    website: 'https://www.starhotels.com/en/our-hotels/terminus-naples/location.html',
+  },
+  {
+    name: 'B&B Hotel Napoli',
+    address: 'Piazza Garibaldi 32, 80142 Naples, Italy',
+    street: 'Piazza Garibaldi',
+    number: '32',
+    postal: '80142',
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/napoli',
+  },
+])('matches the Naples record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'IT')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'IT')).toBe(entry.website);
+  for (const city of ['Napoli', 'Napoli NA', 'Naples (NA)', 'Naples NA']) {
+    const split = {
+      ...stay,
+      formattedAddress: `${entry.street}, ${entry.number}, ${entry.postal} ${city}, Italy`,
+    };
+    expect(curatedExteriorFile(split, 'IT')).toBe(entry.file);
+    expect(curatedStayWebsite(split, 'IT')).toBe(entry.website);
+  }
+  expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'IT')).toBeNull();
+  for (const address of [
+    `${entry.street} 999, Naples`,
+    `${entry.street}, 999, Napleso`,
+    `${entry.street}, Napoli`,
+    `${entry.street} ${entry.number}, Rome`,
+    `${entry.street} ${entry.number}, Metropolitan City of Naples`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+  }
+});
+
+it('distinguishes Naples hotels sharing the same street', () => {
+  const stay = {
+    ...hotel,
+    name: 'Grand Hotel Santa Lucia',
+    formattedAddress: 'Via Partenope 46, Naples',
+  };
+  expect(curatedStayWebsite(stay, 'IT')).toBe(
+    'https://www.santalucia.it/en/location-and-contacts/',
+  );
+  for (const formattedAddress of [
+    'Via Partenope 45, Napoli',
+    'Via Partenope 48, Napoli',
+    'Via Partenope, Napoli',
+  ]) {
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'IT')).toBeNull();
+  }
+  expect(
+    curatedStayWebsite(
+      { ...stay, name: 'Grand Hotel Vesuvio', formattedAddress: 'Via Partenope 45, Napoli' },
+      'IT',
+    ),
+  ).toBe('https://www.vesuvio.it/en/contacts/');
+  expect(
+    curatedStayWebsite(
+      { ...stay, name: 'Palazzo Turchini', formattedAddress: 'Via Medina 21, Napoli' },
+      'IT',
+    ),
+  ).toBeNull();
+});
