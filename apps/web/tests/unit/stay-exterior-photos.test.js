@@ -1334,3 +1334,146 @@ it('keeps the Mercure and TRIBE names scoped to the verified Spui property', () 
   expect(curatedStayWebsite(stay, 'NL')).toBe('https://all.accor.com/hotel/1317/index.en.shtml');
   expect(curatedExteriorFile({ ...stay, formattedAddress: 'Spui 181, Den Haag' }, 'NL')).toBeNull();
 });
+
+// Match each reviewed Utrecht property independently, including website-only entries.
+it.each([
+  {
+    name: 'NH Utrecht',
+    address: 'Jaarbeursplein 24, 3521 AR Utrecht, Netherlands',
+    file: 'NH Hotel Utrecht in november 2026.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-utrecht',
+  },
+  {
+    name: 'Park Plaza Utrecht',
+    address: 'Westplein 50, 3531 BL Utrecht, Netherlands',
+    file: 'Park Plaza Hotel Utrecht.jpg',
+    website: 'https://www.parkplazautrecht.com/contact/',
+  },
+  {
+    name: 'Grand Hotel Karel V',
+    address: 'Geertebolwerk 1, 3511 XA Utrecht, Netherlands',
+    file: 'Grand-hotel-karel-V-utrecht-2025.jpg',
+    website: 'https://www.karelv.nl/en/about-us/location',
+  },
+  {
+    name: 'Hampton by Hilton Utrecht Central Station',
+    address: 'Boven Catharijnepoort 4, 3511 WN Utrecht, Netherlands',
+    file: 'Hampton Inn Utrecht.jpg',
+    website:
+      'https://www.hilton.com/en/hotels/amsunhx-hampton-utrecht-central-station/hotel-location/',
+  },
+  {
+    name: 'Van der Valk Hotel Utrecht',
+    address: 'Winthontlaan 4-6, 3526 KV Utrecht, Netherlands',
+    file: 'VanDerValkUtrecht.jpg',
+    website: 'https://www.vandervalkhotelutrecht.com/',
+  },
+  {
+    name: 'Bunk Hotel Utrecht',
+    address: 'Catharijnekade 9, 3511 RT Utrecht, Netherlands',
+    file: 'Bunk Hotel Utrecht.jpg',
+    website: 'https://wearebunk.com/contact/',
+  },
+  {
+    name: 'NH Centre Utrecht',
+    address: 'Janskerkhof 10, 3512 BL Utrecht, Netherlands',
+    file: 'HotelDesPaysBas.Utrecht.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-centre-utrecht',
+  },
+  {
+    name: 'Anne&Max Boutique Hotel',
+    address: 'Domstraat 4, 3512 JB Utrecht, Netherlands',
+    file: 'Domstraat 4.JPG',
+    website: 'https://www.annemax.nl/en/annemax-boutique-hotel/',
+  },
+  {
+    name: 'Mother Goose Hotel',
+    address: 'Ganzenmarkt 26, 3512 GE Utrecht, Netherlands',
+    file: 'Ubica Utrecht 2015.JPG',
+    website: 'https://www.mothergoosehotel.com/en/contact',
+  },
+  {
+    name: 'Inntel Hotels Utrecht Centre',
+    address: 'Smakkelaarshoek 24, 3511 EC Utrecht, Netherlands',
+    file: null,
+    website: 'https://www.inntelhotels.nl/utrechtcentre/contact-locatie/',
+  },
+  {
+    name: 'ibis Utrecht',
+    address: 'Bizetlaan 1, 3533 KC Utrecht, Netherlands',
+    file: null,
+    website: 'https://www.accor-ena-groups.com/en/hotel/ibis-utrecht/',
+  },
+  {
+    name: 'Eye Hotel',
+    address: 'Wijde Begijnestraat 1-3, 3512 AW Utrecht, Netherlands',
+    file: null,
+    website: 'https://www.eyehotel.nl/en/contact',
+  },
+  {
+    name: 'Court Hotel',
+    address: 'Korte Nieuwstraat 14, 3512 NM Utrecht, Netherlands',
+    file: null,
+    website: 'https://www.courthotel.nl/en/contact',
+  },
+  {
+    name: 'The Nox Hotel',
+    address: 'Keistraat 8, 3512 HV Utrecht, Netherlands',
+    file: null,
+    website: 'https://www.thenoxhotel.com/en/contact',
+  },
+  {
+    name: 'Hotel Beijers',
+    address: 'Achter Sint Pieter 140, 3512 HT Utrecht, Netherlands',
+    file: null,
+    website: 'https://www.hotelbeijers.com/contact/',
+  },
+])('matches the Utrecht record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'NL')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'NL')).toBe(entry.website);
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
+  const wrongCity = {
+    ...stay,
+    formattedAddress: entry.address.replace(' Utrecht,', ' Amsterdam,'),
+  };
+  expect(curatedExteriorFile(wrongCity, 'NL')).toBeNull();
+  expect(curatedStayWebsite(wrongCity, 'NL')).toBeNull();
+  const wrongNumber = {
+    ...stay,
+    formattedAddress: entry.address.replace(/\d+(?:-\d+)?,/u, '999,'),
+  };
+  expect(curatedExteriorFile(wrongNumber, 'NL')).toBeNull();
+  expect(curatedStayWebsite(wrongNumber, 'NL')).toBeNull();
+});
+
+it('distinguishes the NH Utrecht hotels and preserves the verified address of renamed Hotel Simple', () => {
+  const tower = {
+    ...hotel,
+    name: 'NH Utrecht',
+    formattedAddress: 'Jaarbeursplein, 24, 3521AR Utrecht',
+  };
+  const centre = {
+    ...hotel,
+    name: 'NH Centre Utrecht',
+    formattedAddress: 'Janskerkhof, 10, 3512BL Utrecht',
+  };
+  expect(curatedExteriorFile(tower, 'NL')).toBe('NH Hotel Utrecht in november 2026.jpg');
+  expect(curatedExteriorFile(centre, 'NL')).toBe('HotelDesPaysBas.Utrecht.jpg');
+  expect(
+    curatedExteriorFile({ ...tower, formattedAddress: centre.formattedAddress }, 'NL'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...centre, formattedAddress: tower.formattedAddress }, 'NL'),
+  ).toBeNull();
+  const renamed = { ...hotel, name: 'Hotel Simple', formattedAddress: 'Domstraat 4, Utrecht' };
+  expect(curatedExteriorFile(renamed, 'NL')).toBe('Domstraat 4.JPG');
+  expect(curatedStayWebsite(renamed, 'NL')).toBe(
+    'https://www.annemax.nl/en/annemax-boutique-hotel/',
+  );
+  expect(
+    curatedExteriorFile({ ...renamed, formattedAddress: 'Domplein 4, Utrecht' }, 'NL'),
+  ).toBeNull();
+});
