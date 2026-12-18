@@ -348,7 +348,8 @@ const berlin = [
     street: 'Budapester Straße',
     houseNumbers: ['2'],
     file: '2022-07-26-Hotel-Interconti-Berlin.jpg',
-    website: 'https://www.ihg.com/intercontinental/hotels/us/en/berlin/berha/hoteldetail/directions',
+    website:
+      'https://www.ihg.com/intercontinental/hotels/us/en/berlin/berha/hoteldetail/directions',
   },
   {
     names: ['Steigenberger Hotel Am Kanzleramt', 'Steigenberger Hotel Am Kanzleramt Berlin'],
