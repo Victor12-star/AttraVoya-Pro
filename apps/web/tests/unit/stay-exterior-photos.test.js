@@ -1926,3 +1926,251 @@ it('uses the verified new Tivoli website for the exact former NH Collection addr
     curatedStayWebsite({ ...stay, formattedAddress: 'Largo Augusto, 11, Milano MI' }, 'IT'),
   ).toBeNull();
 });
+
+// Florence checks the exact city and building, preserving the existing Italian photo safeguards.
+it.each([
+  {
+    name: 'Porta Rossa Hotel Firenze, Colbert Collection',
+    address: 'Via Porta Rossa 19, 50123 Florence, Italy',
+    street: 'Via Porta Rossa',
+    number: '19',
+    postal: '50123',
+    file: 'Palazzo Bartolini Torrigiani, esterno 02.jpg',
+    website: 'https://www.nh-collection.com/en/hotel/porta-rossa-hotel-firenze-colbert-collection',
+  },
+  {
+    name: 'Helvetia & Bristol Firenze',
+    address: 'Via dei Pescioni 2, 50123 Florence, Italy',
+    street: 'Via dei Pescioni',
+    number: '2',
+    postal: '50123',
+    file: "Via degli Strozzi angolo via dei pescioni 2, palazzo dell'hotel helvetia & bristol, 01.jpg",
+    website:
+      'https://collezione.starhotels.com/en/our-hotels/helvetia-and-bristol-florence/hotel.html',
+  },
+  {
+    name: 'Hotel Roma',
+    address: 'Piazza Santa Maria Novella 8, 50123 Florence, Italy',
+    street: 'Piazza Santa Maria Novella',
+    number: '8',
+    postal: '50123',
+    file: 'Firenze Hotel Roma Esterno.jpg',
+    website:
+      'https://www.hotelromaflorence.com/en/florence-hotel-4-stars-firenze-italy/4-star-hotel-historic-center-florence',
+  },
+  {
+    name: 'Hotel Savoy',
+    address: 'Piazza della Repubblica 7, 50123 Florence, Italy',
+    street: 'Piazza della Repubblica',
+    number: '7',
+    postal: '50123',
+    file: 'Piazza della repubblica 7, palazzo savoia 01.jpg',
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-savoy/',
+  },
+  {
+    name: 'Rivoli Boutique Hotel',
+    address: 'Via della Scala 33, 50123 Florence, Italy',
+    street: 'Via della Scala',
+    number: '33',
+    postal: '50123',
+    file: 'Via della Scala 33, hotel rivoli, esterno 01.jpg',
+    website: 'https://hotelrivoli.it/en/contacts/',
+  },
+  {
+    name: 'Hotel Palazzo Guadagni',
+    address: 'Piazza Santo Spirito 9, 50125 Florence, Italy',
+    street: 'Piazza Santo Spirito',
+    number: '9',
+    postal: '50125',
+    file: 'Piazza di Santo Spirito 9-10, casa e palazzo guadagni 01.jpg',
+    website: 'https://www.palazzoguadagni.com/en/hotel-palazzo-guadagni-contact-en/',
+  },
+  {
+    name: 'Hotel Palazzo dal Borgo',
+    address: 'Via della Scala 6, 50123 Florence, Italy',
+    street: 'Via della Scala',
+    number: '6',
+    postal: '50123',
+    file: 'Via della scala 6, palazzo dal borgo, 01.jpg',
+    website: 'https://www.hotelpalazzodalborgo.it/en/philosophy-palazzo-dal-borgo-florence/',
+  },
+  {
+    name: 'Hotel Berchielli',
+    address: 'Lungarno degli Acciaiuoli 14, 50123 Florence, Italy',
+    street: 'Lungarno degli Acciaiuoli',
+    number: '14',
+    postal: '50123',
+    file: 'Lungarno acciaiuoli 14, albergo berchielli 01.JPG',
+    website: 'https://www.berchielli.it/en/hotel-lungarno-acciaiuoli',
+  },
+  {
+    name: 'Hotel Santa Maria Novella',
+    address: 'Piazza Santa Maria Novella 1, 50123 Florence, Italy',
+    street: 'Piazza Santa Maria Novella',
+    number: '1',
+    postal: '50123',
+    file: "Piazza Santa Maria Novella 1-2-3-4-5, palazzo dell'albergo Santa Maria Novella, 02.jpg",
+    website: 'https://www.hotelsantamarianovella.it/en/hotel-florence/hotel-florence',
+  },
+  {
+    name: 'Hotel Balestri',
+    address: 'Piazza Mentana 7, 50122 Florence, Italy',
+    street: 'Piazza Mentana',
+    number: '7',
+    postal: '50122',
+    file: 'Firenze, piazza mentana, albergo balestri.jpg',
+    website: 'https://www.hotel-balestri.it/en',
+  },
+  {
+    name: 'Grand Hotel Baglioni',
+    address: "Piazza dell'Unità Italiana 6, 50123 Florence, Italy",
+    street: "Piazza dell'Unità Italiana",
+    number: '6',
+    postal: '50123',
+    file: 'Grand Hotel Baglioni 775.JPG',
+    website: 'https://www.hotelbaglioni.it/en/location-e-contacts.html',
+  },
+  {
+    name: 'The Excelsior, a Luxury Collection Hotel, Florence',
+    address: 'Piazza Ognissanti 3, 50123 Florence, Italy',
+    street: 'Piazza Ognissanti',
+    number: '3',
+    postal: '50123',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/flrhe-the-excelsior-a-luxury-collection-hotel-florence/overview/',
+  },
+  {
+    name: 'Hotel degli Orafi',
+    address: 'Lungarno degli Archibusieri 4, 50122 Florence, Italy',
+    street: 'Lungarno degli Archibusieri',
+    number: '4',
+    postal: '50122',
+    file: null,
+    website: 'https://hotelorafi.it/contacts/',
+  },
+  {
+    name: 'Grand Hotel Minerva',
+    address: 'Piazza Santa Maria Novella 16, 50123 Florence, Italy',
+    street: 'Piazza Santa Maria Novella',
+    number: '16',
+    postal: '50123',
+    file: null,
+    website: 'https://grandhotelminerva.com/art-at-grand-hotel-minerva/',
+  },
+  {
+    name: 'Plaza Hotel Lucchesi',
+    address: 'Lungarno della Zecca Vecchia 38, 50122 Florence, Italy',
+    street: 'Lungarno della Zecca Vecchia',
+    number: '38',
+    postal: '50122',
+    file: null,
+    website: 'https://www.hotelplazalucchesi.it/en/',
+  },
+  {
+    name: 'River Hotel & Spa',
+    address: 'Lungarno della Zecca Vecchia 18, 50122 Florence, Italy',
+    street: 'Lungarno della Zecca Vecchia',
+    number: '18',
+    postal: '50122',
+    file: null,
+    website: 'https://www.hotelriver.com/',
+  },
+  {
+    name: "Hotel L'Orologio",
+    address: 'Piazza Santa Maria Novella 24, 50123 Florence, Italy',
+    street: 'Piazza Santa Maria Novella',
+    number: '24',
+    postal: '50123',
+    file: null,
+    website: 'https://www.hotelorologioflorence.com/',
+  },
+  {
+    name: 'Brunelleschi Hotel',
+    address: 'Piazza Santa Elisabetta 3, 50122 Florence, Italy',
+    street: 'Piazza Santa Elisabetta',
+    number: '3',
+    postal: '50122',
+    file: null,
+    website: 'https://www.hotelbrunelleschi.it/contacts/',
+  },
+  {
+    name: 'Hotel Croce di Malta',
+    address: 'Via della Scala 7, 50123 Florence, Italy',
+    street: 'Via della Scala',
+    number: '7',
+    postal: '50123',
+    file: null,
+    website: 'https://www.crocedimaltaflorence.com/location.php',
+  },
+  {
+    name: 'B&B HOTEL Firenze Laurus al Duomo',
+    address: "Via de' Cerretani 54/r, 50123 Florence, Italy",
+    street: "Via de' Cerretani",
+    number: '54/r',
+    postal: '50123',
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/firenze-laurus-al-duomo',
+  },
+])('matches the Florence record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'IT')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'IT')).toBe(entry.website);
+  for (const city of ['Firenze', 'Firenze FI', 'Florence (FI)', 'Florence FI']) {
+    const split = {
+      ...stay,
+      formattedAddress: `${entry.street}, ${entry.number}, ${entry.postal} ${city}, Italy`,
+    };
+    expect(curatedExteriorFile(split, 'IT')).toBe(entry.file);
+    expect(curatedStayWebsite(split, 'IT')).toBe(entry.website);
+  }
+  expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'IT')).toBeNull();
+  for (const address of [
+    `${entry.street} 999, Florence`,
+    `${entry.street}, 999, Florenceo`,
+    `${entry.street}, Firenze`,
+    `${entry.street} ${entry.number}, Rome`,
+    `${entry.street} ${entry.number}, Metropolitan City of Florence`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+  }
+});
+
+it('does not confuse Florence red commercial numbering with black civic numbering', () => {
+  const hotelWithPhoto = {
+    ...hotel,
+    name: 'Hotel Roma',
+    formattedAddress: 'Piazza Santa Maria Novella 8r, Firenze FI',
+  };
+  expect(curatedExteriorFile(hotelWithPhoto, 'IT')).toBeNull();
+  expect(curatedStayWebsite(hotelWithPhoto, 'IT')).toBeNull();
+  const laurus = {
+    ...hotel,
+    name: 'Hotel Laurus al Duomo',
+    formattedAddress: "Via de' Cerretani 54/r, Firenze FI",
+  };
+  expect(curatedStayWebsite(laurus, 'IT')).toBe(
+    'https://www.hotel-bb.com/en/hotel/firenze-laurus-al-duomo',
+  );
+  expect(
+    curatedStayWebsite({ ...laurus, formattedAddress: "Via de' Cerretani 54, Firenze FI" }, 'IT'),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite({ ...laurus, formattedAddress: 'Via Cerretani, 54r, Firenze FI' }, 'IT'),
+  ).toBe('https://www.hotel-bb.com/en/hotel/firenze-laurus-al-duomo');
+});
+it('does not confuse the same square hotels in Florence', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Roma',
+    formattedAddress: 'Piazza Santa Maria Novella, 1, Firenze',
+  };
+  expect(curatedExteriorFile(stay, 'IT')).toBeNull();
+  expect(curatedStayWebsite(stay, 'IT')).toBeNull();
+  expect(curatedExteriorFile({ ...stay, name: 'Hotel Santa Maria Novella' }, 'IT')).toBe(
+    "Piazza Santa Maria Novella 1-2-3-4-5, palazzo dell'albergo Santa Maria Novella, 02.jpg",
+  );
+});
