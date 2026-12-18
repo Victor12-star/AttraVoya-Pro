@@ -144,3 +144,31 @@ Roomers Berlin Steinplatz, Autograph Collection, Steinplatz 4: [Charlottenburg H
 Hilton's address is now Anton-Wilhelm-Amo-Straße 30; the hotel's current location page confirms the new name. The old Mohrenstraße alias is limited to this property. Roomers' 2014 image predates the rebrand from Hotel am Steinplatz; the same historic building is at Steinplatz 4. Hotel Berlin, Berlin's 2011 image is historical. These older images are not evidence of present-day branding. Hotel de Rome was excluded: [Four Seasons' announcement](https://press.fourseasons.com/news-releases/2025/new-four-seasons-in-berlin/) describes a planned late-2027 opening after renovation.
 
 German street spelling accepts the equivalent ß and ss only in the German catalogue. Matching still requires the exact reviewed name, HOTEL type, country, separate Berlin locality, and street, rejecting conflicting explicit house numbers. This batch adds nine candidates but does not measure live directory coverage. Actual provider matches and rendering need an authenticated staging review.
+
+### Amsterdam reviewed sources (2026-12-18)
+
+Eleven independently reviewed exterior photographs expand the catalogue to the Netherlands. The public Commons previews were visually checked, the file metadata was retrieved from the Commons API, and hotel addresses were cross-checked with official property pages. Each selected file had a creator, a supported commercial reuse licence, and no restriction or custom attribution field in the retrieved metadata. Runtime validation is still required; licensed photographs do not guarantee present-day branding, rooms or facilities. CC BY and CC BY-SA require attribution and applicable share-alike compliance for adapted images. No hotel website photographs are copied.
+
+Hotel Jakarta Amsterdam, Javakade 766: [Hotel Jakarta Amsterdam.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Jakarta_Amsterdam.jpg), Ainali, 2023, CC BY-SA 3.0. [Official property page](https://hoteljakarta.com/contact-and-accessibility/).
+
+Anantara Grand Hotel Krasnapolsky Amsterdam, Dam 9: [Hotel Krasnapolsky Amsterdam 2018.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Krasnapolsky_Amsterdam_2018.jpg), Steven Lek, 2018, CC BY-SA 4.0. [Official property page](https://www.anantara.com/en/grand-hotel-krasnapolsky-amsterdam?lang=en).
+
+InterContinental Amstel Amsterdam, Professor Tulpplein 1: [Amstel Hotel 20150911.jpg](https://commons.wikimedia.org/wiki/File:Amstel_Hotel_20150911.jpg), Suicasmo, 2015, CC BY-SA 4.0. [Official property page](https://www.ihg.com/intercontinental/hotels/us/en/amsterdam/amsha/hoteldetail/directions).
+
+Park Plaza Victoria Amsterdam, Damrak 1-5: [Victoria Hotel Amsterdam.jpg](https://commons.wikimedia.org/wiki/File:Victoria_Hotel_Amsterdam.jpg), APK, 2023, CC BY-SA 4.0. [Official property page](https://www.radissonhotels.com/en-us/hotels/park-plaza-victoria-amsterdam).
+
+De L'Europe Amsterdam, Nieuwe Doelenstraat 2-14: [Hôtel de l'Europe.jpg](https://commons.wikimedia.org/wiki/File:H%C3%B4tel_de_l%27Europe.jpg), Thomon, 2018, CC BY-SA 4.0. [Official property page](https://www.deleurope.com/contact/).
+
+ibis Amsterdam Centre, Stationsplein 49: [Hotel Ibis, Amsterdam.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Ibis%2C_Amsterdam.jpg), Dqfn13, 2011, CC BY-SA 3.0. [Official property page](https://all.accor.com/hotel/1556/index.en.shtml).
+
+ibis Amsterdam Centre Stopera, Valkenburgerstraat 68: [Ibis Amsterdam Centre Stopera.jpg](https://commons.wikimedia.org/wiki/File:Ibis_Amsterdam_Centre_Stopera.jpg), Floralinde, 2024, CC BY-SA 3.0. [Official property page](https://all.accor.com/hotel/3044/index.en.shtml).
+
+Hotel Okura Amsterdam, Ferdinand Bolstraat 333: [Hotel Okura Amsterdam - Amstel Canal.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Okura_Amsterdam_-_Amstel_Canal.jpg), Annevangulik, 2016, CC BY-SA 4.0. [Official property page](https://www.okura.nl/contact).
+
+Mövenpick Hotel Amsterdam City Centre, Piet Heinkade 11: [Mövenpick Hotel Amsterdam (Q111410214) - 5.jpg](https://commons.wikimedia.org/wiki/File:M%C3%B6venpick_Hotel_Amsterdam_%28Q111410214%29_-_5.jpg), Hay Kranen, 2022, CC BY 4.0. [Official property page](https://movenpick.accor.com/en/hotels/amsterdam/B4I7.html).
+
+DoubleTree by Hilton Amsterdam - NDSM Wharf, NDSM-Plein 28: [DoubleTree by Hilton Hotel Amsterdam - NDSM Wharf.jpg](https://commons.wikimedia.org/wiki/File:DoubleTree_by_Hilton_Hotel_Amsterdam_-_NDSM_Wharf.jpg), BrokenSegue, 2026, CC BY-SA 4.0. [Official property page](https://www.hilton.com/en/hotels/amsaddi-doubletree-amsterdam-ndsm-wharf/).
+
+NH Collection Amsterdam Barbizon Palace, Prins Hendrikkade 59-72: [Barbizon Palace - Amsterdam (NL32) - 2024-11-28 - 1.jpg](https://commons.wikimedia.org/wiki/File:Barbizon_Palace_-_Amsterdam_%28NL32%29_-_2024-11-28_-_1.jpg), Chabe01, 2024, CC BY-SA 4.0. [Official property page](https://www.nh-hotels.com/en/hotel/nh-collection-amsterdam-barbizon-palace).
+
+The 2018 Krasnapolsky image predates the Anantara branding. The 2011 ibis Centre photograph shows the building extension over the Central Station tracks, whereas the Stopera photo shows its distinct street frontage in 2024. The Hotel Jakarta and Stopera years use the Commons file timestamps because capture dates were not explicitly supplied. Multiple buildings or neighbouring premises can be visible in street and waterside views; each file belongs only to its matched hotel. Dutch postcode formats and separately supplied house numbers are recognized only for the Netherlands, with conflicting explicit numbers rejected. Supplier gallery priority, missing-photo fallback, and credit links remain unchanged. These eleven candidate records do not establish live directory coverage; actual provider matches and rendering need an authenticated staging review.

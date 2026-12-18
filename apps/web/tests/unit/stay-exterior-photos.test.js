@@ -828,3 +828,191 @@ it('preserves public domain credits and rejects restricted Berlin exterior files
   );
   expect((await findStayExteriorPhotos([stay], 'de', 'DE', undefined, restricted)).size).toBe(0);
 });
+
+// Dutch postcode components and hotel identity are independently checked.
+it.each([
+  {
+    name: 'Hotel Jakarta Amsterdam',
+    address: 'Javakade 766, 1019 SH Amsterdam, Netherlands',
+    file: 'Hotel Jakarta Amsterdam.jpg',
+    website: 'https://hoteljakarta.com/contact-and-accessibility/',
+  },
+  {
+    name: 'Anantara Grand Hotel Krasnapolsky Amsterdam',
+    address: 'Dam 9, 1012 JS Amsterdam, Netherlands',
+    file: 'Hotel Krasnapolsky Amsterdam 2018.jpg',
+    website: 'https://www.anantara.com/en/grand-hotel-krasnapolsky-amsterdam?lang=en',
+  },
+  {
+    name: 'InterContinental Amstel Amsterdam',
+    address: 'Professor Tulpplein 1, 1018 GX Amsterdam, Netherlands',
+    file: 'Amstel Hotel 20150911.jpg',
+    website:
+      'https://www.ihg.com/intercontinental/hotels/us/en/amsterdam/amsha/hoteldetail/directions',
+  },
+  {
+    name: 'Park Plaza Victoria Amsterdam',
+    address: 'Damrak 1-5, 1012 LG Amsterdam, Netherlands',
+    file: 'Victoria Hotel Amsterdam.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/park-plaza-victoria-amsterdam',
+  },
+  {
+    name: "De L'Europe Amsterdam",
+    address: 'Nieuwe Doelenstraat 2-14, 1012 CP Amsterdam, Netherlands',
+    file: "Hôtel de l'Europe.jpg",
+    website: 'https://www.deleurope.com/contact/',
+  },
+  {
+    name: 'ibis Amsterdam Centre',
+    address: 'Stationsplein 49, 1012 AB Amsterdam, Netherlands',
+    file: 'Hotel Ibis, Amsterdam.jpg',
+    website: 'https://all.accor.com/hotel/1556/index.en.shtml',
+  },
+  {
+    name: 'ibis Amsterdam Centre Stopera',
+    address: 'Valkenburgerstraat 68, 1011 LZ Amsterdam, Netherlands',
+    file: 'Ibis Amsterdam Centre Stopera.jpg',
+    website: 'https://all.accor.com/hotel/3044/index.en.shtml',
+  },
+  {
+    name: 'Hotel Okura Amsterdam',
+    address: 'Ferdinand Bolstraat 333, 1072 LH Amsterdam, Netherlands',
+    file: 'Hotel Okura Amsterdam - Amstel Canal.jpg',
+    website: 'https://www.okura.nl/contact',
+  },
+  {
+    name: 'Mövenpick Hotel Amsterdam City Centre',
+    address: 'Piet Heinkade 11, 1019 BR Amsterdam, Netherlands',
+    file: 'Mövenpick Hotel Amsterdam (Q111410214) - 5.jpg',
+    website: 'https://movenpick.accor.com/en/hotels/amsterdam/B4I7.html',
+  },
+  {
+    name: 'DoubleTree by Hilton Amsterdam - NDSM Wharf',
+    address: 'NDSM-Plein 28, 1033 WB Amsterdam, Netherlands',
+    file: 'DoubleTree by Hilton Hotel Amsterdam - NDSM Wharf.jpg',
+    website: 'https://www.hilton.com/en/hotels/amsaddi-doubletree-amsterdam-ndsm-wharf/',
+  },
+  {
+    name: 'NH Collection Amsterdam Barbizon Palace',
+    address: 'Prins Hendrikkade 59-72, 1012 AD Amsterdam, Netherlands',
+    file: 'Barbizon Palace - Amsterdam (NL32) - 2024-11-28 - 1.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-amsterdam-barbizon-palace',
+  },
+])('matches the Amsterdam exterior and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'NL')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'NL')).toBe(entry.website);
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  expect(curatedExteriorFile({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace(' Amsterdam,', ' Rotterdam,') },
+      'NL',
+    ),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: entry.address.replace(/\d+(?:-\d+)?,/u, '999,') },
+      'NL',
+    ),
+  ).toBeNull();
+});
+it('accepts a Dutch postcode without a space and separated street number, but not a conflicting number', () => {
+  const stay = {
+    ...hotel,
+    name: 'NH Collection Amsterdam Barbizon Palace',
+    formattedAddress: 'Prins Hendrikkade, 59–72, 1012AD Amsterdam, Netherlands',
+  };
+  expect(curatedExteriorFile(stay, 'NL')).toBe(
+    'Barbizon Palace - Amsterdam (NL32) - 2024-11-28 - 1.jpg',
+  );
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: 'Prins Hendrikkade, 999, 1012 AD Amsterdam' },
+      'NL',
+    ),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite({ ...stay, formattedAddress: 'Prins Hendrikkade, 999, Amsterdam' }, 'NL'),
+  ).toBeNull();
+});
+it('cannot confuse the two ibis properties or a different Hilton branch', () => {
+  const stay = {
+    ...hotel,
+    name: 'ibis Amsterdam Centre',
+    formattedAddress: 'Stationsplein 49, 1012 AB Amsterdam',
+  };
+  expect(curatedExteriorFile(stay, 'NL')).toBe('Hotel Ibis, Amsterdam.jpg');
+  expect(curatedExteriorFile({ ...stay, name: 'ibis Amsterdam Centre Stopera' }, 'NL')).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...stay, formattedAddress: 'Valkenburgerstraat 68, 1011 LZ Amsterdam' },
+      'NL',
+    ),
+  ).toBeNull();
+  const ndsm = {
+    ...hotel,
+    name: 'DoubleTree by Hilton Amsterdam - NDSM Wharf',
+    formattedAddress: 'NDSM-Plein 28, Amsterdam',
+  };
+  expect(curatedExteriorFile(ndsm, 'NL')).toBe(
+    'DoubleTree by Hilton Hotel Amsterdam - NDSM Wharf.jpg',
+  );
+  expect(
+    curatedExteriorFile({ ...ndsm, name: 'DoubleTree by Hilton Amsterdam Centraal Station' }, 'NL'),
+  ).toBeNull();
+});
+it('retains the rebranded Krasnapolsky property identity without matching other NH properties', () => {
+  const stay = {
+    ...hotel,
+    name: 'NH Collection Amsterdam Grand Hotel Krasnapolsky',
+    formattedAddress: 'Dam 9, Amsterdam',
+  };
+  expect(curatedExteriorFile(stay, 'NL')).toBe('Hotel Krasnapolsky Amsterdam 2018.jpg');
+  expect(
+    curatedExteriorFile({ ...stay, name: 'NH Collection Amsterdam Barbizon Palace' }, 'NL'),
+  ).toBeNull();
+});
+it('checks Amsterdam photo licence and author before display', async () => {
+  const stay = {
+    ...hotel,
+    name: 'Mövenpick Hotel Amsterdam City Centre',
+    formattedAddress: 'Piet Heinkade 11, 1019 BR Amsterdam',
+    coordinates: undefined,
+  };
+  const page = {
+    title: 'File:Mövenpick Hotel Amsterdam (Q111410214) - 5.jpg',
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+        extmetadata: {
+          Artist: { value: 'Hay Kranen' },
+          LicenseShortName: { value: 'CC BY 4.0' },
+          LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0/' },
+        },
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  const result = await findStayExteriorPhotos([stay], 'nl', 'NL', undefined, request);
+  expect(result.get(stay.key)?.license).toBe('by/4.0');
+  expect(result.get(stay.key)?.author).toBe('Hay Kranen');
+  const restricted = vi.fn().mockResolvedValue(
+    reply([
+      {
+        ...page,
+        imageinfo: [
+          {
+            ...page.imageinfo[0],
+            extmetadata: {
+              ...page.imageinfo[0].extmetadata,
+              Restrictions: { value: 'Restricted' },
+            },
+          },
+        ],
+      },
+    ]),
+  );
+  expect((await findStayExteriorPhotos([stay], 'nl', 'NL', undefined, restricted)).size).toBe(0);
+});
