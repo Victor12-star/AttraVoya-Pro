@@ -295,6 +295,7 @@ describe('AccommodationPage', () => {
       'https://example.com/',
     );
     expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Check official website for photos/ })).toBeNull();
 
     expect(mocks.getNearbyAccommodation).toHaveBeenCalledWith(
       {
@@ -419,6 +420,53 @@ describe('AccommodationPage', () => {
     fireEvent.click(back);
     expect(screen.getByRole('button', { name: 'View details: Example Hotel' })).toHaveFocus();
     expect(mocks.getNearbyAccommodation).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the matched official website when a property has no usable photograph', async () => {
+    const response = accommodationResponse();
+    Object.assign(response.accommodation.results[0], {
+      name: 'Niro Apart Hotel',
+      formattedAddress: 'Mariebergsgatan 26, 112 19 Stockholm, Sweden',
+    });
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const link = await screen.findByRole('link', { name: /Check official website for photos/ });
+    expect(link).toHaveAttribute('href', 'https://www.niroapart.se/');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(screen.queryByRole('img')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'View details: Niro Apart Hotel' }));
+    expect(screen.getByRole('link', { name: /Check official website for photos/ })).toHaveAttribute(
+      'href',
+      'https://www.niroapart.se/',
+    );
+  });
+
+  it('reveals the official website fallback after the licensed image fails to load', async () => {
+    const response = accommodationResponse();
+    Object.assign(response.accommodation.results[0], {
+      name: 'Niro Apart Hotel',
+      formattedAddress: 'Mariebergsgatan 26, 112 19 Stockholm, Sweden',
+    });
+    mocks.getNearbyAccommodation.mockResolvedValue(response);
+    mocks.findStayExteriorPhotos.mockImplementation(async (stays) => {
+      const hotel = stays.find((stay) => stay.name === 'Niro Apart Hotel');
+      return new Map([
+        [
+          hotel.key,
+          { directory: '1/12', file: 'Hotel_exterior.jpg', author: 'Creator', license: 'by/4.0' },
+        ],
+      ]);
+    });
+    render(<AccommodationPage destination={destination} locale="en" messages={messages} />);
+    const photo = await screen.findByRole('img', { name: 'Niro Apart Hotel — Exterior' });
+    expect(screen.queryByRole('link', { name: /Check official website for photos/ })).toBeNull();
+    fireEvent.error(photo);
+    expect(screen.getByRole('link', { name: /Check official website for photos/ })).toHaveAttribute(
+      'href',
+      'https://www.niroapart.se/',
+    );
+    expect(screen.queryByRole('img')).toBeNull();
   });
 
   it('shows a matched exterior without exposing an invented supplier gallery', async () => {
