@@ -2184,6 +2184,229 @@ const brussels = [
   },
 ];
 
+// Antwerp properties use exact civic numbers and three city-language names.
+/** @type {CuratedStayEntry[]} */
+const antwerp = [
+  {
+    names: [
+      'Botanic Sanctuary Antwerp',
+      'Botanic Sanctuary Antwerp - The Leading Hotels of the World',
+    ],
+    street: 'Leopoldstraat',
+    houseNumbers: ['26'],
+    file: 'Botanic Sanctuary Antwerp.jpg',
+    website: 'https://www.botanicantwerp.be/contact/',
+    postalCode: '2000',
+  },
+  {
+    names: ['Hilton Antwerp Old Town', 'Hilton Antwerpen Old Town', 'Hilton Antwerp'],
+    street: 'Groenplaats',
+    houseNumbers: ['32'],
+    file: 'Hilton Antwerp Old Town.jpg',
+    website: 'https://www.hilton.com/en-gb/hotels/anrhitw-hilton-antwerp-old-town/',
+    postalCode: '2000',
+  },
+  {
+    names: ['Hyllit Hotel', 'Hyllit Hotel Antwerp', 'Hyllit Hotel Antwerpen'],
+    street: 'De Keyserlei',
+    houseNumbers: ['28-30'],
+    file: 'Hyllit Hotel Antwerp (2).jpg',
+    website: 'https://www.hyllithotel.be/en/',
+    postalCode: '2018',
+  },
+  {
+    names: ['Leonardo Hotel Antwerpen', 'Leonardo Hotel Antwerp'],
+    street: 'De Keyserlei',
+    houseNumbers: ['59'],
+    file: 'Leonardo Hotel Antwerpen (1).jpg',
+    website: 'https://www.leonardo-hotels.com/antwerp/leonardo-hotel-antwerpen',
+    postalCode: '2018',
+  },
+  {
+    names: [
+      'Radisson Blu Hotel, Antwerp City Centre',
+      'Radisson Blu Hotel Antwerp City Centre',
+      'Radisson Blu Astrid Hotel Antwerp',
+      'Radisson Blu Astrid Hotel, Antwerp',
+      'Radisson Blu Astrid Hotel',
+    ],
+    street: 'Koningin Astridplein',
+    houseNumbers: ['7'],
+    file: 'Radisson Blu Astrid Hotel, Antwerp.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-blu-antwerp',
+    postalCode: '2018',
+  },
+  {
+    names: ['De Keyser Hotel', 'De Keyser Hotel Antwerp', 'De Keyser Hotel Antwerpen'],
+    street: 'De Keyserlei',
+    houseNumbers: ['66-70', '66/70', '66'],
+    file: 'View of the De Keyser Hotel in Antwerp.jpg',
+    website: 'https://www.dekeyserhotel.be/',
+    postalCode: '2018',
+  },
+  {
+    names: [
+      'Park Inn by Radisson Antwerp City Centre',
+      'Park Inn by Radisson Antwerp',
+      'Park Inn by Radisson Antwerpen',
+    ],
+    street: 'Koningin Astridplein',
+    houseNumbers: ['14'],
+    file: 'Building at Koningin Astridplein.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/park-inn-antwerp',
+    postalCode: '2018',
+  },
+  {
+    names: ['Hotel FRANQ', 'FRANQ Hotel Antwerp', 'Hotel Franq Antwerp'],
+    street: 'Kipdorp',
+    houseNumbers: ['10-12'],
+    file: null,
+    website: 'https://www.hotelfranq.com/',
+    postalCode: '2000',
+  },
+  {
+    names: ['Hotel Julien', 'Hotel Julien Antwerp'],
+    street: 'Korte Nieuwstraat',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.hotel-julien.com/',
+    postalCode: '2000',
+  },
+  {
+    names: ['Hotel Rubens - Grote Markt', 'Hotel Rubens Grote Markt', 'Hotel Rubens'],
+    street: 'Oude Beurs',
+    houseNumbers: ['29'],
+    file: null,
+    website: 'https://www.hotelrubensantwerp.be/en',
+    postalCode: '2000',
+  },
+  {
+    names: [
+      'Sapphire House Antwerp',
+      'Sapphire House Antwerp, Autograph Collection',
+      'Sapphire House Antwerp Autograph Collection',
+    ],
+    street: 'Lange Nieuwstraat',
+    houseNumbers: ['20-24'],
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/anrak-sapphire-house-antwerp-autograph-collection/overview/',
+    postalCode: '2000',
+  },
+  {
+    names: [
+      'Lindner Hotel Antwerp',
+      'Lindner Hotel Antwerp, part of JdV by Hyatt',
+      'Lindner WTC Hotel & City Lounge Antwerp',
+    ],
+    street: 'Lange Kievitstraat',
+    houseNumbers: ['125'],
+    file: null,
+    website: 'https://www.lindnerhotels.com/en/hotels/lindner-hotel-antwerp',
+    postalCode: '2018',
+  },
+  {
+    names: [
+      'Hampton by Hilton Antwerp Central Station',
+      'Hampton by Hilton Antwerpen Central Station',
+      'Hampton by Hilton Antwerp Centraal Station',
+    ],
+    street: 'Pelikaanstraat',
+    houseNumbers: ['10-16'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/anrcshx-hampton-antwerp-central-station/',
+    postalCode: '2018',
+  },
+  {
+    names: [
+      'NH Collection Antwerp Centre',
+      'NH Collection Antwerp Center',
+      'NH Collection Antwerpen Centre',
+    ],
+    street: 'Pelikaanstraat',
+    houseNumbers: ['84'],
+    file: null,
+    website: 'https://www.nh-collection.com/en/hotel/nh-collection-antwerp-centre',
+    postalCode: '2018',
+  },
+  {
+    names: [
+      'ibis budget Antwerpen Centraal Station',
+      'ibis budget Antwerp Central Station',
+      'ibis budget Antwerp Centraal Station',
+    ],
+    street: 'Lange Kievitstraat',
+    houseNumbers: ['145'],
+    file: null,
+    website: 'https://all.accor.com/hotel/6192/index.en.shtml',
+    postalCode: '2018',
+  },
+  {
+    names: ['B&B HOTEL Antwerpen Centrum', 'B&B Hotel Antwerp Centre', 'B&B Hotel Antwerp Center'],
+    street: 'Frankrijklei',
+    houseNumbers: ['36'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/antwerpen-centrum',
+    postalCode: '2000',
+  },
+  {
+    names: [
+      'Holiday Inn Express Antwerp - City Centre',
+      'Holiday Inn Express Antwerp City Centre',
+      'Holiday Inn Express Antwerp City Center',
+    ],
+    street: 'Frankrijklei',
+    houseNumbers: ['4-6'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/antwerp/anrcc/hoteldetail',
+    postalCode: '2000',
+  },
+  {
+    names: [
+      'Mercure Antwerpen City Center',
+      'Mercure Antwerp City Center',
+      'Mercure Antwerp City Centre',
+    ],
+    street: 'Frankrijklei',
+    houseNumbers: ['53'],
+    file: null,
+    website: 'https://all.accor.com/hotel/C7G0/index.en.shtml',
+    postalCode: '2000',
+  },
+  {
+    names: ['Moxy Antwerp', 'Moxy Antwerpen'],
+    street: 'Jan Van Gentstraat',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/anrox-moxy-antwerp/overview/',
+    postalCode: '2000',
+  },
+  {
+    names: ['Hotel Pilar', 'Hotel Pilar Antwerp'],
+    street: 'Leopold de Waelplaats',
+    houseNumbers: ['34'],
+    file: null,
+    website: 'https://www.hotelpilar.be/',
+    postalCode: '2000',
+  },
+  {
+    names: ['Hotel O Kathedral', 'Hotel O Kathedral Antwerp'],
+    street: 'Handschoenmarkt',
+    houseNumbers: ['3/7', '3-7'],
+    file: null,
+    website: 'https://www.hotelokathedral.com/en',
+    postalCode: '2000',
+  },
+  {
+    names: ['Theater Hotel', 'Theater Hotel Antwerp', 'Theater Hotel Antwerpen'],
+    street: 'Arenbergstraat',
+    houseNumbers: ['30'],
+    file: null,
+    website: 'https://www.theater-hotel.be/en/',
+    postalCode: '2000',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -2239,6 +2462,7 @@ const curatedCities = [
     entries: naples,
   },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
+  { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
 ];
 
 function normalize(value) {
