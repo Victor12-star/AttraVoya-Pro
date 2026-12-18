@@ -1,18 +1,20 @@
 'use client';
 
-import { ImageOff } from 'lucide-react';
+import { ExternalLink, ImageOff } from 'lucide-react';
 import { useState } from 'react';
 
 import { getAccommodationPhotoCopy } from '../destinations/accommodation-photo-copy.js';
+import { propertyWebsite } from '../destinations/stay-booking-transparency.jsx';
 import { isApprovedMediaPath, isApprovedMediaSource } from './approved-stay-media.js';
 import styles from './stay-illustrative-photo.module.css';
 
 // Exterior photographs have a separate source and never become supplier gallery evidence.
-/** @param {{credit?: any, name?: string, locale?: string, wide?: boolean, compact?: boolean}} props */
+/** @param {{credit?: any, name?: string, locale?: string, officialWebsite?: string|null, wide?: boolean, compact?: boolean}} props */
 export function StayExteriorPhoto({
   credit = null,
   name = '',
   locale = 'en',
+  officialWebsite = null,
   wide = false,
   compact = false,
 }) {
@@ -30,6 +32,9 @@ export function StayExteriorPhoto({
   const [failedUrl, setFailedUrl] = useState('');
   const available = Boolean(src && failedUrl !== src);
   const zero = credit?.license === 'zero/1.0';
+  // Only a reviewed property-specific HTTPS website can be offered as a photo fallback.
+  // This is an external informational link, never a promise of available photos or checkout.
+  const website = propertyWebsite(officialWebsite);
 
   return (
     <figure className={styles.figure} data-wide={wide} data-compact={compact}>
@@ -77,7 +82,21 @@ export function StayExteriorPhoto({
             {' · Wikimedia Commons'}
           </>
         ) : (
-          <span>{copy.noPhotos}</span>
+          <>
+            <span>{copy.noPhotos}</span>
+            {website?.secure ? (
+              <a
+                className={styles.websiteFallback}
+                aria-label={`${copy.websitePhotos}: ${name}`}
+                href={website.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {copy.websitePhotos}
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            ) : null}
+          </>
         )}
       </figcaption>
     </figure>
