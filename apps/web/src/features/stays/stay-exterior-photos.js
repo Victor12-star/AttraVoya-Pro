@@ -1096,6 +1096,181 @@ const rome = [
   },
 ];
 
+// Milan uses the same strict Italian rights and exact house-number review as Rome.
+// Unverified photographs stay null so the card can offer the official website instead.
+/** @type {CuratedStayEntry[]} */
+const milan = [
+  {
+    names: ['Park Hyatt Milan', 'Park Hyatt Milano'],
+    street: 'Via Tommaso Grossi',
+    houseNumbers: ['1'],
+    file: 'Park Hyatt Milan.JPG',
+    website: 'https://www.hyatt.com/park-hyatt/en-US/milph-park-hyatt-milan/hotel-info',
+  },
+  {
+    names: [
+      'Grand Hotel et de Milan',
+      'Grand Hotel et de Milan - The Leading Hotels of the World',
+      'Grand Hotel et de Milan LHW',
+    ],
+    street: 'Via Manzoni',
+    alternateStreet: 'Via Alessandro Manzoni',
+    houseNumbers: ['29'],
+    file: null,
+    website: 'https://www.grandhoteletdemilan.it/en/f/location-and-contacts.html',
+  },
+  {
+    names: [
+      'Excelsior Hotel Gallia',
+      'Excelsior Hotel Gallia, a Luxury Collection Hotel, Milan',
+      'Excelsior Hotel Gallia a Luxury Collection Hotel Milan',
+      'Hotel Gallia',
+    ],
+    street: "Piazza Duca d'Aosta",
+    alternateStreet: 'Piazza Duca d’Aosta',
+    houseNumbers: ['9'],
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/millc-excelsior-hotel-gallia-a-luxury-collection-hotel-milan/overview/',
+  },
+  {
+    names: [
+      'Hotel Principe di Savoia',
+      'Hotel Principe di Savoia - Dorchester Collection',
+      'Principe di Savoia',
+    ],
+    street: 'Piazza della Repubblica',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://www.dorchestercollection.com/it/milan/hotel-principe-di-savoia',
+  },
+  {
+    names: [
+      'Palazzo Cordusio Gran Meliá',
+      'Palazzo Cordusio Gran Melia',
+      'Palazzo Cordusio, a Gran Meliá Hotel',
+      'Palazzo Cordusio, a Gran Melia Hotel',
+    ],
+    street: 'Piazza Cordusio',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.melia.com/en/hotels/italy/milan/palazzo-cordusio-gran-melia',
+  },
+  {
+    names: [
+      'Palazzo Touring Club Milan, A Radisson Collection Hotel',
+      'Radisson Collection Hotel, Palazzo Touring Club Milan',
+      'Radisson Collection Hotel Palazzo Touring Club Milan',
+      'Radisson Collection Palazzo Touring Club Milan',
+    ],
+    street: 'Corso Italia',
+    houseNumbers: ['10'],
+    file: null,
+    website:
+      'https://www.radissonhotels.com/en-us/hotels/radisson-collection-milan-palazzo-touring-club',
+  },
+  {
+    names: ['Casa Baglioni Milan', 'Casa Baglioni Milano', 'Casa Baglioni'],
+    street: 'Via dei Giardini',
+    houseNumbers: ['21'],
+    file: null,
+    website: 'https://milan.baglionihotels.com/it/camere',
+  },
+  {
+    names: ['Hotel Amico', 'Hotel Amico Milano', 'Hotel Amico Milan'],
+    street: 'Via Varesina',
+    houseNumbers: ['214'],
+    file: null,
+    website: 'https://www.hotelamicomilano.eu/',
+  },
+  {
+    names: ['Hotel Auriga', 'Hotel Auriga Milan', 'Hotel Auriga Milano'],
+    street: 'Via Giovanni Battista Pirelli',
+    alternateStreet: 'Via G. B. Pirelli',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://www.auriga-milano.com/',
+  },
+  {
+    names: ['Hotel Berna', 'Hotel Berna Milan', 'Hotel Berna Milano'],
+    street: 'Via Napo Torriani',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://uvethotels.com/hotelberna/en/contacts/',
+  },
+  {
+    names: ['Hotel Regina', 'Hotel Regina Milano', 'Hotel Regina Milan'],
+    street: 'Via Cesare Correnti',
+    houseNumbers: ['13'],
+    file: null,
+    website: 'https://www.hotelregina.it/en/where-we-are/',
+  },
+  {
+    names: ['Hotel Manzoni', 'Hotel Manzoni Milan', 'Hotel Manzoni Milano'],
+    street: 'Via Santo Spirito',
+    houseNumbers: ['20'],
+    file: null,
+    website: 'https://hotelmanzoni.com/contatti/',
+  },
+  {
+    names: [
+      'Sina De La Ville',
+      'Sina De La Ville Milan',
+      'Sina De La Ville Milano',
+      'Hotel De La Ville',
+    ],
+    street: 'Via Hoepli',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.sinahotels.com/en/h/sina-de-la-ville-milan/location.html',
+  },
+  {
+    names: ['Hotel Spadari al Duomo', 'Spadari al Duomo'],
+    street: 'Via Spadari',
+    houseNumbers: ['11'],
+    file: null,
+    website: 'https://www.spadarihotel.com/en/contact-us/',
+  },
+  {
+    names: [
+      'Rosa Grand Milano',
+      'Rosa Grand Milan',
+      'Rosa Grand Milano - Starhotels Collezione',
+      'Rosa Grand Milano Starhotels Collezione',
+      'Rosa Grand',
+    ],
+    street: 'Piazza Fontana',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://collezione.starhotels.com/en/our-hotels/rosa-grand-milan/contacts.html',
+  },
+  {
+    names: [
+      'Tivoli President Milano',
+      'Tivoli President Milano Hotel',
+      'NH Collection Milano President',
+      'NH Collection Milan President',
+    ],
+    street: 'Largo Augusto',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.tivolihotels.com/en/tivoli-president-milano-hotel',
+  },
+  {
+    names: [
+      'The Westin Palace, Milan',
+      'The Westin Palace Milan',
+      'Westin Palace Milan',
+      'The Westin Palace Milano',
+    ],
+    street: 'Piazza della Repubblica',
+    houseNumbers: ['20'],
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/milwi-the-westin-palace-milan/overview/?EM=DNM_WESTINPALACEMILAN.COM',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -1122,6 +1297,11 @@ const curatedCities = [
     country: 'IT',
     localities: ['rome', 'roma', 'rome rm', 'roma rm', 'rome (rm)', 'roma (rm)', 'roma capitale'],
     entries: rome,
+  },
+  {
+    country: 'IT',
+    localities: ['milan', 'milano', 'milan mi', 'milano mi', 'milan (mi)', 'milano (mi)'],
+    entries: milan,
   },
 ];
 
