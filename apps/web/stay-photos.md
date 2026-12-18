@@ -393,3 +393,34 @@ Website-only records (retain the neutral placeholder if supplier or independentl
 - [B&B HOTEL Firenze Laurus al Duomo](https://www.hotel-bb.com/en/hotel/firenze-laurus-al-duomo), Via de' Cerretani 54/r. The operator verifies the red commercial number 54/R, also documented as 54r by [FeelFlorence](https://www.feelflorence.it/en/organize-your-trip/where-sleep/laurus-al-duomo). Unmarked civic number 54 is not treated as equivalent; suitable licensed facade rights are unresolved.
 
 The exact-address catalogue is not a count of the live provider results. Confirm actual hotel matches, image rendering and coverage on authenticated staging before publishing a coverage percentage. No hotel permissions have been requested.
+
+### Venice reviewed sources (2026-12-18)
+
+Nineteen exact hotel and official website records, four genuine photographs (including partial canal-side views), and fifteen website-only fallbacks. Venice district and civic number matching is deliberately strict; suffixes and combined numbers are not assumed to be interchangeable. Historic exteriors were independently checked against property sources and actual Commons thumbnails and metadata. No separate commercial reproduction permission was obtained. Italy does not offer general commercial freedom of panorama; protected cultural property can have additional restrictions. A [palace owner interview](https://www.giberto.it/blogs/stories/living-the-venetian-dream-count-giberto-arrivabene-valenti-gonzaga-alain-elkann-interviews) raises heritage concerns for Grand Canal palaces, so those remain website-only pending review. This is a conservative screening, not legal clearance. See [Italy Commons guidance](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Italy) and [the cultural property reproduction analysis](https://aedon.mulino.it/archivio/2023/2/kurcani.htm).
+
+Reviewed photo records:
+
+- [Palazzo Marcello Hotel Al Sole](https://www.alsolehotels.com/en/contacts), Santa Croce 134/136: [Palazzo Marcello (Venice).jpg](https://commons.wikimedia.org/wiki/File:Palazzo_Marcello_%28Venice%29.jpg), Didier Descouens, CC BY-SA 4.0, 2010. The [hotel's room information](https://www.alsolehotels.com/en/rooms) dates the historic building to the 15th century. Canal-facing exterior.
+- [Ca' Maria Adele](https://www.camariaadele.it/contacts/), Dorsoduro 111: [Hotel Ca Maria Adele.JPG](https://commons.wikimedia.org/wiki/File:Hotel_Ca_Maria_Adele.JPG), Abxbay, CC BY-SA 3.0, 2013. [Veneto Secrets](https://venetosecrets.com/en/best-design/ca-maria-adele/) identifies the 16th-century private residence and the 2004 hotel opening. The image shows the historic facade, not the nearby church.
+- [Hotel Colombina](https://hotelcolombina.com/en/contatti/), Castello 4416: [Hotel colombina ponte del remedio.JPG](https://commons.wikimedia.org/wiki/File:Hotel_colombina_ponte_del_remedio.JPG), Abxbay, CC BY-SA 3.0, 2013. The operator dates the accommodation palace to the 16th or 18th century on different pages; both identify it as a historic residence. Partial canal-side facade, with visible hotel signage.
+- [Baglioni Hotel Luna](https://venice.baglionihotels.com/contact-us), San Marco 1243: [Hotel Luna Baglioni.JPG](https://commons.wikimedia.org/wiki/File:Hotel_Luna_Baglioni.JPG), Abxbay, CC BY-SA 3.0, 2011. [Historical account](https://www.dfs.com/en/venice/baglioni-hotel-luna-venice) documents the old inn and subsequent historic decoration. Partial canal-facing facade in 2011; seasonal decorations and older branding may differ.
+
+Website-only records (retain the neutral placeholder if supplier or independently authorized media is unavailable):
+
+- [The Gritti Palace, a Luxury Collection Hotel, Venice](https://www.marriott.com/en-us/hotels/vcegl-the-gritti-palace-a-luxury-collection-hotel-venice/overview/), Campo Santa Maria del Giglio 2467. Grand Canal palace; heritage reproduction clearance not established.
+- [Ca' Sagredo Hotel](https://www.casagredohotel.com/location-contacts/), Campo Santa Sofia 4198/99. The [hotel's own brochure](https://www.casagredohotel.com/wp-content/uploads/sites/184/2022/10/BROCHURE-WEDDING.pdf) identifies a national monument; do not use the available CC photograph without heritage review.
+- [Aman Venice](https://www.aman.com/hotels/aman-venice), Calle Tiepolo 1364. The [palace owner](https://www.giberto.it/blogs/stories/living-the-venetian-dream-count-giberto-arrivabene-valenti-gonzaga-alain-elkann-interviews) identifies the building as a national monument.
+- [Palazzo Barocci](https://www.palazzobarocci.com/en/), Corte de l’Albero 3878/a. Grand Canal palace; heritage reproduction clearance not established.
+- [CHC Continental, BW Premier Collection](https://www.hotelcontinentalvenice.com/en/contacts-hotel-location-venice/), Lista di Spagna 166. Grand Canal historic palace; heritage and facade history not fully established.
+- [Four Seasons Hotel Danieli, Venice](https://www.fourseasons.com/venice/), Riva degli Schiavoni 4196. Reopened in 2026 after extensive work; available older photos include neighbouring building sections with newer architecture.
+- [Londra Palace Venezia](https://www.londrapalace.com/en/location.html), Riva degli Schiavoni 4171. Historic hotel with significant 20th-century alterations to the exterior; architectural clearance not established.
+- [Hotel Monaco & Grand Canal](https://www.hotelmonaco.it/en/contacts-hotel-monaco-venice/), San Marco 1332. Grand Canal palace with modern renovation and complex image attribution; no cleared image.
+- [Hotel Principe](https://www.hotelprincipevenice.it/), Lista di Spagna 146. The age and rights of all visible facade sections remain uncertain.
+- [Hotel Rialto](https://www.rialtohotel.com/), San Marco 5149. Exact facade age not established.
+- [Hotel Cavalletto & Doge Orseolo](https://www.hotelcavallettovenice.com/location/), Sotoportego del Cavalletto 1107. The available photo has unsupported public-domain metadata; exact facade age remains uncertain.
+- [Al Ponte Antico](https://www.alponteantico.com/map/), Cannaregio 5768. No suitable verified exterior file.
+- [Liassidi Palace Hotel](https://www.liassidipalacehotel.com/en/), Castello 3405. Reviewed canal image prominently shows a different palace in the foreground.
+- [Hotel Palazzo Priuli](https://www.hotelpriuli.com/eng/hotel/), Castello 4979/b. No suitable verified exterior file; do not confuse with Palazzo Priuli Ruzzini.
+- [Ruzzini Palace Hotel](https://www.ruzzinipalace.com/contacts), Castello 5866. [Heritage authority](https://veneto.cultura.gov.it/province/venezia/palazzo-ruzzini-priuli) identifies protected publicly visitable property; reproduction permission not established.
+
+The exact-address catalogue is not a count of the live provider results. Confirm actual hotel matches, image rendering and coverage on authenticated staging before publishing a coverage percentage. No synthetic or borrowed hotel imagery was introduced.
