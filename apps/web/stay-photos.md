@@ -78,3 +78,17 @@ Before adding a record, obtain the owner's or rights holder's written authorizat
 Do not enter assets with editorial-only, unclear or incompatible rights. The registry rejects expired, revoked or unapproved entries and ambiguous property identities. Review the asset and grant in code review before deployment. Revocation or expiry also requires removing the public asset, deploying the removal and invalidating applicable caches; the display gate is not an asset access-control system. Do not retain private correspondence or credentials in the repository.
 
 Official photographs are served from our origin and linked to their source, without website scraping, arbitrary external image requests or changes to booking inventory. Existing Commons search remains available for unmatched properties. A missing image stays a neutral placeholder.
+
+### Gothenburg reviewed sources (2026-12-18)
+
+The first Gothenburg batch extends the curated catalogue without adding new inventory, changing booking flows, or replacing partner-supplied exteriors. All five file pages identify the photographer and CC BY-SA 4.0 licence; reuse requires attribution, a licence link and compliance with the share-alike terms for adapted images. The images document the exterior at the date photographed, not current facilities or hotel endorsement. No hotel website images are copied.
+
+| Property and confirmed address | Wikimedia Commons exterior, author, date | Official property page |
+| --- | --- | --- |
+| Gothia Towers, Mässans gata 24 | [Gothia Towers.jpg](https://commons.wikimedia.org/wiki/File:Gothia_Towers.jpg), GöteBrøndby, 2022-08-13 | [Hotel and visiting address](https://en.gothiatowers.com/about-us/contact-gothiatowers/find-us/) |
+| Hôtel Eggers, Drottningtorget 2–4 | [Façade of Hotel Eggers in Gothenburg 1.jpg](https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_of_Hotel_Eggers_in_Gothenburg_1.jpg), W.carter, 2023-02-27 | [Hotel directions](https://hoteleggers.se/en/about-us/how-to-find-us/) |
+| Clarion Hotel Post, Drottningtorget 10 | [Entrance to Clarion Hotel Post in Gothenburg 1.jpg](https://commons.wikimedia.org/wiki/File:Entrance_to_Clarion_Hotel_Post_in_Gothenburg_1.jpg), W.carter, 2023-02-27 | [Hotel](https://www.strawberryhotels.com/hotels/sweden/gothenburg/clarion-hotel-post/) |
+| Scandic Europa, Nils Ericsonsgatan 21 | [Nils Ericsonsgatan 21-19 i Göteborg 01.jpg](https://commons.wikimedia.org/wiki/File:Nils_Ericsonsgatan_21-19_i_G%C3%B6teborg_01.jpg), Mattias Blomgren, 2023-06-11 | [Hotel](https://www.scandichotels.com/en/hotels/scandic-europa) |
+| Scandic Opalen, Engelbrektsgatan 73 | [Goteborg Scandic Opalen.jpg](https://commons.wikimedia.org/wiki/File:Goteborg_Scandic_Opalen.jpg), Andrzej Otrębski, 2017-09-19 | [Hotel](https://www.scandichotels.com/en/hotels/scandic-opalen) |
+
+The Scandic Europa file depicts the shared street frontage at numbers 21–19. The Gothia Towers image belongs only to Gothia Towers, not Upper House. Matching requires Sweden, HOTEL, an exact reviewed name, a separate Gothenburg/Göteborg locality and the street. Explicit house numbers must be among the verified numbers; street-only addresses are accepted when the provider omits the number. Runtime metadata checks, attribution and the missing-photo fallback still apply. Five curated candidates are not a claim that five additional properties are present in live directory results; verify the actual provider results and rendered images in authenticated staging.
