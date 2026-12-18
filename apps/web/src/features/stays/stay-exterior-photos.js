@@ -2266,8 +2266,9 @@ function matchesStreet(entry, parts, country) {
         // Dutch suppliers may put the house number in a separate comma-delimited component.
         const next = matchingParts[index + 1]?.replace(/[–—]/gu, '-').replace(/\s+/gu, '');
         // Italy and Belgium require an explicit reviewed number, including a separate comma-delimited number.
-        if (country === 'IT' || country === 'BE')
+        if (country === 'IT' || country === 'BE') {
           return Boolean(next && entry.houseNumbers?.includes(next));
+        }
         if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
           return entry.houseNumbers.includes(next);
         }
