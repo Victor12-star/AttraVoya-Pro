@@ -286,3 +286,51 @@ Website-only records (retain the neutral placeholder if no qualifying photo is a
 [Hotel Beijers](https://www.hotelbeijers.com/contact/), Achter Sint Pieter 140. No suitable verified licensed exterior found in this review.
 
 No substitute street, mural or generic hotel images are used. The existing Dutch postcode parsing and house-number guards remain unchanged, and NH Utrecht and NH Centre Utrecht must not be confused. Authenticated staging visual verification remains outstanding.
+
+### Rome reviewed sources (2026-12-18)
+
+Seven reviewed actual hotel building photographs and eleven official website-only records establish the initial Rome catalogue. Source previews, current property addresses, photographer metadata and supported reuse licences were reviewed. Italy protects architectural works and lacks a general commercial freedom-of-panorama exception; public cultural-heritage reproductions may also be subject to separate conditions (see [Italian copyright law, Article 25](https://www.wipo.int/wipolex/en/legislation/details/21564), [Cultural Heritage Code, Article 108](https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=108&atto.codiceRedazionale=004G0066&atto.dataPubblicazioneGazzetta=2004-02-24), and [Commons Italy guidance](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Italy)). The selected photographs show longstanding, currently operating hotel buildings with documented historical architecture, rather than modern architectural works or publicly administered monuments. No separate commercial permission was obtained and this review is not a legal clearance opinion. If a rights concern arises, withdraw the file and request written clearance. The historical images do not establish current signage, rooms or facilities. Runtime licence validation remains mandatory.
+
+For Italy only, automatic unreviewed Commons hotel exterior discovery is disabled: a photographer licence alone does not establish architectural or cultural-property rights. Exact curated file credits, approved hotel media, and supplier exteriors remain supported. Other countries retain existing discovery. Italian matches require the verified house number, including comma-separated and slash-suffix formats, plus city and exact name; the capital's province code RM is accepted only with the city name. No province-wide city matches.
+
+InterContinental Rome Ambasciatori Palace, Via Vittorio Veneto 62: [Exterior - InterContinental Rome Ambasciatori Palace.jpg](https://commons.wikimedia.org/wiki/File:Exterior_-_InterContinental_Rome_Ambasciatori_Palace.jpg), Intercontinentalrome, 2025, CC BY 4.0. [Official property page](https://www.ihg.com/intercontinental/hotels/us/en/rome/romra/hoteldetail/directions).
+
+Rome Marriott Grand Hotel Flora, Via Vittorio Veneto 191: [Roma - Grand Hotel Flora (41068414830).jpg](https://commons.wikimedia.org/wiki/File:Roma_-_Grand_Hotel_Flora_%2841068414830%29.jpg), Fred Romero from Paris, France, 2018, CC BY 2.0. [Official property page](https://www.marriott.com/en-us/hotels/romdt-rome-marriott-grand-hotel-flora/overview/).
+
+Hotel de la Ville, Via Sistina 69: [Hotel De La Ville.jpg](https://commons.wikimedia.org/wiki/File:Hotel_De_La_Ville.jpg), PatriaDeTodos, 2022, CC BY-SA 4.0. [Official property page](https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-la-ville/).
+
+The Westin Excelsior, Rome, Via Vittorio Veneto 125: [Hotel Excelsior in Rome.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Excelsior_in_Rome.jpg), Krzysztof Golik, 2018, CC BY-SA 4.0. [Official property page](https://www.marriott.com/en-us/hotels/romwi-the-westin-excelsior-rome/overview/).
+
+Hotel d'Inghilterra, Via Bocca di Leone 14: [Rom, Häuser in der Straße Via Bocca di Leone.JPG](https://commons.wikimedia.org/wiki/File:Rom%2C_H%C3%A4user_in_der_Stra%C3%9Fe_Via_Bocca_di_Leone.JPG), Dguendel, 2015, CC BY 3.0. [Official property page](https://collezione.starhotels.com/en/our-hotels/hotel-d-inghilterra-rome/).
+
+Hotel Lunetta, Piazza del Paradiso 68: [Albergo Lunetta - Piazza del Paradiso - Rome, Italy - DSC09746.jpg](https://commons.wikimedia.org/wiki/File:Albergo_Lunetta_-_Piazza_del_Paradiso_-_Rome%2C_Italy_-_DSC09746.jpg), Daderot, 2019, CC0. [Official property page](https://www.hotellunetta.com/location.php).
+
+Orient Express La Minerva, Piazza della Minerva 69: [Minerva hotel in Rome.jpg](https://commons.wikimedia.org/wiki/File:Minerva_hotel_in_Rome.jpg), Zorro2212, 2011, CC BY-SA 3.0. [Official property page](https://www.orient-express.com/en/hotel/europe/italy/rome/la-minerva/orient-express-la-minerva).
+
+Architectural source review: [InterContinental history](https://rome.intercontinental.com/intercontinental-rome-history/) names Carlo Busiri Vici, whose [Italian archive biography](https://siusa-archivi.cultura.gov.it/cgi-bin/siusa/pagina.pl?Chiave=28871&RicLin=en&RicSez=prodpersone&RicTipoScheda=pp&RicVM=indice&TipoPag=prodpersona) records his death in 1925; the Commons contributor self-identifies as Intercontinentalrome but the account's corporate authority has not been independently established. The [Flora history](https://www.historichotelsthenandnow.com/grandflorarome.html) identifies the original 1907 hotel and Andrea Busiri Vici (1818–1911, [archive](https://siusa-archivi.cultura.gov.it/cgi-bin/pagina.pl?Chiave=27505&TipoPag=prodpersona)). The [Italian cultural catalogue](https://catalogo.cultura.gov.it/detail/HistoricOrArtisticProperty/0500668620) identifies Emil Vogt as architect of the Westin Excelsior, with [Getty research](https://www.getty.edu/vow/ULANFullDisplay?find=500119324&nation=&page=1&role=&subjectid=500258841) recording his 1936 death. Hotel de la Ville's official site describes an eighteenth-century palazzo; Hotel d'Inghilterra's official site identifies its sixteenth-century residence. [Hotel Lunetta](https://www.hotellunetta.com/history.php) documents the historical facade and sign; this image depicts its exterior, not the archaeological remains underneath. Orient Express La Minerva occupies the seventeenth-century building at the former Grand Hotel de la Minerve address; the 2011 photograph is of that historic facade and predates the 2025 reopening.
+
+Website-only records (retain the neutral placeholder if supplier or independently authorized media is unavailable):
+
+[Hotel de Russie](https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/), Via del Babuino 9. The available reviewed exterior files have a public-domain label without a supported runtime licence URL; they have not been added.
+
+[Hassler Roma](https://www.hotelhasslerroma.com/faq/), Piazza della Trinità dei Monti 6. The current building was substantially rebuilt in the 1940s and the review did not establish the architectural rights term.
+
+[Sina Bernini Bristol](https://www.marriott.com/en-us/hotels/romab-sina-bernini-bristol-autograph-collection/overview/), Piazza Barberini 23. The reviewed night image uses an unsupported public-domain metadata label and the other shots foreground a public fountain rather than the hotel.
+
+[Boutique Hotel Campo de' Fiori](https://www.hotelcampodefiori.com/en/location/), Via del Biscione 6. The CC0 photograph depicts the correct hotel, but the exterior architecture's age and rights were not established sufficiently for this conservative Italian review.
+
+[Baglioni Hotel Regina](https://rome.baglionihotels.com/contact-us), Via Vittorio Veneto 72. The reviewed facade photographs carry CC licences; the architect's copyright term could not be established conclusively.
+
+[Hotel Argentina](https://www.hotelargentinaroma.com/en/location/), Via Cavour 47. The reviewed public image is an interior stairwell.
+
+[Hotel Viminale](https://www.hotelviminalerome.com/), Via Cesare Balbo 31. The current property is verified, but the architectural rights term of its historic exterior was not established.
+
+[Hotel Prati](https://www.hotelprati.com/dove-siamo/?flag=EN), Via Crescenzio 89. The photographed building matches the property, but architectural rights were not established.
+
+[The St. Regis Rome](https://www.marriott.com/en-us/hotels/romxr-the-st-regis-rome/overview/), Via Vittorio Emanuele Orlando 3. A reviewed exterior has a custom attribution field rejected by the existing runtime guard.
+
+[Hotel Imperiale](https://www.hotelimperialeroma.it/en), Via Vittorio Veneto 24. The 2015 photo is obscured at the entrance and predates the 2025 restoration; current exterior rights remain unverified.
+
+[FH55 Grand Hotel Palatino](https://www.fhhotelgroup.it/en/grand-hotel-palatino-roma/contact-us), Via Cavour 213/m. The reviewed image is a street/entrance detail and the architectural term has not been established.
+
+Palazzo Montemartini was omitted pending confirmation of the official house number and the rights status of the former municipal transport headquarters. Hotel Majestic was omitted because an [October 2026 report](https://www.italiaatavola.net/check-in/2026/10/18/roma-nuovi-hotel-di-lusso-via-veneto-cambia-volto/121909/) indicates conversion to Baccarat Hotel. Actual provider matches, image display, and coverage require authenticated staging review.
