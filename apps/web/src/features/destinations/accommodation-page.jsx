@@ -261,7 +261,7 @@ export async function requestAccommodation(
     const normalized = normalizeAccommodationPlaces(accommodation.results).map((stay) => {
       // Use a reviewed property-specific official page when its public identity matches.
       const official = curatedStayWebsite(stay, destination.countryCode);
-      return official ? { ...stay, website: official } : stay;
+      return { ...stay, website: official ?? stay.website, officialWebsite: official };
     });
     if (accommodation.results.length && !normalized.length) {
       return { status: 'error', data: null };
@@ -877,7 +877,12 @@ export function AccommodationPage({
                       </span>
                     </button>
                   ) : (
-                    <StayExteriorPhoto name={stay.name} credit={exteriorCredit} locale={locale} />
+                    <StayExteriorPhoto
+                      name={stay.name}
+                      credit={exteriorCredit}
+                      locale={locale}
+                      officialWebsite={stay.officialWebsite}
+                    />
                   )}
 
                   <div className={styles.cardContent}>
