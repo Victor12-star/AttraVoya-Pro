@@ -305,3 +305,116 @@ it('does not confuse Kungsbron with the nearby bridge or other hotels', () => {
     curatedExteriorFile({ ...stay, formattedAddress: 'Västra Järnvägsgatan, Gothenburg' }, 'SE'),
   ).toBeNull();
 });
+
+// Website-only entries never replace an unavailable exterior with unrelated imagery.
+it.each([
+  {
+    name: 'Niro Apart Hotel',
+    address: 'Mariebergsgatan 26, 112 19 Stockholm, Sweden',
+    website: 'https://www.niroapart.se/',
+  },
+  {
+    name: 'Niro Hotel Apartments',
+    address: 'Mariebergsgatan 26, 112 19 Stockholm, Sweden',
+    website: 'https://www.niroapart.se/',
+  },
+  {
+    name: 'Aiden by Best Western Stockholm City',
+    address: 'Alströmergatan 39, 112 47 Stockholm, Sweden',
+    website: 'https://www.aidenhotels.com/aiden-stockholm-city',
+  },
+  {
+    name: 'Aiden Stockholm City',
+    address: 'Alströmergatan 39, 112 47 Stockholm, Sweden',
+    website: 'https://www.aidenhotels.com/aiden-stockholm-city',
+  },
+  {
+    name: 'Hotel Fridhem',
+    address: 'Sankt Eriksgatan 38, 112 34 Stockholm, Sweden',
+    website: 'https://hotelfridhem.se/',
+  },
+  {
+    name: 'Scandic Go, Sankt Eriksgatan 20',
+    address: 'Sankt Eriksgatan 20, Stockholm, Sweden',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-go-sankt-eriksgatan-20',
+  },
+  {
+    name: 'Sky Hotel Apartments',
+    address: 'Lindhagensgatan 90, 112 18 Stockholm, Sweden',
+    website: 'https://skyhotelapartments.se/stockholm',
+  },
+  {
+    name: 'Sky Hotel Apartments, Stockholm',
+    address: 'Lindhagensgatan 90, 112 18 Stockholm, Sweden',
+    website: 'https://skyhotelapartments.se/stockholm',
+  },
+  {
+    name: 'Vander Kungsholmen',
+    address: 'Lindhagensgatan 90, 112 18 Stockholm, Sweden',
+    website: 'https://skyhotelapartments.se/stockholm',
+  },
+  {
+    name: 'Wasa Park',
+    address: 'Sankt Eriksplan 1, 113 20 Stockholm, Sweden',
+    website: 'https://www.wasaparkhotel.se/en/',
+  },
+  {
+    name: 'Wasa Park Hotel',
+    address: 'Sankt Eriksplan 1, 113 20 Stockholm, Sweden',
+    website: 'https://www.wasaparkhotel.se/en/',
+  },
+  {
+    name: 'Ibis Styles Stockholm Odenplan',
+    address: 'Västmannagatan 61, 113 25 Stockholm, Sweden',
+    website: 'https://all.accor.com/hotel/8774/index.en.shtml',
+  },
+  {
+    name: 'Hotel Villa Dahlia',
+    address: 'Tegnérlunden 8, 113 59 Stockholm, Sweden',
+    website: 'https://hotelvilladahlia.com/en/',
+  },
+  {
+    name: 'Villa Dahlia',
+    address: 'Tegnérlunden 8, 113 59 Stockholm, Sweden',
+    website: 'https://hotelvilladahlia.com/en/',
+  },
+  {
+    name: 'Lilla Rådmannen',
+    address: 'Rådmansgatan 69, 113 60 Stockholm, Sweden',
+    website: 'https://www.freyshotels.com/corner/en/',
+  },
+  {
+    name: 'Hotel Lilla Rådmannen',
+    address: 'Rådmansgatan 69, 113 60 Stockholm, Sweden',
+    website: 'https://www.freyshotels.com/corner/en/',
+  },
+  {
+    name: 'Corner Hotel',
+    address: 'Rådmansgatan 69, 113 60 Stockholm, Sweden',
+    website: 'https://www.freyshotels.com/corner/en/',
+  },
+  {
+    name: 'Hotel C Stockholm',
+    address: 'Vasaplan 4, 111 20 Stockholm, Sweden',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/stockholm/hotel-c-stockholm/',
+  },
+  {
+    name: 'Vander Kungsholmen',
+    address: 'Ulriksborgsgatan 5, Stockholm, Sweden',
+    website: 'https://skyhotelapartments.se/stockholm',
+  },
+])('links $name to its official property page without assigning a photo', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedStayWebsite(stay, 'SE')).toBe(entry.website);
+  expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NO')).toBeNull();
+  expect(
+    curatedStayWebsite({ ...stay, formattedAddress: 'Wrong Street, Stockholm' }, 'SE'),
+  ).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'SE')).toBeNull();
+  const outsideStockholm = {
+    ...stay,
+    formattedAddress: entry.address.replace('Stockholm', 'Gothenburg'),
+  };
+  expect(curatedStayWebsite(outsideStockholm, 'SE')).toBeNull();
+});

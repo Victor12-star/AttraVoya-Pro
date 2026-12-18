@@ -43,6 +43,32 @@ Thon Hotel Kungsbron: [Commons building exterior](https://commons.wikimedia.org/
 
 The exact file titles and official property URLs are recorded in stay-exterior-photos.js. Runtime metadata checks remain mandatory; the catalogue does not guarantee image download availability. Kista is accepted only for the corresponding reviewed property, and street names must match at a complete name boundary.
 
+### Website-only property matches (2026-12-17)
+
+The reviewed official property links below do not grant rights to the hotel photographs. These ten entries leave the exterior file unset so that the normal licensed image search and the neutral placeholder remain unchanged.
+
+[Niro Apart Hotel](https://www.niroapart.se/): Mariebergsgatan 26, 112 19 Stockholm, Sweden.
+
+[Aiden by Best Western Stockholm City](https://www.aidenhotels.com/aiden-stockholm-city): Alströmergatan 39, 112 47 Stockholm, Sweden.
+
+[Hotel Fridhem](https://hotelfridhem.se/): Sankt Eriksgatan 38, 112 34 Stockholm, Sweden.
+
+[Scandic Go, Sankt Eriksgatan 20](https://www.scandichotels.com/en/hotels/scandic-go-sankt-eriksgatan-20): Sankt Eriksgatan 20, Stockholm, Sweden.
+
+[Sky Hotel Apartments](https://skyhotelapartments.se/stockholm): Lindhagensgatan 90, 112 18 Stockholm, Sweden.
+
+[Wasa Park](https://www.wasaparkhotel.se/en/): Sankt Eriksplan 1, 113 20 Stockholm, Sweden.
+
+[Ibis Styles Stockholm Odenplan](https://all.accor.com/hotel/8774/index.en.shtml): Västmannagatan 61, 113 25 Stockholm, Sweden.
+
+[Hotel Villa Dahlia](https://hotelvilladahlia.com/en/): Tegnérlunden 8, 113 59 Stockholm, Sweden.
+
+[Lilla Rådmannen](https://www.freyshotels.com/corner/en/): Rådmansgatan 69, 113 60 Stockholm, Sweden.
+
+[Hotel C Stockholm](https://www.strawberryhotels.com/hotels/sweden/stockholm/hotel-c-stockholm/): Vasaplan 4, 111 20 Stockholm, Sweden.
+
+Niro's official site is corroborated by [the local directory entry](https://thatsup.se/stockholm/hotell/niro-hotel-apartments). The Sky/Vander change of name and Lindhagensgatan 90 address are corroborated by [the public procurement directory](https://www.avropa.se/ramavtal/ramavtalsomraden/rese--och-motestjanster/hotelltjanster-longstay/stockholms-lan/stockholm/stockholm-zon-6---longstay/). The [Freys Hotels rebrand announcement](https://www.freyshotels.com/en/nyheter/hotel-lilla-radmannen-blir-corner-hotel/) confirms Lilla Rådmannen became Corner Hotel. Hotel Bema is excluded from the website-only list because its reported official site could not be verified.
+
 ## Official property media approval
 
 Supplier exteriors remain the first choice. The approved-stay-media.js registry supports hotel-supplied photographs with explicit commercial web display and local-copy permission. It starts empty: no hotel has granted permission through this implementation.
