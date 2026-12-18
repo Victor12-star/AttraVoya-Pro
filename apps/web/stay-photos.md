@@ -521,3 +521,34 @@ Website-only hotel records:
 - [Theater Hotel](https://www.theater-hotel.be/en/), Arenbergstraat 30, 2000. No suitable independently reviewed photo.
 
 These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
+
+### Bruges reviewed sources (2026-12-18)
+
+Nineteen precisely identified hotels: eight actual exterior photographs and eleven official website-only records. Reviewed 40 candidate Commons images, retaining the Belgium screening documented above. Exterior photos date from 2011 to 2025 and include canal-facing façades, not necessarily street entrances. No separate property permission or guarantee of current appearance is claimed. Ibis Styles and Novotel share the civic address 65 Katelijnestraat but official operator pages identify numbers 65A and 65B respectively; distinct names and house-number guards prevent photo and link swaps, and the shared number 65 supports website-only records for both. The Hotel Sablon Commons category included an unrelated retail frontage; it was excluded. Former Oud Huis Amsterdam photographs were not assigned to the current Martin’s Relais without precise building confirmation. Hotel De Pauw was omitted because its official website could not be verified.
+
+Reviewed exterior photograph records:
+
+- [NH Brugge](https://www.nh-hotels.com/en/hotel/nh-brugge), Boeveriestraat 2, 8000: [Brugge Boeveriestraat 2 Refugium Sint-Andriesabdij.JPG](https://commons.wikimedia.org/wiki/File:Brugge_Boeveriestraat_2_Refugium_Sint-Andriesabdij.JPG), Queeste, CC BY-SA 3.0, 2013. 2013 street-facing exterior of the documented former abbey refuge now used as NH Brugge, not a room or generic city photo.
+- [Relais Bourgondisch Cruyce](https://www.relaisbourgondischcruyce.be/en/), Wollestraat 41-47, 8000: [Belgium-6047 - Hotel Relais Bourgondisch Cruyce (13902353033).jpg](https://commons.wikimedia.org/wiki/File:Belgium-6047_-_Hotel_Relais_Bourgondisch_Cruyce_%2813902353033%29.jpg), Dennis G. Jarvis, CC BY-SA 2.0, 2013. The hotel's documented twin timber gables beside the canal, photographed in 2013.
+- [Hotel De Orangerie](https://hotelorangerie.be/), Kartuizerinnenstraat 10, 8000: [Bruges 20190109 042.jpg](https://commons.wikimedia.org/wiki/File:Bruges_20190109_042.jpg), Georges Seguin ( Okki ), CC BY-SA 4.0, 2019. Exact hotel address stated in Commons metadata; canal-facing white exterior, not the street entrance.
+- [Hotel De Tuilerieën](https://www.hoteltuilerieen.com/), Dijver 7, 8000: [Hotel de Tuilerieën in Brügge 2019.jpg](https://commons.wikimedia.org/wiki/File:Hotel_de_Tuilerie%C3%ABn_in_Br%C3%BCgge_2019.jpg), Olaf Meister, CC BY-SA 4.0, 2019. Full street-facing façade photographed in 2019.
+- [Hotel Duc de Bourgogne](https://ducdebourgogne.be/en/), Huidenvettersplein 12, 8000: [Brugge Duc de Bourgogne R01.jpg](https://commons.wikimedia.org/wiki/File:Brugge_Duc_de_Bourgogne_R01.jpg), Marc Ryckaert, CC BY 4.0, 2025. Identifiable 2025 canal-side hotel building exterior; not entrance view.
+- [Hotel Navarra Bruges](https://www.hotelnavarra.com/about-us), Sint-Jakobsstraat 41, 8000: ["Grand Hôtel du Commerce" of "Grand Hôtel", heden "Hotel Navarra" - Sint-Jakobsstraat 41 - Brugge - 29674.JPG](https://commons.wikimedia.org/wiki/File:%22Grand_H%C3%B4tel_du_Commerce%22_of_%22Grand_H%C3%B4tel%22%2C_heden_%22Hotel_Navarra%22_-_Sint-Jakobsstraat_41_-_Brugge_-_29674.JPG), M0tty, CC BY-SA 3.0, 2011. 2011 street-facing historic building described by exact hotel and street number.
+- [Crowne Plaza Brugge](https://www.ihg.com/crowneplaza/hotels/us/en/brugge/ostbe/hoteldetail), Burg 10, 8000: [Crowne Plaza Brugge, September 2024 01.jpg](https://commons.wikimedia.org/wiki/File:Crowne_Plaza_Brugge%2C_September_2024_01.jpg), DaHuzyBru, CC BY-SA 4.0, 2024. 2024 entrance view with visible hotel name.
+- [Hotel Dukes’ Palace](https://hoteldukespalace.com/contact/), Prinsenhof 8, 8000: [Prinsenhof (Palast) 1 Brügge.jpg](https://commons.wikimedia.org/wiki/File:Prinsenhof_%28Palast%29_1_Br%C3%BCgge.jpg), Ricardalovesmonuments, CC BY-SA 4.0, 2022. 2022 palace entrance façade and tower visible from the street; hotel occupies the historic Prinsenhof.
+
+Website-only hotel records:
+
+- [Hotel Montanus](https://www.montanus.be/en/), Nieuwe Gentweg 78, 8000. 2008 candidate only shows a close crop of signage, not building frontage.
+- [Hotel Sablon](https://www.hotelsablon.be/en), Kopstraat 10, 8000. Commons category candidates depict a retail frontage at another street address.
+- [Martin's Relais](https://www.martinshotels.com/en/page/martins-relais/martins-relais-bruges-hotel-boutique-hotel.26630.html), Genthof 4a, 8000. Older photos depict former Oud Huis Amsterdam at Spiegelrei; not approved for current identity without further exact-building confirmation.
+- [Martin's Brugge](https://www.martinshotels.com/en/page/martins-brugge/martins-brugge-3-hotel-bruges-official-website.26630.html), Oude Burg 5, 8000. No suitable independently reviewed photo.
+- [Grand Hotel Casselbergh](https://www.grandhotelcasselbergh.be/), Hoogstraat 6, 8000. No suitable independently reviewed photo.
+- [Hotel Aragon](https://www.aragon.be/), Naaldenstraat 22, 8000. No suitable independently reviewed photo.
+- [Dukes' Academie](https://www.dukesacademie.com/), Wijngaardstraat 7-9, 8000. No suitable independently reviewed photo.
+- [The Pand Hotel](https://pandhotel.com/), Pandreitje 16, 8000. No suitable independently reviewed photo.
+- [ibis budget Brugge Centrum Station](https://all.accor.com/hotel/5046/index.en.shtml), Marie Popelinplantsoen 4, 8000. No suitable independently reviewed photo.
+- [ibis Styles Brugge Centrum](https://all.accor.com/hotel/1047/index.en.shtml), Katelijnestraat 65a, 8000. Separate branch shares historical address and services with Novotel; no reused image.
+- [Novotel Brugge Centrum](https://all.accor.com/hotel/1033/index.en.shtml), Katelijnestraat 65b, 8000. Separate branch shares historical address and services with ibis Styles; no reused image.
+
+These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
