@@ -512,6 +512,147 @@ const amsterdam = [
   },
 ];
 
+// Rotterdam uses the same Dutch address rules, but never matches an Amsterdam property.
+// Historic building and former brand photos are documented in stay-photos.md; null files retain the normal fallback.
+/** @type {CuratedStayEntry[]} */
+const rotterdam = [
+  {
+    names: ['Hotel New York', 'Hotel New York Rotterdam', 'Hotel New York by WestCord'],
+    street: 'Koninginnenhoofd',
+    houseNumbers: ['1'],
+    file: 'Hotel New York (Rotterdam) - 2025.jpg',
+    website: 'https://hotelnewyork.com/contact/',
+  },
+  {
+    names: ['Hilton Rotterdam', 'Hilton Hotel Rotterdam'],
+    street: 'Weena',
+    houseNumbers: ['10'],
+    file: 'Rotterdam Hilton 2023 2.jpg',
+    website: 'https://www.hilton.com/en/hotels/rtmhitw-hilton-rotterdam/',
+  },
+  {
+    names: ['citizenM Rotterdam', 'citizenM Hotel Rotterdam', 'Citizen M Rotterdam'],
+    street: 'Gelderseplein',
+    alternateStreet: 'Gelderse Plein',
+    houseNumbers: ['50'],
+    file: 'Citizen M hotel @ Rotterdam (30582346335).jpg',
+    website: 'https://www.marriott.com/en-us/hotels/rtmcm-citizenm-rotterdam/overview/',
+  },
+  {
+    names: [
+      'NH Atlanta Rotterdam',
+      'NH Atlanta Rotterdam Hotel',
+      'Hotel Atlanta Rotterdam',
+      'NH Atlanta',
+    ],
+    street: 'Aert van Nesstraat',
+    alternateStreet: 'Coolsingel/Aert van Nesstraat',
+    houseNumbers: ['4'],
+    file: 'Rotterdam (03.08.2025) 13.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-atlanta-rotterdam',
+  },
+  {
+    names: ['Novotel Rotterdam Brainpark', 'Hotel Novotel Rotterdam Brainpark'],
+    street: 'K.P. van der Mandelelaan',
+    alternateStreet: 'Van Der Mandelelaan',
+    houseNumbers: ['150'],
+    file: 'Hotel Novotel Rotterdam Brainpark.jpg',
+    website: 'https://all.accor.com/hotel/1134/index.en.shtml',
+  },
+  {
+    names: ['nhow Rotterdam', 'nhow Rotterdam Hotel'],
+    street: 'Wilhelminakade',
+    houseNumbers: ['137'],
+    file: 'De Rotterdam, September 2019 - 01.jpg',
+    website: 'https://www.nhow-hotels.com/en/nhow-rotterdam/contact',
+  },
+  {
+    names: ['Rotterdam Marriott Hotel', 'Marriott Rotterdam', 'Marriott Hotel Rotterdam'],
+    street: 'Weena',
+    houseNumbers: ['686'],
+    file: 'Millennium Tower aan het Weena in Rotterdam.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/rtmmn-rotterdam-marriott-hotel/overview/',
+  },
+  {
+    names: [
+      'DoubleTree by Hilton Rotterdam Centre',
+      'DoubleTree by Hilton Rotterdam Center',
+      'Inntel Hotels Rotterdam Centre',
+      'Inntel Hotel Rotterdam Centre',
+    ],
+    street: 'Leuvehaven',
+    houseNumbers: ['80'],
+    file: 'Inntel Hotels Rotterdam Centre @ Rotterdam (30528104926).jpg',
+    website: 'https://www.hilton.com/en/hotels/rtmdtdi-doubletree-rotterdam-centre/',
+  },
+  {
+    names: [
+      'Suite Hotel Pincoffs',
+      'Suite Hotel Pincoffs Rotterdam',
+      'Hotel Pincoffs',
+      'Hotel Pincoffs Rotterdam',
+    ],
+    street: 'Stieltjesstraat',
+    houseNumbers: ['34'],
+    file: '2025 Stieltjesstraat, Rotterdam vanaf Halfrond naar Stieltjesplein met Suite Hotel Pincoffs Rotterdam op de hoek.jpg',
+    website: 'https://www.hotelpincoffs.nl/en/contact',
+  },
+  {
+    names: ['Room Mate Bruno', 'Room Mate Bruno Rotterdam', 'Room Mate Bruno Hotel'],
+    street: 'Wilhelminakade',
+    houseNumbers: ['52'],
+    file: 'Pakhuismeesteren Wilhelminapier Rotterdam 2020.jpg',
+    website: 'https://room-matehotels.com/gb/hotel-bruno-rotterdam/',
+  },
+  {
+    names: [
+      'ss Rotterdam',
+      'ss Rotterdam Hotel',
+      'ss Rotterdam by WestCord',
+      'SS Rotterdam Hotel & Restaurants',
+    ],
+    street: '3e Katendrechtsehoofd',
+    alternateStreet: '3e Katendrechtse Hoofd',
+    houseNumbers: ['25'],
+    file: 'Rotterdam (ship, 1959) as Hotel.jpg',
+    website: 'https://ssrotterdam.com/directions-contact/directions/',
+  },
+  {
+    names: ['Bilderberg Parkhotel Rotterdam', 'Bilderberg Parkhotel', 'Parkhotel Rotterdam'],
+    street: 'Westersingel',
+    houseNumbers: ['70'],
+    file: 'Rotterdam-Parkhotel, Mecanoo 1.jpg',
+    website: 'https://www.bilderberg.nl/en/rotterdam/parkhotel-rotterdam/route-contact/',
+  },
+  {
+    names: [
+      'Haven Hotel Rotterdam',
+      'Haven Hotel Rotterdam, Curio Collection by Hilton',
+      'Mainport Hotel Rotterdam',
+      'Mainport Design Hotel',
+      'Mainport Hotel',
+    ],
+    street: 'Leuvehaven',
+    houseNumbers: ['77'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/rtmccqq-haven-hotel-rotterdam/',
+  },
+  {
+    names: ['Leonardo Hotel Rotterdam Savoy', 'Savoy Hotel Rotterdam', 'Savoy Hotel'],
+    street: 'Hoogstraat',
+    houseNumbers: ['81'],
+    file: null,
+    website: 'https://www.leonardo-hotels.com/rotterdam/leonardo-hotel-rotterdam-savoy',
+  },
+  {
+    names: ['Hotel Breitner', 'Hotel Breitner Rotterdam'],
+    street: 'Breitnerstraat',
+    houseNumbers: ['23'],
+    file: null,
+    website: 'https://hotelbreitner.nl/?lang=en',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -527,6 +668,7 @@ const curatedCities = [
   },
   { country: 'DE', localities: ['berlin'], entries: berlin },
   { country: 'NL', localities: ['amsterdam'], entries: amsterdam },
+  { country: 'NL', localities: ['rotterdam'], entries: rotterdam },
 ];
 
 function normalize(value) {
