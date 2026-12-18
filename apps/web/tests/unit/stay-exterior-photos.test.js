@@ -2174,3 +2174,228 @@ it('does not confuse the same square hotels in Florence', () => {
     "Piazza Santa Maria Novella 1-2-3-4-5, palazzo dell'albergo Santa Maria Novella, 02.jpg",
   );
 });
+
+it.each([
+  {
+    name: 'Palazzo Marcello Hotel Al Sole',
+    address: 'Santa Croce 134/136, 30135 Venice, Italy',
+    street: 'Santa Croce',
+    number: '134/136',
+    postal: '30135',
+    file: 'Palazzo Marcello (Venice).jpg',
+    website: 'https://www.alsolehotels.com/en/contacts',
+  },
+  {
+    name: "Ca' Maria Adele",
+    address: 'Dorsoduro 111, 30123 Venice, Italy',
+    street: 'Dorsoduro',
+    number: '111',
+    postal: '30123',
+    file: 'Hotel Ca Maria Adele.JPG',
+    website: 'https://www.camariaadele.it/contacts/',
+  },
+  {
+    name: 'Hotel Colombina',
+    address: 'Castello 4416, 30122 Venice, Italy',
+    street: 'Castello',
+    number: '4416',
+    postal: '30122',
+    file: 'Hotel colombina ponte del remedio.JPG',
+    website: 'https://hotelcolombina.com/en/contatti/',
+  },
+  {
+    name: 'Baglioni Hotel Luna',
+    address: 'San Marco 1243, 30124 Venice, Italy',
+    street: 'San Marco',
+    number: '1243',
+    postal: '30124',
+    file: 'Hotel Luna Baglioni.JPG',
+    website: 'https://venice.baglionihotels.com/contact-us',
+  },
+  {
+    name: 'The Gritti Palace, a Luxury Collection Hotel, Venice',
+    address: 'Campo Santa Maria del Giglio 2467, 30124 Venice, Italy',
+    street: 'Campo Santa Maria del Giglio',
+    number: '2467',
+    postal: '30124',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/vcegl-the-gritti-palace-a-luxury-collection-hotel-venice/overview/',
+  },
+  {
+    name: "Ca' Sagredo Hotel",
+    address: 'Campo Santa Sofia 4198/99, 30121 Venice, Italy',
+    street: 'Campo Santa Sofia',
+    number: '4198/99',
+    postal: '30121',
+    file: null,
+    website: 'https://www.casagredohotel.com/location-contacts/',
+  },
+  {
+    name: 'Aman Venice',
+    address: 'Calle Tiepolo 1364, 30125 Venice, Italy',
+    street: 'Calle Tiepolo',
+    number: '1364',
+    postal: '30125',
+    file: null,
+    website: 'https://www.aman.com/hotels/aman-venice',
+  },
+  {
+    name: 'Palazzo Barocci',
+    address: 'Corte de l’Albero 3878/a, 30124 Venice, Italy',
+    street: 'Corte de l’Albero',
+    number: '3878/a',
+    postal: '30124',
+    file: null,
+    website: 'https://www.palazzobarocci.com/en/',
+  },
+  {
+    name: 'CHC Continental, BW Premier Collection',
+    address: 'Lista di Spagna 166, 30121 Venice, Italy',
+    street: 'Lista di Spagna',
+    number: '166',
+    postal: '30121',
+    file: null,
+    website: 'https://www.hotelcontinentalvenice.com/en/contacts-hotel-location-venice/',
+  },
+  {
+    name: 'Four Seasons Hotel Danieli, Venice',
+    address: 'Riva degli Schiavoni 4196, 30122 Venice, Italy',
+    street: 'Riva degli Schiavoni',
+    number: '4196',
+    postal: '30122',
+    file: null,
+    website: 'https://www.fourseasons.com/venice/',
+  },
+  {
+    name: 'Londra Palace Venezia',
+    address: 'Riva degli Schiavoni 4171, 30122 Venice, Italy',
+    street: 'Riva degli Schiavoni',
+    number: '4171',
+    postal: '30122',
+    file: null,
+    website: 'https://www.londrapalace.com/en/location.html',
+  },
+  {
+    name: 'Hotel Monaco & Grand Canal',
+    address: 'San Marco 1332, 30124 Venice, Italy',
+    street: 'San Marco',
+    number: '1332',
+    postal: '30124',
+    file: null,
+    website: 'https://www.hotelmonaco.it/en/contacts-hotel-monaco-venice/',
+  },
+  {
+    name: 'Hotel Principe',
+    address: 'Lista di Spagna 146, 30121 Venice, Italy',
+    street: 'Lista di Spagna',
+    number: '146',
+    postal: '30121',
+    file: null,
+    website: 'https://www.hotelprincipevenice.it/',
+  },
+  {
+    name: 'Hotel Rialto',
+    address: 'San Marco 5149, 30124 Venice, Italy',
+    street: 'San Marco',
+    number: '5149',
+    postal: '30124',
+    file: null,
+    website: 'https://www.rialtohotel.com/',
+  },
+  {
+    name: 'Hotel Cavalletto & Doge Orseolo',
+    address: 'Sotoportego del Cavalletto 1107, 30124 Venice, Italy',
+    street: 'Sotoportego del Cavalletto',
+    number: '1107',
+    postal: '30124',
+    file: null,
+    website: 'https://www.hotelcavallettovenice.com/location/',
+  },
+  {
+    name: 'Al Ponte Antico',
+    address: 'Cannaregio 5768, 30131 Venice, Italy',
+    street: 'Cannaregio',
+    number: '5768',
+    postal: '30131',
+    file: null,
+    website: 'https://www.alponteantico.com/map/',
+  },
+  {
+    name: 'Liassidi Palace Hotel',
+    address: 'Castello 3405, 30122 Venice, Italy',
+    street: 'Castello',
+    number: '3405',
+    postal: '30122',
+    file: null,
+    website: 'https://www.liassidipalacehotel.com/en/',
+  },
+  {
+    name: 'Hotel Palazzo Priuli',
+    address: 'Castello 4979/b, 30122 Venice, Italy',
+    street: 'Castello',
+    number: '4979/b',
+    postal: '30122',
+    file: null,
+    website: 'https://www.hotelpriuli.com/eng/hotel/',
+  },
+  {
+    name: 'Ruzzini Palace Hotel',
+    address: 'Castello 5866, 30122 Venice, Italy',
+    street: 'Castello',
+    number: '5866',
+    postal: '30122',
+    file: null,
+    website: 'https://www.ruzzinipalace.com/contacts',
+  },
+])('matches the Venice record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'IT')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'IT')).toBe(entry.website);
+  for (const city of ['Venezia', 'Venezia VE', 'Venice (VE)', 'Venice VE']) {
+    const split = {
+      ...stay,
+      formattedAddress: `${entry.street}, ${entry.number}, ${entry.postal} ${city}, Italy`,
+    };
+    expect(curatedExteriorFile(split, 'IT')).toBe(entry.file);
+    expect(curatedStayWebsite(split, 'IT')).toBe(entry.website);
+  }
+  expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'IT')).toBeNull();
+  for (const address of [
+    `${entry.street} 999, Venice`,
+    `${entry.street}, 999, Veniceo`,
+    `${entry.street}, Venezia`,
+    `${entry.street} ${entry.number}, Rome`,
+    `${entry.street} ${entry.number}, Metropolitan City of Venice`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+  }
+});
+
+it('requires the correct Venice sestiere and exact civic number', () => {
+  const stay = { ...hotel, name: "Ca' Maria Adele", formattedAddress: 'Dorsoduro 111, Venezia' };
+  expect(curatedExteriorFile(stay, 'IT')).toBe('Hotel Ca Maria Adele.JPG');
+  for (const formattedAddress of [
+    'San Marco 111, Venezia',
+    'Dorsoduro 111/A, Venezia',
+    'Dorsoduro, Venezia',
+    'Dorsoduro 111, Mestre',
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress }, 'IT')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'IT')).toBeNull();
+  }
+  const sagredo = {
+    ...hotel,
+    name: "Ca' Sagredo Hotel",
+    formattedAddress: 'Campo Santa Sofia 4198/99, Venezia',
+  };
+  expect(curatedStayWebsite(sagredo, 'IT')).toBe(
+    'https://www.casagredohotel.com/location-contacts/',
+  );
+  expect(
+    curatedStayWebsite({ ...sagredo, formattedAddress: 'Campo Santa Sofia 4198, Venezia' }, 'IT'),
+  ).toBeNull();
+});
