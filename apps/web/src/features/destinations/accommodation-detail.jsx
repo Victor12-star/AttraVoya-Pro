@@ -73,7 +73,13 @@ export function AccommodationDetail({
           </button>
         </>
       ) : (
-        <StayExteriorPhoto name={stay.name} credit={exteriorCredit} locale={locale} wide />
+        <StayExteriorPhoto
+          name={stay.name}
+          credit={exteriorCredit}
+          locale={locale}
+          officialWebsite={stay.officialWebsite}
+          wide
+        />
       )}
       {/* Keep family suitability and booking transparency separate from the photo presentation. */}
       <p className={styles.notice}>{copy.dataNotice}</p>
