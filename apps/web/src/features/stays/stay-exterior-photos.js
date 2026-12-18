@@ -653,6 +653,133 @@ const rotterdam = [
   },
 ];
 
+// A historic exterior may be linked to a renamed hotel only at the independently verified address.
+/** @type {CuratedStayEntry[]} */
+const theHague = [
+  {
+    names: ['NH Den Haag', 'NH The Hague', 'NH Hotel Den Haag'],
+    street: 'Prinses Margrietplantsoen',
+    houseNumbers: ['100'],
+    file: 'NH Den Haag Entrance.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-den-haag/map',
+  },
+  {
+    names: [
+      'Leonardo Hotel Den Haag Babylon',
+      'Babylon Hotel Den Haag',
+      'Babylon Hotel The Hague',
+      'Hampshire Hotel - Babylon Den Haag',
+      'Leonardo Hotel Babylon The Hague City Center',
+    ],
+    street: 'Bezuidenhoutseweg',
+    houseNumbers: ['53'],
+    file: 'Hampshire Hotel - Babylon Den Haag.jpg',
+    website: 'https://www.leonardo-hotels.com/the-hague/leonardo-hotel-den-haag-babylon',
+  },
+  {
+    names: [
+      'TRIBE Den Haag Centraal',
+      'TRIBE Hotel Den Haag Centraal',
+      'Mercure Hotel Den Haag Central',
+      'Mercure Den Haag Central',
+      'Mercure The Hague Central',
+    ],
+    street: 'Spui',
+    houseNumbers: ['180'],
+    file: 'Mercure Hotel Spui The Hague 2020 2.jpg',
+    website: 'https://all.accor.com/hotel/1317/index.en.shtml',
+  },
+  {
+    names: ['Hilton The Hague', 'Hilton Den Haag', 'Hilton Hotel The Hague'],
+    street: 'Zeestraat',
+    houseNumbers: ['35'],
+    file: 'Hilton Den Haag.JPG',
+    website: 'https://www.hilton.com/en/hotels/amshhhi-hilton-the-hague/',
+  },
+  {
+    names: ['voco The Hague', 'voco Den Haag', 'voco The Hague, an IHG Hotel'],
+    street: 'Kneuterdijk',
+    houseNumbers: ['8'],
+    file: 'Hotel Voco, Den Haag.jpg',
+    website: 'https://thehague.vocohotels.com/',
+  },
+  {
+    names: [
+      'Hotel Indigo The Hague - Palace Noordeinde',
+      'Hotel Indigo The Hague – Palace Noordeinde',
+      'Hotel Indigo The Hague',
+      'Hotel Indigo The Hague - Palace Noordeinde, an IHG Hotel',
+    ],
+    street: 'Noordeinde',
+    houseNumbers: ['33'],
+    file: 'Noordeinde 33 The Hague 2020.jpg',
+    website: 'https://thehague.hotelindigo.com/en/contact-en/',
+  },
+  {
+    names: [
+      'Grand Hotel Amrâth Kurhaus',
+      'Grand Hotel Amrath Kurhaus',
+      'Grand Hotel Amrâth Kurhaus The Hague Scheveningen',
+      'Grand Hotel Amrâth Kurhaus Den Haag',
+      'Kurhaus Hotel',
+    ],
+    street: 'Gevers Deynootplein',
+    houseNumbers: ['30'],
+    locality: 'Scheveningen',
+    file: "Kurhaus Hotel in stadsdeel Scheveningen, 's-Gravenhage Augustus 2016 B.jpg",
+    website: 'https://www.amrathkurhaus.com/en/contact',
+  },
+  {
+    names: ['Hotel Des Indes', 'Hotel Des Indes The Hague', 'Hotel Des Indes Den Haag'],
+    street: 'Lange Voorhout',
+    houseNumbers: ['54-56', '54', '56'],
+    file: 'Hotel des Indes, The Hague.jpg',
+    website: 'https://www.hoteldesindesthehague.com/about-us/contact',
+  },
+  {
+    names: [
+      'Bilderberg Europa Hotel',
+      'Bilderberg Europa Hotel Scheveningen',
+      'Bilderberg Europa Hotel Den Haag',
+    ],
+    street: 'Zwolsestraat',
+    houseNumbers: ['2'],
+    locality: 'Scheveningen',
+    file: null,
+    website: 'https://www.bilderberg.nl/en/den-haag/europa-hotel-scheveningen/route-contact/',
+  },
+  {
+    names: [
+      'Leonardo Royal Hotel Den Haag Promenade',
+      'Leonardo Royal Hotel The Hague Promenade',
+      'Crowne Plaza Den Haag Promenade',
+    ],
+    street: 'Van Stolkweg',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.leonardo-hotels.com/the-hague/leonardo-royal-hotel-den-haag-promenade',
+  },
+  {
+    names: ['ibis Den Haag City Centre', 'ibis The Hague City Centre', 'ibis Den Haag City Center'],
+    street: 'Jan Hendrikstraat',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://all.accor.com/hotel/3701/index.en.shtml',
+  },
+  {
+    names: [
+      'Inntel Hotels Den Haag Marina Beach',
+      'Inntel Hotels The Hague Marina Beach',
+      'Inntel Hotel Den Haag Marina Beach',
+    ],
+    street: 'Strandweg',
+    houseNumbers: ['1'],
+    locality: 'Scheveningen',
+    file: null,
+    website: 'https://www.inntelhotels.nl/denhaagmarinabeach/en/contact-location/',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -669,6 +796,11 @@ const curatedCities = [
   { country: 'DE', localities: ['berlin'], entries: berlin },
   { country: 'NL', localities: ['amsterdam'], entries: amsterdam },
   { country: 'NL', localities: ['rotterdam'], entries: rotterdam },
+  {
+    country: 'NL',
+    localities: ['the hague', 'den haag', "'s-gravenhage", '’s-gravenhage', 's-gravenhage'],
+    entries: theHague,
+  },
 ];
 
 function normalize(value) {

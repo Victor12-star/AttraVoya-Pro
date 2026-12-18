@@ -1199,3 +1199,138 @@ it('matches only the moored ss Rotterdam hotel and preserves credit metadata', a
   expect(curatedExteriorFile({ ...stay, name: 'Rotterdam Cruise Terminal' }, 'NL')).toBeNull();
   expect(curatedExteriorFile({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
 });
+
+// Verify each reviewed property, official website, city boundary and address guard.
+it.each([
+  {
+    name: 'NH Den Haag',
+    address: 'Prinses Margrietplantsoen 100, 2595 BR The Hague, Netherlands',
+    file: 'NH Den Haag Entrance.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-den-haag/map',
+    locality: null,
+  },
+  {
+    name: 'Leonardo Hotel Den Haag Babylon',
+    address: 'Bezuidenhoutseweg 53, 2594 AC The Hague, Netherlands',
+    file: 'Hampshire Hotel - Babylon Den Haag.jpg',
+    website: 'https://www.leonardo-hotels.com/the-hague/leonardo-hotel-den-haag-babylon',
+    locality: null,
+  },
+  {
+    name: 'TRIBE Den Haag Centraal',
+    address: 'Spui 180, 2511 BW The Hague, Netherlands',
+    file: 'Mercure Hotel Spui The Hague 2020 2.jpg',
+    website: 'https://all.accor.com/hotel/1317/index.en.shtml',
+    locality: null,
+  },
+  {
+    name: 'Hilton The Hague',
+    address: 'Zeestraat 35, 2518 AA The Hague, Netherlands',
+    file: 'Hilton Den Haag.JPG',
+    website: 'https://www.hilton.com/en/hotels/amshhhi-hilton-the-hague/',
+    locality: null,
+  },
+  {
+    name: 'voco The Hague',
+    address: 'Kneuterdijk 8, 2514 EN The Hague, Netherlands',
+    file: 'Hotel Voco, Den Haag.jpg',
+    website: 'https://thehague.vocohotels.com/',
+    locality: null,
+  },
+  {
+    name: 'Hotel Indigo The Hague - Palace Noordeinde',
+    address: 'Noordeinde 33, 2514 GC The Hague, Netherlands',
+    file: 'Noordeinde 33 The Hague 2020.jpg',
+    website: 'https://thehague.hotelindigo.com/en/contact-en/',
+    locality: null,
+  },
+  {
+    name: 'Grand Hotel Amrâth Kurhaus',
+    address: 'Gevers Deynootplein 30, 2586 CK The Hague, Netherlands',
+    file: "Kurhaus Hotel in stadsdeel Scheveningen, 's-Gravenhage Augustus 2016 B.jpg",
+    website: 'https://www.amrathkurhaus.com/en/contact',
+    locality: 'Scheveningen',
+  },
+  {
+    name: 'Hotel Des Indes',
+    address: 'Lange Voorhout 54-56, 2514 EG The Hague, Netherlands',
+    file: 'Hotel des Indes, The Hague.jpg',
+    website: 'https://www.hoteldesindesthehague.com/about-us/contact',
+    locality: null,
+  },
+  {
+    name: 'Bilderberg Europa Hotel',
+    address: 'Zwolsestraat 2, 2587 VJ The Hague, Netherlands',
+    file: null,
+    website: 'https://www.bilderberg.nl/en/den-haag/europa-hotel-scheveningen/route-contact/',
+    locality: 'Scheveningen',
+  },
+  {
+    name: 'Leonardo Royal Hotel Den Haag Promenade',
+    address: 'Van Stolkweg 1, 2585 JL The Hague, Netherlands',
+    file: null,
+    website: 'https://www.leonardo-hotels.com/the-hague/leonardo-royal-hotel-den-haag-promenade',
+    locality: null,
+  },
+  {
+    name: 'ibis Den Haag City Centre',
+    address: 'Jan Hendrikstraat 10, 2512 GL The Hague, Netherlands',
+    file: null,
+    website: 'https://all.accor.com/hotel/3701/index.en.shtml',
+    locality: null,
+  },
+  {
+    name: 'Inntel Hotels Den Haag Marina Beach',
+    address: 'Strandweg 1, 2586 JK The Hague, Netherlands',
+    file: null,
+    website: 'https://www.inntelhotels.nl/denhaagmarinabeach/en/contact-location/',
+    locality: 'Scheveningen',
+  },
+])('matches the Hague record and website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'NL')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'NL')).toBe(entry.website);
+  for (const city of ['Den Haag', "'s-Gravenhage", '’s-Gravenhage', 's-Gravenhage']) {
+    expect(
+      curatedStayWebsite(
+        { ...stay, formattedAddress: entry.address.replace('The Hague', city) },
+        'NL',
+      ),
+    ).toBe(entry.website);
+    expect(
+      curatedExteriorFile(
+        { ...stay, formattedAddress: entry.address.replace('The Hague', city) },
+        'NL',
+      ),
+    ).toBe(entry.file);
+  }
+  expect(
+    curatedStayWebsite(
+      { ...stay, formattedAddress: entry.address.replace('The Hague', 'Scheveningen') },
+      'NL',
+    ),
+  ).toBe(entry.locality ? entry.website : null);
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
+  const wrongCity = { ...stay, formattedAddress: entry.address.replace('The Hague', 'Rotterdam') };
+  expect(curatedExteriorFile(wrongCity, 'NL')).toBeNull();
+  expect(curatedStayWebsite(wrongCity, 'NL')).toBeNull();
+  const wrongNumber = {
+    ...stay,
+    formattedAddress: entry.address.replace(/\d+(?:-\d+)?,/u, '999,'),
+  };
+  expect(curatedExteriorFile(wrongNumber, 'NL')).toBeNull();
+  expect(curatedStayWebsite(wrongNumber, 'NL')).toBeNull();
+});
+
+it('keeps the Mercure and TRIBE names scoped to the verified Spui property', () => {
+  const stay = {
+    ...hotel,
+    name: 'Mercure Hotel Den Haag Central',
+    formattedAddress: 'Spui, 180, 2511BW Den Haag',
+  };
+  expect(curatedExteriorFile(stay, 'NL')).toBe('Mercure Hotel Spui The Hague 2020 2.jpg');
+  expect(curatedStayWebsite(stay, 'NL')).toBe('https://all.accor.com/hotel/1317/index.en.shtml');
+  expect(curatedExteriorFile({ ...stay, formattedAddress: 'Spui 181, Den Haag' }, 'NL')).toBeNull();
+});
