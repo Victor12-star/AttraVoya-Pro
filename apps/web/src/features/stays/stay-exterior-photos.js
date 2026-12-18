@@ -307,6 +307,92 @@ const malmo = [
   },
 ];
 
+// Berlin uses independently reviewed building photographs and exact hotel identities.
+// The Hilton alternate street records the former Mohrenstraße name; Roomers was Hotel am Steinplatz.
+/** @type {CuratedStayEntry[]} */
+const berlin = [
+  {
+    names: ['Park Inn by Radisson Berlin Alexanderplatz', 'Park Inn Berlin Alexanderplatz'],
+    street: 'Alexanderplatz',
+    houseNumbers: ['7'],
+    file: 'Park Inn by Radisson Berlin Alexanderplatz.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/park-inn-berlin-alexanderplatz',
+  },
+  {
+    names: ['Hotel Adlon Kempinski Berlin', 'Hotel Adlon Kempinski', 'Hotel Adlon'],
+    street: 'Unter den Linden',
+    houseNumbers: ['77'],
+    file: '(20250604) Hotel Adlon Berlin at Pariser Platz.jpg',
+    website: 'https://www.kempinski.com/en/hotel-adlon/overview/hotel-information/location',
+  },
+  {
+    names: ['Motel One Berlin-Alexanderplatz', 'Motel One Berlin Alexanderplatz'],
+    street: 'Grunerstraße',
+    houseNumbers: ['11'],
+    file: 'Hotel Motel One Berlin-Alexanderplatz.jpg',
+    website: 'https://www.motel-one.com/en/hotels/berlin/hotel-berlin-alexanderplatz/',
+  },
+  {
+    names: [
+      'Hampton by Hilton Berlin City Centre Alexanderplatz',
+      'Hampton by Hilton Berlin Alexanderplatz',
+    ],
+    street: 'Otto-Braun-Straße',
+    houseNumbers: ['69'],
+    file: 'Hampton by Hilton Berlin City Centre Alexanderplatz Entrance (September 2022).jpg',
+    website:
+      'https://www.hilton.com/en/hotels/berhxhx-hampton-berlin-city-centre-alexanderplatz/hotel-location/',
+  },
+  {
+    names: ['InterContinental Berlin', 'Hotel InterContinental Berlin'],
+    street: 'Budapester Straße',
+    houseNumbers: ['2'],
+    file: '2022-07-26-Hotel-Interconti-Berlin.jpg',
+    website:
+      'https://www.ihg.com/intercontinental/hotels/us/en/berlin/berha/hoteldetail/directions',
+  },
+  {
+    names: ['Steigenberger Hotel Am Kanzleramt', 'Steigenberger Hotel Am Kanzleramt Berlin'],
+    street: 'Ella-Trebe-Straße',
+    houseNumbers: ['5'],
+    file: '2023 Steigenberger Hotel Berlin.jpg',
+    website: 'https://hrewards.com/en/steigenberger-hotel-am-kanzleramt-berlin',
+  },
+  {
+    names: [
+      'Hotel Berlin, Berlin',
+      'Hotel Berlin Berlin',
+      'Hotel Berlin, Berlin, a member of Radisson Individuals',
+    ],
+    street: 'Lützowplatz',
+    alternateStreet: 'Luetzowplatz',
+    houseNumbers: ['17'],
+    file: 'Luetzowplatz.Hotel.Berlin.Berlin.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-individuals-berlin',
+  },
+  {
+    names: ['Hilton Berlin', 'Hilton Hotel Berlin'],
+    street: 'Anton-Wilhelm-Amo-Straße',
+    alternateStreet: 'Mohrenstraße',
+    houseNumbers: ['30'],
+    file: 'Berlin-Gendarmenmarkt, Hilton-Hotel.JPG',
+    website: 'https://www.hilton.com/en/hotels/berhitw-hilton-berlin/hotel-location/',
+  },
+  {
+    names: [
+      'Roomers Berlin Steinplatz, Autograph Collection',
+      'Roomers Berlin Steinplatz',
+      'Hotel am Steinplatz',
+      'Hotel am Steinplatz, Autograph Collection',
+    ],
+    street: 'Steinplatz',
+    houseNumbers: ['4'],
+    file: 'Charlottenburg Hotel am Steinplatz-001.JPG',
+    website:
+      'https://www.marriott.com/en-us/hotels/berak-roomers-berlin-steinplatz-autograph-collection/overview/',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -320,6 +406,7 @@ const curatedCities = [
     localities: ['malmö', 'malmo', 'malmö kommun', 'malmö municipality', 'malmo municipality'],
     entries: malmo,
   },
+  { country: 'DE', localities: ['berlin'], entries: berlin },
 ];
 
 function normalize(value) {
@@ -331,11 +418,18 @@ function normalize(value) {
 }
 
 // The supplier can name a different entrance street for the same property.
-/** @param {CuratedStayEntry} entry @param {string[]} parts */
-function matchesStreet(entry, parts) {
-  const streets = [entry.street, entry.alternateStreet].filter(Boolean).map(normalize);
+/** @param {CuratedStayEntry} entry @param {string[]} parts @param {string} country */
+function matchesStreet(entry, parts, country) {
+  // German suppliers sometimes transliterate ß to ss; keep this equivalence country-scoped.
+  /** @param {string} value */
+  const streetSpelling = (value) => (country === 'DE' ? value.replaceAll('ß', 'ss') : value);
+  const matchingParts = parts.map(streetSpelling);
+  const streets = [entry.street, entry.alternateStreet]
+    .filter(Boolean)
+    .map(normalize)
+    .map(streetSpelling);
   return streets.some((street) =>
-    parts.some((part) => {
+    matchingParts.some((part) => {
       if (part === street) return true; // Some providers omit the house number.
       if (!part.startsWith(`${street} `)) return false;
       if (!entry.houseNumbers) return true; // Preserve the established Stockholm matches.
@@ -361,7 +455,7 @@ function matchCuratedStay(stay, country) {
         (entry) =>
           entry.names.some((alias) => normalize(alias) === name) &&
           (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
-          matchesStreet(entry, parts),
+          matchesStreet(entry, parts, country),
       );
     });
   return matches.length === 1 ? matches[0] : null;

@@ -118,3 +118,29 @@ Malmö Arena Hotel, Hyllie Boulevard 12: [Malmö Arena Hotel.jpg](https://common
 Home Hotel Temperance, Engelbrektsgatan 16: [Clarion Collection Hotel Temperance.jpg](https://commons.wikimedia.org/wiki/File:Clarion_Collection_Hotel_Temperance.jpg), Vogler, 2021-03-04, CC BY-SA 4.0. [Official hotel page](https://www.strawberryhotels.com/hotels/sweden/malmo/home-hotel-temperance/).
 
 The 2021 Temperance photograph predates the Home Hotel branding; the official hotel page and Commons caption both identify Engelbrektsgatan 16. The Mayfair entrance photograph is usable independently of the unverified live hotel website. The hotel-only city matcher recognizes Malmö and Malmo spellings, requires the verified street and rejects conflicting supplied house numbers. Tests also protect the neighbouring Scandic Stortorget property. Nine candidate records do not establish live directory coverage; actual provider matches and rendering need an authenticated staging review.
+
+### Berlin reviewed sources (2026-12-18)
+
+Nine independent property-specific exterior candidates extend the catalogue to Germany. These photographs are licensed Commons files, not hotel-supplied promotional media. They show actual buildings at the year documented below, not necessarily contemporary signage or facilities. CC BY and CC BY-SA allow commercial reuse subject to attribution and applicable share-alike terms; CC0 dedicates the image to the public domain to the extent possible. Runtime author, licence and restrictions checks remain mandatory.
+
+Park Inn by Radisson Berlin Alexanderplatz, Alexanderplatz 7: [Park Inn by Radisson Berlin Alexanderplatz.jpg](https://commons.wikimedia.org/wiki/File:Park_Inn_by_Radisson_Berlin_Alexanderplatz.jpg), Choinowski, 2022, CC BY-SA 4.0. [Official property page](https://www.radissonhotels.com/en-us/hotels/park-inn-berlin-alexanderplatz).
+
+Hotel Adlon Kempinski Berlin, Unter den Linden 77: [(20250604) Hotel Adlon Berlin at Pariser Platz.jpg](https://commons.wikimedia.org/wiki/File:%2820250604%29_Hotel_Adlon_Berlin_at_Pariser_Platz.jpg), Roy Zuo, 2025, CC BY-SA 4.0. [Official property page](https://www.kempinski.com/en/hotel-adlon/overview/hotel-information/location).
+
+Motel One Berlin-Alexanderplatz, Grunerstraße 11: [Hotel Motel One Berlin-Alexanderplatz.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Motel_One_Berlin-Alexanderplatz.jpg), Derbrauni, 2025, CC BY 4.0. [Official property page](https://www.motel-one.com/en/hotels/berlin/hotel-berlin-alexanderplatz/).
+
+Hampton by Hilton Berlin City Centre Alexanderplatz, Otto-Braun-Straße 69: [Hampton by Hilton Berlin City Centre Alexanderplatz Entrance (September 2022).jpg](https://commons.wikimedia.org/wiki/File:Hampton_by_Hilton_Berlin_City_Centre_Alexanderplatz_Entrance_%28September_2022%29.jpg), Benoît Prieur, 2022, CC0. [Official property page](https://www.hilton.com/en/hotels/berhxhx-hampton-berlin-city-centre-alexanderplatz/hotel-location/).
+
+InterContinental Berlin, Budapester Straße 2: [2022-07-26-Hotel-Interconti-Berlin.jpg](https://commons.wikimedia.org/wiki/File:2022-07-26-Hotel-Interconti-Berlin.jpg), Gunnar Klack, 2022, CC BY-SA 4.0. [Official property page](https://www.ihg.com/intercontinental/hotels/us/en/berlin/berha/hoteldetail/directions).
+
+Steigenberger Hotel Am Kanzleramt, Ella-Trebe-Straße 5: [2023 Steigenberger Hotel Berlin.jpg](https://commons.wikimedia.org/wiki/File:2023_Steigenberger_Hotel_Berlin.jpg), Bärwinkel,Klaus, 2023, CC BY-SA 4.0. [Official property page](https://hrewards.com/en/steigenberger-hotel-am-kanzleramt-berlin).
+
+Hotel Berlin, Berlin, Lützowplatz 17: [Luetzowplatz.Hotel.Berlin.Berlin.jpg](https://commons.wikimedia.org/wiki/File:Luetzowplatz.Hotel.Berlin.Berlin.jpg), Bautsch, 2011, CC0. [Official property page](https://www.radissonhotels.com/en-us/hotels/radisson-individuals-berlin).
+
+Hilton Berlin, Anton-Wilhelm-Amo-Straße 30: [Berlin-Gendarmenmarkt, Hilton-Hotel.JPG](https://commons.wikimedia.org/wiki/File:Berlin-Gendarmenmarkt%2C_Hilton-Hotel.JPG), Dguendel, 2013, CC BY 3.0. [Official property page](https://www.hilton.com/en/hotels/berhitw-hilton-berlin/hotel-location/).
+
+Roomers Berlin Steinplatz, Autograph Collection, Steinplatz 4: [Charlottenburg Hotel am Steinplatz-001.JPG](https://commons.wikimedia.org/wiki/File:Charlottenburg_Hotel_am_Steinplatz-001.JPG), Fridolin freudenfett, 2014, CC BY-SA 3.0. [Official property page](https://www.marriott.com/en-us/hotels/berak-roomers-berlin-steinplatz-autograph-collection/overview/).
+
+Hilton's address is now Anton-Wilhelm-Amo-Straße 30; the hotel's current location page confirms the new name. The old Mohrenstraße alias is limited to this property. Roomers' 2014 image predates the rebrand from Hotel am Steinplatz; the same historic building is at Steinplatz 4. Hotel Berlin, Berlin's 2011 image is historical. These older images are not evidence of present-day branding. Hotel de Rome was excluded: [Four Seasons' announcement](https://press.fourseasons.com/news-releases/2025/new-four-seasons-in-berlin/) describes a planned late-2027 opening after renovation.
+
+German street spelling accepts the equivalent ß and ss only in the German catalogue. Matching still requires the exact reviewed name, HOTEL type, country, separate Berlin locality, and street, rejecting conflicting explicit house numbers. This batch adds nine candidates but does not measure live directory coverage. Actual provider matches and rendering need an authenticated staging review.
