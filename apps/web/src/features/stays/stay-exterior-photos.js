@@ -185,6 +185,56 @@ const stockholm = [
   },
 ];
 
+// Independently reviewed Gothenburg hotel exteriors (source and licence details in stay-photos.md).
+// Do not match Upper House to Gothia Towers even though the hotels share a building complex.
+const gothenburg = [
+  {
+    names: ['Gothia Towers', 'Hotel Gothia Towers', 'Gothia Towers Hotel'],
+    street: 'Mässans gata',
+    houseNumbers: ['24'],
+    file: 'Gothia Towers.jpg',
+    website: 'https://en.gothiatowers.com/',
+  },
+  {
+    names: ['Hôtel Eggers', 'Hotel Eggers', 'Hotell Eggers'],
+    street: 'Drottningtorget',
+    houseNumbers: ['2-4', '2', '4'],
+    file: 'Façade of Hotel Eggers in Gothenburg 1.jpg',
+    website: 'https://hoteleggers.se/en/about-us/how-to-find-us/',
+  },
+  {
+    names: ['Clarion Hotel Post'],
+    street: 'Drottningtorget',
+    houseNumbers: ['10'],
+    file: 'Entrance to Clarion Hotel Post in Gothenburg 1.jpg',
+    website: 'https://www.strawberryhotels.com/hotels/sweden/gothenburg/clarion-hotel-post/',
+  },
+  {
+    names: ['Scandic Europa', 'Hotel Scandic Europa'],
+    street: 'Nils Ericsonsgatan',
+    houseNumbers: ['21'],
+    file: 'Nils Ericsonsgatan 21-19 i Göteborg 01.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-europa',
+  },
+  {
+    names: ['Scandic Opalen', 'Hotel Scandic Opalen'],
+    street: 'Engelbrektsgatan',
+    houseNumbers: ['73'],
+    file: 'Goteborg Scandic Opalen.jpg',
+    website: 'https://www.scandichotels.com/en/hotels/scandic-opalen',
+  },
+];
+
+// Keep location aliases scoped by country. Additional cities can add independent catalogues.
+const curatedCities = [
+  { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
+  {
+    country: 'SE',
+    localities: ['göteborg', 'gothenburg', 'göteborgs kommun', 'gothenburg municipality'],
+    entries: gothenburg,
+  },
+];
+
 function normalize(value) {
   return String(value ?? '')
     .replaceAll('_', ' ')
@@ -197,34 +247,44 @@ function normalize(value) {
 function matchesStreet(entry, parts) {
   const streets = [entry.street, entry.alternateStreet].filter(Boolean).map(normalize);
   return streets.some((street) =>
-    parts.some((part) => part === street || part.startsWith(`${street} `)),
+    parts.some((part) => {
+      if (part === street) return true; // Some providers omit the house number.
+      if (!part.startsWith(`${street} `)) return false;
+      if (!entry.houseNumbers) return true; // Preserve the established Stockholm matches.
+      const houseNumber = part.slice(street.length + 1).replace(/[–—]/gu, '-');
+      return entry.houseNumbers.includes(houseNumber);
+    }),
   );
 }
 
-function matchStockholmStay(stay, country) {
-  if (country !== 'SE' || stay.accommodationType !== 'HOTEL') return null;
+function matchCuratedStay(stay, country) {
+  if (stay.accommodationType !== 'HOTEL') return null;
   const address = normalize(stay.formattedAddress);
   // Check a separate locality component, not a city word embedded in the hotel name.
   const parts = address.split(',').map((part) => part.trim());
   const localities = parts.map((part) => part.replace(/^\d{3}\s?\d{2}\s+/u, ''));
-  const central = localities.some((part) => /^stockholm(?: municipality)?$/u.test(part));
   const name = normalize(stay.name);
-  return (
-    stockholm.find(
-      (entry) =>
-        entry.names.some((alias) => normalize(alias) === name) &&
-        (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
-        matchesStreet(entry, parts),
-    ) ?? null
-  );
+  // Refuse ambiguous identities instead of choosing the first matching city or branch.
+  const matches = curatedCities
+    .filter((catalogue) => catalogue.country === country)
+    .flatMap((catalogue) => {
+      const central = catalogue.localities.some((locality) => localities.includes(locality));
+      return catalogue.entries.filter(
+        (entry) =>
+          entry.names.some((alias) => normalize(alias) === name) &&
+          (central || (entry.locality && localities.includes(normalize(entry.locality)))) &&
+          matchesStreet(entry, parts),
+      );
+    });
+  return matches.length === 1 ? matches[0] : null;
 }
 
 export function curatedExteriorFile(stay, country) {
-  return matchStockholmStay(stay, country)?.file ?? null;
+  return matchCuratedStay(stay, country)?.file ?? null;
 }
 
 export function curatedStayWebsite(stay, country) {
-  return matchStockholmStay(stay, country)?.website ?? null;
+  return matchCuratedStay(stay, country)?.website ?? null;
 }
 
 // Batch public venue names only. Do not send traveller details or destination coordinates.
