@@ -920,6 +920,182 @@ const utrecht = [
   },
 ];
 
+// Italy's stricter architectural reuse rules require a reviewed file and exact address.
+/** @type {CuratedStayEntry[]} */
+const rome = [
+  {
+    names: [
+      'InterContinental Rome Ambasciatori Palace',
+      'InterContinental Rome Ambasciatori Palace, an IHG Hotel',
+      'Ambasciatori Palace Hotel',
+    ],
+    street: 'Via Vittorio Veneto',
+    houseNumbers: ['62'],
+    file: 'Exterior - InterContinental Rome Ambasciatori Palace.jpg',
+    website: 'https://www.ihg.com/intercontinental/hotels/us/en/rome/romra/hoteldetail/directions',
+    alternateStreet: 'Via Veneto',
+  },
+  {
+    names: ['Rome Marriott Grand Hotel Flora', 'Marriott Grand Hotel Flora', 'Grand Hotel Flora'],
+    street: 'Via Vittorio Veneto',
+    houseNumbers: ['191'],
+    file: 'Roma - Grand Hotel Flora (41068414830).jpg',
+    website:
+      'https://www.marriott.com/en-us/hotels/romdt-rome-marriott-grand-hotel-flora/overview/',
+    alternateStreet: 'Via Veneto',
+  },
+  {
+    names: ['Hotel de la Ville', 'Hotel de la Ville Rome', 'Rocco Forte Hotel de la Ville'],
+    street: 'Via Sistina',
+    houseNumbers: ['69'],
+    file: 'Hotel De La Ville.jpg',
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-la-ville/',
+  },
+  {
+    names: [
+      'The Westin Excelsior, Rome',
+      'The Westin Excelsior Rome',
+      'Westin Excelsior Rome',
+      'Hotel Excelsior Rome',
+    ],
+    street: 'Via Vittorio Veneto',
+    houseNumbers: ['125'],
+    file: 'Hotel Excelsior in Rome.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/romwi-the-westin-excelsior-rome/overview/',
+    alternateStreet: 'Via Veneto',
+  },
+  {
+    names: [
+      "Hotel d'Inghilterra",
+      'Hotel d’Inghilterra',
+      "Hotel d'Inghilterra Roma",
+      "Hotel d'Inghilterra Roma - Starhotels Collezione",
+      "Hotel d'Inghilterra Starhotels Collezione",
+    ],
+    street: 'Via Bocca di Leone',
+    houseNumbers: ['14'],
+    file: 'Rom, Häuser in der Straße Via Bocca di Leone.JPG',
+    website: 'https://collezione.starhotels.com/en/our-hotels/hotel-d-inghilterra-rome/',
+  },
+  {
+    names: [
+      'Hotel Lunetta',
+      'Hotel Lunetta Rome',
+      'Lunetta Boutique Hotel & SPA',
+      'Albergo Lunetta',
+    ],
+    street: 'Piazza del Paradiso',
+    houseNumbers: ['68'],
+    file: 'Albergo Lunetta - Piazza del Paradiso - Rome, Italy - DSC09746.jpg',
+    website: 'https://www.hotellunetta.com/location.php',
+  },
+  {
+    names: [
+      'Orient Express La Minerva',
+      'Orient Express La Minerva Rome',
+      'Grand Hotel de la Minerve',
+      'Grand Hotel de la Minerva',
+    ],
+    street: 'Piazza della Minerva',
+    houseNumbers: ['69'],
+    file: 'Minerva hotel in Rome.jpg',
+    website:
+      'https://www.orient-express.com/en/hotel/europe/italy/rome/la-minerva/orient-express-la-minerva',
+  },
+  {
+    names: ['Hotel de Russie', 'Hotel de Russie Rome', 'Rocco Forte Hotel de Russie'],
+    street: 'Via del Babuino',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/',
+  },
+  {
+    names: ['Hassler Roma', 'Hotel Hassler Roma', 'Hassler Rome', 'Hotel Hassler Rome'],
+    street: 'Piazza della Trinità dei Monti',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.hotelhasslerroma.com/faq/',
+    alternateStreet: 'Piazza Trinità dei Monti',
+  },
+  {
+    names: [
+      'Sina Bernini Bristol',
+      'Sina Bernini Bristol, Autograph Collection',
+      'Hotel Bernini Bristol',
+      'Bernini Bristol',
+    ],
+    street: 'Piazza Barberini',
+    houseNumbers: ['23'],
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/romab-sina-bernini-bristol-autograph-collection/overview/',
+  },
+  {
+    names: [
+      "Boutique Hotel Campo de' Fiori",
+      'Boutique Hotel Campo de’ Fiori',
+      "Hotel Campo de' Fiori",
+      'Hotel Campo de Fiori',
+    ],
+    street: 'Via del Biscione',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.hotelcampodefiori.com/en/location/',
+  },
+  {
+    names: ['Baglioni Hotel Regina', 'Baglioni Hotel Regina Rome', 'Regina Hotel Baglioni'],
+    street: 'Via Vittorio Veneto',
+    houseNumbers: ['72'],
+    file: null,
+    website: 'https://rome.baglionihotels.com/contact-us',
+    alternateStreet: 'Via Veneto',
+  },
+  {
+    names: ['Hotel Argentina', 'Hotel Argentina Rome', 'Hotel Argentina Roma'],
+    street: 'Via Cavour',
+    houseNumbers: ['47'],
+    file: null,
+    website: 'https://www.hotelargentinaroma.com/en/location/',
+  },
+  {
+    names: ['Hotel Viminale', 'Hotel Viminale Rome', 'Hotel Viminale Roma'],
+    street: 'Via Cesare Balbo',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://www.hotelviminalerome.com/',
+  },
+  {
+    names: ['Hotel Prati', 'Hotel Prati Rome', 'Hotel Prati Roma'],
+    street: 'Via Crescenzio',
+    houseNumbers: ['89'],
+    file: null,
+    website: 'https://www.hotelprati.com/dove-siamo/?flag=EN',
+  },
+  {
+    names: ['The St. Regis Rome', 'The St Regis Rome', 'St. Regis Rome', 'St Regis Rome'],
+    street: 'Via Vittorio Emanuele Orlando',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/romxr-the-st-regis-rome/overview/',
+    alternateStreet: 'Via Vittorio E. Orlando',
+  },
+  {
+    names: ['Hotel Imperiale', 'Hotel Imperiale Rome', 'Hotel Imperiale Roma'],
+    street: 'Via Vittorio Veneto',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.hotelimperialeroma.it/en',
+    alternateStreet: 'Via Veneto',
+  },
+  {
+    names: ['FH55 Grand Hotel Palatino', 'Grand Hotel Palatino', 'Grand Hotel Palatino Rome'],
+    street: 'Via Cavour',
+    houseNumbers: ['213/m'],
+    file: null,
+    website: 'https://www.fhhotelgroup.it/en/grand-hotel-palatino-roma/contact-us',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -942,6 +1118,11 @@ const curatedCities = [
     entries: theHague,
   },
   { country: 'NL', localities: ['utrecht'], entries: utrecht },
+  {
+    country: 'IT',
+    localities: ['rome', 'roma', 'rome rm', 'roma rm', 'rome (rm)', 'roma (rm)', 'roma capitale'],
+    entries: rome,
+  },
 ];
 
 function normalize(value) {
@@ -968,6 +1149,8 @@ function matchesStreet(entry, parts, country) {
       if (part === street) {
         // Dutch suppliers may put the house number in a separate comma-delimited component.
         const next = matchingParts[index + 1]?.replace(/[–—]/gu, '-').replace(/\s+/gu, '');
+        // Italy requires an explicit reviewed number, including a separate comma-delimited number.
+        if (country === 'IT') return Boolean(next && entry.houseNumbers?.includes(next));
         if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
           return entry.houseNumbers.includes(next);
         }
@@ -1039,7 +1222,9 @@ export async function findStayExteriorPhotos(
   const known = remaining
     .map((stay) => ({ stay, file: curatedExteriorFile(stay, country) }))
     .filter((item) => item.file);
-  const candidates = remaining
+  // A photographer's licence alone does not establish architectural or cultural-property rights
+  // in Italy. Keep curated and approved media, but do not discover unreviewed Italian exteriors.
+  const candidates = (country === 'IT' ? [] : remaining)
     .filter((stay) => stay.coordinates)
     .map((stay) => ({
       name: stay.name,
@@ -1074,7 +1259,7 @@ export async function findStayExteriorPhotos(
   // Publish existing matches before the optional slower file search begins.
   onProgress?.(new Map(result));
   // A curated file can be removed or lose its reuse eligibility. Give those properties
-  // the same direct file search opportunity without bypassing metadata checks.
+  // the same direct file search opportunity (where automatic discovery is allowed) without bypassing metadata checks.
   const unmatched = candidates.filter((candidate) => !result.has(candidate.stay.key));
   const files = await findCommonsExteriorPhotos(unmatched, signal, request);
   if (!signal?.aborted) {

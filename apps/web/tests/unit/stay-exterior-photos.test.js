@@ -1477,3 +1477,252 @@ it('distinguishes the NH Utrecht hotels and preserves the verified address of re
     curatedExteriorFile({ ...renamed, formattedAddress: 'Domplein 4, Utrecht' }, 'NL'),
   ).toBeNull();
 });
+
+// Italian records require the exact verified house number and a separate Rome locality.
+it.each([
+  {
+    name: 'InterContinental Rome Ambasciatori Palace',
+    address: 'Via Vittorio Veneto 62, 00187 Rome, Italy',
+    street: 'Via Vittorio Veneto',
+    number: '62',
+    postal: '00187',
+    file: 'Exterior - InterContinental Rome Ambasciatori Palace.jpg',
+    website: 'https://www.ihg.com/intercontinental/hotels/us/en/rome/romra/hoteldetail/directions',
+  },
+  {
+    name: 'Rome Marriott Grand Hotel Flora',
+    address: 'Via Vittorio Veneto 191, 00187 Rome, Italy',
+    street: 'Via Vittorio Veneto',
+    number: '191',
+    postal: '00187',
+    file: 'Roma - Grand Hotel Flora (41068414830).jpg',
+    website:
+      'https://www.marriott.com/en-us/hotels/romdt-rome-marriott-grand-hotel-flora/overview/',
+  },
+  {
+    name: 'Hotel de la Ville',
+    address: 'Via Sistina 69, 00187 Rome, Italy',
+    street: 'Via Sistina',
+    number: '69',
+    postal: '00187',
+    file: 'Hotel De La Ville.jpg',
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-la-ville/',
+  },
+  {
+    name: 'The Westin Excelsior, Rome',
+    address: 'Via Vittorio Veneto 125, 00187 Rome, Italy',
+    street: 'Via Vittorio Veneto',
+    number: '125',
+    postal: '00187',
+    file: 'Hotel Excelsior in Rome.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/romwi-the-westin-excelsior-rome/overview/',
+  },
+  {
+    name: "Hotel d'Inghilterra",
+    address: 'Via Bocca di Leone 14, 00187 Rome, Italy',
+    street: 'Via Bocca di Leone',
+    number: '14',
+    postal: '00187',
+    file: 'Rom, Häuser in der Straße Via Bocca di Leone.JPG',
+    website: 'https://collezione.starhotels.com/en/our-hotels/hotel-d-inghilterra-rome/',
+  },
+  {
+    name: 'Hotel Lunetta',
+    address: 'Piazza del Paradiso 68, 00186 Rome, Italy',
+    street: 'Piazza del Paradiso',
+    number: '68',
+    postal: '00186',
+    file: 'Albergo Lunetta - Piazza del Paradiso - Rome, Italy - DSC09746.jpg',
+    website: 'https://www.hotellunetta.com/location.php',
+  },
+  {
+    name: 'Orient Express La Minerva',
+    address: 'Piazza della Minerva 69, 00186 Rome, Italy',
+    street: 'Piazza della Minerva',
+    number: '69',
+    postal: '00186',
+    file: 'Minerva hotel in Rome.jpg',
+    website:
+      'https://www.orient-express.com/en/hotel/europe/italy/rome/la-minerva/orient-express-la-minerva',
+  },
+  {
+    name: 'Hotel de Russie',
+    address: 'Via del Babuino 9, 00187 Rome, Italy',
+    street: 'Via del Babuino',
+    number: '9',
+    postal: '00187',
+    file: null,
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-de-russie/',
+  },
+  {
+    name: 'Hassler Roma',
+    address: 'Piazza della Trinità dei Monti 6, 00187 Rome, Italy',
+    street: 'Piazza della Trinità dei Monti',
+    number: '6',
+    postal: '00187',
+    file: null,
+    website: 'https://www.hotelhasslerroma.com/faq/',
+  },
+  {
+    name: 'Sina Bernini Bristol',
+    address: 'Piazza Barberini 23, 00187 Rome, Italy',
+    street: 'Piazza Barberini',
+    number: '23',
+    postal: '00187',
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/romab-sina-bernini-bristol-autograph-collection/overview/',
+  },
+  {
+    name: "Boutique Hotel Campo de' Fiori",
+    address: 'Via del Biscione 6, 00186 Rome, Italy',
+    street: 'Via del Biscione',
+    number: '6',
+    postal: '00186',
+    file: null,
+    website: 'https://www.hotelcampodefiori.com/en/location/',
+  },
+  {
+    name: 'Baglioni Hotel Regina',
+    address: 'Via Vittorio Veneto 72, 00187 Rome, Italy',
+    street: 'Via Vittorio Veneto',
+    number: '72',
+    postal: '00187',
+    file: null,
+    website: 'https://rome.baglionihotels.com/contact-us',
+  },
+  {
+    name: 'Hotel Argentina',
+    address: 'Via Cavour 47, 00184 Rome, Italy',
+    street: 'Via Cavour',
+    number: '47',
+    postal: '00184',
+    file: null,
+    website: 'https://www.hotelargentinaroma.com/en/location/',
+  },
+  {
+    name: 'Hotel Viminale',
+    address: 'Via Cesare Balbo 31, 00184 Rome, Italy',
+    street: 'Via Cesare Balbo',
+    number: '31',
+    postal: '00184',
+    file: null,
+    website: 'https://www.hotelviminalerome.com/',
+  },
+  {
+    name: 'Hotel Prati',
+    address: 'Via Crescenzio 89, 00193 Rome, Italy',
+    street: 'Via Crescenzio',
+    number: '89',
+    postal: '00193',
+    file: null,
+    website: 'https://www.hotelprati.com/dove-siamo/?flag=EN',
+  },
+  {
+    name: 'The St. Regis Rome',
+    address: 'Via Vittorio Emanuele Orlando 3, 00185 Rome, Italy',
+    street: 'Via Vittorio Emanuele Orlando',
+    number: '3',
+    postal: '00185',
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/romxr-the-st-regis-rome/overview/',
+  },
+  {
+    name: 'Hotel Imperiale',
+    address: 'Via Vittorio Veneto 24, 00187 Rome, Italy',
+    street: 'Via Vittorio Veneto',
+    number: '24',
+    postal: '00187',
+    file: null,
+    website: 'https://www.hotelimperialeroma.it/en',
+  },
+  {
+    name: 'FH55 Grand Hotel Palatino',
+    address: 'Via Cavour 213/m, 00184 Rome, Italy',
+    street: 'Via Cavour',
+    number: '213/m',
+    postal: '00184',
+    file: null,
+    website: 'https://www.fhhotelgroup.it/en/grand-hotel-palatino-roma/contact-us',
+  },
+])('matches the Rome record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'IT')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'IT')).toBe(entry.website);
+  for (const city of ['Roma', 'Roma RM', 'Rome (RM)', 'Roma Capitale']) {
+    const split = {
+      ...stay,
+      formattedAddress: `${entry.street}, ${entry.number}, ${entry.postal} ${city}, Italy`,
+    };
+    expect(curatedExteriorFile(split, 'IT')).toBe(entry.file);
+    expect(curatedStayWebsite(split, 'IT')).toBe(entry.website);
+  }
+  expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'IT')).toBeNull();
+  for (const address of [
+    `${entry.street} 999, Rome`,
+    `${entry.street}, 999, Roma`,
+    `${entry.street}, Roma`,
+    `${entry.street} ${entry.number}, Milan`,
+    `${entry.street} ${entry.number}, Metropolitan City of Rome`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress: address }, 'IT')).toBeNull();
+  }
+});
+
+it('separates the Via Veneto hotels at independently verified numbers', () => {
+  const stay = {
+    ...hotel,
+    name: 'Rome Marriott Grand Hotel Flora',
+    formattedAddress: 'Via Veneto, 191, Roma RM',
+  };
+  expect(curatedExteriorFile(stay, 'IT')).toBe('Roma - Grand Hotel Flora (41068414830).jpg');
+  expect(
+    curatedExteriorFile({ ...stay, formattedAddress: 'Via Veneto, 125, Roma RM' }, 'IT'),
+  ).toBeNull();
+  expect(curatedStayWebsite({ ...stay, name: 'The Westin Excelsior Rome' }, 'IT')).toBeNull();
+});
+
+it('does not make unreviewed Commons requests for Italy even when coordinates are present', async () => {
+  const stay = { ...hotel, name: 'Hotel Prati', formattedAddress: 'Via Crescenzio 89, Roma' };
+  const request = vi.fn();
+  expect((await findStayExteriorPhotos([stay], 'it', 'IT', undefined, request)).size).toBe(0);
+  expect(request).not.toHaveBeenCalled();
+  expect(curatedStayWebsite(stay, 'IT')).toBe('https://www.hotelprati.com/dove-siamo/?flag=EN');
+});
+
+it('checks curated Italian credits without falling back to unreviewed discovery if metadata is invalid', async () => {
+  const stay = { ...hotel, name: 'Hotel de la Ville', formattedAddress: 'Via Sistina 69, Roma' };
+  const page = {
+    title: 'File:Hotel De La Ville.jpg',
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+        extmetadata: metadata,
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  expect(
+    (await findStayExteriorPhotos([stay], 'it', 'IT', undefined, request)).get(stay.key)?.license,
+  ).toBe('by-sa/4.0');
+  expect(request).toHaveBeenCalledTimes(1);
+  request.mockClear();
+  request.mockResolvedValue(
+    reply([
+      {
+        ...page,
+        imageinfo: [
+          {
+            ...page.imageinfo[0],
+            extmetadata: { ...metadata, Restrictions: { value: 'Restricted' } },
+          },
+        ],
+      },
+    ]),
+  );
+  expect((await findStayExteriorPhotos([stay], 'it', 'IT', undefined, request)).size).toBe(0);
+  expect(request).toHaveBeenCalledTimes(1);
+});
