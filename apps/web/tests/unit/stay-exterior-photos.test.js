@@ -3522,3 +3522,310 @@ it('does not reuse a shared hotel address or confuse nearby Bruges properties', 
     ),
   ).toBeNull();
 });
+
+it.each([
+  {
+    name: 'Erasmus Hotel',
+    address: 'Poel 25, 9000 Ghent, Belgium',
+    street: 'Poel',
+    number: '25',
+    postal: '9000',
+    file: 'Poel 25 Gent.jpg',
+    website: 'https://www.erasmushotel.be/en',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Gravensteen',
+    address: 'Jan Breydelstraat 35, 9000 Ghent, Belgium',
+    street: 'Jan Breydelstraat',
+    number: '35',
+    postal: '9000',
+    file: 'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg',
+    website: 'https://gravensteen.be/en/p/contact',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Novotel Gent Centrum',
+    address: 'Goudenleeuwplein 5, 9000 Ghent, Belgium',
+    street: 'Goudenleeuwplein',
+    number: '5',
+    postal: '9000',
+    file: 'Hotel van Novotel - 385186 - onroerenderfgoed.jpg',
+    website: 'https://all.accor.com/hotel/0840/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Ghent Marriott Hotel',
+    address: 'Korenlei 10, 9000 Ghent, Belgium',
+    street: 'Korenlei',
+    number: '10',
+    postal: '9000',
+    file: 'Korenlei 9-10 Gent.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/gnemc-ghent-marriott-hotel/overview/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'NH Collection Gent',
+    address: 'Hoogpoort 63, 9000 Ghent, Belgium',
+    street: 'Hoogpoort',
+    number: '63',
+    postal: '9000',
+    file: 'Gent - Hoekhuis Philips van Artevelde (48186962511).jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-gent',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: '1898 The Post',
+    address: 'Graslei 16, 9000 Ghent, Belgium',
+    street: 'Graslei',
+    number: '16',
+    postal: '9000',
+    file: 'Ghent De Post (52172521545).jpg',
+    website: 'https://www.1898thepost.com/contact/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Ghent River Hotel',
+    address: 'Waaistraat 5, 9000 Ghent, Belgium',
+    street: 'Waaistraat',
+    number: '5',
+    postal: '9000',
+    file: null,
+    website: 'https://www.ghent-river-hotel.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Pillows Grand Boutique Hotel Reylof',
+    address: 'Hoogstraat 36, 9000 Ghent, Belgium',
+    street: 'Hoogstraat',
+    number: '36',
+    postal: '9000',
+    file: null,
+    website: 'https://www.pillowshotels.com/ghent/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Harmony',
+    address: 'Kraanlei 37, 9000 Ghent, Belgium',
+    street: 'Kraanlei',
+    number: '37',
+    postal: '9000',
+    file: null,
+    website: 'https://www.hotel-harmony.be/en',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel de Flandre',
+    address: 'Poel 1-2, 9000 Ghent, Belgium',
+    street: 'Poel',
+    number: '1-2',
+    postal: '9000',
+    file: null,
+    website: 'https://hoteldeflandre.be/en/p/hotel',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Monasterium PoortAckere',
+    address: 'Oude Houtlei 56, 9000 Ghent, Belgium',
+    street: 'Oude Houtlei',
+    number: '56',
+    postal: '9000',
+    file: null,
+    website: 'https://monasterium.be/en/p/hotel',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'B&B HOTEL Gent Centrum',
+    address: 'Voldersstraat 17, 9000 Ghent, Belgium',
+    street: 'Voldersstraat',
+    number: '17',
+    postal: '9000',
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/gent-centrum',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'ibis Gent Centrum St Baafs Kathedraal',
+    address: 'Limburgstraat 2, 9000 Ghent, Belgium',
+    street: 'Limburgstraat',
+    number: '2',
+    postal: '9000',
+    file: null,
+    website: 'https://all.accor.com/hotel/0961/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'ibis Gent Centrum Opera',
+    address: 'Nederkouter 24, 9000 Ghent, Belgium',
+    street: 'Nederkouter',
+    number: '24',
+    postal: '9000',
+    file: null,
+    website: 'https://all.accor.com/hotel/1455/index.en.shtml',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Carlton Hotel',
+    address: 'Koningin Astridlaan 138, 9000 Ghent, Belgium',
+    street: 'Koningin Astridlaan',
+    number: '138',
+    postal: '9000',
+    file: null,
+    website: 'https://www.carltongent.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Astoria Hotel',
+    address: 'Achilles Musschestraat 39, 9000 Ghent, Belgium',
+    street: 'Achilles Musschestraat',
+    number: '39',
+    postal: '9000',
+    file: null,
+    website: 'https://www.astoria.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Chamade Hotel',
+    address: 'Koningin Elisabethlaan 3, 9000 Ghent, Belgium',
+    street: 'Koningin Elisabethlaan',
+    number: '3',
+    postal: '9000',
+    file: null,
+    website: 'https://www.chamade.be/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Orion',
+    address: 'Krijgslaan 181, 9000 Ghent, Belgium',
+    street: 'Krijgslaan',
+    number: '181',
+    postal: '9000',
+    file: null,
+    website: 'https://www.hotel-orion.be/en',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Hotel Den Briel',
+    address: 'Abraham Voortmanstraat 2, 9000 Ghent, Belgium',
+    street: 'Abraham Voortmanstraat',
+    number: '2',
+    postal: '9000',
+    file: null,
+    website: 'https://denbriel.be/en/p/home/hotel-den-briel',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'Yalo Urban Boutique Hotel Gent',
+    address: 'Brabantdam 33, 9000 Ghent, Belgium',
+    street: 'Brabantdam',
+    number: '33',
+    postal: '9000',
+    file: null,
+    website: 'https://www.yalohotel.com/en/',
+    alternate: null,
+    locality: null,
+  },
+  {
+    name: 'ibis budget Gent Centrum Dampoort',
+    address: 'Koopvaardijlaan 29, 9000 Ghent, Belgium',
+    street: 'Koopvaardijlaan',
+    number: '29',
+    postal: '9000',
+    file: null,
+    website: 'https://ibisbudgetgent.be/eng',
+    alternate: null,
+    locality: null,
+  },
+])('matches the Ghent hotel and exact Belgian street number for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  for (const city of ['Ghent', 'Gent', 'Gand'].filter(Boolean)) {
+    for (const street of [entry.street, entry.alternate].filter(Boolean)) {
+      for (const formattedAddress of [
+        `${street} ${entry.number}, ${entry.postal} ${city}, Belgium`,
+        `${street}, ${entry.number}, B-${entry.postal} ${city}, Belgium`,
+        `${entry.number} ${street}, ${entry.postal} ${city}`,
+        `${street} ${entry.number}, ${city}`,
+      ]) {
+        expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBe(entry.file);
+        expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBe(entry.website);
+      }
+    }
+  }
+  for (const formattedAddress of [
+    `${entry.street}, Ghent`,
+    `${entry.street} 999, Ghent`,
+    `${entry.street} ${entry.number}, 9999 Ghent`,
+    `${entry.street} ${entry.number}, Brussels`,
+    `${entry.street} ${entry.number}, Ghent Province`,
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBeNull();
+  }
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'BE')).toBeNull();
+});
+it('does not confuse different Ghent hotels, addresses or the nearby castle', () => {
+  const hotelStay = {
+    ...hotel,
+    name: 'Hotel Gravensteen',
+    formattedAddress: 'Jan Breydelstraat 35, 9000 Gent',
+  };
+  expect(curatedExteriorFile(hotelStay, 'BE')).toBe(
+    'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg',
+  );
+  expect(curatedExteriorFile({ ...hotelStay, name: 'Gravensteen' }, 'BE')).toBeNull();
+  expect(
+    curatedExteriorFile(
+      { ...hotelStay, formattedAddress: 'Jan Breydelstraat 9-11, 9000 Gent' },
+      'BE',
+    ),
+  ).toBeNull();
+  const ibis = {
+    ...hotel,
+    name: 'ibis Gent Centrum Opera',
+    formattedAddress: 'Nederkouter 24, 9000 Gent',
+  };
+  expect(curatedStayWebsite(ibis, 'BE')).toBe('https://all.accor.com/hotel/1455/index.en.shtml');
+  expect(
+    curatedStayWebsite({ ...ibis, formattedAddress: 'Nederkouter 28, 9000 Gent' }, 'BE'),
+  ).toBeNull();
+  const budget = {
+    ...hotel,
+    name: 'ibis budget Gent Centrum Dampoort',
+    formattedAddress: 'Koopvaardijlaan 29, 9000 Gent',
+  };
+  expect(curatedStayWebsite(budget, 'BE')).toBe('https://ibisbudgetgent.be/eng');
+  expect(
+    curatedStayWebsite({ ...budget, name: 'Adagio Access Gent Centrum Dampoort' }, 'BE'),
+  ).toBeNull();
+  const novotel = {
+    ...hotel,
+    name: 'Novotel Gent Centrum',
+    formattedAddress: 'Goudenleeuwplein 5, 9000 Gent',
+  };
+  expect(curatedExteriorFile(novotel, 'BE')).toBe(
+    'Hotel van Novotel - 385186 - onroerenderfgoed.jpg',
+  );
+  expect(
+    curatedExteriorFile({ ...novotel, formattedAddress: 'Goudenleeuwplein 52, 9000 Gent' }, 'BE'),
+  ).toBeNull();
+});

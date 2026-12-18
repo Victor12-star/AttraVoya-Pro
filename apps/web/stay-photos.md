@@ -552,3 +552,36 @@ Website-only hotel records:
 - [Novotel Brugge Centrum](https://all.accor.com/hotel/1033/index.en.shtml), Katelijnestraat 65b, 8000. Separate branch shares historical address and services with ibis Styles; no reused image.
 
 These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
+
+### Ghent reviewed sources (2026-12-18)
+
+Twenty-one precisely identified hotels: six actual exterior photographs and fifteen official website-only records. Reviewed 45 candidate Commons images, retaining the Belgium screening documented above. Exterior photos date from 2011 to 2022 and include partial shared building façades; no separate property permission or guarantee of current appearance is claimed. [NH Collection Gent](https://www.nh-collection.com/en/hotel/nh-collection-gent) explicitly links its integrated façade to the historic Filips van Artevelde corner house. Novotel’s official postal address is Goudenleeuwplein 5, while its separate entrance is at Hoogpoort 52; only the postal address is matched so street and number cannot be mixed. The Carlton candidates showed different cities. Gravensteen Hotel is not the historical castle. Adagio’s aparthotel at the same civic address as ibis budget Dampoort is not included in this hotel-only catalogue. The old Flandria Palace, former hotel buildings and hostels are excluded.
+
+Reviewed exterior photograph records:
+
+- [Erasmus Hotel](https://www.erasmushotel.be/en), Poel 25, 9000: [Poel 25 Gent.jpg](https://commons.wikimedia.org/wiki/File:Poel_25_Gent.jpg), Ricardalovesmonuments, CC BY-SA 4.0, 2022. 2022 exact-address street frontage; compared with the older hotel photograph and official property address.
+- [Hotel Gravensteen](https://gravensteen.be/en/p/contact), Jan Breydelstraat 35, 9000: [Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg](https://commons.wikimedia.org/wiki/File:Gent_Jan_Breydelstraat_35_-_157254_-_onroerenderfgoed.jpg), Debonne, Vincent, CC BY 4.0, 2011. 2011 exact-address façade with hotel signage; do not confuse the hotel with the nearby medieval castle or a separate annex.
+- [Novotel Gent Centrum](https://all.accor.com/hotel/0840/index.en.shtml), Goudenleeuwplein 5, 9000: [Hotel van Novotel - 385186 - onroerenderfgoed.jpg](https://commons.wikimedia.org/wiki/File:Hotel_van_Novotel_-_385186_-_onroerenderfgoed.jpg), Vandeweghe, Evert, CC BY 4.0, 2019. 2019 broad street-facing hotel exterior documented in the Flemish heritage inventory. Use official postal address only, not the distinct Hoogpoort 52 entrance.
+- [Ghent Marriott Hotel](https://www.marriott.com/en-us/hotels/gnemc-ghent-marriott-hotel/overview/), Korenlei 10, 9000: [Korenlei 9-10 Gent.jpg](https://commons.wikimedia.org/wiki/File:Korenlei_9-10_Gent.jpg), Ricardalovesmonuments, CC BY-SA 4.0, 2022. 2022 exact-building façade at Korenlei 9–10 with hotel branding; the official hotel address is number 10.
+- [NH Collection Gent](https://www.nh-hotels.com/en/hotel/nh-collection-gent), Hoogpoort 63, 9000: [Gent - Hoekhuis Philips van Artevelde (48186962511).jpg](https://commons.wikimedia.org/wiki/File:Gent_-_Hoekhuis_Philips_van_Artevelde_%2848186962511%29.jpg), Fred Romero from Paris, France, CC BY 2.0, 2019. 2019 view of the Filips van Artevelde corner house, explicitly identified by the current hotel operator as an integrated historic façade; shows only part of the hotel complex.
+- [1898 The Post](https://www.1898thepost.com/contact/), Graslei 16, 9000: [Ghent De Post (52172521545).jpg](https://commons.wikimedia.org/wiki/File:Ghent_De_Post_%2852172521545%29.jpg), Jorge Franganillo, CC BY 2.0, 2022. 2022 full former post office frontage from Korenmarkt; hotel shares this building with a shopping centre and its entrance is on Graslei.
+
+Website-only hotel records:
+
+- [Ghent River Hotel](https://www.ghent-river-hotel.be/en/), Waaistraat 5, 9000. Metadata for wide river view specified attribution not supported by the current display pipeline; alternative photo is a close-up of waterside windows rather than the frontage.
+- [Pillows Grand Boutique Hotel Reylof](https://www.pillowshotels.com/ghent/), Hoogstraat 36, 9000. Historic black-and-white pre-hotel photograph does not show the current hotel exterior.
+- [Hotel Harmony](https://www.hotel-harmony.be/en), Kraanlei 37, 9000. Reviewed canal and street views do not isolate the correct frontage.
+- [Hotel de Flandre](https://hoteldeflandre.be/en/p/hotel), Poel 1-2, 9000. Candidate at Poel 7–8 is not the official hotel address.
+- [Monasterium PoortAckere](https://monasterium.be/en/p/hotel), Oude Houtlei 56, 9000. Historic painting rejected; no current verified frontage photograph.
+- [B&B HOTEL Gent Centrum](https://www.hotel-bb.com/en/hotel/gent-centrum), Voldersstraat 17, 9000. No suitable independently reviewed photo.
+- [ibis Gent Centrum St Baafs Kathedraal](https://all.accor.com/hotel/0961/index.en.shtml), Limburgstraat 2, 9000. No suitable independently reviewed photo; distinct from ibis Opera.
+- [ibis Gent Centrum Opera](https://all.accor.com/hotel/1455/index.en.shtml), Nederkouter 24, 9000. Adjacent building at number 28 is not the exact hotel address.
+- [Carlton Hotel](https://www.carltongent.be/en/), Koningin Astridlaan 138, 9000. Commons Carlton candidates depict hotels in other cities; no reuse.
+- [Astoria Hotel](https://www.astoria.be/en/), Achilles Musschestraat 39, 9000. No suitable independently reviewed photo.
+- [Chamade Hotel](https://www.chamade.be/en/), Koningin Elisabethlaan 3, 9000. No suitable independently reviewed photo.
+- [Hotel Orion](https://www.hotel-orion.be/en), Krijgslaan 181, 9000. Older heritage image from before current hotel use was not selected.
+- [Hotel Den Briel](https://denbriel.be/en/p/home/hotel-den-briel), Abraham Voortmanstraat 2, 9000. No suitable independently reviewed photo.
+- [Yalo Urban Boutique Hotel Gent](https://www.yalohotel.com/en/), Brabantdam 33, 9000. No suitable independently reviewed photo.
+- [ibis budget Gent Centrum Dampoort](https://ibisbudgetgent.be/eng), Koopvaardijlaan 29, 9000. Shares the address with an Adagio aparthotel; no reused or generic image.
+
+These counts are curated records, not measured provider coverage. Actual authenticated directory rendering is still to be verified. No synthetic or borrowed hotel imagery was introduced.
