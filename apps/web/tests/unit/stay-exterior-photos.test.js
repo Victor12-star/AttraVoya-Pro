@@ -1016,3 +1016,186 @@ it('checks Amsterdam photo licence and author before display', async () => {
   );
   expect((await findStayExteriorPhotos([stay], 'nl', 'NL', undefined, restricted)).size).toBe(0);
 });
+
+// Rotterdam must match only the reviewed property in its own city, including website-only entries.
+it.each([
+  {
+    name: 'Hotel New York',
+    address: 'Koninginnenhoofd 1, 3072 AD Rotterdam, Netherlands',
+    file: 'Hotel New York (Rotterdam) - 2025.jpg',
+    website: 'https://hotelnewyork.com/contact/',
+  },
+  {
+    name: 'Hilton Rotterdam',
+    address: 'Weena 10, 3012 CM Rotterdam, Netherlands',
+    file: 'Rotterdam Hilton 2023 2.jpg',
+    website: 'https://www.hilton.com/en/hotels/rtmhitw-hilton-rotterdam/',
+  },
+  {
+    name: 'citizenM Rotterdam',
+    address: 'Gelderseplein 50, 3011 WZ Rotterdam, Netherlands',
+    file: 'Citizen M hotel @ Rotterdam (30582346335).jpg',
+    website: 'https://www.marriott.com/en-us/hotels/rtmcm-citizenm-rotterdam/overview/',
+  },
+  {
+    name: 'NH Atlanta Rotterdam',
+    address: 'Aert van Nesstraat 4, 3012 CA Rotterdam, Netherlands',
+    file: 'Rotterdam (03.08.2025) 13.jpg',
+    website: 'https://www.nh-hotels.com/en/hotel/nh-atlanta-rotterdam',
+  },
+  {
+    name: 'Novotel Rotterdam Brainpark',
+    address: 'K.P. van der Mandelelaan 150, 3062 MB Rotterdam, Netherlands',
+    file: 'Hotel Novotel Rotterdam Brainpark.jpg',
+    website: 'https://all.accor.com/hotel/1134/index.en.shtml',
+  },
+  {
+    name: 'nhow Rotterdam',
+    address: 'Wilhelminakade 137, 3072 AP Rotterdam, Netherlands',
+    file: 'De Rotterdam, September 2019 - 01.jpg',
+    website: 'https://www.nhow-hotels.com/en/nhow-rotterdam/contact',
+  },
+  {
+    name: 'Rotterdam Marriott Hotel',
+    address: 'Weena 686, 3012 CN Rotterdam, Netherlands',
+    file: 'Millennium Tower aan het Weena in Rotterdam.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/rtmmn-rotterdam-marriott-hotel/overview/',
+  },
+  {
+    name: 'DoubleTree by Hilton Rotterdam Centre',
+    address: 'Leuvehaven 80, 3011 EA Rotterdam, Netherlands',
+    file: 'Inntel Hotels Rotterdam Centre @ Rotterdam (30528104926).jpg',
+    website: 'https://www.hilton.com/en/hotels/rtmdtdi-doubletree-rotterdam-centre/',
+  },
+  {
+    name: 'Suite Hotel Pincoffs',
+    address: 'Stieltjesstraat 34, 3071 JX Rotterdam, Netherlands',
+    file: '2025 Stieltjesstraat, Rotterdam vanaf Halfrond naar Stieltjesplein met Suite Hotel Pincoffs Rotterdam op de hoek.jpg',
+    website: 'https://www.hotelpincoffs.nl/en/contact',
+  },
+  {
+    name: 'Room Mate Bruno',
+    address: 'Wilhelminakade 52, 3072 AR Rotterdam, Netherlands',
+    file: 'Pakhuismeesteren Wilhelminapier Rotterdam 2020.jpg',
+    website: 'https://room-matehotels.com/gb/hotel-bruno-rotterdam/',
+  },
+  {
+    name: 'ss Rotterdam',
+    address: '3e Katendrechtsehoofd 25, 3072 AM Rotterdam, Netherlands',
+    file: 'Rotterdam (ship, 1959) as Hotel.jpg',
+    website: 'https://ssrotterdam.com/directions-contact/directions/',
+  },
+  {
+    name: 'Bilderberg Parkhotel Rotterdam',
+    address: 'Westersingel 70, 3015 LB Rotterdam, Netherlands',
+    file: 'Rotterdam-Parkhotel, Mecanoo 1.jpg',
+    website: 'https://www.bilderberg.nl/en/rotterdam/parkhotel-rotterdam/route-contact/',
+  },
+  {
+    name: 'Haven Hotel Rotterdam',
+    address: 'Leuvehaven 77, 3011 EA Rotterdam, Netherlands',
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/rtmccqq-haven-hotel-rotterdam/',
+  },
+  {
+    name: 'Leonardo Hotel Rotterdam Savoy',
+    address: 'Hoogstraat 81, 3011 PJ Rotterdam, Netherlands',
+    file: null,
+    website: 'https://www.leonardo-hotels.com/rotterdam/leonardo-hotel-rotterdam-savoy',
+  },
+  {
+    name: 'Hotel Breitner',
+    address: 'Breitnerstraat 23, 3015 XA Rotterdam, Netherlands',
+    file: null,
+    website: 'https://hotelbreitner.nl/?lang=en',
+  },
+])('matches the Rotterdam record and official website for $name', (entry) => {
+  const stay = { ...hotel, name: entry.name, formattedAddress: entry.address };
+  expect(curatedExteriorFile(stay, 'NL')).toBe(entry.file);
+  expect(curatedStayWebsite(stay, 'NL')).toBe(entry.website);
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
+  const wrongCity = {
+    ...stay,
+    formattedAddress: entry.address.replace(' Rotterdam,', ' Amsterdam,'),
+  };
+  expect(curatedExteriorFile(wrongCity, 'NL')).toBeNull();
+  expect(curatedStayWebsite(wrongCity, 'NL')).toBeNull();
+  const wrongNumber = { ...stay, formattedAddress: entry.address.replace(/\d+,/u, '999,') };
+  expect(curatedExteriorFile(wrongNumber, 'NL')).toBeNull();
+  expect(curatedStayWebsite(wrongNumber, 'NL')).toBeNull();
+});
+
+it('does not confuse the two rebranded hotels on Leuvehaven', () => {
+  const inntel = {
+    ...hotel,
+    name: 'Inntel Hotels Rotterdam Centre',
+    formattedAddress: 'Leuvehaven 80, 3011 EA Rotterdam',
+  };
+  const mainport = {
+    ...hotel,
+    name: 'Mainport Hotel Rotterdam',
+    formattedAddress: 'Leuvehaven 77, 3011 EA Rotterdam',
+  };
+  expect(curatedExteriorFile(inntel, 'NL')).toBe(
+    'Inntel Hotels Rotterdam Centre @ Rotterdam (30528104926).jpg',
+  );
+  expect(curatedStayWebsite(inntel, 'NL')).toBe(
+    'https://www.hilton.com/en/hotels/rtmdtdi-doubletree-rotterdam-centre/',
+  );
+  expect(curatedExteriorFile(mainport, 'NL')).toBeNull();
+  expect(curatedStayWebsite(mainport, 'NL')).toBe(
+    'https://www.hilton.com/en/hotels/rtmccqq-haven-hotel-rotterdam/',
+  );
+  expect(
+    curatedStayWebsite({ ...mainport, formattedAddress: inntel.formattedAddress }, 'NL'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...inntel, formattedAddress: mainport.formattedAddress }, 'NL'),
+  ).toBeNull();
+});
+it('does not confuse Hilton and Marriott on Weena or the two hotels on Wilhelminakade', () => {
+  const hilton = { ...hotel, name: 'Hilton Rotterdam', formattedAddress: 'Weena 10, Rotterdam' };
+  expect(curatedExteriorFile(hilton, 'NL')).toBe('Rotterdam Hilton 2023 2.jpg');
+  expect(
+    curatedExteriorFile({ ...hilton, formattedAddress: 'Weena 686, Rotterdam' }, 'NL'),
+  ).toBeNull();
+  const nhow = {
+    ...hotel,
+    name: 'nhow Rotterdam',
+    formattedAddress: 'Wilhelminakade, 137, 3072AP Rotterdam',
+  };
+  expect(curatedExteriorFile(nhow, 'NL')).toBe('De Rotterdam, September 2019 - 01.jpg');
+  expect(
+    curatedExteriorFile({ ...nhow, formattedAddress: 'Wilhelminakade, 52, Rotterdam' }, 'NL'),
+  ).toBeNull();
+  expect(curatedExteriorFile({ ...nhow, name: 'Room Mate Bruno' }, 'NL')).toBeNull();
+});
+it('matches only the moored ss Rotterdam hotel and preserves credit metadata', async () => {
+  const stay = {
+    ...hotel,
+    name: 'ss Rotterdam',
+    formattedAddress: '3e Katendrechtsehoofd 25, 3072 AM Rotterdam',
+    coordinates: undefined,
+  };
+  const page = {
+    title: 'File:Rotterdam (ship, 1959) as Hotel.jpg',
+    imageinfo: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Hotel.jpg',
+        extmetadata: {
+          Artist: { value: 'Thomas Dahlstrøm Nielsen' },
+          LicenseShortName: { value: 'CC BY 4.0' },
+          LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0/' },
+        },
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  const result = await findStayExteriorPhotos([stay], 'nl', 'NL', undefined, request);
+  expect(result.get(stay.key)?.license).toBe('by/4.0');
+  expect(result.get(stay.key)?.author).toBe('Thomas Dahlstrøm Nielsen');
+  expect(curatedExteriorFile({ ...stay, name: 'Rotterdam Cruise Terminal' }, 'NL')).toBeNull();
+  expect(curatedExteriorFile({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
+});
