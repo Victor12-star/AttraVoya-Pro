@@ -3792,7 +3792,9 @@ it('does not confuse different Ghent hotels, addresses or the nearby castle', ()
   expect(curatedExteriorFile(hotelStay, 'BE')).toBe(
     'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg',
   );
-  expect(curatedExteriorFile({ ...hotelStay, name: 'Gravensteen' }, 'BE')).toBeNull();
+  expect(curatedExteriorFile({ ...hotelStay, name: 'Gravensteen' }, 'BE')).toBe(
+    'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg',
+  );
   expect(
     curatedExteriorFile(
       { ...hotelStay, formattedAddress: 'Jan Breydelstraat 9-11, 9000 Gent' },
@@ -3869,8 +3871,9 @@ it.each([false, true])(
     const progress = vi.fn();
     const articles = [article(first, shared), article(second, shared), article(third, unique)];
     const request = vi.fn(async (url) => {
-      if (url.hostname.endsWith('.wikipedia.org'))
+      if (url.hostname.endsWith('.wikipedia.org')) {
         return reply(reverse ? articles.reverse() : articles);
+      }
       if (url.searchParams.has('generator')) {
         const name = url.searchParams.get('gsrsearch');
         if (name.includes(first.name.toLowerCase())) {
@@ -3946,3 +3949,43 @@ it.each([false, true])(
     expect(progress.mock.calls.every(([snapshot]) => !snapshot.has(impostor.key))).toBe(true);
   },
 );
+
+it('does not interpret the leading name 1898 The Post as a Belgian postcode', () => {
+  const post = {
+    ...hotel,
+    name: '1898 The Post',
+    formattedAddress: '1898 The Post, Graslei 16, 9000 Ghent, Belgium',
+  };
+  expect(curatedExteriorFile(post, 'BE')).toBe('Ghent De Post (52172521545).jpg');
+  expect(curatedStayWebsite(post, 'BE')).toBe('https://www.1898thepost.com/contact/');
+  for (const address of [
+    '1898 The Post, Graslei 16, 1000 Ghent, Belgium',
+    '1898 The Post, Graslei 17, 9000 Ghent, Belgium',
+    '1899 Other Hotel, Graslei 16, 9000 Ghent, Belgium',
+    '1898 The Post, Graslei 16, 9000 Ghent, 8000, Belgium',
+  ]) {
+    expect(curatedExteriorFile({ ...post, formattedAddress: address }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...post, formattedAddress: address }, 'BE')).toBeNull();
+  }
+});
+
+it('matches only the verified Gravensteen building, not the similarly named provider record at number 9', () => {
+  const gravensteen = { ...hotel, name: 'Gravensteen' };
+  const expected = 'Gent Jan Breydelstraat 35 - 157254 - onroerenderfgoed.jpg';
+  for (const number of ['35', '35-37', '35;37']) {
+    const stay = {
+      ...gravensteen,
+      formattedAddress: `Gravensteen, Jan Breydelstraat ${number}, 9000 Ghent, Belgium`,
+    };
+    expect(curatedExteriorFile(stay, 'BE')).toBe(expected);
+    expect(curatedStayWebsite(stay, 'BE')).toBe('https://gravensteen.be/en/p/contact');
+  }
+  for (const number of ['9', '37', '35;99', '9;35', '']) {
+    const stay = {
+      ...gravensteen,
+      formattedAddress: `Gravensteen, Jan Breydelstraat ${number}, 9000 Ghent, Belgium`,
+    };
+    expect(curatedExteriorFile(stay, 'BE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'BE')).toBeNull();
+  }
+});
