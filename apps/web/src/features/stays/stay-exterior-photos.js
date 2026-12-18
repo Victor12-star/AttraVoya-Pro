@@ -1271,6 +1271,231 @@ const milan = [
   },
 ];
 
+// Florence street numbers are exact: a red commercial number is not the same as a black civic number.
+// Reviewed historic hotel exteriors have a distinct file; other properties retain the website fallback.
+/** @type {CuratedStayEntry[]} */
+const florence = [
+  {
+    names: [
+      'Porta Rossa Hotel Firenze, Colbert Collection',
+      'Porta Rossa Hotel Firenze Colbert Collection',
+      'NH Collection Firenze Porta Rossa',
+      'NH Collection Florence Porta Rossa',
+      'NH Collection Porta Rossa',
+      'Hotel Porta Rossa',
+    ],
+    street: 'Via Porta Rossa',
+    houseNumbers: ['19'],
+    file: 'Palazzo Bartolini Torrigiani, esterno 02.jpg',
+    website: 'https://www.nh-collection.com/en/hotel/porta-rossa-hotel-firenze-colbert-collection',
+  },
+  {
+    names: [
+      'Helvetia & Bristol Firenze',
+      'Helvetia & Bristol Firenze – Starhotels Collezione',
+      'Helvetia & Bristol Firenze - Starhotels Collezione',
+      'Helvetia & Bristol Florence',
+      'Hotel Helvetia & Bristol',
+      'Helvetia and Bristol',
+    ],
+    street: 'Via dei Pescioni',
+    alternateStreet: "Via de' Pescioni",
+    houseNumbers: ['2'],
+    file: "Via degli Strozzi angolo via dei pescioni 2, palazzo dell'hotel helvetia & bristol, 01.jpg",
+    website:
+      'https://collezione.starhotels.com/en/our-hotels/helvetia-and-bristol-florence/hotel.html',
+  },
+  {
+    names: ['Hotel Roma', 'Hotel Roma Florence', 'Hotel Roma Firenze'],
+    street: 'Piazza Santa Maria Novella',
+    alternateStreet: 'Piazza di Santa Maria Novella',
+    houseNumbers: ['8'],
+    file: 'Firenze Hotel Roma Esterno.jpg',
+    website:
+      'https://www.hotelromaflorence.com/en/florence-hotel-4-stars-firenze-italy/4-star-hotel-historic-center-florence',
+  },
+  {
+    names: [
+      'Hotel Savoy',
+      'Hotel Savoy Florence',
+      'Hotel Savoy Firenze',
+      'Rocco Forte Hotel Savoy',
+    ],
+    street: 'Piazza della Repubblica',
+    houseNumbers: ['7'],
+    file: 'Piazza della repubblica 7, palazzo savoia 01.jpg',
+    website: 'https://www.roccofortehotels.com/hotels-and-resorts/hotel-savoy/',
+  },
+  {
+    names: [
+      'Rivoli Boutique Hotel',
+      'Hotel Rivoli',
+      'Hotel Rivoli Florence',
+      'Rivoli Boutique Hotel Florence',
+    ],
+    street: 'Via della Scala',
+    houseNumbers: ['33'],
+    file: 'Via della Scala 33, hotel rivoli, esterno 01.jpg',
+    website: 'https://hotelrivoli.it/en/contacts/',
+  },
+  {
+    names: ['Hotel Palazzo Guadagni', 'Palazzo Guadagni', 'Palazzo Guadagni Hotel'],
+    street: 'Piazza Santo Spirito',
+    alternateStreet: 'Piazza di Santo Spirito',
+    houseNumbers: ['9'],
+    file: 'Piazza di Santo Spirito 9-10, casa e palazzo guadagni 01.jpg',
+    website: 'https://www.palazzoguadagni.com/en/hotel-palazzo-guadagni-contact-en/',
+  },
+  {
+    names: ['Hotel Palazzo dal Borgo', 'Palazzo dal Borgo', 'Hotel Palazzo Dal Borgo Florence'],
+    street: 'Via della Scala',
+    houseNumbers: ['6'],
+    file: 'Via della scala 6, palazzo dal borgo, 01.jpg',
+    website: 'https://www.hotelpalazzodalborgo.it/en/philosophy-palazzo-dal-borgo-florence/',
+  },
+  {
+    names: [
+      'Hotel Berchielli',
+      'Hotel Berchielli Florence',
+      'Hotel Berchielli Firenze',
+      'Albergo Berchielli',
+    ],
+    street: 'Lungarno degli Acciaiuoli',
+    alternateStreet: 'Lungarno Acciaiuoli',
+    houseNumbers: ['14'],
+    file: 'Lungarno acciaiuoli 14, albergo berchielli 01.JPG',
+    website: 'https://www.berchielli.it/en/hotel-lungarno-acciaiuoli',
+  },
+  {
+    names: [
+      'Hotel Santa Maria Novella',
+      'Santa Maria Novella Hotel',
+      'Hotel Santa Maria Novella Florence',
+    ],
+    street: 'Piazza Santa Maria Novella',
+    alternateStreet: 'Piazza di Santa Maria Novella',
+    houseNumbers: ['1'],
+    file: "Piazza Santa Maria Novella 1-2-3-4-5, palazzo dell'albergo Santa Maria Novella, 02.jpg",
+    website: 'https://www.hotelsantamarianovella.it/en/hotel-florence/hotel-florence',
+  },
+  {
+    names: ['Hotel Balestri', 'Hotel Balestri Florence', 'Hotel Balestri Firenze'],
+    street: 'Piazza Mentana',
+    houseNumbers: ['7'],
+    file: 'Firenze, piazza mentana, albergo balestri.jpg',
+    website: 'https://www.hotel-balestri.it/en',
+  },
+  {
+    names: [
+      'Grand Hotel Baglioni',
+      'Grand Hotel Baglioni Florence',
+      'Grand Hotel Baglioni Firenze',
+    ],
+    street: "Piazza dell'Unità Italiana",
+    alternateStreet: 'Piazza dell’Unità Italiana',
+    houseNumbers: ['6'],
+    file: 'Grand Hotel Baglioni 775.JPG',
+    website: 'https://www.hotelbaglioni.it/en/location-e-contacts.html',
+  },
+  {
+    names: [
+      'The Excelsior, a Luxury Collection Hotel, Florence',
+      'The Excelsior a Luxury Collection Hotel Florence',
+      'The Westin Excelsior Florence',
+      'The Westin Excelsior, Florence',
+      'Hotel Excelsior Florence',
+    ],
+    street: 'Piazza Ognissanti',
+    alternateStreet: "Piazza d'Ognissanti",
+    houseNumbers: ['3'],
+    file: null,
+    website:
+      'https://www.marriott.com/en-us/hotels/flrhe-the-excelsior-a-luxury-collection-hotel-florence/overview/',
+  },
+  {
+    names: ['Hotel degli Orafi', 'Hotel Orafi', 'Hotel degli Orafi Florence'],
+    street: 'Lungarno degli Archibusieri',
+    alternateStreet: 'Lungarno Archibusieri',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://hotelorafi.it/contacts/',
+  },
+  {
+    names: ['Grand Hotel Minerva', 'Grand Hotel Minerva Florence', 'Hotel Minerva Florence'],
+    street: 'Piazza Santa Maria Novella',
+    alternateStreet: 'Piazza di Santa Maria Novella',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://grandhotelminerva.com/art-at-grand-hotel-minerva/',
+  },
+  {
+    names: ['Plaza Hotel Lucchesi', 'Plaza Hotel Lucchesi Florence', 'Hotel Lucchesi'],
+    street: 'Lungarno della Zecca Vecchia',
+    houseNumbers: ['38'],
+    file: null,
+    website: 'https://www.hotelplazalucchesi.it/en/',
+  },
+  {
+    names: [
+      'River Hotel & Spa',
+      'LHP Hotel River & Spa',
+      'LHP River Hotel & Spa',
+      'Hotel River',
+      'Hotel River & Spa',
+    ],
+    street: 'Lungarno della Zecca Vecchia',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://www.hotelriver.com/',
+  },
+  {
+    names: [
+      "Hotel L'Orologio",
+      'Hotel L’Orologio',
+      "Hotel L'Orologio Florence",
+      "Hotel L'Orologio Firenze",
+    ],
+    street: 'Piazza Santa Maria Novella',
+    alternateStreet: 'Piazza di Santa Maria Novella',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.hotelorologioflorence.com/',
+  },
+  {
+    names: [
+      'Brunelleschi Hotel',
+      'Hotel Brunelleschi',
+      'Brunelleschi Hotel Florence',
+      'Hotel Brunelleschi Firenze',
+    ],
+    street: 'Piazza Santa Elisabetta',
+    alternateStreet: "Piazza Sant'Elisabetta",
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hotelbrunelleschi.it/contacts/',
+  },
+  {
+    names: ['Hotel Croce di Malta', 'Hotel Croce di Malta Florence', 'Croce di Malta'],
+    street: 'Via della Scala',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://www.crocedimaltaflorence.com/location.php',
+  },
+  {
+    names: [
+      'B&B HOTEL Firenze Laurus al Duomo',
+      'B&B Hotel Firenze Laurus al Duomo',
+      'Hotel Laurus al Duomo',
+      'Laurus al Duomo',
+    ],
+    street: "Via de' Cerretani",
+    alternateStreet: 'Via Cerretani',
+    houseNumbers: ['54/r', '54r'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/firenze-laurus-al-duomo',
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -1302,6 +1527,18 @@ const curatedCities = [
     country: 'IT',
     localities: ['milan', 'milano', 'milan mi', 'milano mi', 'milan (mi)', 'milano (mi)'],
     entries: milan,
+  },
+  {
+    country: 'IT',
+    localities: [
+      'florence',
+      'firenze',
+      'florence fi',
+      'firenze fi',
+      'florence (fi)',
+      'firenze (fi)',
+    ],
+    entries: florence,
   },
 ];
 
