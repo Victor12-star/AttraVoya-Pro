@@ -5,7 +5,7 @@ import {
 } from '../destinations/world-photos.js';
 import { findApprovedStayMedia } from './approved-stay-media.js';
 
-/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], file: string|null, website: string|null }} CuratedStayEntry */
+/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], requireHouseNumber?: boolean, file: string|null, website: string|null }} CuratedStayEntry */
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -391,6 +391,39 @@ const berlin = [
     website:
       'https://www.marriott.com/en-us/hotels/berak-roomers-berlin-steinplatz-autograph-collection/overview/',
   },
+  // Reconciled against central directory results; require a reviewed civic number.
+  {
+    names: ['The Westin Grand Berlin', 'Westin Grand Berlin'],
+    street: 'Friedrichstraße',
+    houseNumbers: ['158-164', '158', '164'],
+    file: '2023 The Westin Grand Hotel Berlin.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/berwi-the-westin-grand-berlin/overview/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Telegraphenamt', 'Hotel Telegraphenamt', 'Telegraphenamt Berlin'],
+    street: 'Monbijoustraße',
+    houseNumbers: ['11'],
+    file: 'Mitte Monbijoustraße Hotel Telegraphenamt.jpg',
+    website: 'https://www.telegraphenamt.com/en/location/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Radisson Collection Hotel Berlin', 'Radisson Collection Hotel, Berlin'],
+    street: 'Karl-Liebknecht-Straße',
+    houseNumbers: ['3'],
+    file: '2023 Radisson Collection Hotel Berlin.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-collection-berlin/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Titanic Gendarmenmarkt Berlin', 'Titanic Gendarmenmarkt'],
+    street: 'Französische Straße',
+    houseNumbers: ['30'],
+    file: null,
+    website: 'https://www.titanic.com.tr/titanic-gendarmenmarkt-berlin/contact-location',
+    requireHouseNumber: true,
+  },
 ];
 
 // Amsterdam photographs were visually reviewed against their named properties and official addresses.
@@ -407,6 +440,7 @@ const amsterdam = [
   {
     names: [
       'Anantara Grand Hotel Krasnapolsky Amsterdam',
+      'Anantara Grand Hotel Krasnapolsky',
       'Grand Hotel Krasnapolsky',
       'NH Collection Amsterdam Grand Hotel Krasnapolsky',
       'Hotel Krasnapolsky',
@@ -509,6 +543,47 @@ const amsterdam = [
     houseNumbers: ['59-72', '59', '72'],
     file: 'Barbizon Palace - Amsterdam (NL32) - 2024-11-28 - 1.jpg',
     website: 'https://www.nh-hotels.com/en/hotel/nh-collection-amsterdam-barbizon-palace',
+  },
+  // Reconciled against central directory results; require a reviewed civic number.
+  {
+    names: ['Die Port van Cleve', 'Hotel Die Port van Cleve'],
+    street: 'Nieuwezijds Voorburgwal',
+    houseNumbers: ['176', '176-180', '180'],
+    file: 'Hotel Die Port Van Cleve Nieuwezijds Voorburgwal 176-180 1012 SJ Amsterdam Netherlands (2).jpg',
+    website: 'https://www.dieportvancleve.com/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['De Roode Leeuw', 'Hotel Amsterdam De Roode Leeuw'],
+    street: 'Damrak',
+    houseNumbers: ['93-94', '93', '94'],
+    file: 'Damrak 93-94, Amsterdam.JPG',
+    website: 'https://hotelamsterdam.nl/en/about-us/contact/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['W Amsterdam'],
+    street: 'Spuistraat',
+    houseNumbers: ['175'],
+    file: '2023 Spuistraat 175, Asd-Spuistraat (1).jpg',
+    website: 'https://www.marriott.com/en-us/hotels/amswh-w-amsterdam/overview/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Swissôtel', 'Swissôtel Amsterdam', 'Swissotel Amsterdam'],
+    street: 'Damrak',
+    houseNumbers: ['96'],
+    file: null,
+    website: 'https://www.swissotel.com/hotels/amsterdam/explore-hotel/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['INK Hotel Amsterdam'],
+    street: 'Nieuwezijds Voorburgwal',
+    houseNumbers: ['67'],
+    file: null,
+    website: 'https://www.ink-hotel-amsterdam.com/location/',
+    requireHouseNumber: true,
   },
 ];
 
@@ -2885,8 +2960,8 @@ function matchesStreet(entry, parts, country) {
       if (part === street) {
         // Dutch suppliers may put the house number in a separate comma-delimited component.
         const next = matchingParts[index + 1]?.replace(/[–—]/gu, '-').replace(/\s+/gu, '');
-        // Italy and Belgium require an explicit reviewed number, including a separate comma-delimited number.
-        if (country === 'IT' || country === 'BE') {
+        // Strictly reviewed properties require a civic number even when the provider separates it.
+        if (entry.requireHouseNumber || country === 'IT' || country === 'BE') {
           return Boolean(next && entry.houseNumbers?.includes(next));
         }
         if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
