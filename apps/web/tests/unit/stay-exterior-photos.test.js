@@ -4114,3 +4114,183 @@ it('recognizes the current Anantara provider alias while retaining its location 
   );
   expect(curatedExteriorFile({ ...stay, formattedAddress: 'Dam 10, Amsterdam' }, 'NL')).toBeNull();
 });
+
+// Real central Rome and Brussels provider addresses retain exact building identity.
+it.each([
+  {
+    country: 'IT',
+    names: ['Hotel Forum', 'Hotel Forum Rome', 'Hotel Forum Roma'],
+    street: "Via Tor de' Conti",
+    houseNumbers: ['25'],
+    file: 'Rom, Minervatempel, Kirche San Quirico e Giulitta und Hotel Forum.JPG',
+    website: 'https://www.hotelforum.com/en/contact-hotel-forum/',
+    alternateStreet: 'Via Tor de’ Conti',
+  },
+  {
+    country: 'IT',
+    names: ['Thompson Hotel', 'Thompson Rome'],
+    street: 'Via delle Botteghe Oscure',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hyatt.com/thompson-hotels/en-US/romth-thompson-rome/hotel-info',
+  },
+  {
+    country: 'IT',
+    names: ['Hosianum Palace', 'Hosianum Palace Hotel'],
+    street: 'Via dei Polacchi',
+    houseNumbers: ['23'],
+    file: null,
+    website: 'https://www.hosianum.com/location.php',
+  },
+  {
+    country: 'IT',
+    names: ['Kolbe', 'Kolbe Hotel Rome'],
+    street: 'Via di San Teodoro',
+    houseNumbers: ['48'],
+    file: null,
+    website: 'https://www.kolbehotelrome.com/contact-us/',
+  },
+  {
+    country: 'IT',
+    names: ['Hotel Nerva', 'Nerva Boutique Hotel'],
+    street: "Via Tor de' Conti",
+    houseNumbers: ['3', '3/4', '4'],
+    file: null,
+    website: 'https://www.hotelnerva.com/en/contact/',
+    alternateStreet: 'Via Tor de’ Conti',
+  },
+  {
+    country: 'IT',
+    names: [
+      'Cosmopolita Rome Colosseum, Tapestry Collection by Hilton',
+      'Cosmopolita Rome Colosseum',
+    ],
+    street: "Via di Sant'Eufemia",
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/ciataup-cosmopolita-rome-colosseum/hotel-location/',
+    alternateStreet: 'Via di S. Eufemia',
+  },
+  {
+    country: 'IT',
+    names: ['47 Boutique Hotel'],
+    street: 'Via Luigi Petroselli',
+    houseNumbers: ['47'],
+    file: null,
+    website: 'https://www.fortysevenhotel.com/contacts/?lang=en',
+  },
+  {
+    country: 'IT',
+    names: ['Hotel Traiano', 'Hotel Traiano Roma'],
+    street: 'Via Quattro Novembre',
+    houseNumbers: ['154'],
+    file: null,
+    website: 'https://www.hoteltraiano.it/en/location-and-contacts/',
+    alternateStreet: 'Via 4 Novembre',
+  },
+  {
+    country: 'IT',
+    names: ['Hotel Pace Helvetia', 'Pace Helvezia Hotel', 'Hotel Pace Helvezia'],
+    street: 'Via Quattro Novembre',
+    houseNumbers: ['104'],
+    file: null,
+    website: 'https://www.hotelpacehelveziaroma.it/en/contact/',
+    alternateStreet: 'Via IV Novembre',
+  },
+  {
+    country: 'IT',
+    names: ['Hotel Romano'],
+    street: 'Largo Corrado Ricci',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://www.hotelromano.it/location/',
+  },
+  {
+    country: 'IT',
+    names: ['Roma Luxus Hotel', 'Luxus Roma Hotel'],
+    street: 'Largo Angelicum',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.romaluxushotel.com/en/contacts',
+  },
+  {
+    country: 'IT',
+    names: ['Hotel Bolivar', 'Bolivar Hotel'],
+    street: 'Via della Cordonata',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.bolivarhotel.com/en/contacts.html',
+  },
+  {
+    country: 'IT',
+    names: ['Hotel Hiberia'],
+    street: 'Via Ventiquattro Maggio',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.hotelhiberia.it/contact-us',
+    alternateStreet: 'Via XXIV Maggio',
+  },
+  {
+    country: 'BE',
+    names: ['Hôtel des Galeries', 'Hotel des Galeries'],
+    street: 'Rue des Bouchers',
+    alternateStreet: 'Rue des Bouchers - Beenhouwersstraat',
+    houseNumbers: ['36', '38', '36-38'],
+    postalCode: '1000',
+    file: 'Brussels Rue des Bouchers 36 Beenhouwerstraat 2013-07.jpg',
+    website: 'https://hoteldesgaleries.be/contact/',
+  },
+])('matches central property $names', (entry) => {
+  const locality = entry.country === 'IT' ? '00184 Rome RM, Italy' : '1000 Brussels, Belgium';
+  const wrongLocality = entry.country === 'IT' ? '00184 Milan, Italy' : '1000 Ghent, Belgium';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, entry.country),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street}, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('limits Hôtel des Galeries to the verified numbered building and Belgian postal area', () => {
+  const name = 'Hôtel des Galeries';
+  const address =
+    'Hôtel des Galeries, Rue des Bouchers - Beenhouwersstraat 36, 1000 Brussels, Belgium';
+  const stay = { ...hotel, name, formattedAddress: address };
+  expect(curatedExteriorFile(stay, 'BE')).toBe(
+    'Brussels Rue des Bouchers 36 Beenhouwerstraat 2013-07.jpg',
+  );
+  for (const formattedAddress of [
+    address.replace('1000 Brussels', '2000 Brussels'),
+    address.replace('36,', '37,'),
+    address.replace(' 36,', ','),
+    address.replace('Rue des Bouchers - Beenhouwersstraat', 'Rue du Lombard - Lombardstraat'),
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBeNull();
+  }
+});
