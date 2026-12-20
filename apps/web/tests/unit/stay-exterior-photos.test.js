@@ -3989,3 +3989,128 @@ it('matches only the verified Gravensteen building, not the similarly named prov
     expect(curatedStayWebsite(stay, 'BE')).toBeNull();
   }
 });
+
+// Central listings need an exact property name, city, and reviewed civic number.
+it.each([
+  {
+    country: 'DE',
+    names: ['The Westin Grand Berlin', 'Westin Grand Berlin'],
+    street: 'Friedrichstraße',
+    houseNumbers: ['158-164', '158', '164'],
+    file: '2023 The Westin Grand Hotel Berlin.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/berwi-the-westin-grand-berlin/overview/',
+  },
+  {
+    country: 'DE',
+    names: ['Telegraphenamt', 'Hotel Telegraphenamt', 'Telegraphenamt Berlin'],
+    street: 'Monbijoustraße',
+    houseNumbers: ['11'],
+    file: 'Mitte Monbijoustraße Hotel Telegraphenamt.jpg',
+    website: 'https://www.telegraphenamt.com/en/location/',
+  },
+  {
+    country: 'DE',
+    names: ['Radisson Collection Hotel Berlin', 'Radisson Collection Hotel, Berlin'],
+    street: 'Karl-Liebknecht-Straße',
+    houseNumbers: ['3'],
+    file: '2023 Radisson Collection Hotel Berlin.jpg',
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-collection-berlin/contact',
+  },
+  {
+    country: 'DE',
+    names: ['Titanic Gendarmenmarkt Berlin', 'Titanic Gendarmenmarkt'],
+    street: 'Französische Straße',
+    houseNumbers: ['30'],
+    file: null,
+    website: 'https://www.titanic.com.tr/titanic-gendarmenmarkt-berlin/contact-location',
+  },
+  {
+    country: 'NL',
+    names: ['Die Port van Cleve', 'Hotel Die Port van Cleve'],
+    street: 'Nieuwezijds Voorburgwal',
+    houseNumbers: ['176', '176-180', '180'],
+    file: 'Hotel Die Port Van Cleve Nieuwezijds Voorburgwal 176-180 1012 SJ Amsterdam Netherlands (2).jpg',
+    website: 'https://www.dieportvancleve.com/contact',
+  },
+  {
+    country: 'NL',
+    names: ['De Roode Leeuw', 'Hotel Amsterdam De Roode Leeuw'],
+    street: 'Damrak',
+    houseNumbers: ['93-94', '93', '94'],
+    file: 'Damrak 93-94, Amsterdam.JPG',
+    website: 'https://hotelamsterdam.nl/en/about-us/contact/',
+  },
+  {
+    country: 'NL',
+    names: ['W Amsterdam'],
+    street: 'Spuistraat',
+    houseNumbers: ['175'],
+    file: '2023 Spuistraat 175, Asd-Spuistraat (1).jpg',
+    website: 'https://www.marriott.com/en-us/hotels/amswh-w-amsterdam/overview/',
+  },
+  {
+    country: 'NL',
+    names: ['Swissôtel', 'Swissôtel Amsterdam', 'Swissotel Amsterdam'],
+    street: 'Damrak',
+    houseNumbers: ['96'],
+    file: null,
+    website: 'https://www.swissotel.com/hotels/amsterdam/explore-hotel/',
+  },
+  {
+    country: 'NL',
+    names: ['INK Hotel Amsterdam'],
+    street: 'Nieuwezijds Voorburgwal',
+    houseNumbers: ['67'],
+    file: null,
+    website: 'https://www.ink-hotel-amsterdam.com/location/',
+  },
+])('reconciles central directory property $names', (entry) => {
+  const city = entry.country === 'DE' ? 'Berlin' : 'Amsterdam';
+  for (const name of entry.names) {
+    for (const number of entry.houseNumbers) {
+      for (const street of [entry.street, entry.street.replaceAll('ß', 'ss')]) {
+        for (const address of [`${street} ${number}, ${city}`, `${street}, ${number}, ${city}`]) {
+          const stay = { ...hotel, name, formattedAddress: `${name}, ${address}` };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedExteriorFile(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, entry.country),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${city}`,
+            `${street}, 999, ${city}`,
+            `${street}, ${city}`,
+            `${street} ${number}, Other City`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('does not assign the W Amsterdam photo to the ambiguous W provider record', () => {
+  const stay = { ...hotel, name: 'W', formattedAddress: 'Spuistraat 175, Amsterdam' };
+  expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+});
+
+it('recognizes the current Anantara provider alias while retaining its location guard', () => {
+  const stay = {
+    ...hotel,
+    name: 'Anantara Grand Hotel Krasnapolsky',
+    formattedAddress: 'Dam 9, Amsterdam',
+  };
+  expect(curatedExteriorFile(stay, 'NL')).toBe('Hotel Krasnapolsky Amsterdam 2018.jpg');
+  expect(curatedStayWebsite(stay, 'NL')).toBe(
+    'https://www.anantara.com/en/grand-hotel-krasnapolsky-amsterdam?lang=en',
+  );
+  expect(curatedExteriorFile({ ...stay, formattedAddress: 'Dam 10, Amsterdam' }, 'NL')).toBeNull();
+});
