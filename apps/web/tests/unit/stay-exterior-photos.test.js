@@ -4851,3 +4851,209 @@ it('rejects the unverified civic-number-only central Venice addresses', () => {
     expect(curatedStayWebsite(stay, 'IT')).toBeNull();
   }
 });
+
+// Match the exact live central Naples or Rotterdam listing, not a similar property or address.
+it.each([
+  {
+    names: ['MH Design Hotel'],
+    street: 'Via Chiaia',
+    houseNumbers: ['238', '245'],
+    file: null,
+    website: 'https://www.mhhotel.it/en/how-to-reach-us/',
+    country: 'IT',
+    testLocality: '80132 Naples Naples, Italy',
+  },
+  {
+    names: ['Hotel Matilde', 'Matilde Lifestyle Hotel'],
+    street: 'Piazzetta Matilde Serao',
+    houseNumbers: ['7', '7/piano1-interno1', '7/piano 1 - interno 1'],
+    file: null,
+    website: 'https://www.matildehotel.com/en/get-in-touch/',
+    country: 'IT',
+    testLocality: '80132 Naples Naples, Italy',
+  },
+  {
+    names: [
+      'Luxury Art Resort Galleria Umberto I',
+      'Art Resort Galleria Umberto',
+      'Art Resort Galleria Umberto I',
+    ],
+    street: 'Galleria Umberto I',
+    houseNumbers: ['83'],
+    file: null,
+    website: 'https://www.artresortgalleriaumberto.com/en/resort-located-in-naples',
+    country: 'IT',
+    testLocality: '80132 Naples Naples, Italy',
+  },
+  {
+    names: ['Aparthotel Plebiscito', 'Hotel Plebiscito ApartHotel', 'Hotel Plebiscito'],
+    street: 'Via Chiaia',
+    houseNumbers: ['79'],
+    file: null,
+    website: 'https://www.aparthotelplebiscito.eu/en/',
+    country: 'IT',
+    testLocality: '80121 Naples Naples, Italy',
+  },
+  {
+    names: [
+      'Postillion',
+      'Postillion Hotel WTC Rotterdam',
+      'Postillion Hotel Rotterdam City Centre',
+    ],
+    street: 'Meent',
+    houseNumbers: ['110'],
+    file: null,
+    website: 'https://postillionhotels.com/en/rotterdam/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3011 JS Rotterdam, Netherlands',
+  },
+  {
+    names: ['Teleport hotel', 'Rotterdam Teleport Hotel', 'Teleport Hotel Rotterdam'],
+    street: 'Schiekade',
+    houseNumbers: ['730'],
+    file: null,
+    website: 'https://rotterdam.teleporthotel.com/home/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3032 AL Rotterdam, Netherlands',
+  },
+  {
+    names: ['Motto by Hilton Rotterdam City Centre', 'Motto by Hilton Rotterdam City Center'],
+    street: 'Botersloot',
+    houseNumbers: ['125'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/rtmblua-motto-rotterdam-city-centre/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3011 HE Rotterdam, Netherlands',
+  },
+  {
+    names: ['easyHotel Rotterdam City Centre', 'easyHotel Rotterdam City Center'],
+    street: 'Westblaak',
+    houseNumbers: ['67'],
+    file: null,
+    website: 'https://www.easyhotel.com/nl/hotels/netherlands/rotterdam/rotterdam-city-centre',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3012 KE Rotterdam, Netherlands',
+  },
+  {
+    names: ['Emma Next', 'Hotel Emma Next'],
+    street: 'Eendrachtsplein',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.hotelemmanext.nl/en/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3012 LA Rotterdam, Netherlands',
+  },
+  {
+    names: ['Maurits Apartments & Suites'],
+    street: 'Mauritsweg',
+    houseNumbers: ['49'],
+    file: null,
+    website: 'https://www.mauritsapartments.nl/contact/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3012 JW Rotterdam, Netherlands',
+  },
+  {
+    names: ['Rooms on Water'],
+    street: 'Wolfshoek',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://roomsonwater.nl/en/contact-us/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3011 TK Rotterdam, Netherlands',
+  },
+  {
+    names: ['Chiaia Hotel de Charme'],
+    street: 'Via Chiaia',
+    houseNumbers: ['216'],
+    file: null,
+    website: 'https://www.hotelchiaja.it/en/',
+    country: 'IT',
+    testLocality: '80132 Naples Naples, Italy',
+  },
+  {
+    names: ['Marriott'],
+    street: 'Weena',
+    houseNumbers: ['686'],
+    file: 'Millennium Tower aan het Weena in Rotterdam.jpg',
+    website: 'https://www.marriott.com/en-us/hotels/rtmmn-rotterdam-marriott-hotel/overview/',
+    requireHouseNumber: true,
+    country: 'NL',
+    testLocality: '3012 CN Rotterdam, Netherlands',
+  },
+])('matches audited central Naples or Rotterdam property $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality =
+    entry.country === 'IT' ? '80132 Rome, Italy' : '3012 CN Amsterdam, Netherlands';
+  for (const name of entry.names) {
+    for (const number of entry.houseNumbers) {
+      for (const formattedAddress of [
+        `${name}, ${entry.street} ${number}, ${locality}`,
+        `${name}, ${entry.street}, ${number}, ${locality}`,
+      ]) {
+        const stay = { ...hotel, name, formattedAddress };
+        expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+        expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+        expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+        expect(
+          curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, entry.country),
+        ).toBeNull();
+        for (const bad of [
+          `${entry.street} 999, ${locality}`,
+          `${entry.street}, 999, ${locality}`,
+          `${entry.street}, ${locality}`,
+          `${entry.street} ${number}, ${wrongLocality}`,
+          `Unrelated Street ${number}, ${locality}`,
+          `${number}, ${locality}`,
+        ]) {
+          expect(curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country)).toBeNull();
+          expect(curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country)).toBeNull();
+        }
+      }
+    }
+  }
+});
+
+it('matches only the documented Matilde civic number and suite when specified', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Matilde',
+    formattedAddress:
+      'Hotel Matilde, Piazzetta Matilde Serao, 7/piano 1 - interno 1, 80132 Naples Naples, Italy',
+  };
+  expect(curatedStayWebsite(stay, 'IT')).toBe('https://www.matildehotel.com/en/get-in-touch/');
+  expect(
+    curatedStayWebsite(
+      { ...stay, formattedAddress: stay.formattedAddress.replace('interno 1', 'interno 2') },
+      'IT',
+    ),
+  ).toBeNull();
+});
+
+it('does not promote a closed or unconfirmed Rotterdam hotel or use the wrong Emma property', () => {
+  for (const [name, formattedAddress] of [
+    ['Grand Hotel Central', 'Kruiskade 12, 3012 EH Rotterdam, Netherlands'],
+    ['Hotel Bazar', 'Witte de Withstraat 16, 3012 BP Rotterdam, Netherlands'],
+    ['Hotel Emma', 'Nieuwe Binnenweg 6, 3015 BA Rotterdam, Netherlands'],
+    ['Emma Next', 'Nieuwe Binnenweg 6, 3015 BA Rotterdam, Netherlands'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress };
+    expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+    expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  }
+});
+
+it('distinguishes the Postillion hotel and convention-centre addresses', () => {
+  const stay = {
+    ...hotel,
+    name: 'Postillion',
+    formattedAddress: 'Beursplein 37, 3011 AA Rotterdam, Netherlands',
+  };
+  expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+});
