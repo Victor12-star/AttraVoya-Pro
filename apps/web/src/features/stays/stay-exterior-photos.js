@@ -1753,6 +1753,22 @@ const florence = [
     file: null,
     website: 'https://www.hotel-bb.com/en/hotel/firenze-laurus-al-duomo',
   },
+  // Reconciled central directory properties; keep exact civic-number checks.
+  {
+    names: ['Albergo Firenze'],
+    street: 'Piazza dei Donati',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotelfirenze-fi.it/en/location/',
+    alternateStreet: 'Piazza De’ Donati',
+  },
+  {
+    names: ['Hotel Davanzati'],
+    street: 'Via Porta Rossa',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hoteldavanzati.it/hotel-downtown-florence',
+  },
 ];
 
 // Venice uses district (sestiere) civic numbers; the district and exact number identify each hotel.
@@ -3099,6 +3115,45 @@ const ghent = [
     houseNumbers: ['29'],
     file: null,
     website: 'https://ibisbudgetgent.be/eng',
+    postalCode: '9000',
+  },
+  // Reconciled central directory properties; keep exact civic-number checks.
+  {
+    names: [
+      'Hotel Cour Saint Georges',
+      'Hotel Cour St Georges',
+      'Cour Saint Georges',
+      'Best Western Cour St Georges',
+      'Best Western',
+    ],
+    street: 'Hoogpoort',
+    houseNumbers: ['75', '77', '75-77'],
+    file: 'Hoogpoort 75-77 - 132054 - onroerenderfgoed.jpg',
+    website: 'https://www.hotelcoursaintgeorges.com/en/',
+    postalCode: '9000',
+  },
+  {
+    names: ['Ganda Rooms & Suites'],
+    street: 'Houtbriel',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://gandaroomsandsuites.be/en/contact-route-parking',
+    postalCode: '9000',
+  },
+  {
+    names: ['City Garden rooms', 'City Garden Rooms Ghent', 'City Garden Ghent'],
+    street: 'Drabstraat',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://www.citygardensghent.com/en/',
+    postalCode: '9000',
+  },
+  {
+    names: ['Hotel Flandria', 'Flandria Hotel', 'Flandria Hotel Gent Centrum'],
+    street: 'Barrestraat',
+    houseNumbers: ['3', '3-7'],
+    file: null,
+    website: 'https://www.flandriahotel.be/en/',
     postalCode: '9000',
   },
 ];
