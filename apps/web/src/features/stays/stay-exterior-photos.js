@@ -1984,6 +1984,36 @@ const venice = [
     website: 'https://www.ruzzinipalace.com/contacts',
     alternateStreet: 'Campo Santa Maria Formosa',
   },
+  // Reconciled central listings; exact reviewed street and civic number are required.
+  {
+    names: ['Hotel San Luca', 'San Luca Hotel'],
+    street: 'Calle dei Fabbri',
+    houseNumbers: ['4671'],
+    file: null,
+    website: 'https://www.hotelsanlucavenezia.it/en/location/',
+  },
+  {
+    names: ['Hotel Alcyone', 'Alcyone Hotel'],
+    street: 'Calle dei Fabbri',
+    houseNumbers: ['4712'],
+    file: null,
+    website: 'https://bzarhotels.it/hotel/alcyone-hotel-venice/',
+  },
+  {
+    names: ['Hotel Al Codega', 'Al Codega Hotel'],
+    street: 'Corte del Forno Vecio',
+    houseNumbers: ['4435'],
+    file: null,
+    website: 'https://www.hotelalcodega.com/',
+    alternateStreet: 'Corte del Forno Vecchio',
+  },
+  {
+    names: ['Hotel Bella Venezia', 'Bella Venezia Hotel'],
+    street: 'Calle dei Fabbri',
+    houseNumbers: ['4710'],
+    file: null,
+    website: 'https://www.bellaveneziahotel.it/location',
+  },
 ];
 
 // Naples properties retain website links when no cleared exterior photograph is available.
@@ -2749,7 +2779,12 @@ const bruges = [
     postalCode: '8000',
   },
   {
-    names: ['Hotel De Orangerie', 'Hotel De Orangerie Bruges', 'Hotel De Orangerie Brugge'],
+    names: [
+      'Hotel De Orangerie',
+      'Hotel De Orangerie Bruges',
+      'Hotel De Orangerie Brugge',
+      'De Orangerie',
+    ],
     street: 'Kartuizerinnenstraat',
     houseNumbers: ['10'],
     file: 'Bruges 20190109 042.jpg',
@@ -2871,7 +2906,7 @@ const bruges = [
     postalCode: '8000',
   },
   {
-    names: ['The Pand Hotel', 'Pand Hotel', 'The Pand Hotel Bruges'],
+    names: ['The Pand Hotel', 'Pand Hotel', 'The Pand Hotel Bruges', 'Pandhotel'],
     street: 'Pandreitje',
     houseNumbers: ['16'],
     file: null,
@@ -2904,6 +2939,63 @@ const bruges = [
     houseNumbers: ['65b', '65 b', '65'],
     file: null,
     website: 'https://all.accor.com/hotel/1033/index.en.shtml',
+    postalCode: '8000',
+  },
+  // Reconciled central listings; exact reviewed street and civic number are required.
+  {
+    names: ['Malleberg', 'Hotel Malleberg'],
+    street: 'Hoogstraat',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://hotelmalleberg.be/location/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Die Swaene', 'Hotel Die Swaene'],
+    street: 'Steenhouwersdijk',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.dieswaene.be/en/',
+    postalCode: '8000',
+  },
+  {
+    names: ['Botaniek', 'Hotel Botaniek'],
+    street: 'Waalsestraat',
+    houseNumbers: ['23'],
+    file: null,
+    website: 'https://www.botaniek.be/en/contact',
+    postalCode: '8000',
+  },
+  {
+    names: ['Jan Brito', 'Hotel Jan Brito'],
+    street: 'Freren Fonteinstraat',
+    houseNumbers: ['1'],
+    file: 'Brugge Freren Fonteinstraat 1 - 116873 - onroerenderfgoed.jpg',
+    website: 'https://janbrito.com/contact',
+    postalCode: '8000',
+  },
+  {
+    names: ['The Black Swan Hotel', 'Black Swan Hotel'],
+    street: 'Riddersstraat',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.theblackswanhotel.com/contact',
+    postalCode: '8000',
+  },
+  {
+    names: ['Patritius', 'Hotel Patritius'],
+    street: 'Riddersstraat',
+    houseNumbers: ['11'],
+    file: 'Brugge Ridderstraat 11 - 115638 - onroerenderfgoed.jpg',
+    website: 'https://www.hotelpatritius.be/en/p/contact',
+    postalCode: '8000',
+  },
+  {
+    names: ['Heritage Hotel', 'Hotel Heritage', 'Relais & Châteaux Hotel Heritage'],
+    street: 'Niklaas Desparsstraat',
+    houseNumbers: ['11'],
+    file: 'Niklaas Desparsstraat 11 Brügge.jpg',
+    website: 'https://www.hotel-heritage.com/location/',
     postalCode: '8000',
   },
 ];
