@@ -4294,3 +4294,219 @@ it('limits Hôtel des Galeries to the verified numbered building and Belgian pos
     expect(curatedStayWebsite({ ...stay, formattedAddress }, 'BE')).toBeNull();
   }
 });
+
+// Central Milan and Antwerp provider identities must include exact reviewed civic addresses.
+it.each([
+  {
+    names: ['Room Mate Giulia Hotel', 'Room Mate Giulia', 'Room Mate Collection Giulia'],
+    street: 'Via Silvio Pellico',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://room-matehotels.com/gb/hotel-giulia-milan/',
+    country: 'IT',
+  },
+  {
+    names: ['ODSweet Hotel', 'ODSweet Hotel Milano', 'ODSweet Duomo Milano Hotel'],
+    street: 'Via Giuseppe Mazzini',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.odsweethotel.com/en/contacts',
+    alternateStreet: 'Via Mazzini',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Rio', 'Hotel Rio Milano', 'Hotel Rio Milan'],
+    street: 'Via Giuseppe Mazzini',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://hotelriomilano.it/en/location-and-access/',
+    alternateStreet: 'Via Mazzini',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel La Madonnina', 'La Madonnina Hotel'],
+    street: 'Via Giuseppe Mazzini',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://hotellamadonninamilano.it/en/location.php',
+    alternateStreet: 'Via Mazzini',
+    country: 'IT',
+  },
+  {
+    names: ['Straf Hotel', 'STRAFhotel&bar', 'STRAF, Milan, a Member of Design Hotels'],
+    street: 'Via San Raffaele',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.straf.it/en/',
+    country: 'IT',
+  },
+  {
+    names: ['Galleria Vik Milano', 'Galleria Vik Milano, an SLH Hotel'],
+    street: 'Via Silvio Pellico',
+    houseNumbers: ['8', '8a'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/mxpgvlx-galleria-vik-milano/hotel-location/',
+    country: 'IT',
+  },
+  {
+    names: ['The Gray', 'Sina The Gray'],
+    street: 'Via San Raffaele',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.sinahotels.com/en/h/sina-the-gray-milan/location.html',
+    country: 'IT',
+  },
+  {
+    names: ['Victor Boutique Hotel'],
+    street: 'Via Victor Hugo',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.victorboutiquehotel.com/en',
+    country: 'IT',
+  },
+  {
+    names: ['Matilde Boutique Hotel'],
+    street: 'Via Spadari',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://matildeboutiquehotel.com/en/contact/',
+    country: 'IT',
+  },
+  {
+    names: ['The Street Milano Duomo', 'The Street Milano Duomo | a Design Boutique Hotel'],
+    street: 'Via Santa Radegonda',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.thestreetmilano.com/',
+    country: 'IT',
+  },
+  {
+    names: ['M20 Boutique Hotel', 'M20 Milano'],
+    street: 'Via Giuseppe Mazzini',
+    houseNumbers: ['20'],
+    file: null,
+    website: 'https://m20milano.com/contact.html',
+    alternateStreet: 'Via Mazzini',
+    country: 'IT',
+  },
+  {
+    names: ['P6 Antwerp', 'Hotel P6 Antwerp'],
+    street: 'Blauwmoezelstraat',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://p6-antwerp.be/en/contact-us/',
+    postalCode: '2000',
+    country: 'BE',
+  },
+  {
+    names: ['Hotel Matelote', 'Matelote'],
+    street: 'Haarstraat',
+    houseNumbers: ['11a'],
+    file: null,
+    website: 'https://www.hotel-matelote.be/index.html',
+    postalCode: '2000',
+    country: 'BE',
+  },
+  {
+    names: ["'t Sandt", '’t Sandt', "Hotel 't Sandt", 'Hotel ’t Sandt', "Hotel 't Sandt Antwerpen"],
+    street: 'Zand',
+    houseNumbers: ['17-19', '17', '13-19', '13/19'],
+    file: 'Antwerpen Zand 17-19 - 34710 - onroerenderfgoed.jpg',
+    website: 'https://www.hotel-sandt.be/',
+    postalCode: '2000',
+    country: 'BE',
+  },
+  {
+    names: ['Banks', 'Hotel Banks', 'Hotel BANKS Antwerp', 'Banks Antwerp'],
+    street: 'Steenhouwersvest',
+    houseNumbers: ['55'],
+    file: null,
+    website: 'https://www.banksantwerpen.be/en',
+    postalCode: '2000',
+    country: 'BE',
+  },
+  {
+    names: [
+      'Sina De La Ville',
+      'Sina De La Ville Milan',
+      'Sina De La Ville Milano',
+      'Hotel De La Ville',
+    ],
+    street: 'Via Hoepli',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.sinahotels.com/en/h/sina-de-la-ville-milan/location.html',
+    alternateStreet: 'Via Ulrico Hoepli',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel O Kathedral', 'Hotel O Kathedral Antwerp', 'HotelO Kathedral'],
+    street: 'Handschoenmarkt',
+    houseNumbers: ['3/7', '3-7', '3'],
+    file: null,
+    website: 'https://www.hotelokathedral.com/en',
+    postalCode: '2000',
+    country: 'BE',
+  },
+])('matches audited central property $names', (entry) => {
+  const locality = entry.country === 'IT' ? '20123 Milan MI, Italy' : '2000 Antwerp, Belgium';
+  const wrongLocality = entry.country === 'IT' ? '20123 Rome, Italy' : '2000 Ghent, Belgium';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, entry.country),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street}, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+          if (entry.country === 'BE') {
+            expect(
+              curatedStayWebsite(
+                {
+                  ...stay,
+                  formattedAddress: formattedAddress.replace('2000 Antwerp', '2100 Antwerp'),
+                },
+                entry.country,
+              ),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('matches Matelote civic number with uppercase letter from the provider', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Matelote',
+    formattedAddress: 'Hotel Matelote, Haarstraat 11A, 2000 Antwerp, Belgium',
+  };
+  expect(curatedStayWebsite(stay, 'BE')).toBe('https://www.hotel-matelote.be/index.html');
+  expect(
+    curatedStayWebsite(
+      { ...stay, formattedAddress: stay.formattedAddress.replace('11A', '11') },
+      'BE',
+    ),
+  ).toBeNull();
+});
