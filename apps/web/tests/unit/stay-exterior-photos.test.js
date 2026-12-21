@@ -4805,7 +4805,7 @@ it.each([
               curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
             ).toBeNull();
           }
-          if (entry.country === 'BE')
+          if (entry.country === 'BE') {
             expect(
               curatedStayWebsite(
                 {
@@ -4815,6 +4815,7 @@ it.each([
                 entry.country,
               ),
             ).toBeNull();
+          }
         }
       }
     }
