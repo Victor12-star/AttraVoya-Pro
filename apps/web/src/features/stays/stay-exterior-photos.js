@@ -902,11 +902,17 @@ const theHague = [
     website: 'https://www.leonardo-hotels.com/the-hague/leonardo-royal-hotel-den-haag-promenade',
   },
   {
-    names: ['ibis Den Haag City Centre', 'ibis The Hague City Centre', 'ibis Den Haag City Center'],
+    names: [
+      'Ibis',
+      'ibis Den Haag City Centre',
+      'ibis The Hague City Centre',
+      'ibis Den Haag City Center',
+    ],
     street: 'Jan Hendrikstraat',
     houseNumbers: ['10'],
     file: null,
     website: 'https://all.accor.com/hotel/3701/index.en.shtml',
+    requireHouseNumber: true,
   },
   {
     names: [
@@ -919,6 +925,129 @@ const theHague = [
     locality: 'Scheveningen',
     file: null,
     website: 'https://www.inntelhotels.nl/denhaagmarinabeach/en/contact-location/',
+  },
+  {
+    names: ['Corona', 'Boutique Hotel Corona', 'Hotel Corona'],
+    street: 'Buitenhof',
+    houseNumbers: ['39', '39-42'],
+    file: 'Den Haag - Buitenhof 39-42.JPG',
+    website: 'https://www.corona.nl/en/contact/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ["'t Goude Hooft", "Hotel 't Goude Hooft"],
+    street: 'Dagelijkse Groenmarkt',
+    houseNumbers: ['13'],
+    file: "'t Goude Hooft - de Haagse Herberg (8163065987).jpg",
+    website: 'https://tgoudehooft.nl/en/hotel/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Parkhotel Den Haag', 'Park Centraal Den Haag', 'Park Centraal The Hague'],
+    street: 'Molenstraat',
+    houseNumbers: ['53'],
+    file: 'Park Hotel Molenstraat The Hague.jpg',
+    website: 'https://www.parkcentraal.com/den-haag/contact/',
+    postalCode: '2513bj',
+    requireHouseNumber: false,
+  },
+  {
+    names: ['Staybridge Suites The Hague - Parliament', 'Staybridge Suites The Hague – Parliament'],
+    street: 'Lange Vijverberg',
+    houseNumbers: ['11', '10', '10-11', '10/11'],
+    file: null,
+    website: 'https://www.ihg.com/staybridge/hotels/us/en/the-hague/hagrl/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Novotel Den Haag City Centre', 'Novotel The Hague City Centre'],
+    street: 'Hofweg',
+    houseNumbers: ['5', '5-7'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1180/index.en.shtml',
+    requireHouseNumber: true,
+  },
+  {
+    names: [
+      'Ibis Styles',
+      'ibis Styles Den Haag City Centre',
+      'Berlage Hotel',
+      'Berlage Hotel, BW Signature Collection',
+    ],
+    street: 'Kerkplein',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.bestwestern.com/en-us/book/hotel/92754',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['ARQ Paleis Hotel', 'Paleis Hotel'],
+    street: 'Molenstraat',
+    houseNumbers: ['26'],
+    file: null,
+    website: 'https://www.arqpaleishotel.nl/en/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: [
+      'easy Hotel den Haag City Centre',
+      'easyHotel The Hague City Centre',
+      'easyHotel Den Haag City Centre',
+    ],
+    street: 'Parkstraat',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://www.easyhotel.com/hotels/netherlands/the-hague/the-hague-city-centre',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['The Collector', 'The Collector Hotel'],
+    street: 'Haagsche Bluf',
+    houseNumbers: ['52'],
+    file: null,
+    website: 'https://www.thecollectorhotel.com/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['PLAZA Premium Den Haag City Center', 'PLAZA Premium The Hague City Center'],
+    street: 'Grote Marktstraat',
+    houseNumbers: ['36-40'],
+    file: null,
+    website: 'https://plazahotels.de/nl/hotel-den-haag-city',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Mövenpick', 'Mövenpick Hotel The Hague', 'Movenpick Hotel The Hague'],
+    street: 'Paleisstraat',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://movenpick.accor.com/en/hotels/the-hague/B4T5.html',
+    postalCode: '2514ja',
+    requireHouseNumber: false,
+  },
+  {
+    names: ['Townhouse Hotel Den Haag', 'Townhouse Hotel The Hague'],
+    street: 'Bleijenburg',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.townhousehotels.nl/en/the-hague',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['De Salon van Fagel', 'Boutique Hotel De Salon van Fagel'],
+    street: 'Noordeinde',
+    houseNumbers: ['140c'],
+    file: null,
+    website: 'https://www.salonvanfagel.nl/en/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['The Ald', 'The ALD Boutique Hotel'],
+    street: 'Fluwelen Burgwal',
+    houseNumbers: ['42'],
+    file: null,
+    website: 'https://thealdhotel.com/en/location/',
+    requireHouseNumber: true,
   },
 ];
 
@@ -1059,6 +1188,67 @@ const utrecht = [
     houseNumbers: ['140'],
     file: null,
     website: 'https://www.hotelbeijers.com/contact/',
+  },
+  {
+    names: ['Petit Beijers', 'Logement Petit Beijers'],
+    street: 'Vismarkt',
+    houseNumbers: ['16-18', '16', '18'],
+    file: null,
+    website: 'https://petitbeijers.com/',
+    postalCode: '3511ks',
+    requireHouseNumber: false,
+  },
+  {
+    names: ['The Hunfeld', 'The Hunfeld Hotel'],
+    street: 'Mariaplaats',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.thehunfeld.com/en/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Conscious Hotel', 'Conscious Hotel Oudegracht', 'Conscious Hotels Utrecht Oudegracht'],
+    street: 'Oudegracht',
+    houseNumbers: ['245'],
+    file: null,
+    website: 'https://conscioushotels.com/stay/oudegracht-utrecht',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Domstad'],
+    street: 'Parkstraat',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hoteldomstad.nl/en/Contact.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Leonardo Hotel Utrecht City Centre', 'Leonardo Hotel Utrecht City Center'],
+    street: 'Vredenburg',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.leonardo-hotels.nl/utrecht/leonardo-hotel-utrecht-city-center',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['City Center Lodge Utrecht', 'City Centre Lodge Utrecht'],
+    street: 'Wittevrouwensingel',
+    houseNumbers: ['37'],
+    file: null,
+    website: 'https://www.citycenterlodgeutrecht.nl/',
+    requireHouseNumber: true,
+  },
+  {
+    names: [
+      'Crowne Plaza Utrecht Central Station',
+      'Crowne Plaza Utrecht - Central Station',
+      'Crowne Plaza Utrecht - Centraal Station',
+    ],
+    street: 'Catharijne Esplanade',
+    houseNumbers: ['13'],
+    file: null,
+    website: 'https://www.ihg.com/crowneplaza/hotels/nl/nl/utrecht/utcur/hoteldetail',
+    requireHouseNumber: true,
   },
 ];
 
@@ -3450,6 +3640,11 @@ function matchesStreet(entry, parts, country) {
         if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
           return entry.houseNumbers.includes(next);
         }
+        if (country === 'NL' && entry.postalCode) {
+          // A verified postcode may replace an omitted civic number for this named property only.
+          const following = matchingParts[index + 1]?.match(/^(\d{4}\s?[a-z]{2})(?:\s+|$)/u)?.[1];
+          return following?.replace(/\s+/gu, '') === entry.postalCode;
+        }
         return true; // Some providers omit the house number.
       }
       // Belgian listings can place the reviewed civic number before the street.
@@ -3487,6 +3682,16 @@ function matchCuratedStay(stay, country) {
           index === 0 && part === name ? [] : (part.match(belgianPostcode)?.[1] ?? []),
         )
       : [];
+  const dutchPostalCodes =
+    country === 'NL'
+      ? parts.flatMap((part, index) => {
+          if (index === 0 && part === name) {
+            return [];
+          }
+          const code = part.match(/^(\d{4}\s?[a-z]{2})(?:\s+|$)/u)?.[1];
+          return code ? [code.replace(/\s+/gu, '')] : [];
+        })
+      : [];
   const localities = parts.map((part) => part.replace(postcode, ''));
   // Refuse ambiguous identities instead of choosing the first matching city or branch.
   const matches = curatedCities
@@ -3504,6 +3709,10 @@ function matchCuratedStay(stay, country) {
           (country !== 'BE' ||
             !entry.postalCode ||
             postalCodes.every((code) => code === entry.postalCode)) &&
+          (country !== 'NL' ||
+            !entry.postalCode ||
+            (dutchPostalCodes.length > 0 &&
+              dutchPostalCodes.every((code) => code === entry.postalCode))) &&
           matchesStreet(entry, parts, country),
       );
     });
