@@ -4656,3 +4656,197 @@ it('does not match the red commercial number next to Hotel Davanzati', () => {
   };
   expect(curatedStayWebsite(stay, 'IT')).toBeNull();
 });
+
+// Central Venice and Bruges provider records retain exact, independently verified addresses.
+it.each([
+  {
+    names: ['Hotel San Luca', 'San Luca Hotel'],
+    street: 'Calle dei Fabbri',
+    houseNumbers: ['4671'],
+    file: null,
+    website: 'https://www.hotelsanlucavenezia.it/en/location/',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Alcyone', 'Alcyone Hotel'],
+    street: 'Calle dei Fabbri',
+    houseNumbers: ['4712'],
+    file: null,
+    website: 'https://bzarhotels.it/hotel/alcyone-hotel-venice/',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Al Codega', 'Al Codega Hotel'],
+    street: 'Corte del Forno Vecio',
+    houseNumbers: ['4435'],
+    file: null,
+    website: 'https://www.hotelalcodega.com/',
+    alternateStreet: 'Corte del Forno Vecchio',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Bella Venezia', 'Bella Venezia Hotel'],
+    street: 'Calle dei Fabbri',
+    houseNumbers: ['4710'],
+    file: null,
+    website: 'https://www.bellaveneziahotel.it/location',
+    country: 'IT',
+  },
+  {
+    names: ['Malleberg', 'Hotel Malleberg'],
+    street: 'Hoogstraat',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://hotelmalleberg.be/location/',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['Die Swaene', 'Hotel Die Swaene'],
+    street: 'Steenhouwersdijk',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.dieswaene.be/en/',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['Botaniek', 'Hotel Botaniek'],
+    street: 'Waalsestraat',
+    houseNumbers: ['23'],
+    file: null,
+    website: 'https://www.botaniek.be/en/contact',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['Jan Brito', 'Hotel Jan Brito'],
+    street: 'Freren Fonteinstraat',
+    houseNumbers: ['1'],
+    file: 'Brugge Freren Fonteinstraat 1 - 116873 - onroerenderfgoed.jpg',
+    website: 'https://janbrito.com/contact',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['The Black Swan Hotel', 'Black Swan Hotel'],
+    street: 'Riddersstraat',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.theblackswanhotel.com/contact',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['Patritius', 'Hotel Patritius'],
+    street: 'Riddersstraat',
+    houseNumbers: ['11'],
+    file: 'Brugge Ridderstraat 11 - 115638 - onroerenderfgoed.jpg',
+    website: 'https://www.hotelpatritius.be/en/p/contact',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['Heritage Hotel', 'Hotel Heritage', 'Relais & Châteaux Hotel Heritage'],
+    street: 'Niklaas Desparsstraat',
+    houseNumbers: ['11'],
+    file: 'Niklaas Desparsstraat 11 Brügge.jpg',
+    website: 'https://www.hotel-heritage.com/location/',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['De Orangerie'],
+    street: 'Kartuizerinnenstraat',
+    houseNumbers: ['10'],
+    file: 'Bruges 20190109 042.jpg',
+    website: 'https://hotelorangerie.be/',
+    postalCode: '8000',
+    country: 'BE',
+  },
+  {
+    names: ['Pandhotel'],
+    street: 'Pandreitje',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://pandhotel.com/',
+    postalCode: '8000',
+    country: 'BE',
+  },
+])('matches audited central Venice or Bruges property $names', (entry) => {
+  const locality = entry.country === 'IT' ? '30124 Venice VE, Italy' : '8000 Bruges, Belgium';
+  const wrongLocality = entry.country === 'IT' ? '30124 Florence FI, Italy' : '8000 Ghent, Belgium';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, entry.country),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street}, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${number}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+          if (entry.country === 'BE')
+            expect(
+              curatedStayWebsite(
+                {
+                  ...stay,
+                  formattedAddress: formattedAddress.replace('8000 Bruges', '9000 Bruges'),
+                },
+                entry.country,
+              ),
+            ).toBeNull();
+        }
+      }
+    }
+  }
+});
+
+it('keeps neighbouring Venice hotels distinct', () => {
+  const alcyone = {
+    ...hotel,
+    name: 'Hotel Alcyone',
+    formattedAddress: 'Hotel Alcyone, Calle dei Fabbri, 4710, 30124 Venice VE, Italy',
+  };
+  expect(curatedStayWebsite(alcyone, 'IT')).toBeNull();
+  expect(
+    curatedStayWebsite(
+      {
+        ...alcyone,
+        name: 'Hotel Bella Venezia',
+        formattedAddress: 'Hotel Bella Venezia, Calle dei Fabbri, 4712, 30124 Venice VE, Italy',
+      },
+      'IT',
+    ),
+  ).toBeNull();
+});
+
+it('rejects the unverified civic-number-only central Venice addresses', () => {
+  for (const [name, number] of [
+    ['Hotel Rialto', '5149'],
+    ['Hotel Palazzo Bembo', '4793'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress: `${name}, ${number}, 30124 Venice VE, Italy` };
+    expect(curatedExteriorFile(stay, 'IT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'IT')).toBeNull();
+  }
+});
