@@ -5057,3 +5057,294 @@ it('distinguishes the Postillion hotel and convention-centre addresses', () => {
   };
   expect(curatedStayWebsite(stay, 'NL')).toBeNull();
 });
+
+// Match reviewed central Dutch properties and reject nearby branches or missing identity.
+it.each([
+  {
+    names: ['Corona', 'Boutique Hotel Corona', 'Hotel Corona'],
+    street: 'Buitenhof',
+    houseNumbers: ['39', '39-42'],
+    file: 'Den Haag - Buitenhof 39-42.JPG',
+    website: 'https://www.corona.nl/en/contact/',
+    requireHouseNumber: true,
+    testLocality: '2513 AH The Hague, Netherlands',
+  },
+  {
+    names: ["'t Goude Hooft", "Hotel 't Goude Hooft"],
+    street: 'Dagelijkse Groenmarkt',
+    houseNumbers: ['13'],
+    file: "'t Goude Hooft - de Haagse Herberg (8163065987).jpg",
+    website: 'https://tgoudehooft.nl/en/hotel/',
+    requireHouseNumber: true,
+    testLocality: '2513 AL The Hague, Netherlands',
+  },
+  {
+    names: ['Parkhotel Den Haag', 'Park Centraal Den Haag', 'Park Centraal The Hague'],
+    street: 'Molenstraat',
+    houseNumbers: ['53'],
+    file: 'Park Hotel Molenstraat The Hague.jpg',
+    website: 'https://www.parkcentraal.com/den-haag/contact/',
+    requireHouseNumber: false,
+    testLocality: '2513 BJ The Hague, Netherlands',
+    postalCode: '2513bj',
+  },
+  {
+    names: ['Staybridge Suites The Hague - Parliament', 'Staybridge Suites The Hague – Parliament'],
+    street: 'Lange Vijverberg',
+    houseNumbers: ['11', '10', '10-11', '10/11'],
+    file: null,
+    website: 'https://www.ihg.com/staybridge/hotels/us/en/the-hague/hagrl/hoteldetail',
+    requireHouseNumber: true,
+    testLocality: '2513 AC The Hague, Netherlands',
+  },
+  {
+    names: ['Novotel Den Haag City Centre', 'Novotel The Hague City Centre'],
+    street: 'Hofweg',
+    houseNumbers: ['5', '5-7'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1180/index.en.shtml',
+    requireHouseNumber: true,
+    testLocality: '2511 AA The Hague, Netherlands',
+  },
+  {
+    names: [
+      'Ibis Styles',
+      'ibis Styles Den Haag City Centre',
+      'Berlage Hotel',
+      'Berlage Hotel, BW Signature Collection',
+    ],
+    street: 'Kerkplein',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.bestwestern.com/en-us/book/hotel/92754',
+    requireHouseNumber: true,
+    testLocality: '2513 AZ The Hague, Netherlands',
+  },
+  {
+    names: ['ARQ Paleis Hotel', 'Paleis Hotel'],
+    street: 'Molenstraat',
+    houseNumbers: ['26'],
+    file: null,
+    website: 'https://www.arqpaleishotel.nl/en/contact',
+    requireHouseNumber: true,
+    testLocality: '2513 BL The Hague, Netherlands',
+  },
+  {
+    names: [
+      'easy Hotel den Haag City Centre',
+      'easyHotel The Hague City Centre',
+      'easyHotel Den Haag City Centre',
+    ],
+    street: 'Parkstraat',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://www.easyhotel.com/hotels/netherlands/the-hague/the-hague-city-centre',
+    requireHouseNumber: true,
+    testLocality: '2514 JD The Hague, Netherlands',
+  },
+  {
+    names: ['The Collector', 'The Collector Hotel'],
+    street: 'Haagsche Bluf',
+    houseNumbers: ['52'],
+    file: null,
+    website: 'https://www.thecollectorhotel.com/contact',
+    requireHouseNumber: true,
+    testLocality: '2511 CP The Hague, Netherlands',
+  },
+  {
+    names: ['PLAZA Premium Den Haag City Center', 'PLAZA Premium The Hague City Center'],
+    street: 'Grote Marktstraat',
+    houseNumbers: ['36-40'],
+    file: null,
+    website: 'https://plazahotels.de/nl/hotel-den-haag-city',
+    requireHouseNumber: true,
+    testLocality: '2511 BJ The Hague, Netherlands',
+  },
+  {
+    names: ['Mövenpick', 'Mövenpick Hotel The Hague', 'Movenpick Hotel The Hague'],
+    street: 'Paleisstraat',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://movenpick.accor.com/en/hotels/the-hague/B4T5.html',
+    requireHouseNumber: false,
+    testLocality: '2514 JA The Hague, Netherlands',
+    postalCode: '2514ja',
+  },
+  {
+    names: ['Townhouse Hotel Den Haag', 'Townhouse Hotel The Hague'],
+    street: 'Bleijenburg',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.townhousehotels.nl/en/the-hague',
+    requireHouseNumber: true,
+    testLocality: '2511 VC The Hague, Netherlands',
+  },
+  {
+    names: ['De Salon van Fagel', 'Boutique Hotel De Salon van Fagel'],
+    street: 'Noordeinde',
+    houseNumbers: ['140c'],
+    file: null,
+    website: 'https://www.salonvanfagel.nl/en/contact',
+    requireHouseNumber: true,
+    testLocality: '2514 GP The Hague, Netherlands',
+  },
+  {
+    names: ['The Ald', 'The ALD Boutique Hotel'],
+    street: 'Fluwelen Burgwal',
+    houseNumbers: ['42'],
+    file: null,
+    website: 'https://thealdhotel.com/en/location/',
+    requireHouseNumber: true,
+    testLocality: '2511 CJ The Hague, Netherlands',
+  },
+  {
+    names: ['Petit Beijers', 'Logement Petit Beijers'],
+    street: 'Vismarkt',
+    houseNumbers: ['16-18', '16', '18'],
+    file: null,
+    website: 'https://petitbeijers.com/',
+    requireHouseNumber: false,
+    testLocality: '3511 KS Utrecht, Netherlands',
+    postalCode: '3511ks',
+  },
+  {
+    names: ['The Hunfeld', 'The Hunfeld Hotel'],
+    street: 'Mariaplaats',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.thehunfeld.com/en/contact',
+    requireHouseNumber: true,
+    testLocality: '3511 LH Utrecht, Netherlands',
+  },
+  {
+    names: ['Conscious Hotel', 'Conscious Hotel Oudegracht', 'Conscious Hotels Utrecht Oudegracht'],
+    street: 'Oudegracht',
+    houseNumbers: ['245'],
+    file: null,
+    website: 'https://conscioushotels.com/stay/oudegracht-utrecht',
+    requireHouseNumber: true,
+    testLocality: '3511 NL Utrecht, Netherlands',
+  },
+  {
+    names: ['Hotel Domstad'],
+    street: 'Parkstraat',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hoteldomstad.nl/en/Contact.html',
+    requireHouseNumber: true,
+    testLocality: '3581 PA Utrecht, Netherlands',
+  },
+  {
+    names: ['Leonardo Hotel Utrecht City Centre', 'Leonardo Hotel Utrecht City Center'],
+    street: 'Vredenburg',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.leonardo-hotels.nl/utrecht/leonardo-hotel-utrecht-city-center',
+    requireHouseNumber: true,
+    testLocality: '3511 BA Utrecht, Netherlands',
+  },
+  {
+    names: ['City Center Lodge Utrecht', 'City Centre Lodge Utrecht'],
+    street: 'Wittevrouwensingel',
+    houseNumbers: ['37'],
+    file: null,
+    website: 'https://www.citycenterlodgeutrecht.nl/',
+    requireHouseNumber: true,
+    testLocality: '3581 GD Utrecht, Netherlands',
+  },
+  {
+    names: [
+      'Crowne Plaza Utrecht Central Station',
+      'Crowne Plaza Utrecht - Central Station',
+      'Crowne Plaza Utrecht - Centraal Station',
+    ],
+    street: 'Catharijne Esplanade',
+    houseNumbers: ['13'],
+    file: null,
+    website: 'https://www.ihg.com/crowneplaza/hotels/nl/nl/utrecht/utcur/hoteldetail',
+    requireHouseNumber: true,
+    testLocality: '3511 WK Utrecht, Netherlands',
+  },
+  {
+    names: [
+      'Ibis',
+      'ibis Den Haag City Centre',
+      'ibis The Hague City Centre',
+      'ibis Den Haag City Center',
+    ],
+    street: 'Jan Hendrikstraat',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://all.accor.com/hotel/3701/index.en.shtml',
+    requireHouseNumber: true,
+    testLocality: '2512 GL The Hague, Netherlands',
+  },
+])('matches audited Hague or Utrecht property $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/The Hague|Utrecht/u, 'Amsterdam');
+  for (const name of entry.names) {
+    for (const number of entry.houseNumbers) {
+      for (const formattedAddress of [
+        `${name}, ${entry.street} ${number}, ${locality}`,
+        `${name}, ${entry.street}, ${number}, ${locality}`,
+      ]) {
+        const stay = { ...hotel, name, formattedAddress };
+        expect(curatedExteriorFile(stay, 'NL')).toBe(entry.file);
+        expect(curatedStayWebsite(stay, 'NL')).toBe(entry.website);
+        expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+        expect(curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, 'NL')).toBeNull();
+        for (const bad of [
+          `${entry.street} 999, ${locality}`,
+          `${entry.street}, 999, ${locality}`,
+          `${entry.street} ${number}, ${wrongLocality}`,
+          `Unrelated Street ${number}, ${locality}`,
+        ]) {
+          expect(curatedExteriorFile({ ...stay, formattedAddress: bad }, 'NL')).toBeNull();
+          expect(curatedStayWebsite({ ...stay, formattedAddress: bad }, 'NL')).toBeNull();
+        }
+      }
+      const missing = { ...hotel, name, formattedAddress: `${entry.street}, ${locality}` };
+      expect(curatedStayWebsite(missing, 'NL')).toBe(
+        entry.requireHouseNumber ? null : entry.website,
+      );
+      expect(curatedExteriorFile(missing, 'NL')).toBe(entry.requireHouseNumber ? null : entry.file);
+      if ('postalCode' in entry) {
+        for (const bad of [
+          locality.replace(/^\d{4}\s?[A-Z]{2}/u, '9999 ZZ'),
+          locality.replace(/^\d{4}\s?[A-Z]{2}\s+/u, ''),
+        ]) {
+          expect(
+            curatedStayWebsite({ ...missing, formattedAddress: `${entry.street}, ${bad}` }, 'NL'),
+          ).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...missing, formattedAddress: `${entry.street} ${number}, ${bad}` },
+              'NL',
+            ),
+          ).toBeNull();
+          expect(
+            curatedExteriorFile({ ...missing, formattedAddress: `${entry.street}, ${bad}` }, 'NL'),
+          ).toBeNull();
+        }
+      }
+    }
+  }
+});
+
+it('does not accept inconsistent central Dutch provider addresses', () => {
+  for (const [name, formattedAddress] of [
+    ['Daen’s Hotel', 'Minrebroederstraat 1, 3512 GS Utrecht, Netherlands'],
+    ['De Lola podshotel', 'Haagsche Bluf 41, 2511 CN The Hague, Netherlands'],
+    [
+      'Holiday Inn Express The Hague - Parliament',
+      'Casuariestraat, 2511 VA The Hague, Netherlands',
+    ],
+    ['the velvet lodge', 'Fluwelen Burgwal, 2511 CH The Hague, Netherlands'],
+    ['Ibis', 'Kerkplein 3, 2513 AZ The Hague, Netherlands'],
+    ['Ibis Styles', 'Jan Hendrikstraat 10, 2512 GL The Hague, Netherlands'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress };
+    expect(curatedExteriorFile(stay, 'NL')).toBeNull();
+    expect(curatedStayWebsite(stay, 'NL')).toBeNull();
+  }
+});
