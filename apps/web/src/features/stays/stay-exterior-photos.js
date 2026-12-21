@@ -642,9 +642,15 @@ const rotterdam = [
     website: 'https://www.nhow-hotels.com/en/nhow-rotterdam/contact',
   },
   {
-    names: ['Rotterdam Marriott Hotel', 'Marriott Rotterdam', 'Marriott Hotel Rotterdam'],
+    names: [
+      'Rotterdam Marriott Hotel',
+      'Marriott Rotterdam',
+      'Marriott Hotel Rotterdam',
+      'Marriott',
+    ],
     street: 'Weena',
     houseNumbers: ['686'],
+    requireHouseNumber: true,
     file: 'Millennium Tower aan het Weena in Rotterdam.jpg',
     website: 'https://www.marriott.com/en-us/hotels/rtmmn-rotterdam-marriott-hotel/overview/',
   },
@@ -725,6 +731,67 @@ const rotterdam = [
     houseNumbers: ['23'],
     file: null,
     website: 'https://hotelbreitner.nl/?lang=en',
+  },
+  // Reconciled central listings; exact independently reviewed civic addresses.
+  {
+    names: [
+      'Postillion',
+      'Postillion Hotel WTC Rotterdam',
+      'Postillion Hotel Rotterdam City Centre',
+    ],
+    street: 'Meent',
+    houseNumbers: ['110'],
+    file: null,
+    website: 'https://postillionhotels.com/en/rotterdam/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Teleport hotel', 'Rotterdam Teleport Hotel', 'Teleport Hotel Rotterdam'],
+    street: 'Schiekade',
+    houseNumbers: ['730'],
+    file: null,
+    website: 'https://rotterdam.teleporthotel.com/home/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Motto by Hilton Rotterdam City Centre', 'Motto by Hilton Rotterdam City Center'],
+    street: 'Botersloot',
+    houseNumbers: ['125'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/rtmblua-motto-rotterdam-city-centre/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['easyHotel Rotterdam City Centre', 'easyHotel Rotterdam City Center'],
+    street: 'Westblaak',
+    houseNumbers: ['67'],
+    file: null,
+    website: 'https://www.easyhotel.com/nl/hotels/netherlands/rotterdam/rotterdam-city-centre',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Emma Next', 'Hotel Emma Next'],
+    street: 'Eendrachtsplein',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.hotelemmanext.nl/en/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Maurits Apartments & Suites'],
+    street: 'Mauritsweg',
+    houseNumbers: ['49'],
+    file: null,
+    website: 'https://www.mauritsapartments.nl/contact/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Rooms on Water'],
+    street: 'Wolfshoek',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://roomsonwater.nl/en/contact-us/',
+    requireHouseNumber: true,
   },
 ];
 
@@ -2196,6 +2263,39 @@ const naples = [
     website: 'https://www.hotel-bb.com/en/hotel/napoli',
     alternateStreet: 'Piazza Giuseppe Garibaldi',
   },
+  // Reconciled central listings; exact independently reviewed civic addresses.
+  {
+    names: ['MH Design Hotel'],
+    street: 'Via Chiaia',
+    houseNumbers: ['238', '245'],
+    file: null,
+    website: 'https://www.mhhotel.it/en/how-to-reach-us/',
+  },
+  {
+    names: ['Hotel Matilde', 'Matilde Lifestyle Hotel'],
+    street: 'Piazzetta Matilde Serao',
+    houseNumbers: ['7', '7/piano1-interno1', '7/piano 1 - interno 1'],
+    file: null,
+    website: 'https://www.matildehotel.com/en/get-in-touch/',
+  },
+  {
+    names: [
+      'Luxury Art Resort Galleria Umberto I',
+      'Art Resort Galleria Umberto',
+      'Art Resort Galleria Umberto I',
+    ],
+    street: 'Galleria Umberto I',
+    houseNumbers: ['83'],
+    file: null,
+    website: 'https://www.artresortgalleriaumberto.com/en/resort-located-in-naples',
+  },
+  {
+    names: ['Aparthotel Plebiscito', 'Hotel Plebiscito ApartHotel', 'Hotel Plebiscito'],
+    street: 'Via Chiaia',
+    houseNumbers: ['79'],
+    file: null,
+    website: 'https://www.aparthotelplebiscito.eu/en/',
+  },
 ];
 
 // Brussels uses bilingual streets, exact civic numbers and four-digit Belgian postal codes.
@@ -3301,7 +3401,16 @@ const curatedCities = [
   },
   {
     country: 'IT',
-    localities: ['naples', 'napoli', 'naples na', 'napoli na', 'naples (na)', 'napoli (na)'],
+    // The live provider repeats the city and administrative-area name for Naples.
+    localities: [
+      'naples',
+      'napoli',
+      'naples na',
+      'napoli na',
+      'naples (na)',
+      'napoli (na)',
+      'naples naples',
+    ],
     entries: naples,
   },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
