@@ -4510,3 +4510,149 @@ it('matches Matelote civic number with uppercase letter from the provider', () =
     ),
   ).toBeNull();
 });
+
+// Central Florence and Ghent provider identities retain strict reviewed civic addresses.
+it.each([
+  {
+    names: ['Albergo Firenze'],
+    street: 'Piazza dei Donati',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotelfirenze-fi.it/en/location/',
+    alternateStreet: 'Piazza De’ Donati',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Davanzati'],
+    street: 'Via Porta Rossa',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hoteldavanzati.it/hotel-downtown-florence',
+    country: 'IT',
+  },
+  {
+    names: [
+      'Hotel Cour Saint Georges',
+      'Hotel Cour St Georges',
+      'Cour Saint Georges',
+      'Best Western Cour St Georges',
+      'Best Western',
+    ],
+    street: 'Hoogpoort',
+    houseNumbers: ['75', '77', '75-77'],
+    file: 'Hoogpoort 75-77 - 132054 - onroerenderfgoed.jpg',
+    website: 'https://www.hotelcoursaintgeorges.com/en/',
+    postalCode: '9000',
+    country: 'BE',
+  },
+  {
+    names: ['Ganda Rooms & Suites'],
+    street: 'Houtbriel',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://gandaroomsandsuites.be/en/contact-route-parking',
+    postalCode: '9000',
+    country: 'BE',
+  },
+  {
+    names: ['City Garden rooms', 'City Garden Rooms Ghent', 'City Garden Ghent'],
+    street: 'Drabstraat',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://www.citygardensghent.com/en/',
+    postalCode: '9000',
+    country: 'BE',
+  },
+  {
+    names: ['Hotel Flandria', 'Flandria Hotel', 'Flandria Hotel Gent Centrum'],
+    street: 'Barrestraat',
+    houseNumbers: ['3', '3-7'],
+    file: null,
+    website: 'https://www.flandriahotel.be/en/',
+    postalCode: '9000',
+    country: 'BE',
+  },
+])('matches audited central Florence/Ghent property $names', (entry) => {
+  const locality = entry.country === 'IT' ? '50122 Florence FI, Italy' : '9000 Ghent, Belgium';
+  const wrongLocality = entry.country === 'IT' ? '50122 Rome, Italy' : '9000 Antwerp, Belgium';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite({ ...stay, accommodationType: 'HOSTEL' }, entry.country),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street}, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+          if (entry.country === 'BE') {
+            expect(
+              curatedStayWebsite(
+                { ...stay, formattedAddress: formattedAddress.replace('9000 Ghent', '9050 Ghent') },
+                entry.country,
+              ),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('limits the former Best Western provider label to the documented Cour Saint Georges property', () => {
+  const stay = {
+    ...hotel,
+    name: 'Best Western',
+    formattedAddress: 'Best Western, Hoogpoort 75, 9000 Ghent, Belgium',
+  };
+  expect(curatedExteriorFile(stay, 'BE')).toBe('Hoogpoort 75-77 - 132054 - onroerenderfgoed.jpg');
+  expect(curatedStayWebsite(stay, 'BE')).toBe('https://www.hotelcoursaintgeorges.com/en/');
+  for (const address of [
+    'Hoogpoort 73, 9000 Ghent, Belgium',
+    'Hoogpoort 75, 1000 Brussels, Belgium',
+    'Hoogpoort, 9000 Ghent, Belgium',
+  ]) {
+    expect(curatedExteriorFile({ ...stay, formattedAddress: address }, 'BE')).toBeNull();
+    expect(curatedStayWebsite({ ...stay, formattedAddress: address }, 'BE')).toBeNull();
+  }
+});
+
+it('does not accept an unverified additional Flandria civic number or a different building', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Flandria',
+    formattedAddress: 'Hotel Flandria, Barrestraat 1;3;5;7, 9000 Ghent, Belgium',
+  };
+  expect(curatedExteriorFile(stay, 'BE')).toBeNull();
+  expect(curatedStayWebsite(stay, 'BE')).toBeNull();
+  expect(
+    curatedStayWebsite({ ...stay, formattedAddress: 'Barrestraat 1, 9000 Ghent, Belgium' }, 'BE'),
+  ).toBeNull();
+});
+
+it('does not match the red commercial number next to Hotel Davanzati', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Davanzati',
+    formattedAddress: 'Via Porta Rossa 5/r, 50123 Florence FI, Italy',
+  };
+  expect(curatedStayWebsite(stay, 'IT')).toBeNull();
+});
