@@ -6278,3 +6278,333 @@ it('does not assign reviewed Munich/Genoa property content to an adjacent or unc
     expect(curatedStayWebsite(stay, country)).toBeNull();
   }
 });
+
+// Match reviewed Hamburg/Frankfurt properties, not another branch or unverified civic address.
+it.each([
+  {
+    names: ['Henri Hotel', 'HENRI Hotel Hamburg'],
+    street: 'Bugenhagenstraße',
+    houseNumbers: ['21'],
+    file: null,
+    website: 'https://henri-hotels.com/hotels/hamburg.html',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Conrad Hamburg'],
+    street: 'Bugenhagenstraße',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/hamshci-conrad-hamburg/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Novotel Hamburg Central Station'],
+    street: 'Steinstraße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://all.accor.com/hotel/B4C5/index.en.shtml',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['The Cloud One Hamburg-Kontorhaus', 'The Cloud One Hamburg Kontorhaus'],
+    street: 'Willy-Brandt-Straße',
+    houseNumbers: ['22', '20-22'],
+    file: null,
+    website: 'https://www.the-cloud-one.com/en/hotels/hamburg/hotel-hamburg-kontorhaus/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Premier Inn Hamburg City (Zentrum)', 'Premier Inn Hamburg City Zentrum'],
+    street: 'Willy-Brandt-Straße',
+    houseNumbers: ['21'],
+    file: null,
+    website:
+      'https://www.premierinn.com/de/de/hotels/deutschland/hamburg/hamburg/hamburg-city-zentrum.html',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Adina Apartment Hotel Hamburg Speicherstadt', 'Adina Hamburg Speicherstadt'],
+    street: 'Willy-Brandt-Straße',
+    houseNumbers: ['25'],
+    file: 'Adina Apartment Hotel Hamburg Speicherstadt.jpg',
+    website: 'https://adinahotels.com/en/apartments/hamburg-speicherstadt/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['IntercityHotel Hamburg Hauptbahnhof', 'IntercityHotel Hamburg Central Station'],
+    street: 'Glockengießerwall',
+    houseNumbers: ['14-15', '14/15'],
+    file: 'IntercityHotel Hamburg Hauptbahnhof.jpg',
+    website: 'https://hrewards.com/en/intercityhotel-hamburg-hauptbahnhof',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Barceló Hamburg', 'Barceló Hamburg'],
+    street: 'Ferdinandstraße',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.barcelo.com/en-us/barcelo-hamburg/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['ibis budget Hamburg City'],
+    street: 'Amsinckstraße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://all.accor.com/hotel/8741/index.en.shtml',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['ibis Hamburg City'],
+    street: 'Amsinckstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://all.accor.com/hotel/8740/index.en.shtml',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Generator Hostel', 'Generator Hamburg'],
+    street: 'Steintorplatz',
+    houseNumbers: ['3'],
+    file: 'Generator Hostel Hamburg.jpg',
+    website: 'https://staygenerator.com/hostels/hamburg',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Fürst Bismarck', 'Hotel Fürst Bismarck'],
+    street: 'Kirchenallee',
+    houseNumbers: ['49'],
+    file: null,
+    website: 'https://www.fuerstbismarck.de/hotel_en/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['A&O Hamburg Hauptbahnhof'],
+    street: 'Amsinckstraße',
+    houseNumbers: ['2-10'],
+    file: 'A&O Hamburg-Hauptbahnhof.jpg',
+    website: 'https://www.aohostels.com/de/hamburg/hamburg-hauptbahnhof/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Hotel Lilienhof'],
+    street: 'Ernst-Merck-Straße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotel-lilienhof.de/en.html',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Continental', 'Hotel Continental Hamburg'],
+    street: 'Kirchenallee',
+    houseNumbers: ['37'],
+    file: null,
+    website: 'https://www.novum-hotels.com/en/hotel-continental-hamburg',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Reichshof Hamburg', 'Hotel Reichshof Hamburg'],
+    street: 'Kirchenallee',
+    houseNumbers: ['35', '34-36'],
+    file: 'Hamburg-St. Georg-Kirchenallee 34 1.jpg',
+    website: 'https://reichshof-hotel-hamburg.de/en/location/',
+    testLocality: '20095 Hamburg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Miramar'],
+    street: 'Berliner Straße',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://miramar-frankfurt.de/en/contact/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Spenerhaus'],
+    street: 'Dominikanergasse',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://spenerhaus.de/kontakt/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Expo', 'Hotel Expo Frankfurt City Centre'],
+    street: 'Große Friedberger Straße',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.expo-hotel.de/en/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Moxy Frankfurt City Center'],
+    street: 'Thurn-und-Taxis-Platz',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/fraor-moxy-frankfurt-city-center/overview/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Ruby Louise', 'Ruby Louise Hotel'],
+    street: 'Neue Rothofstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.ihg.com/ruby-hotels/hotels/gb/en/frankfurt/fralu/hoteldetail',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['DJH - Jugendherberge Frankfurt', 'Youth hostel Frankfurt'],
+    street: 'Deutschherrnufer',
+    houseNumbers: ['12'],
+    file: 'Jugendherberge, 1, Deutschherrnufer 12, Sachsenhausen, Frankfurt am Main.jpg',
+    website: 'https://www.jugendherberge.de/en/youth-hostels/frankfurt/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['The Westin Grand Frankfurt'],
+    street: 'Konrad-Adenauer-Straße',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/frawi-the-westin-grand-frankfurt/overview/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['City Hotel Frankfurt', 'City Hotel Frankfurt Central'],
+    street: 'Allerheiligenstraße',
+    houseNumbers: ['30'],
+    file: null,
+    website: 'https://www.cityhotel-frankfurt.com/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Grand Hotel Dream'],
+    street: 'Albusstraße',
+    houseNumbers: ['9', '9-11'],
+    file: null,
+    website: 'https://dreamhotel-frankfurt.de/?page_id=19',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Scala'],
+    street: 'Schäfergasse',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://hotelscala.de/en/contact/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Hübler'],
+    street: 'Große Rittergasse',
+    houseNumbers: ['91-93'],
+    file: null,
+    website: 'https://www.hotelhuebler.de/uk/contact',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ["Döpfner's im Maingau", 'Maingau Hotel'],
+    street: 'Schifferstraße',
+    houseNumbers: ['38', '38-40'],
+    file: null,
+    website: 'https://maingau.de/en/contact-information/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Royal'],
+    street: 'Wallstraße',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://hotel-royal-frankfurt.net/impressum-agb-datenschutz/',
+    testLocality: '60311 Frankfurt, Germany',
+    country: 'DE',
+  },
+])('matches audited Hamburg or Frankfurt accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Hamburg|Frankfurt/u, 'Berlin');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('does not assign reviewed Hamburg/Frankfurt content to adjacent or uncertain records', () => {
+  for (const [name, formattedAddress] of [
+    ['ibis Hamburg City', 'Amsinckstraße 1, 20097 Hamburg, Germany'],
+    ['ibis budget Hamburg City', 'Amsinckstraße 3, 20097 Hamburg, Germany'],
+    ['Continental', 'Kirchenallee 35, 20099 Hamburg, Germany'],
+    ['Reichshof Hamburg', 'Kirchenallee 37, 20099 Hamburg, Germany'],
+    ['Europäischer Hof', 'Kirchenallee 45, 20099 Hamburg, Germany'],
+    ['Centro Hotel Hamburg', 'Kirchenallee 53, 20099 Hamburg, Germany'],
+    ['Steigenberger Frankfurter Hof', 'Bethmannstraße, 60311 Frankfurt, Germany'],
+    ['JW Marriott Hotel Frankfurt', '2, 60313 Frankfurt, Germany'],
+    ['Hotel My Main', 'Schöne Aussicht 14, 60311 Frankfurt, Germany'],
+    ['Hotel Schopenhauer Hof', 'Schöne Aussicht 14, 60311 Frankfurt, Germany'],
+    ['Flemings Hotel Frankfurt Main-Riverside', 'Lange Straße 5-9, 60311 Frankfurt, Germany'],
+    ['Hyatt House Frankfurt Goetheplatz', 'Große Gallusstraße 10, 60311 Frankfurt, Germany'],
+    ['Hotel Miramar', 'Berliner Straße 31, 15230 Frankfurt an der Oder, Germany'],
+    ['DJH - Jugendherberge Frankfurt', 'Deutschherrnufer 12, 60594 Frankfurt, Germany'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  }
+});
