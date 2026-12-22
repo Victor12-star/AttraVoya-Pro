@@ -6,9 +6,9 @@ const config = {
   resetMocks: true,
   restoreMocks: true,
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
-  // Use Expo's pnpm-compatible transform allowlist, including the patched ESM decoder.
+  // Use Expo's pnpm-compatible transform allowlist, including the patched ESM decoder and plist parser.
   transformIgnorePatterns: [
-    'node_modules/(?!(\\.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|decode-uri-component|standard-navigation))',
+    'node_modules/(?!(\\.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|decode-uri-component|plist|standard-navigation))',
   ],
   testMatch: [
     '<rootDir>/src/**/*.test.js',
