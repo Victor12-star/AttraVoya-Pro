@@ -5619,3 +5619,315 @@ it('does not assign a shared building, generic hostel or contradictory provider 
     ),
   ).toBeNull();
 });
+
+// Match reviewed Turin/Leuven properties, never a similarly named branch or accommodation type.
+it.each([
+  {
+    names: ['Le Petit Hotel'],
+    street: "Via San Francesco d'Assisi",
+    houseNumbers: ['21'],
+    file: null,
+    website: 'https://www.lepetithotel.it/en/contacts/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hilton Turin Centre'],
+    street: "Via dell'Arcivescovado",
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/trnithi-hilton-turin-centre/hotel-location/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Victoria Torino'],
+    street: 'Via Nino Costa',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://hotelvictoria-torino.com/en-us/booking',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Attic hostel', 'Attic Hostel Torino'],
+    street: 'Piazza Pietro Paleocapa',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.attichostel.it/?lang=en',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Best Quality Hotel Gran Mogol'],
+    street: 'Via Guarino Guarini',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://granmogol.bqhotel.it/en/le-camere/economy-double-room/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Astoria', 'Hotel Astoria Torino'],
+    street: 'Via Venti Settembre',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotelastoriatorino.it/en/contacts/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Concord', 'Hotel Concord Torino'],
+    street: 'Via Giuseppe Luigi Lagrange',
+    houseNumbers: ['47'],
+    file: null,
+    website: 'https://www.hotelconcordtorino.com/en/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ["Artua'  & Solferino", "Artua' & Solferino", 'Hotel Artuà & Solferino'],
+    street: 'Via Angelo Brofferio',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hotelartuasolferino.it/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['NH Collection Piazza Carlina', 'NH Collection Torino Piazza Carlina'],
+    street: 'Piazza Carlo Emanuele II',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-torino-piazza-carlina',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Bologna'],
+    street: 'Corso Vittorio Emanuele II',
+    houseNumbers: ['60'],
+    file: null,
+    website: 'https://hotelbolognasrl.it/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Starhotel Majestic', 'Starhotels Majestic'],
+    street: 'Corso Vittorio Emanuele II',
+    houseNumbers: ['54'],
+    file: null,
+    website: 'https://www.starhotels.com/en/our-hotels/majestic-turin/location.html',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Residenza dell’Opera', "Residenza dell'Opera"],
+    street: 'Via San Massimo',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://residenzadellopera.com/en/contacts/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Genio', 'Best Western Hotel Genio'],
+    street: 'Corso Vittorio Emanuele II',
+    houseNumbers: ['47'],
+    file: null,
+    website: 'https://www.hotelgenio.it/en/contacts-hotel-turin/',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Dogana Vecchia', 'Hotel Antica Dogana'],
+    street: "Via Corte d'Appello",
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://hotelanticadogana.com/it/contatti.html',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['NH Collection Torino Santo Stefano'],
+    street: 'Via Porta Palatina',
+    houseNumbers: ['19'],
+    file: null,
+    website: 'https://www.nh-hotels.com/en/hotel/nh-collection-torino-santo-stefano/map',
+    testLocality: '10121 Turin Turin, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Professor', 'Hotel De Professor'],
+    street: 'Naamsestraat',
+    houseNumbers: ['20'],
+    file: 'Leuven Naamsestraat 20 - 121481 - onroerenderfgoed.jpg',
+    website: 'https://hotelprofessor.be/',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Ibis Leuven centrum'],
+    street: 'Brusselsestraat',
+    houseNumbers: ['52'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1457/index.en.shtml',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Pentahotel Leuven'],
+    street: 'Alfons Smetsplein',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://www.ihg.com/spnd/hotels/gb/en/leuven/brule/hoteldetail',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Getaway'],
+    street: 'Vital Decosterstraat',
+    houseNumbers: ['23'],
+    file: null,
+    website: 'https://www.getaway.be/nl/locaties/leuven',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ["Martin's Klooster"],
+    street: 'Onze-Lieve-Vrouwstraat',
+    houseNumbers: ['18'],
+    file: 'Predikherenstraat 22 Leuven (1).jpg',
+    website:
+      'https://www.martinshotels.com/nl/page/martins-klooster/martins-klooster-4-hotel-leuven-officiele-website.11057.html',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Apartahotel Ambassador Suites', 'Ambassador Suites Leuven'],
+    street: 'Sint-Maartenstraat',
+    houseNumbers: ['12d'],
+    file: null,
+    website: 'https://www.be-housing.be/en/b/ambassador-suites-leuven',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Hotel Ladeuze'],
+    street: 'Bogaardenstraat',
+    houseNumbers: ['27'],
+    file: null,
+    website: 'https://www.hotelladeuze.com/contact/',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Leuven City Hostel'],
+    street: 'Ravenstraat',
+    houseNumbers: ['37'],
+    file: null,
+    website: 'https://www.leuvencityhostel.com/contact/',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Hotel Industrie'],
+    street: 'Martelarenplein',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://hotel-industrie.be/contact',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+  {
+    names: ['Hotel la Royale'],
+    street: 'Martelarenplein',
+    houseNumbers: ['6'],
+    file: 'Louvain - Belgium (4650739086).jpg',
+    website: 'https://www.lodge-hotels.be/en/hotels/b/la-royale-leuven',
+    testLocality: '3000 Leuven, Belgium',
+    country: 'BE',
+    postalCode: '3000',
+  },
+])('matches audited Turin or Leuven accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Turin Turin|Leuven/u, 'Milan');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const number of entry.houseNumbers) {
+      for (const formattedAddress of [
+        `${name}, ${entry.street} ${number}, ${locality}`,
+        `${name}, ${entry.street}, ${number}, ${locality}`,
+      ]) {
+        const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+        expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+        expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+        expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+        expect(
+          curatedStayWebsite(
+            { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+            entry.country,
+          ),
+        ).toBeNull();
+        for (const bad of [
+          `${entry.street} 999, ${locality}`,
+          `${entry.street}, 999, ${locality}`,
+          `${entry.street} ${number}, ${wrongLocality}`,
+          `Unrelated Street ${number}, ${locality}`,
+          `${entry.street}, ${locality}`,
+        ]) {
+          expect(curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country)).toBeNull();
+          expect(curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country)).toBeNull();
+        }
+        if ('postalCode' in entry) {
+          expect(
+            curatedStayWebsite(
+              { ...stay, formattedAddress: `${entry.street} ${number}, 9999 Leuven, Belgium` },
+              'BE',
+            ),
+          ).toBeNull();
+          expect(
+            curatedStayWebsite(
+              {
+                ...stay,
+                formattedAddress: `${entry.street} ${number}, 3000 Louvain-la-Neuve, Belgium`,
+              },
+              'BE',
+            ),
+          ).toBeNull();
+        }
+      }
+    }
+  }
+});
+
+it('does not assign Turin or Leuven photos or websites to wrong addresses or unverified properties', () => {
+  for (const [name, formattedAddress, country] of [
+    ['Hotel Bologna', 'Corso Vittorio Emanuele II 60, 40121 Bologna BO, Italy', 'IT'],
+    ['Hotel Napoleon', 'Via Venti Settembre 5, 10121 Turin Turin, Italy', 'IT'],
+    ['Grand Hotel Sitea', 'Via Carlo Alberto, 10123 Turin Turin, Italy', 'IT'],
+    ['Theater Hotel', 'Bondgenotenlaan 16-18, 3000 Leuven, Belgium', 'BE'],
+    ['Gasthof De Pastorij', 'Sint-Michielsstraat 3-5, 3000 Leuven, Belgium', 'BE'],
+    ['The Shepherd', 'Schapenstraat 1;3;5, 3000 Leuven, Belgium', 'BE'],
+    ['The Fourth', 'Grote Markt 5, 3000 Leuven, Belgium', 'BE'],
+    ["Martin's Gasthuis", 'Onze-Lieve-Vrouwstraat 18, 3000 Leuven, Belgium', 'BE'],
+    ['Hotel Industrie', 'Martelarenplein 6, 3000 Leuven, Belgium', 'BE'],
+    ['Hotel la Royale', 'Martelarenplein 7, 3000 Leuven, Belgium', 'BE'],
+    ['Apartahotel Ambassador Suites', 'Sint-Maartenstraat 12, 3000 Leuven, Belgium', 'BE'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress };
+    expect(curatedExteriorFile(stay, country)).toBeNull();
+    expect(curatedStayWebsite(stay, country)).toBeNull();
+  }
+});
