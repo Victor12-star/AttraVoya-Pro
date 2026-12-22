@@ -5931,3 +5931,350 @@ it('does not assign Turin or Leuven photos or websites to wrong addresses or unv
     expect(curatedStayWebsite(stay, country)).toBeNull();
   }
 });
+
+// Match reviewed Munich/Genoa properties, not another branch or unverified civic address.
+it.each([
+  {
+    names: ['Beyond by Geisel'],
+    street: 'Marienplatz',
+    houseNumbers: ['22'],
+    file: null,
+    website: 'https://www.geisel-privathotels.de/en/beyond/contact',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Louis', 'LOUIS Hotel'],
+    street: 'Viktualienmarkt',
+    houseNumbers: ['6'],
+    file: 'Gebäude Viktualienmarkt 6 München mit Hotel Louis 2026-08-25.jpg',
+    website: 'https://www.louis-hotel.com/en/hotel/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['DO & CO Hotel', 'DO & CO Hotel Munich'],
+    street: 'Filserbräugasse',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.docohotel.com/munich/en/contact/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel am Markt'],
+    street: 'Heiliggeiststraße',
+    houseNumbers: ['6'],
+    file: 'Heiliggeiststraße 6 (München).jpg',
+    website: 'https://www.hotel-am-markt.eu/contact',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Schlicker'],
+    street: 'Tal',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://hotel-schlicker.de/anreise/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Lux'],
+    street: 'Ledererstraße',
+    houseNumbers: ['13'],
+    file: null,
+    website: 'https://hotel-lux-muenchen.de/en/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Platzl Hotel'],
+    street: 'Sparkassenstraße',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.platzl.de/en',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Living Hotel', 'Living Hotel Das Viktualienmarkt'],
+    street: 'Frauenstraße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.living-hotels.com/en/locations/munich/living-hotel-das-viktualienmarkt',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Blauer Bock'],
+    street: 'Sebastiansplatz',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.hotelblauerbock.de/en/kontakt-und-anreise',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Mercure München Altstadt', 'Mercure München Altstadt'],
+    street: 'Hotterstraße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://all.accor.com/hotel/3709/index.en.shtml',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Haus Im Tal'],
+    street: 'Tal',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.anagram.world/locations/haus-im-tal',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel an der Oper'],
+    street: 'Falkenturmstraße',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.hotelanderoper.de/en/arrival',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Falkenturm Boutique Hotel', 'Hotel Falkenturm'],
+    street: 'Falkenturmstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://hotel-falkenturm.de/kontakt/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel am Viktualienmarkt'],
+    street: 'Utzschneiderstraße',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.hotel-am-viktualienmarkt.de/en/lage',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Mandarin Oriental', 'Mandarin Oriental Munich'],
+    street: 'Neuturmstraße',
+    houseNumbers: ['1'],
+    file: 'Mandarin Oriental Munich Exterior b.jpg',
+    website: 'https://www.mandarinoriental.com/en/munich/altstadt',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Bayerischer Hof'],
+    street: 'Promenadeplatz',
+    houseNumbers: ['6', '2-6'],
+    file: 'Hotel Bayerischer Hof 0439.jpg',
+    website: 'https://www.bayerischerhof.de/en/location-and-directions.html',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Rosewood', 'Rosewood Munich'],
+    street: 'Kardinal-Faulhaber-Straße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.rosewoodhotels.com/en/munich/overview/location',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Deutsche Eiche', 'Hotel Deutsche Eiche'],
+    street: 'Reichenbachstraße',
+    houseNumbers: ['13'],
+    file: 'Reichenbachstr. 13 Deutsche Eiche Muenchen-1.jpg',
+    website: 'https://www.deutsche-eiche.de/en/hotel/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Maximilian', 'Maximilian Munich'],
+    street: 'Hochbrückenstraße',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://www.maximilian-munich.com/en/contact/location-directions',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Torbräu', 'Hotel Torbräu'],
+    street: 'Tal',
+    houseNumbers: ['41'],
+    file: 'Hotel Torbräu.jpg',
+    website: 'https://www.torbraeu.de/79_how-to-find-us.htm',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Münchner Kindl', 'Münchner Kindl'],
+    street: 'Damenstiftstraße',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://hotelmuenchnerkindl.de/',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: [
+      'Hotel Vier Jahreszeiten Kempinski München',
+      'Hotel Vier Jahreszeiten Kempinski Munich',
+    ],
+    street: 'Maximilianstraße',
+    houseNumbers: ['17'],
+    file: 'Hotel Vier Jahreszeiten Kempinski München 2026 3243.jpg',
+    website:
+      'https://www.kempinski.com/en/hotel-vier-jahreszeiten/overview/hotel-information/location',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Mio by Amano', 'MIO by AMANO'],
+    street: 'Sendlinger Straße',
+    houseNumbers: ['46'],
+    file: null,
+    website: 'https://www.amanogroup.com/en/hotels/munich-hotel-mio-by-amano',
+    testLocality: '80331 Munich, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Colombo', 'Hotel Cristoforo Colombo'],
+    street: 'Via di Porta Soprana',
+    houseNumbers: ['27'],
+    file: null,
+    website: 'https://www.hotelcolombo.it/',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Bristol Palace'],
+    street: 'Via Venti Settembre',
+    alternateStreet: 'Via XX Settembre',
+    houseNumbers: ['35'],
+    file: null,
+    website: 'https://www.hotelbristolpalace.it/en/luxury-hotel-5-stars-genoa-italy/contacts',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Albergo Doria', 'Hotel Doria'],
+    street: 'Vico dei Garibaldi',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hoteldoriagenova.com/en/',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['BEST WESTERN City Hotel', 'Best Western Plus City Hotel'],
+    street: 'Via San Sebastiano',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.hotelcitygenova.it/en/contacts/',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Locanda Palazzo Cicala'],
+    street: 'Piazza delle Scuole Pie',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.palazzocicala.com/contatti',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Palazzo Grillo', 'Hotel Palazzo Grillo'],
+    street: 'Piazza delle Vigne',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotelpalazzogrillo.it/index.php?lang=en',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Manena Hostel'],
+    street: 'Vico della Chiesa della Maddalena',
+    houseNumbers: ['9/1'],
+    file: null,
+    website: 'https://www.manenahostel.it/en/',
+    testLocality: '16123 Genoa Genoa, Italy',
+    country: 'IT',
+    accommodationType: 'HOSTEL',
+  },
+])('matches audited Munich or Genoa accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Munich|Genoa Genoa/u, 'Hamburg');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('does not assign reviewed Munich/Genoa property content to an adjacent or uncertain record', () => {
+  for (const [name, formattedAddress, country, accommodationType = 'HOTEL'] of [
+    ['Hotel an der Oper', 'Falkenturmstraße 3, 80331 Munich, Germany', 'DE'],
+    ['Falkenturm Boutique Hotel', 'Falkenturmstraße 10, 80331 Munich, Germany', 'DE'],
+    ['Hotel am Viktualienmarkt', 'Frauenstraße 4, 80469 Munich, Germany', 'DE'],
+    ['Hotel Bayerischer Hof', 'Promenadeplatz 6, 10117 Berlin, Germany', 'DE'],
+    ['Cortiina', 'Ledererstraße, 80331 Munich, Germany', 'DE'],
+    ['Locanda di Palazzo Cicala', 'Piazza di San Lorenzo 16, 16123 Genoa Genoa, Italy', 'IT'],
+    ['Teseo Room and Relax', 'Piazza di Soziglia 1, 16100 Genoa Genoa, Italy', 'IT'],
+    [
+      'OStellin Genova - Hostel',
+      'Vico dei Parmigiani 1-3, 16123 Genoa Genoa, Italy',
+      'IT',
+      'HOSTEL',
+    ],
+    [
+      'Manena Hostel',
+      'Vico della Chiesa della Maddalena 9, 16124 Genoa Genoa, Italy',
+      'IT',
+      'HOSTEL',
+    ],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, country)).toBeNull();
+    expect(curatedStayWebsite(stay, country)).toBeNull();
+  }
+});
