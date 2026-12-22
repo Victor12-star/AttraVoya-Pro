@@ -5348,3 +5348,274 @@ it('does not accept inconsistent central Dutch provider addresses', () => {
     expect(curatedStayWebsite(stay, 'NL')).toBeNull();
   }
 });
+
+// Match reviewed Bologna/Liège properties, never a similarly named branch or accommodation type.
+it.each([
+  {
+    names: ['Hotel Roma'],
+    street: "Via Massimo D'Azeglio",
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.hotelroma.biz/en',
+    testLocality: '40121 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Albergo delle Drapperie'],
+    street: 'Via Drapperie',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.albergodrapperie.com/en/contatti-informazioni-hotel-bologna/',
+    testLocality: '40124 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Grand Hotel Majestic Già Baglioni'],
+    street: "Via dell'Indipendenza",
+    houseNumbers: ['8'],
+    file: null,
+    website:
+      'https://grandhotelmajestic.duetorrihotels.com/en/luxury-hotel-italy-5-stars-bologna/contacts',
+    testLocality: '40121 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Panorama', 'Albergo Panorama'],
+    street: 'Via Giovanni Livraghi',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotelpanoramabologna.it/',
+    testLocality: '40121 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hotel Palace'],
+    street: 'Via Monte Grappa',
+    houseNumbers: ['9/2'],
+    file: null,
+    website: 'https://www.hotelpalacebologna.com/en/',
+    testLocality: '40121 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ["Corona d'Oro", "Hotel Corona d'Oro", "Hotel Corona d'Oro 1890"],
+    street: 'Via Guglielmo Oberdan',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.hco.it/it/hotel-4-stelle-bologna-centro/contatti-e-posizione',
+    testLocality: '40121 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Residenza Due Torri', 'Residenza 2 Torri'],
+    street: 'Via degli Usberti',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.albergocentralebologna.it/en/portfolio-articoli/triple-room-due-torri/',
+    testLocality: '40121 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Palazzo Bolognini - Casa Isolani', 'Casa Isolani Santo Stefano'],
+    street: 'Piazza Santo Stefano',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://casaisolani.com/',
+    testLocality: '40125 Bologna BO, Italy',
+    country: 'IT',
+  },
+  {
+    names: ['Hôtel Neuvice', 'Hotel Neuvice'],
+    street: 'En Neuvice',
+    houseNumbers: ['45'],
+    file: null,
+    website: 'https://www.hotelneuvice.be/en/contact',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['Chez mamy'],
+    street: 'Rue de la Boucherie',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://chezmamy.be/reservation/',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['Radisson Hotel Liège City Centre', 'Radisson Liège City Centre'],
+    street: 'Rue des Bons Enfants',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-liege-city-centre',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['Van der Valk Sélys', 'Van der Valk Hotel Liège Sélys'],
+    street: 'Mont Saint-Martin',
+    houseNumbers: ['11', '9-11'],
+    file: null,
+    website: 'https://www.hotelselys.be/en/contact',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ["Hôtel Hors Chateau et Bistro'n Home", 'Hôtel Hors-Château', 'Hotel Hors Chateau'],
+    street: 'Rue Hors-Château',
+    houseNumbers: ['62'],
+    file: 'LIEGE Rue Hors-Château 62 (1).JPG',
+    website:
+      'https://www.hors-chateau.be/index.php/en/home-2/presentation-de-l-hotel-hors-chateau-2',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['Pentahotel Liège', 'Pentahotel Liege'],
+    street: 'Boulevard de la Sauvenière',
+    houseNumbers: ['100'],
+    file: null,
+    website: 'https://www.ihg.com/spnd/hotels/gb/en/liege/brulg/hoteldetail',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['N°5 – Bed & Breakfast', 'N°5 - Bed & Breakfast'],
+    street: 'Place Saint-Barthélemy',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.n5bednbreakfast.be/contact/',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['Hôtel les Acteurs', 'Hotel Les Acteurs'],
+    street: 'Rue des Urbanistes',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.lesacteurs.be/',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: ['Auberge de Jeunesse Georges Simenon'],
+    street: 'Rue Georges Simenon',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://lesaubergesdejeunesse.be/en/les-auberges/liege/',
+    testLocality: '4020 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4020',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Mercure Liege City Centre', 'Mercure Liège City Centre'],
+    street: 'Rue Saint-Léonard',
+    houseNumbers: ['182'],
+    file: null,
+    website: 'https://all.accor.com/hotel/B665/index.en.shtml',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+  {
+    names: [
+      'Congrès Hotel Liège van der valk',
+      'Van der Valk Hotel Liège Congrès',
+      'Van der Valk Congrès Hotel Liège',
+    ],
+    street: "Esplanade de l'Europe",
+    houseNumbers: ['2'],
+    file: '20180923 liege24.jpg',
+    website: 'https://www.congreshotelliege.be/en/hotel-liege-belgium',
+    testLocality: '4020 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4020',
+  },
+  {
+    names: ['Le Campanile', 'Campanile Liege Luik'],
+    street: 'Rue Jean-Baptiste Juppin',
+    houseNumbers: ['17', '17/18'],
+    file: null,
+    website: 'https://liege.campanile.com/en-us/',
+    testLocality: '4000 Liège, Belgium',
+    country: 'BE',
+    postalCode: '4000',
+  },
+])('matches audited Bologna or Liège accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Bologna BO|Liège/u, 'Milan');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const number of entry.houseNumbers) {
+      for (const formattedAddress of [
+        `${name}, ${entry.street} ${number}, ${locality}`,
+        `${name}, ${entry.street}, ${number}, ${locality}`,
+      ]) {
+        const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+        expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+        expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+        expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+        expect(
+          curatedStayWebsite(
+            { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+            entry.country,
+          ),
+        ).toBeNull();
+        for (const bad of [
+          `${entry.street} 999, ${locality}`,
+          `${entry.street}, 999, ${locality}`,
+          `${entry.street} ${number}, ${wrongLocality}`,
+          `Unrelated Street ${number}, ${locality}`,
+          `${entry.street}, ${locality}`,
+        ]) {
+          expect(curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country)).toBeNull();
+          expect(curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country)).toBeNull();
+        }
+        if ('postalCode' in entry) {
+          expect(
+            curatedStayWebsite(
+              { ...stay, formattedAddress: `${entry.street} ${number}, 9999 Liège, Belgium` },
+              'BE',
+            ),
+          ).toBeNull();
+        }
+      }
+    }
+  }
+});
+
+it('does not assign a shared building, generic hostel or contradictory provider address', () => {
+  for (const [name, formattedAddress, country] of [
+    ['Alle Torri', 'Via Giovanni Livraghi 1, 40121 Bologna BO, Italy', 'IT'],
+    ['Hotel Palace', 'Via Monte Grappa 9, 40121 Bologna BO, Italy', 'IT'],
+    ['Albergo Centrale', 'Via della Zecca 2, 40121 Bologna BO, Italy', 'IT'],
+    ['Albergo Centrale', 'Via Bertiera 7, 40126 Bologna BO, Italy', 'IT'],
+    ['Hotel San Donato', 'Via del Carro 2, 40125 Bologna BO, Italy', 'IT'],
+    ['Hôtel Ibis Styles Liège Guillemins', 'Rue des Guillemins 135, 4020 Liège, Belgium', 'BE'],
+    ["L'Univers", 'Rue des Guillemins 116, 4020 Liège, Belgium', 'BE'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress };
+    expect(curatedExteriorFile(stay, country)).toBeNull();
+    expect(curatedStayWebsite(stay, country)).toBeNull();
+  }
+  expect(
+    curatedStayWebsite(
+      {
+        ...hotel,
+        name: 'Auberge de Jeunesse Georges Simenon',
+        accommodationType: 'HOSTEL',
+        formattedAddress: 'Rue Georges Simenon 4, 4020 Liège, Belgium',
+      },
+      'BE',
+    ),
+  ).toBeNull();
+});

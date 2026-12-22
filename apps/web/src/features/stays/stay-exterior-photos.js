@@ -5,7 +5,7 @@ import {
 } from '../destinations/world-photos.js';
 import { findApprovedStayMedia } from './approved-stay-media.js';
 
-/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], requireHouseNumber?: boolean, file: string|null, website: string|null }} CuratedStayEntry */
+/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], requireHouseNumber?: boolean, accommodationType?: 'HOSTEL', file: string|null, website: string|null }} CuratedStayEntry */
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -3540,6 +3540,193 @@ const ghent = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const bologna = [
+  {
+    names: ['Hotel Roma'],
+    street: "Via Massimo D'Azeglio",
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.hotelroma.biz/en',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Albergo delle Drapperie'],
+    street: 'Via Drapperie',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.albergodrapperie.com/en/contatti-informazioni-hotel-bologna/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Grand Hotel Majestic Già Baglioni'],
+    street: "Via dell'Indipendenza",
+    houseNumbers: ['8'],
+    file: null,
+    website:
+      'https://grandhotelmajestic.duetorrihotels.com/en/luxury-hotel-italy-5-stars-bologna/contacts',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Panorama', 'Albergo Panorama'],
+    street: 'Via Giovanni Livraghi',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotelpanoramabologna.it/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Palace'],
+    street: 'Via Monte Grappa',
+    houseNumbers: ['9/2'],
+    file: null,
+    website: 'https://www.hotelpalacebologna.com/en/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ["Corona d'Oro", "Hotel Corona d'Oro", "Hotel Corona d'Oro 1890"],
+    street: 'Via Guglielmo Oberdan',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.hco.it/it/hotel-4-stelle-bologna-centro/contatti-e-posizione',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Residenza Due Torri', 'Residenza 2 Torri'],
+    street: 'Via degli Usberti',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.albergocentralebologna.it/en/portfolio-articoli/triple-room-due-torri/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Palazzo Bolognini - Casa Isolani', 'Casa Isolani Santo Stefano'],
+    street: 'Piazza Santo Stefano',
+    houseNumbers: ['16'],
+    file: null,
+    website: 'https://casaisolani.com/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const liege = [
+  {
+    names: ['Hôtel Neuvice', 'Hotel Neuvice'],
+    street: 'En Neuvice',
+    houseNumbers: ['45'],
+    file: null,
+    website: 'https://www.hotelneuvice.be/en/contact',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Chez mamy'],
+    street: 'Rue de la Boucherie',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://chezmamy.be/reservation/',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Radisson Hotel Liège City Centre', 'Radisson Liège City Centre'],
+    street: 'Rue des Bons Enfants',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-liege-city-centre',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Van der Valk Sélys', 'Van der Valk Hotel Liège Sélys'],
+    street: 'Mont Saint-Martin',
+    houseNumbers: ['11', '9-11'],
+    file: null,
+    website: 'https://www.hotelselys.be/en/contact',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ["Hôtel Hors Chateau et Bistro'n Home", 'Hôtel Hors-Château', 'Hotel Hors Chateau'],
+    street: 'Rue Hors-Château',
+    houseNumbers: ['62'],
+    file: 'LIEGE Rue Hors-Château 62 (1).JPG',
+    website:
+      'https://www.hors-chateau.be/index.php/en/home-2/presentation-de-l-hotel-hors-chateau-2',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Pentahotel Liège', 'Pentahotel Liege'],
+    street: 'Boulevard de la Sauvenière',
+    houseNumbers: ['100'],
+    file: null,
+    website: 'https://www.ihg.com/spnd/hotels/gb/en/liege/brulg/hoteldetail',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['N°5 – Bed & Breakfast', 'N°5 - Bed & Breakfast'],
+    street: 'Place Saint-Barthélemy',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.n5bednbreakfast.be/contact/',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hôtel les Acteurs', 'Hotel Les Acteurs'],
+    street: 'Rue des Urbanistes',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.lesacteurs.be/',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Auberge de Jeunesse Georges Simenon'],
+    street: 'Rue Georges Simenon',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://lesaubergesdejeunesse.be/en/les-auberges/liege/',
+    postalCode: '4020',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Mercure Liege City Centre', 'Mercure Liège City Centre'],
+    street: 'Rue Saint-Léonard',
+    houseNumbers: ['182'],
+    file: null,
+    website: 'https://all.accor.com/hotel/B665/index.en.shtml',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+  {
+    names: [
+      'Congrès Hotel Liège van der valk',
+      'Van der Valk Hotel Liège Congrès',
+      'Van der Valk Congrès Hotel Liège',
+    ],
+    street: "Esplanade de l'Europe",
+    houseNumbers: ['2'],
+    file: '20180923 liege24.jpg',
+    website: 'https://www.congreshotelliege.be/en/hotel-liege-belgium',
+    postalCode: '4020',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Le Campanile', 'Campanile Liege Luik'],
+    street: 'Rue Jean-Baptiste Juppin',
+    houseNumbers: ['17', '17/18'],
+    file: null,
+    website: 'https://liege.campanile.com/en-us/',
+    postalCode: '4000',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -3603,6 +3790,8 @@ const curatedCities = [
     ],
     entries: naples,
   },
+  { country: 'IT', localities: ['bologna', 'bologna bo', 'bologna (bo)'], entries: bologna },
+  { country: 'BE', localities: ['liège', 'liege', 'luik'], entries: liege },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
@@ -3661,7 +3850,7 @@ function matchesStreet(entry, parts, country) {
 }
 
 function matchCuratedStay(stay, country) {
-  if (stay.accommodationType !== 'HOTEL') return null;
+  if (stay.accommodationType !== 'HOTEL' && stay.accommodationType !== 'HOSTEL') return null;
   const address = normalize(stay.formattedAddress);
   // Check a separate locality component, not a city word embedded in the hotel name.
   const parts = address.split(',').map((part) => part.trim());
@@ -3700,6 +3889,7 @@ function matchCuratedStay(stay, country) {
       const central = catalogue.localities.some((locality) => localities.includes(locality));
       return catalogue.entries.filter(
         (entry) =>
+          stay.accommodationType === (entry.accommodationType ?? 'HOTEL') &&
           entry.names.some((alias) => normalize(alias) === name) &&
           (central ||
             (entry.locality && localities.includes(normalize(entry.locality))) ||
