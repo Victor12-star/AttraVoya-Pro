@@ -6346,6 +6346,7 @@ const dortmund = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
 const essen = [
   {
     names: ['NH Hotel'],
@@ -6487,6 +6488,7 @@ const essen = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
 const aachen = [
   {
     names: ['Hotel 3 Könige'],
