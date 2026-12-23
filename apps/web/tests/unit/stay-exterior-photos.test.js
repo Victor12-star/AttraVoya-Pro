@@ -7356,3 +7356,407 @@ it('does not assign Stuttgart or Dresden photos or websites to ambiguous or inco
     expect(curatedStayWebsite(stay, 'DE')).toBeNull();
   }
 });
+
+// Match reviewed Leipzig/Nuremberg properties, not another branch or unverified civic address.
+it.each([
+  {
+    names: ['Steigenberger Grandhotel Handelshof', 'Steigenberger Icon Grandhotel Handelshof'],
+    street: 'Salzgäßchen',
+    houseNumbers: ['6'],
+    file: 'Steigenberger Grandhotel Handelshof.jpg',
+    website: 'https://hrewards.com/de/steigenberger-icon-grandhotel-handelshof-leipzig',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Fregehaus', 'Hotel Fregehaus'],
+    street: 'Katharinenstraße',
+    houseNumbers: ['11'],
+    file: '1 Katharinenstraße 11.jpg',
+    website: 'https://hotel-fregehaus.de/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hostel & Hotel Five Elements', 'Five Elements Hostel Leipzig'],
+    street: 'Kleine Fleischergasse',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://5elementshostel.de/leipzig/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Groners Hostel', 'GRONERS Leipzig'],
+    street: 'Katharinenstraße',
+    houseNumbers: ['13'],
+    file: 'Katharinenstraße 13 Leipzig.jpg',
+    website: 'https://www.groners.com/en/groners-hospitality/groners-urban/hostel-leipzig/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Motel One Leipzig-Nikolaikirche'],
+    street: 'Nikolaistraße',
+    houseNumbers: ['23'],
+    file: 'Motel One Leipzig-Nikolaikirche.JPG',
+    website: 'https://www.motel-one.com/en/hotels/leipzig/hotel-leipzig-nikolaikirche/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Brera Serviced Appartments', 'Brera Serviced Apartments'],
+    street: 'Große Fleischergasse',
+    houseNumbers: ['19'],
+    file: null,
+    website: 'https://brera.de/serviced-apartments-leipzig/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['ibis Leipzig City'],
+    street: 'Reichsstraße',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://all.accor.com/hotel/9008/index.en.shtml',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Elaya Hotel Leipzig City Center'],
+    street: 'Hainstraße',
+    houseNumbers: ['21'],
+    file: null,
+    website: 'https://www.elaya-hotels.com/en/leipzig-city-center/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Townhouse Vagabond Club', 'Townhouse Leipzig'],
+    street: 'Thomaskirchhof',
+    houseNumbers: ['13/14'],
+    file: 'Thomaskirchhof 13-14 in Leipzig.jpg',
+    website: 'https://vagabondclub.com/leipzig/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Best Western Premier Royal Blue', 'Best Western Premier Hotel Royal Blue'],
+    street: 'Grimmaische Straße',
+    houseNumbers: ['19'],
+    file: null,
+    website:
+      'https://www.bestwestern.de/en/hotels/Leipzig/Best-Western-Premier-Hotel-Royal-Blue/locations-directions',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['ibis budget Leipzig City'],
+    street: 'Reichsstraße',
+    houseNumbers: ['19'],
+    file: null,
+    website: 'https://all.accor.com/hotel/8000/index.en.shtml',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['INNSIDE by Meliá', 'INNSIDE Leipzig'],
+    street: 'Gottschedstraße',
+    houseNumbers: ['1'],
+    file: 'Gottschedstraße 1.jpg',
+    website: 'https://www.melia.com/de/hotels/deutschland/leipzig/innside-leipzig',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['B&B Hotel', 'B&B Hotel Leipzig-City'],
+    street: 'Nikolaistraße',
+    houseNumbers: ['34'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/leipzig-city',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Adina Apartment Hotel Leipzig'],
+    street: 'Brühl',
+    houseNumbers: ['50'],
+    file: null,
+    website: 'https://adinahotels.com/de/apartments/leipzig/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Motel One Leipzig-Augustusplatz'],
+    street: 'Ritterstraße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.motel-one.com/en/hotels/leipzig/hotel-leipzig-augustusplatz/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['SchlafGut Pension', 'SchlafGut Boardinghouse'],
+    street: 'Brühl',
+    houseNumbers: ['64-66'],
+    file: null,
+    website: 'https://schlafgut-leipzig.de/en/boardinghouse/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Marriott', 'Leipzig Marriott Hotel'],
+    street: 'Am Hallischen Tor',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/lejdt-leipzig-marriott-hotel/overview/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Royal International', 'Hotel Royal International'],
+    street: 'Richard-Wagner-Straße',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.royal-leipzig.de/kontakt/',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Apartmenthotel Quartier M', 'Quartier M'],
+    street: 'Markgrafenstraße',
+    houseNumbers: ['10'],
+    file: 'Leipzig - Markgrafenstraße - 10 01 ies.jpg',
+    website: 'https://www.apartment-leipzig.de/quartier-m',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['NH Leipzig Zentrum'],
+    street: 'Burgplatz',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.nh-hotels.com/de/hotel/nh-leipzig-zentrum',
+    testLocality: '04109 Leipzig, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['SORAT Hotel Saxx', 'SORAT Hotel Saxx Nürnberg'],
+    street: 'Hauptmarkt',
+    houseNumbers: ['17'],
+    file: 'Hauptmarkt Nürnberg 016.jpg',
+    website: 'https://www.sorat-hotels.com/en/hotel/nuernberg.html',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Karl August', 'Karl August a Neighborhood Hotel'],
+    street: 'Augustinerhof',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://karlaugust.de/en/contact/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Five'],
+    street: 'Obstmarkt',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hotelfive.de/en/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Central', 'Hotel Central Nürnberg'],
+    street: 'Augustinerstraße',
+    houseNumbers: ['2'],
+    file: 'Hotel Central Nürnberg.JPG',
+    website: 'https://www.hotel-central-nuernberg.de/en/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['das PAUL', 'dasPAUL Hotel'],
+    street: 'Kaiserstraße',
+    houseNumbers: ['22'],
+    file: null,
+    website: 'https://www.daspaul.com/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Aparthotel by dasPaul'],
+    street: 'Adlerstraße',
+    houseNumbers: ['28'],
+    file: null,
+    website: 'https://www.daspaul.com/en/contact-directions',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Agneshof', 'SORAT Hotel Agneshof'],
+    street: 'Agnesgasse',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.sorat-hotels.com/en/hotel/agneshof-nuernberg.html',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Burghotel', 'Burghotel Nürnberg'],
+    street: 'Lammsgasse',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.burghotel-nuernberg.de/en-gb',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Avenue'],
+    street: 'Josephsplatz',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.avenuehotelnuremberg.com/EN/contact-and-map.html',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Hauser'],
+    street: 'Unschlittplatz',
+    houseNumbers: ['7'],
+    file: 'D-5-64-000-1968 Unschlittplatz 7 Nürnberg 20250112 0001.jpg',
+    website: 'https://hotel-hauser.eu/en/contact/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Dürer-Hotel'],
+    street: 'Neutormauer',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://www.duerer-hotel.de/?lang=en',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Jugendherberge Nürnberg', 'Youth Hostel Nuremberg'],
+    street: 'Burg',
+    houseNumbers: ['2'],
+    file: 'Jugendherberge 1.jpg',
+    website: 'https://www.jugendherberge.de/en/youth-hostels/nuernberg/gastinfo/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Melter', 'Melter Hotel & Apartments'],
+    street: 'Königstraße',
+    houseNumbers: ['41'],
+    file: null,
+    website: 'https://www.melter-hotel-apartments.com/contact/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Gideon', 'Gideon Hotel'],
+    street: 'Königstraße',
+    houseNumbers: ['45'],
+    file: null,
+    website: 'https://gideonhotels.de/contact/?lang=en',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Garden Hotel'],
+    street: 'Vordere Ledergasse',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.gardenhotel-nuernberg.de/kontakt',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Elch', 'Hotel Elch History'],
+    street: 'Irrerstraße',
+    houseNumbers: ['9'],
+    file: 'Irrerstr. 9-11 Nuernberg-1.jpg',
+    website: 'https://hotel-elch.de/',
+    testLocality: '90403 Nuremberg, Germany',
+    country: 'DE',
+  },
+])('matches audited Leipzig or Nuremberg accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Leipzig|Nuremberg/u, 'Berlin');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('withholds Leipzig and Nuremberg content from adjacent or less certain accommodation records', () => {
+  for (const [name, formattedAddress, accommodationType = 'HOTEL'] of [
+    ['Motel One Leipzig-Nikolaikirche', 'Ritterstraße 4, 04109 Leipzig, Germany'],
+    ['Motel One Leipzig-Augustusplatz', 'Grimmaischer Steinweg 1, 04103 Leipzig, Germany'],
+    ['ibis Leipzig City', 'Reichsstraße 19, 04109 Leipzig, Germany'],
+    ['ibis budget Leipzig City', 'Reichsstraße 17, 04109 Leipzig, Germany'],
+    ['Fregehaus', 'Katharinenstraße 13, 04109 Leipzig, Germany'],
+    ['Groners Hostel', 'Katharinenstraße 11, 04109 Leipzig, Germany', 'HOSTEL'],
+    ['Hotel Elch Boutique', 'Irrerstraße 11, 90403 Nürnberg, Germany'],
+    ['Burghotel Stammhaus', 'Schildgasse 14, 90403 Nürnberg, Germany'],
+    ['Trafford Sky Homes', 'Nikolaistraße 20, 04109 Leipzig, Germany'],
+    ['No Shoes', 'Nonnengasse 8 - 10, 90402 Nuremberg, Germany'],
+    ['White Pearl Hostel', 'Bergstraße 17, 90403 Nuremberg, Germany', 'HOSTEL'],
+    ['Aparthotel by dasPaul', 'Kaiserstraße 22, 90403 Nuremberg, Germany'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  }
+});
+
+it('matches the Nuremberg hostel under equivalent German city spellings', () => {
+  for (const town of ['Nürnberg', 'Nuernberg', 'Nuremberg']) {
+    const stay = {
+      ...hotel,
+      name: 'Jugendherberge Nürnberg',
+      accommodationType: 'HOSTEL',
+      formattedAddress: `Burg 2, 90403 ${town}, Germany`,
+    };
+    expect(curatedExteriorFile(stay, 'DE')).toBe('Jugendherberge 1.jpg');
+  }
+});
