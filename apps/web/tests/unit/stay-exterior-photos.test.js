@@ -8154,3 +8154,374 @@ it('matches Hanover hotel content under the German and English city spellings', 
     expect(curatedExteriorFile(stay, 'DE')).toBe('Grand Hotel Mussmann, Hannover.jpg');
   }
 });
+
+// Exact civic and locality matching prevents branch mix-ups in both German directories.
+it.each([
+  {
+    names: ['Sternhotel', 'ACHAT Sternhotel Bonn'],
+    street: 'Markt',
+    houseNumbers: ['8'],
+    file: 'Hôtel Stern - Bonn (DEA2) - 2026-09-29 - 1.jpg',
+    website: 'https://achat-hotels.com/hotels/sternhotel-bonn',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Löhndorf'],
+    street: 'Stockenstraße',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.hotel-loehndorf-bonn.de/',
+    testLocality: '53113 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Beethoven Hotel Dreesen', 'Beethoven Hotel'],
+    street: 'Bonngasse',
+    houseNumbers: ['17'],
+    file: 'Beethoven Hotel - Bonn.JPG',
+    website: 'https://www.beethovenhoteldreesen.de/de',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Savoy'],
+    street: 'Berliner Freiheit',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://hotelsavoybonn.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Rheinland', 'Rheinland Hotel'],
+    street: 'Berliner Freiheit',
+    houseNumbers: ['11'],
+    file: null,
+    website: 'https://www.rheinland-hotel.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Motel One Bonn-Beethoven'],
+    street: 'Berliner Freiheit',
+    houseNumbers: ['36'],
+    file: null,
+    website: 'https://www.motel-one.com/de/hotels/bonn/hotel-bonn-beethoven/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel 83', 'Hotel83'],
+    street: 'Sandkaule',
+    houseNumbers: ['3a'],
+    file: null,
+    website: 'https://hotel-83-bonn.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Dorint Hotel Bonn'],
+    street: 'Berliner Freiheit',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://hotel-bonn.dorint.com/de',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Königshof', 'AMERON Bonn Hotel Königshof'],
+    street: 'Adenauerallee',
+    houseNumbers: ['9'],
+    file: 'Bonn Hotel Königshof Rheinufer.jpg',
+    website: 'https://www.ameroncollection.com/de/bonn-hotel-koenigshof',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Europa'],
+    street: 'Thomas-Mann-Straße',
+    houseNumbers: ['7-9'],
+    file: null,
+    website: 'https://www.hotel-europa-bonn.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hostel 45', 'Hostel45'],
+    street: 'Kölnstraße',
+    houseNumbers: ['45'],
+    file: null,
+    website: 'https://hostel45.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Hotel Deutsches Haus'],
+    street: 'Kasernenstraße',
+    houseNumbers: ['19-21'],
+    file: null,
+    website: 'https://www.deutscheshaus-bonn.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Motel One', 'Motel One Bonn-Hauptbahnhof'],
+    street: 'Am Hauptbahnhof',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.motel-one.com/en/hotels/bonn/hotel-bonn-hauptbahnhof/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Prizeotel Bonn-City', 'Prize by Radisson, Bonn City'],
+    street: 'Erzbergerufer',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.radissonhotels.com/en-us/hotels/prize-by-radisson-bonn-city',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Mercedes'],
+    street: 'Maarflach',
+    houseNumbers: ['17a'],
+    file: null,
+    website: 'https://www.hotel-mercedes-bonn.de/',
+    testLocality: '53113 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['InterCityHotel Bonn'],
+    street: 'Quantiusstraße',
+    houseNumbers: ['22'],
+    file: 'InterCityHotel Bonn.jpg',
+    website: 'https://hrewards.com/en/intercityhotel-bonn',
+    testLocality: '53115 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Aigner'],
+    street: 'Dorotheenstraße',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.hotel-aigner-bonn.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Collegium Leoninum', 'Collegium Leoninum'],
+    street: 'Noeggerathstraße',
+    houseNumbers: ['34'],
+    file: 'Collegium Leoninum Bonn Entrance.jpg',
+    website: 'https://www.leoninum-bonn.de/',
+    testLocality: '53111 Bonn, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Goldene Rose', 'Hotel Goldene Rose'],
+    street: 'Sankt-Anna-Gasse',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://hotel-goldene-rose.de/',
+    testLocality: '69117 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Heidelberger Hof', 'Hotel Heidelberger Hof'],
+    street: 'Plöck',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotel-heidelbergerhof.de/',
+    testLocality: '69117 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['PLAZA Premium Heidelberg'],
+    street: 'Sofienstraße',
+    houseNumbers: ['6-8'],
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/hotel-heidelberg',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Europäischer Hof', 'Hotel Europäischer Hof'],
+    street: 'Friedrich-Ebert-Anlage',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.europaeischerhof.com/en/contact/',
+    testLocality: '69117 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Tannhäuser', 'Hotel Tannhäuser'],
+    street: 'Bergheimer Straße',
+    houseNumbers: ['6'],
+    file: 'Heidelberg - Hotel Tannhauser.JPG',
+    website: 'https://hotel-tannhaeuser.net/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Bayrischer Hof', 'Hotel Bayrischer Hof'],
+    street: 'Rohrbacher Straße',
+    houseNumbers: ['2'],
+    file: 'Hotel Bayrischer Hof HD.JPG',
+    website: null,
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hemingway\'s Hostel', 'Hemingways Hostel'],
+    street: 'Fahrtgasse',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://hemingways-heidelberg.de/hostel/',
+    testLocality: '69117 Heidelberg, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Regina', 'Hotel Regina'],
+    street: 'Luisenstraße',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://hotel-regina.de/en/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Panorama', 'Hotel Panorama'],
+    street: 'Bismarckstraße',
+    houseNumbers: ['19'],
+    file: 'Heidelberg Hotel Panorama.JPG',
+    website: 'https://panorama-heidelberg.de/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Anlage'],
+    street: 'Friedrich-Ebert-Anlage',
+    houseNumbers: ['32'],
+    file: 'Heidelberg - Friedrich-Ebert-Anlage 32 - Hotel Anlage - 2018-09-11 11-44-25.jpg',
+    website: 'https://www.hotel-anlage.de/',
+    testLocality: '69117 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hilton Heidelberg'],
+    street: 'Kurfürsten-Anlage',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hilton.com/en/hotels/hdbbwhi-hilton-heidelberg/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Bergheim 41', 'Bergheim41'],
+    street: 'Bergheimer Straße',
+    houseNumbers: ['41'],
+    file: null,
+    website: 'https://bergheim41.de/en/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Perkeo', 'Hotel Perkeo'],
+    street: 'Hauptstraße',
+    houseNumbers: ['75'],
+    file: 'Heidelberg Hauptstraße 75.jpg',
+    website: 'https://www.hotels-in-heidelberg.de/hotel-perkeo-hotels-in-heidelberg/',
+    testLocality: '69117 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Exzellenz Hotel', 'The Exzellenz Hotel'],
+    street: 'Rohrbacher Straße',
+    houseNumbers: ['29'],
+    file: null,
+    website: 'https://www.the-heidelberg.de/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Mille Stelle', 'Mille Stelle Hotel Heidelberg - City'],
+    street: 'Goethestraße',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.millestelle.de/en/the-hotel/',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Leonardo Hotel', 'Leonardo Hotel Heidelberg City Center'],
+    street: 'Bergheimer Straße',
+    houseNumbers: ['63'],
+    file: null,
+    website: 'https://www.leonardo-hotels.com/heidelberg/leonardo-hotel-heidelberg-city-center',
+    testLocality: '69115 Heidelberg, Germany',
+    country: 'DE',
+  },
+])('matches audited Bonn or Heidelberg accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Bonn|Heidelberg/u, 'Berlin');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('withholds Bonn and Heidelberg records with unresolved or adjacent property identities', () => {
+  for (const [name, formattedAddress, accommodationType = 'HOTEL'] of [
+    ['Motel One', 'Berliner Freiheit 36, 53111 Bonn, Germany'],
+    ['Motel One Bonn-Beethoven', 'Am Hauptbahnhof 12, 53111 Bonn, Germany'],
+    ['Hotel Rheinland', 'Berliner Freiheit 17, 53111 Bonn, Germany'],
+    ['Belmont Classic', 'Oxfordstraße 14-16, 53111 Bonn, Germany'],
+    ['Hotel Eden', 'Am Hofgarten 6, 53113 Bonn, Germany'],
+    ['Goldene Rose', 'Sankt-Anna-Gasse 9, 69117 Heidelberg, Germany'],
+    ['Altstadt Hotel', 'Sankt-Anna-Gasse 7, 69117 Heidelberg, Germany'],
+    ['Tannhäuser', 'Bergheimer Straße 8, 69115 Heidelberg, Germany'],
+    ['Leonardo Hotel', 'Pleikartsförster Straße 101, 69124 Heidelberg, Germany'],
+    ['Schönberger Hof', 'Untere Neckarstraße 54, 69117 Heidelberg, Germany'],
+    ['Hostel 45', 'Kölnstraße 45, 53111 Bonn, Germany', 'HOTEL'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  }
+});
