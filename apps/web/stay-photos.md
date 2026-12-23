@@ -1052,7 +1052,7 @@ Held: Hanover Motel One lists Georgsplatz 52 in provider but official site lists
 
 On 23 December 2026 both staging directories returned 24 properties without a credited exterior or dedicated official-photo fallback. Selected 10 property-specific Commons exterior photographs (5 per city) and 24 website-only records (13 Bonn, 11 Heidelberg). The images are historic public-facing views at capture, not a guarantee of current building condition. Required exact name, country, locality, street and civic; hostel records explicitly typed. Runtime Commons metadata validation remains mandatory before display.
 
-- [Sternhotel](https://achat-hotels.com/hotels/sternhotel-bonn), Markt 8. [Hôtel Stern - Bonn (DEA2) - 2026-09-29 - 1.jpg](https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Stern_-_Bonn_(DEA2)_-_2026-09-29_-_1.jpg), Chabe01, CC BY-SA 4.0, 2026. Street-facing signed facade; market stalls obscure part of the ground floor.
+- [Sternhotel](https://achat-hotels.com/hotels/sternhotel-bonn), Markt 8. [Hôtel Stern - Bonn (DEA2) - 2026-09-29 - 1.jpg](<https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Stern_-_Bonn_(DEA2)_-_2026-09-29_-_1.jpg>), Chabe01, CC BY-SA 4.0, 2026. Street-facing signed facade; market stalls obscure part of the ground floor.
 - [Hotel Löhndorf](https://www.hotel-loehndorf-bonn.de/), Stockenstraße 6. Website only; operator address verified.
 - [Beethoven Hotel Dreesen](https://www.beethovenhoteldreesen.de/de), Bonngasse 17. [Beethoven Hotel - Bonn.JPG](https://commons.wikimedia.org/wiki/File:Beethoven_Hotel_-_Bonn.JPG), Avi1111 dr. avishai teicher, CC BY-SA 4.0, 2015. Signed street-level frontage at Bonngasse 17.
 - [Hotel Savoy](https://hotelsavoybonn.de/), Berliner Freiheit 17. Website only; operator address verified.
