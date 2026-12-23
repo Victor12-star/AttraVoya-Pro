@@ -7760,3 +7760,397 @@ it('matches the Nuremberg hostel under equivalent German city spellings', () => 
     expect(curatedExteriorFile(stay, 'DE')).toBe('Jugendherberge 1.jpg');
   }
 });
+
+// Match reviewed Hanover/Bremen properties, not another branch or unverified civic address.
+it.each([
+  {
+    names: ['Grand Hotel Mussmann'],
+    street: 'Ernst-August-Platz',
+    houseNumbers: ['7'],
+    file: 'Grand Hotel Mussmann, Hannover.jpg',
+    website: 'https://www.grandhotel.de/en/directions/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Central-Hotel KAISERHOF', 'Central Hotel Kaiserhof'],
+    street: 'Ernst-August-Platz',
+    houseNumbers: ['4'],
+    file: 'Hotel Kaiserhof mit dem Restaurant Brunnenhof und der Café-Bar Centrale in Hannover.jpg',
+    website: 'https://centralhotel.de/Kontakt',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Intercity Hotel', 'IntercityHotel Hannover'],
+    street: 'Rosenstraße',
+    houseNumbers: ['1'],
+    file: '2019-07-13-Intercity-Hotel-Hannover.jpg',
+    website: 'https://hrewards.com/en/intercityhotel-hannover',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['City Hotel Hannover', 'CVJM City Hotel Hannover'],
+    street: 'Limburgstraße',
+    houseNumbers: ['3'],
+    file: 'CVJM City Hotel Hannover, Limburgstrasse 3 in 30159 Hannover.jpg',
+    website: 'https://cityhotelhannover.de/common/info/kontakt.html',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Central'],
+    street: 'Seilwinderstraße',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://hotel-central-hannover.de/kontakt.html',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel an der Marktkirche'],
+    street: 'Grupenstraße',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://hotel-an-der-marktkirche.de/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['June Six Hotel', 'June Six Hotel Hannover City'],
+    street: 'Kurt-Schumacher-Straße',
+    houseNumbers: ['14-16', '14/16'],
+    file: null,
+    website: 'https://june-hotels.com/en/hotels/hanover-city/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Cityhotel Thüringer Hof'],
+    street: 'Osterstraße',
+    houseNumbers: ['37'],
+    file: 'Cityhotel Thüringer Hof, Hannover.jpg',
+    website: 'https://www.thueringerhof.de/en/contact',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hanns-Lilje-Haus'],
+    street: 'Knochenhauerstraße',
+    houseNumbers: ['33'],
+    file: 'Hanns-Lilje-Haus Hotel.jpg',
+    website: 'https://www.hanns-lilje-haus.de/meta/kontakt',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel am Thielenplatz', 'Cityhotel am Thielenplatz'],
+    street: 'Thielenplatz',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.smartcityhotel-thielenplatz.de/en/contact',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Zentrum Hotel', 'Hotel Zentrum Hannover'],
+    street: 'Odeonstraße',
+    houseNumbers: ['18'],
+    file: 'Hotel Zentrum, Odeonstraße 18, 30159 Hannover.jpg',
+    website: 'https://hotelzentrum-hannover.de/kontakt-hotel-zentrum-hannover/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Concorde Hotel Am Leineschloss'],
+    street: 'Am Markte',
+    houseNumbers: ['12'],
+    file: 'Concorde Hotel am Leineschloss, gesehen von der Dammstr. 2.jpg',
+    website: 'https://concordehotel-am-leineschloss.de/en/contact/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['City Panorama', 'Hotel City Panorama'],
+    street: 'Münzstraße',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.hannover-city-panorama.de/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Novotel Suitehotel Hannover', 'Novotel Suites Hannover City'],
+    street: 'Rundestraße',
+    houseNumbers: ['9'],
+    file: 'Novotel Suites Hannover 0484.jpg',
+    website: 'https://all.accor.com/hotel/3755/index.en.shtml',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Grand Palace Hotel', 'Grand Palace Hotel Hannover'],
+    street: 'Lavesstraße',
+    houseNumbers: ['77'],
+    file: 'Lavesstraße77-78.jpg',
+    website: 'https://grand-palace-hannover.de/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Alexander Business Hotel'],
+    street: 'Goethestraße',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.alexander-business-hotel.de/kontakt.html',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Ibis Budget', 'ibis budget Hannover Hauptbahnhof'],
+    street: 'Rundestraße',
+    houseNumbers: ['7'],
+    file: 'Ibis budget Hotel Hannover.jpg',
+    website: 'https://all.accor.com/hotel/3518/index.en.shtml',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['B&D Hotel'],
+    street: 'Lützowstraße',
+    houseNumbers: ['1'],
+    file: 'B&D-Hotel Lützowstraße 1, 30159 Hannover, Ecke Goethestraße.jpg',
+    website: 'https://www.bd-hotel-hannover.de/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Yors', 'YORS Hotel Hannover City Center'],
+    street: 'Fernroder Straße',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://yors-hotels.de/yors-hannover.html',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel elaya', 'elaya hotel hannover city'],
+    street: 'Friedrichswall',
+    houseNumbers: ['21'],
+    file: null,
+    website: 'https://www.elaya-hotels.com/en/hannover-city/',
+    testLocality: '30159 Hanover, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Classico', 'Hotel Classico'],
+    street: 'Hinter dem Schütting',
+    houseNumbers: ['1a'],
+    file: null,
+    website: 'https://classico-bremen.com/hotel/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['H+ Hotel Bremen'],
+    street: 'Wachtstraße',
+    houseNumbers: ['27-29'],
+    file: null,
+    website: 'https://www.wyndhamhotels.com/de-de/trademark/bremen-germany/hplus-bremen/overview',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Radisson Blu Hotel', 'Radisson Blu Hotel Bremen'],
+    street: 'Böttcherstraße',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.radissonhotels.com/en-us/hotels/radisson-blu-bremen',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Alexander von Humboldt – Das Schiff', 'Alexander von Humboldt - Das Schiff'],
+    street: 'Schlachte',
+    houseNumbers: ['1a'],
+    file: 'Bremen, summer 2025.jpg',
+    website: 'https://alex-das-schiff.de/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hanseatic', 'City Hotel Hanseatic Bremen'],
+    street: 'Glockengang',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotel-hanseatic-bremen.de/en/kontakt/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hochzeitshaus', 'Hochzeitshaus Bremen'],
+    street: 'Wüstestätte',
+    houseNumbers: ['5'],
+    file: 'Wüstestätte 5, Bremen 02.JPG',
+    website: 'https://www.hochzeitshaus-bremen.de/kontakt-anfrage/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotelschiff Perle', 'Perle Hotelship Bremen'],
+    street: 'Schlachte',
+    houseNumbers: ['103a'],
+    file: null,
+    website: 'https://www.hotelschiff-perle-bremen.de/en/kontakt/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Kangarooms', 'Kangarooms Boutique Hotel Bremen'],
+    street: 'Schlachte',
+    houseNumbers: ['30a'],
+    file: null,
+    website: 'https://kangarooms.de/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Dorint City-Hotel Bremen', 'Dorint Hotel Bremen'],
+    street: 'Hillmannplatz',
+    houseNumbers: ['20'],
+    file: 'Dorint Hotel Bremen, Hillmannplatz, 2025-11.jpg',
+    website: 'https://hotel-bremen-city.dorint.com/en/arrival',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Achat', 'ACHAT Hotel Bremen City'],
+    street: 'Birkenstraße',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://achat-hotels.com/en/hotels/bremen-city',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Nena', 'Nena Hotel Bremen'],
+    street: 'Langenstraße',
+    houseNumbers: ['72'],
+    file: null,
+    website: 'https://nena-hotels.de/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Aventura', 'MS Aventura'],
+    street: 'Schlachte Anleger',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.aventura-online.de/uebernachtung.html',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['DORMERO Hotel', 'DORMERO Hotel Bremen'],
+    street: 'Breitenweg',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.dormero.de/hotel-bremen/',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Arthotel Ana Liberty'],
+    street: 'Rembertistraße',
+    houseNumbers: ['11'],
+    file: null,
+    website:
+      'https://www.wyndhamhotels.com/trademark/breman-germany/arthotel-ana-liberty-trademark-collection',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Garner Hotel Bremen City'],
+    street: 'Bürgermeister-Smidt-Straße',
+    houseNumbers: ['24-30'],
+    file: null,
+    website: 'https://www.ihg.com/garner-hotels/hotels/us/en/bremen/brebm/hoteldetail',
+    testLocality: '28195 Bremen, Germany',
+    country: 'DE',
+  },
+])('matches audited Hanover or Bremen accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Hanover|Bremen/u, 'Berlin');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('withholds uncertain Hanover and Bremen records and preserves the existing noncurated photo path', () => {
+  for (const [name, formattedAddress, accommodationType = 'HOTEL'] of [
+    ['Kastens Hotel Luisenhof', 'Luisenstraße 1-3, 30159 Hanover, Germany'],
+    ['Motel One', 'Georgsplatz 52, 30159 Hanover, Germany'],
+    ['Premier Inn', 'Hamburger Allee, 30161 Hanover, Germany'],
+    ['Centrum Hotel Mitte', 'Osterstraße 30, 30159 Hanover, Germany'],
+    ['Intercity Hotel', 'Andreas-Hermes-Platz 1, 30161 Hannover, Germany'],
+    ['Ibis Budget', 'Rundestraße 9, 30161 Hannover, Germany'],
+    ['Novotel Suitehotel Hannover', 'Rundestraße 7, 30161 Hannover, Germany'],
+    ['Atlantic Grand Hotel', 'Bredenstraße 23, 28195 Bremen, Germany'],
+    ['Motel One', 'Am Brill 8;10;12;14;16, 28195 Bremen, Germany'],
+    ['Stayery', 'Am Wall, 28195 Bremen, Germany'],
+    ['adagio apart hotel', 'Bahnhofsplatz, 28195 Bremen, Germany'],
+    ['Pension Isabel I', 'Süderstraße 12-16, 28199 Bremen, Germany', 'HOSTEL'],
+    ['Hochzeitshaus', 'Wüstestätte 4, 28195 Bremen, Germany'],
+    ['Alexander von Humboldt – Das Schiff', 'Schlachte 103a, 28195 Bremen, Germany'],
+    ['Hotelschiff Perle', 'Schlachte 1a, 28195 Bremen, Germany'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  }
+});
+
+it('matches Hanover hotel content under the German and English city spellings', () => {
+  for (const city of ['Hannover', 'Hanover']) {
+    const stay = {
+      ...hotel,
+      name: 'Grand Hotel Mussmann',
+      formattedAddress: `Ernst-August-Platz 7, 30159 ${city}, Germany`,
+    };
+    expect(curatedExteriorFile(stay, 'DE')).toBe('Grand Hotel Mussmann, Hannover.jpg');
+  }
+});
