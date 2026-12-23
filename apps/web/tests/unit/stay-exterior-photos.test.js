@@ -6608,3 +6608,386 @@ it('does not assign reviewed Hamburg/Frankfurt content to adjacent or uncertain 
     expect(curatedStayWebsite(stay, 'DE')).toBeNull();
   }
 });
+
+// Match reviewed Cologne/Dusseldorf properties, not another branch or unverified civic address.
+it.each([
+  {
+    names: ['Legend Hotel'],
+    street: 'Bürgerstraße',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.legendhotel.de/en/contact/direction.html',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Zum Kostbaren Blut', 'KONCEPT HOTEL Zum Kostbaren Blut'],
+    street: 'Unter Käster',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.koncepthotels.com/en/zum-kostbaren-blut-cologne/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Stern am Rathaus', 'Hotel Stern am Rathaus'],
+    street: 'Bürgerstraße',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.stern-am-rathaus.com/contact-directions/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Lint Hotel Köln', 'Lint Hotel'],
+    street: 'Lintgasse',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://www.lint-hotel.de/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Bürgerhof'],
+    street: 'Bürgerstraße',
+    houseNumbers: ['16-18'],
+    file: null,
+    website: 'https://www.buergerhof-hotel.de/en',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['CityClass Hotel Alter Markt'],
+    street: 'Alter Markt',
+    houseNumbers: ['55'],
+    file: null,
+    website: 'https://cityclass.de/en/our-hotels/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Sion'],
+    street: 'Kleine Budengasse',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.hotel-sion.de/en/hotel-sion/index.html',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Am Museum'],
+    street: 'Unter Taschenmacher',
+    houseNumbers: ['18-20'],
+    file: null,
+    website: 'https://hotel-am-museum.de/en/imprint/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Kunibert der Fiese', 'Hotel Kunibert der Fiese'],
+    street: 'Am Bollwerk',
+    houseNumbers: ['1-5'],
+    file: 'Köln Am Bollwerk 1-5.jpg',
+    website: null,
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['CityClass Hotel am Dom'],
+    street: 'Am Hof',
+    houseNumbers: ['38-46', '38 - 46'],
+    file: null,
+    website: 'https://cityclass.de/en/our-hotels/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Rhein-Hotel Sankt Martin', 'Rhein-Hotel St. Martin'],
+    street: 'Frankenwerft',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://www.rheinhotel-koeln.de/en/contact',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel an der Philhamonie', 'Hotel an der Philharmonie'],
+    street: 'Große Neugasse',
+    houseNumbers: ['36', '36-38'],
+    file: null,
+    website: 'https://www.hadpc.com/en/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['CityClass Hotel am Heumarkt'],
+    street: 'Auf dem Rothenberg',
+    houseNumbers: ['7-9'],
+    file: null,
+    website: 'https://cityclass.de/en/our-hotels/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Römerhafen'],
+    street: 'Am Bollwerk',
+    houseNumbers: ['9-11'],
+    file: null,
+    website: 'https://hotel-roemerhafen.de/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Der Löwenbräu', 'Löwenbräu Köln'],
+    street: 'Frankenwerft',
+    houseNumbers: ['21'],
+    file: 'DER LOWENBRAU KOLN ALT STADT GERMANY JULY 2012 (7690779102).jpg',
+    website: 'https://loewenbraeu-koeln.com/en/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Mondial am Dom Cologne MGallery'],
+    street: 'Kurt-Hackenberg-Platz',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://all.accor.com/hotel/1306/index.en.shtml',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Drei Kronen', 'Hotel Drei Kronen'],
+    street: 'Auf dem Brand',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.hotel-drei-kronen.de/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Hayk'],
+    street: 'Frankenwerft',
+    houseNumbers: ['9'],
+    file: 'Köln - Hotel Hayk.JPG',
+    website: 'https://www.haykhotel.com/en/hotel/',
+    testLocality: '50667 Cologne, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Breidenbacher Hof'],
+    street: 'Königsallee',
+    houseNumbers: ['11'],
+    file: 'Breidenbacher Hof, Königsallee 11, Theodor-Körner-Straße, Düsseldorf (01).jpg',
+    website: 'https://breidenbacherhof.com/en/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel St. Georg', 'Altstadt Hotel St. Georg'],
+    street: 'Hunsrückenstraße',
+    houseNumbers: ['22'],
+    file: null,
+    website: 'https://www.altstadthotel-stgeorg.de/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Altstadt Hotel Barcelona', 'Hotel Barcelona Bed and Breakfast'],
+    street: 'Hunsrückenstraße',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.altstadthotelbarcelona.de/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Steigenberger Parkhotel', 'Steigenberger Icon Parkhotel'],
+    street: 'Königsallee',
+    houseNumbers: ['1a'],
+    file: 'Steigenberger Düsseldorf IMG 0226.jpg',
+    website: 'https://hrewards.com/en/steigenberger-icon-parkhotel-duesseldorf',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Derag Livinghotel De Medici', 'Living Hotel De Medici'],
+    street: 'Mühlenstraße',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://www.living-hotels.com/en/locations/dusseldorf/living-hotel-de-medici',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Favor', 'Hotel Favor'],
+    street: 'Schadowplatz',
+    houseNumbers: ['7'],
+    file: 'Hotel Favor, Düsseldorf, April 2025.jpg',
+    website: 'https://www.hotel-favor.de/en/contact.html',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Haus Rheinblick', 'Rheinblick Hotel Düsseldorf'],
+    street: 'Mühlenstraße',
+    houseNumbers: ['15', '15-17'],
+    file: null,
+    website: 'https://www.rheinblick-hotel.com/en/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['The Wellem, Dusseldorf', 'The Wellem, Düsseldorf', 'The Wellem'],
+    street: 'Mühlenstraße',
+    houseNumbers: ['34'],
+    file: 'The Wellem Hotel, Düsseldorf, 2021-09-15.jpg',
+    website: 'https://thewellem.com/en/contact-us/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Ruby Luna', 'Ruby Luna'],
+    street: 'Kasernenstraße',
+    houseNumbers: ['39'],
+    file: 'Ruby Luna Hotel.jpg',
+    website: 'https://www.ihg.com/ruby-hotels/hotels/gb/en/dusseldorf/duslu/hoteldetail',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Carls Hotel', 'Das Carls Hotel'],
+    street: 'Benrather Straße',
+    houseNumbers: ['7a'],
+    file: null,
+    website: 'https://www.carls-hotel.de/en/contact/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['The Cloud One Hotel KöBogen', 'The Cloud One Hotel Düsseldorf-KöBogen'],
+    street: 'Joachim-Erwin-Platz',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.the-cloud-one.com/en/hotels/dusseldorf/hotel-dusseldorf-koebogen/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Orangerie', 'Boutique-Hotel Orangerie'],
+    street: 'Bäckergasse',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotel-orangerie.de/lage/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Kö59', 'Hotel Kö59 Düsseldorf'],
+    street: 'Königsallee',
+    houseNumbers: ['59'],
+    file: null,
+    website: 'https://hotel-koe59-duesseldorf.hommage-hotels.com/en/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Townhouse Düsseldorf'],
+    street: 'Bilker Straße',
+    houseNumbers: ['36'],
+    file: null,
+    website: 'https://stadthotel-duesseldorf.de/en/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['BLK Hostel'],
+    street: 'Immermannstraße',
+    houseNumbers: ['7'],
+    file: null,
+    website: 'https://www.blkhostel.de/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Max Brown Düsseldorf', 'Max Brown Midtown Düsseldorf'],
+    street: 'Kreuzstraße',
+    houseNumbers: ['19a'],
+    file: null,
+    website: 'https://maxbrownhotels.com/midtown-dusseldorf/contact/',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Limehome Düsseldorf Stresemannstraße'],
+    street: 'Stresemannstraße',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.limehome.com/suites?property=302',
+    testLocality: '40213 Dusseldorf, Germany',
+    country: 'DE',
+  },
+])('matches audited Cologne or Dusseldorf accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Cologne|Dusseldorf/u, 'Berlin');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('does not assign Cologne or Dusseldorf content to adjacent, unnumbered or uncertain records', () => {
+  for (const [name, formattedAddress] of [
+    ['CityClass Hotel Alter Markt', 'Am Hof 38-46, 50667 Cologne, Germany'],
+    ['CityClass Hotel am Dom', 'Alter Markt 55, 50667 Cologne, Germany'],
+    ['Am Hof 46', 'Am Hof 46, 50667 Cologne, Germany'],
+    ['Hotel Hayk', 'Frankenwerft 13, 50667 Cologne, Germany'],
+    ['Enteresan', 'Frankenwerft 13, 50667 Cologne, Germany'],
+    ['Hotel Römerhafen', 'Am Bollwerk 1-5, 50667 Cologne, Germany'],
+    ['XII Apostel Albergo Hotel', 'Heumarkt, 50667 Cologne, Germany'],
+    ['Hotel Altstadt Bräu', 'Unter Taschenmacher, 50667 Cologne, Germany'],
+    ['Prevôt', 'Am Bollwerk, 50667 Cologne, Germany'],
+    ['Hotel St. Georg', 'Hunsrückenstraße 5, 40213 Dusseldorf, Germany'],
+    ['Breidenbacher Hof', 'Königsallee 1a, 40212 Dusseldorf, Germany'],
+    ['Steigenberger Parkhotel', 'Königsallee 11, 40212 Dusseldorf, Germany'],
+    ['Neues Hotel an der Oper', 'Heinrich-Heine-Allee 15, 40213 Dusseldorf, Germany'],
+    ['BLK Hostel', 'Immermannstraße 7, 40210 Dusseldorf, Germany'],
+    ['Hotel Favor', 'Schadowplatz 7, 50667 Cologne, Germany'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  }
+});
