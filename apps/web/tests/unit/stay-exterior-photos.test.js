@@ -6991,3 +6991,368 @@ it('does not assign Cologne or Dusseldorf content to adjacent, unnumbered or unc
     expect(curatedStayWebsite(stay, 'DE')).toBeNull();
   }
 });
+
+// Match reviewed Stuttgart/Dresden properties, not another branch or unverified civic address.
+it.each([
+  {
+    names: ['Motel One Stuttgart-Mitte'],
+    street: 'Lautenschlagerstraße',
+    houseNumbers: ['14'],
+    file: null,
+    website: 'https://www.motel-one.com/en/hotels/stuttgart/hotel-stuttgart-mitte/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Unger'],
+    street: 'Kronenstraße',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://www.hotel-unger.de/en/service/directions/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['EmiLu Hotel', 'EmiLu Design Hotel'],
+    street: 'Nadlerstraße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.emilu-hotel.com/en/contact/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Steigenberger Graf Zeppelin'],
+    street: 'Arnulf-Klett-Platz',
+    houseNumbers: ['7'],
+    file: '20241215 Hotel Steigenberger, Stuttgart - A6401844.jpg',
+    website: 'https://hrewards.com/en/steigenberger-graf-zeppelin-stuttgart',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Der Zauberlehrling'],
+    street: 'Rosenstraße',
+    houseNumbers: ['38'],
+    file: null,
+    website: 'https://en.zauberlehrling.de/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['PLAZA INN Rieker Stuttgart Hauptbahnhof'],
+    street: 'Friedrichstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/plaza-rieker-stuttgart',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Olgaeck', 'Hotel Garni am Olgaeck'],
+    street: 'Olgastraße',
+    houseNumbers: ['39'],
+    file: null,
+    website: 'https://www.hotel-olgaeck.de/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Astoria'],
+    street: 'Hospitalstraße',
+    houseNumbers: ['29'],
+    file: null,
+    website: 'https://astoria-hotel-stuttgart.de/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Wartburg'],
+    street: 'Lange Straße',
+    houseNumbers: ['49'],
+    file: 'Straßenansichten vom Hospitalviertel 05.jpg',
+    website: 'https://hotel-wartburg-stuttgart.de/contact-hotel-wartburg-stuttgart/?lang=en',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['City-Hotel', 'City Hotel Stuttgart'],
+    street: 'Uhlandstraße',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://cityhotel-stuttgart.de/imprint/en',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Motel One Stuttgart Hauptbahnhof', 'Motel One Stuttgart-Hauptbahnhof'],
+    street: 'Kriegsbergstraße',
+    houseNumbers: ['32'],
+    file: null,
+    website: 'https://www.motel-one.com/en/hotels/stuttgart/hotel-stuttgart-hauptbahnhof/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Wirt am Berg'],
+    street: 'Gaisburgstraße',
+    houseNumbers: ['12a'],
+    file: '20170304 -Stuttgart - Gaisburgstraße 12a.jpg',
+    website: null,
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Gästehaus Ziegler', 'Hotel Gästehaus Ziegler'],
+    street: 'Blumenstraße',
+    houseNumbers: ['29'],
+    file: null,
+    website: 'https://www.hotel-ziegler.com/home/en/double-room/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['JUNGLE N°5'],
+    street: 'Weberstraße',
+    houseNumbers: ['5a'],
+    file: null,
+    website: 'https://jungle5.de/en/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Novum Hotel Boulevard', 'Hotel Boulevard'],
+    street: 'Marienstraße',
+    houseNumbers: ['3b'],
+    file: null,
+    website: 'https://www.novum-hotels.com/en/hotel-boulevard-stuttgart',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Royal'],
+    street: 'Sophienstraße',
+    houseNumbers: ['35'],
+    file: null,
+    website: 'https://royalstuttgart.de/en/hotel/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Kronen-Hotel', 'Kronenhotel Stuttgart'],
+    street: 'Kronenstraße',
+    houseNumbers: ['48'],
+    file: null,
+    website: 'https://www.kronenhotel-stuttgart.de/about-us.html',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Jugendherberge Stuttgart International', 'Youth Hostel Stuttgart International'],
+    street: 'Haußmannstraße',
+    houseNumbers: ['27'],
+    file: null,
+    website: 'https://www.jugendherberge.de/en/youth-hostels/stuttgart-international/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Hotel am Wilhelmsplatz'],
+    street: 'Wilhelmsplatz',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://www.hotelamwilhelmsplatz.de/',
+    testLocality: '70173 Stuttgart, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['NH Collection Dresden Altmarkt'],
+    street: 'An der Kreuzkirche',
+    houseNumbers: ['2'],
+    file: '20121018106DR Dresden Altmarkt Südseite.jpg',
+    website: 'https://www.nh-collection.com/en/hotel/nh-collection-dresden-altmarkt',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Star G Hotel Premium', 'Star G Hotel Premium Dresden Altmarkt'],
+    street: 'Altmarkt',
+    houseNumbers: ['4'],
+    file: 'Dresden, Altmarkt 4, Star G Hotel, 17.6.2.40-060449.jpg',
+    website: 'https://www.starghotels.com/en/star-g-hotel-premium-dresden-altmarkt/',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Premier Inn Dresden City Zentrum', 'Premier Inn Dresden City Centre'],
+    street: 'Dr.-Külz-Ring',
+    houseNumbers: ['15a'],
+    file: null,
+    website:
+      'https://www.premierinn.com/gb/en/hotels/germany/saxony/dresden/dresden-city-centre.html?cid=YEXT_DRECIT',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['ibis budget Dresden City'],
+    street: 'Wilsdruffer Straße',
+    houseNumbers: ['25'],
+    file: null,
+    website: 'https://all.accor.com/hotel/7514/index.en.shtml',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Gewandhaus Hotel', 'Gewandhaus Dresden'],
+    street: 'Ringstraße',
+    houseNumbers: ['1'],
+    file: 'Dresden Gewandhaus 1.jpg',
+    website: 'https://www.gewandhaus-hotel.de/',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Aparthotel „Am Schloss”', 'Aparthotel Am Schloss'],
+    street: 'Schössergasse',
+    houseNumbers: ['16'],
+    file: '20120914122MDR Dresden Neumarktgebiet Schössergasse Ecke Sporergasse 7.jpg',
+    website: 'https://www.aparthotels-frauenkirche.de/aparthotel-am-schloss-en.html',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Felix Suiten', 'Felix im Staycity Dresden'],
+    street: 'Kleine Brüdergasse',
+    houseNumbers: ['1-5'],
+    file: null,
+    website: 'https://dein-felix.de/dresden/kontakt',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hampton by Hilton Dresden City Centre'],
+    street: 'Ringstraße',
+    houseNumbers: ['4'],
+    file: null,
+    website:
+      'https://www.hilton.com/en/hotels/drscchx-hampton-dresden-city-centre/?SEO_id=OTHR-EMEA-HX-DRSCCHX',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Taschenbergpalais Kempinski', 'Hotel Taschenbergpalais Kempinski Dresden'],
+    street: 'Taschenberg',
+    houseNumbers: ['3'],
+    file: 'Taschenbergpalais Dresden 2025-12-04 01.jpg',
+    website:
+      'https://www.kempinski.com/en/hotel-taschenbergpalais/overview/hotel-information/our-hotel',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['The Cloud One', 'The Cloud One Hotel Dresden-Frauenkirche'],
+    street: 'Neumarkt',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.the-cloud-one.com/en/hotels/dresden/hotel-dresden-frauenkirche/',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hotel Suitess'],
+    street: 'Rampische Straße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.suitess-hotel.com/access.html',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Hilton Dresden'],
+    street: 'An der Frauenkirche',
+    houseNumbers: ['5'],
+    file: 'Hotel Hilton Dresden.JPG',
+    website: 'https://www.hilton.com/en/hotels/drshitw-hilton-dresden/',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Innside Dresden'],
+    street: 'Salzgasse',
+    houseNumbers: ['4'],
+    file: 'INNSIDE Hotel Dresden (2).jpg',
+    website: 'https://www.melia.com/en/hotels/germany/dresden/innside-dresden',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+  {
+    names: ['Premier Inn Dresden City Prager Straße'],
+    street: 'Ferdinandstraße',
+    houseNumbers: ['14'],
+    file: null,
+    website:
+      'https://www.premierinn.com/gb/en/hotels/germany/saxony/dresden/dresden-city-prager-strasse.html?cid=GLBC_DREPRA',
+    testLocality: '01067 Dresden, Germany',
+    country: 'DE',
+  },
+])('matches audited Stuttgart or Dresden accommodation $names', (entry) => {
+  const locality = entry.testLocality;
+  const wrongLocality = locality.replace(/Stuttgart|Dresden/u, 'Berlin');
+  const type = entry.accommodationType ?? 'HOTEL';
+  for (const name of entry.names) {
+    for (const street of [entry.street, entry.alternateStreet].filter(Boolean)) {
+      for (const number of entry.houseNumbers) {
+        for (const formattedAddress of [
+          `${name}, ${street} ${number}, ${locality}`,
+          `${name}, ${street}, ${number}, ${locality}`,
+        ]) {
+          const stay = { ...hotel, name, accommodationType: type, formattedAddress };
+          expect(curatedExteriorFile(stay, entry.country)).toBe(entry.file);
+          expect(curatedStayWebsite(stay, entry.country)).toBe(entry.website);
+          expect(curatedStayWebsite(stay, 'SE')).toBeNull();
+          expect(
+            curatedStayWebsite(
+              { ...stay, accommodationType: type === 'HOSTEL' ? 'HOTEL' : 'HOSTEL' },
+              entry.country,
+            ),
+          ).toBeNull();
+          for (const bad of [
+            `${street} 999, ${locality}`,
+            `${street}, 999, ${locality}`,
+            `${street} ${number}, ${wrongLocality}`,
+            `Unrelated Street ${number}, ${locality}`,
+            `${street}, ${locality}`,
+          ]) {
+            expect(
+              curatedExteriorFile({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+            expect(
+              curatedStayWebsite({ ...stay, formattedAddress: bad }, entry.country),
+            ).toBeNull();
+          }
+        }
+      }
+    }
+  }
+});
+
+it('does not assign Stuttgart or Dresden photos or websites to ambiguous or incorrect properties', () => {
+  for (const [name, formattedAddress, accommodationType = 'HOTEL'] of [
+    ['Numa', 'Rotebühlplatz 4, 70173 Stuttgart, Germany'],
+    ['Motel One Stuttgart-Mitte', 'Kriegsbergstraße 32, 70174 Stuttgart, Germany'],
+    ['Hotel Wirt am Berg', 'Gaisburgstraße 12, 70182 Stuttgart, Germany'],
+    ['Alex 30 Hostel', 'Alexanderstraße 30, 70184 Stuttgart, Germany', 'HOSTEL'],
+    ['Jugendherberge Stuttgart International', 'Haußmannstraße 27, 70188 Stuttgart, Germany'],
+    ['Amedia Plaza Dresden', 'Jüdenhof, 01067 Dresden, Germany'],
+    ['Hapimag Stadtresidenz Dresden', 'Landhausstraße, 01067 Dresden, Germany'],
+    ['Premier Inn Dresden City Zentrum', 'Ferdinandstraße 14, 01069 Dresden, Germany'],
+    ['Aparthotel Am Schloss', 'Schössergasse 23, 01067 Dresden, Germany'],
+    ['Hotel Suitess', 'Rampische Straße, 01067 Dresden, Germany'],
+    ['Ferienwohnung Altmarkt', 'Altmarkt 24, 01067 Dresden, Germany', 'APARTMENT'],
+  ]) {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  }
+});
