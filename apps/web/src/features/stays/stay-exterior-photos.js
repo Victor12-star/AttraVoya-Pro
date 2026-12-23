@@ -5800,7 +5800,7 @@ const heidelberg = [
     requireHouseNumber: true,
   },
   {
-    names: ['Hemingway\'s Hostel', 'Hemingways Hostel'],
+    names: ["Hemingway's Hostel", 'Hemingways Hostel'],
     street: 'Fahrtgasse',
     houseNumbers: ['1'],
     file: null,
