@@ -1288,3 +1288,48 @@ Audited 48 provider rows (47 distinct properties; the Hyatt Regency Mainz is lis
 Select Hotel Wiesbaden City is now Garner at the same address; the current operator's property page is used. Hotel Hansa's current operator corroborates the historic Hansa building. Hof Ehrenfels has a temporary holiday closure from 24 December to 4 January; this is not a permanent closure.
 
 Held Wiesbaden: cosy Appartment (rental), citta trüffel and Drei Lilien (operator status or website uncertain), Hotel Luisenhof, Business Hostel Wiesbaden PRIME and Aurora (provider street without civic number), Hotel am Kochbrunnen (current operator unverified), [Achat Premium City-Wiesbaden](https://tourismus.wiesbaden.de/downloads/dokumente/260223_Reiseplaner_2025.26_engl_web.pdf#page=31) (closed), and [Nassauer Hof](https://nassauer-hof-wiesbaden.hommage-hotels.com/) (temporarily closed for renovation). Held Mainz: Hotel Schwan, EJ9 Boardinghaus and Terminus (operator website unverified), Kolpinghaus (tourist accommodation status uncertain), Hotel Mainzer Hof (missing civic number) and Saarstraße 2 (rental). No photo inferred from neighboring buildings.
+
+## Augsburg and Regensburg — 26 December 2026
+
+Audited 48 provider rows. Augsburg: 5 exterior-photo cards (4 newly sourced plus the existing Hotel Maximilian's image) and 10 website-only fallbacks among 24 listings. Regensburg: 6 exterior photos and 12 website-only fallbacks among 24 listings. All matched properties also have property-specific operator websites. Commons source pages and previews were reviewed for identity, exterior suitability, author and commercially reusable licence; the existing runtime credit validator remains mandatory. Historical photos are not current-condition guarantees.
+
+### Augsburg
+
+- [Hotel am Rathaus](https://www.hotel-am-rathaus-augsburg.de/en-hotel.html), Am Hinteren Perlachberg 1. [GER Augsburg, Am Hinteren Perlachberg 0001.jpg](https://commons.wikimedia.org/wiki/File:GER_Augsburg%2C_Am_Hinteren_Perlachberg_0001.jpg), -wuppertaler, CC BY 4.0, 2023-06-30. Elevated, partly obstructed view of the hotel building on its street.
+- [Hotel Lochbrunner](https://www.hotel-lochbrunner.de/en/html/contact.html), Karlstraße 15. Website only; operator page or corroborated property address.
+- [Hotel Augusta](https://www.bestwestern.de/en/hotels/Augsburg/Best-Western-Hotel-Augusta/hotel), Ludwigstraße 2. Website only; operator page or corroborated property address.
+- [Maxim Suites by Elias Holl](https://www.gsh-hotels.com/en/augsburg-maxim-suites/), Maximilianstraße 39. Website only; operator page or corroborated property address.
+- [City Hotel - Ost am Kö](https://www.ostamkoe.de/en), Fuggerstraße 4-6. Website only; operator page or corroborated property address.
+- [Hotel Maximilian's](https://www.hotelmaximilians.com/en/), Maximilianstraße 40. [Augsburg Hotel 3 Mohren Fassade.JPG](https://commons.wikimedia.org/wiki/File:Augsburg_Hotel_3_Mohren_Fassade.JPG), Alois Wüst, CC BY-SA 3.0. Existing live automatic image; historic Drei Mohren façade, verified as the same hotel. Explicit match preserves coverage.
+- [City Hostel](https://www.jakoberhof.de/en-gb/city-hostel), Jakoberstraße 39. Website only; operator page or corroborated property address.
+- [Hotel Jakober Hof](https://www.jakoberhof.de/), Jakoberstraße 41. [Jakoberstrasse 41 Augsburg 1.jpg](https://commons.wikimedia.org/wiki/File:Jakoberstrasse_41_Augsburg_1.jpg), Ricardalovesmonuments, CC BY-SA 4.0, 2021-07-23. Angled signed hotel façade.
+- [DJH Jugendherberge Augsburg](https://www.jugendherberge.de/jugendherbergen/augsburg/), Unterer Graben 6. Website only; operator page or corroborated property address.
+- [Dom Hotel Augsburg](https://www.augsburg-domhotel.com/contact-route), Frauentorstraße 8. [Augsburg, Frauentorstraße 8, 001.jpg](https://commons.wikimedia.org/wiki/File:Augsburg%2C_Frauentorstra%C3%9Fe_8%2C_001.jpg), Tilman2007, CC BY-SA 3.0, 2014-05-14. Street corner with hotel signage.
+- [Altstadthotel Augsburg](https://www.altstadthotelaugsburg.de/), Kapuzinergasse 6. [Kapuzinergasse 6 Augsburg 2021.jpg](https://commons.wikimedia.org/wiki/File:Kapuzinergasse_6_Augsburg_2021.jpg), Ricardalovesmonuments, CC BY-SA 4.0, 2021-07-25. Historic angled frontage with hotel sign.
+- [ibis Augsburg Hauptbahnhof](https://www.gsh-hotels.com/en/augsburg-ibis/), Halderstraße 25. Website only; operator page or corroborated property address.
+- [Hotel Augsburger Hof](https://www.augsburger-hof.de/en/contact/), Auf dem Kreuz 2. Website only; operator page or corroborated property address.
+- [Rugs Hotel Augsburg](https://www.wyndhamhotels.com/en-uk/trademark/augsburg-germany/rugs-hotel-augsburg-trademark-collection), Halderstraße 29. Website only; operator page or corroborated property address.
+- [Maison Viktoria Augsburg](https://hotels-maison.com/viktoria-augsburg/kontakt/), Viktoriastraße 4. Website only; operator page or corroborated property address.
+
+### Regensburg
+
+- [Kaiserhof](https://www.kaiserhof-am-dom.de/), Kramgasse 10-12. [Regensburg Kramgasse 12 2013.jpg](https://commons.wikimedia.org/wiki/File:Regensburg_Kramgasse_12_2013.jpg), Mathias Plonka (plonma1), CC BY-SA 3.0, 2013-01-23. Signed hotel frontage at number 12 within the verified 10–12 range.
+- [Bischofshof](https://www.hotel-bischofshof.de/), Krauterermarkt 3. Website only; operator page or corroborated property address.
+- [Goliath am Dom](https://www.hotel-goliath.de/), Goliathstraße 10. Website only; operator page or corroborated property address.
+- [Münchner Hof](https://muenchner-hof.de/anfahrt), Tändlergasse 9. [Tändlergasse 9 Regensburg 2013.JPG](https://commons.wikimedia.org/wiki/File:T%C3%A4ndlergasse_9_Regensburg_2013.JPG), Johanning, CC BY-SA 3.0, 2013-10-31. Angled frontage with hotel sign.
+- [Hotel Orphée - Kleines Haus](https://hotel-orphee.de/hotel), Wahlenstraße 1. Website only; operator page or corroborated property address.
+- [Herzogshof](https://herzogshof.com/), Domplatz 3. Website only; operator page or corroborated property address.
+- [Altstadthotel Am Pach](https://derpatrizier.de/zimmer-preise), Untere Bachgasse 9. Website only; operator page or corroborated property address.
+- [Hotel David](https://www.hotel-david.de/en/contact.html), Goldene-Bären-Straße 7. Website only; operator page or corroborated property address.
+- [Hotel Orphée - Großes Haus](https://hotel-orphee.de/hotel), Untere Bachgasse 8. Website only; operator page or corroborated property address.
+- [Altstadthotel Arch](https://www.altstadthotel-arch.com/en/faqs), Haidplatz 2-4. [Regensburg, Haidplatz, 2017-06 CN-02.jpg](https://commons.wikimedia.org/wiki/File:Regensburg%2C_Haidplatz%2C_2017-06_CN-02.jpg), Steffen Schmitz, CC BY-SA 4.0, 2017-06-15. Signed hotel building facing Haidplatz.
+- [Roter Hahn](https://roter-hahn.com/), Rote-Hahnen-Gasse 10. [Rote-Hahnen-Gasse 10 Regensburg 2011.JPG](https://commons.wikimedia.org/wiki/File:Rote-Hahnen-Gasse_10_Regensburg_2011.JPG), Johanning, CC BY-SA 3.0, 2011-03-20. Historic signed hotel and restaurant frontage.
+- [Kolping Hotel](https://kolpinghaus-regensburg.de/preiswert-uebernachten/), Adolph-Kolping-Straße 1. Website only; operator page or corroborated property address.
+- [Rote 19](https://www.hotel-rote19.de/), Obermünsterstraße 19. Website only; operator page or corroborated property address.
+- [Goldenes Kreuz](https://www.hotel-goldeneskreuz.com/contact), Haidplatz 7. [Kaiserherberge Goldenes Kreuz Regensburg Haidplatz 7 D-3-62-000-543 04.jpg](https://commons.wikimedia.org/wiki/File:Kaiserherberge_Goldenes_Kreuz_Regensburg_Haidplatz_7_D-3-62-000-543_04.jpg), Paep56, CC BY-SA 4.0, 2016-09-11. Elevated wide view of the hotel and square.
+- [Das Regensburg Hotel](https://das-regensburg.de/), Jesuitenplatz 1. Website only; operator page or corroborated property address.
+- [Ostello](https://www.ostello-regensburg.de/kontakt), Schäffnerstraße 20. Website only; operator page or corroborated property address.
+- [Sorat Insel-Hotel Regensburg](https://www.sorat-hotels.com/en/hotel/regensburg.html), Müllerstraße 7. [Regensburg Sorat Insel Hotel.jpg](https://commons.wikimedia.org/wiki/File:Regensburg_Sorat_Insel_Hotel.jpg), Neitram, CC BY-SA 4.0, 2014-04-12. Distant signed waterfront hotel viewed from the stone bridge.
+- [Bohemian](https://chin-chin.de/en/), Gesandtenstraße 12. Website only; operator page or corroborated property address.
+
+Augsburg: held Nonstop Hostel (current property-specific operator page not corroborated), Henry's Sleeping (official site lists a different street), Arthotel ANA Living (property-specific operator page not corroborated), Augsburg Apartments, Altstadt Appartements, Hostel SLEPS (unsupported provider types), Pilgerunterkunft (pilgrim-specific lodging), rwa ug and Dede (operator unverified). Maxim Suites is not assigned the pre-hotel photograph of number 39. Regensburg: held Domresidenz Apartments, Aufhauser Hof and Hotel am Peterstor (unsupported provider types), Elements, Little 7 Boutique Hotel and Hotel zum Blauen Krebs (operator page not verified). The Goliathhaus at number 4 is not Hotel Goliath at number 10. The Orphée branches use the operator's shared hotel page; the operator's [arrival directions](https://hotel-orphee.de/assets/pdf/de/anfahrt-grosses-und-kleines-haus_01.pdf) corroborate each separate address. Am Pach is now der Patrizier; Bohemian is now CHIN-CHIN at the same address ([operator announcement](https://chin-chin.de/news-detail-page/where-hotel-and-bar-become-one)). Interior, window-only and ambiguous neighboring-property images were excluded.
