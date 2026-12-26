@@ -7118,7 +7118,7 @@ const augsburg = [
     requireHouseNumber: true,
   },
   {
-    names: ['Hotel Maximilian\'s'],
+    names: ["Hotel Maximilian's"],
     street: 'Maximilianstraße',
     houseNumbers: ['40'],
     file: 'Augsburg Hotel 3 Mohren Fassade.JPG',
