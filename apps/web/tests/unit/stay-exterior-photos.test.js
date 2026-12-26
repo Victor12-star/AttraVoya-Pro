@@ -11647,7 +11647,7 @@ it('matches the 48 reviewed Augsburg and Regensburg listings without guessing', 
       'Altstadthotel Arch',
       'Altstadthotel Arch, Haidplatz 2-4, 93047 Regensburg, Germany',
       'HOTEL',
-      'Regensburg, Haidplatz, 2017-06 CN-02.jpg',
+      'Haidplatz 3-4 Regensburg-1.jpg',
       'https://www.altstadthotel-arch.com/en/faqs',
     ],
     [
