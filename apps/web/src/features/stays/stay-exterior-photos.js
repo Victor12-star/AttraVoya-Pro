@@ -7280,7 +7280,7 @@ const regensburg = [
     names: ['Altstadthotel Arch'],
     street: 'Haidplatz',
     houseNumbers: ['2-4'],
-    file: 'Regensburg, Haidplatz, 2017-06 CN-02.jpg',
+    file: 'Haidplatz 3-4 Regensburg-1.jpg',
     website: 'https://www.altstadthotel-arch.com/en/faqs',
     requireHouseNumber: true,
   },
