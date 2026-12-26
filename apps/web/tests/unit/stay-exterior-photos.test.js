@@ -12303,18 +12303,14 @@ it.each([
     const stay = { ...hotel, name, formattedAddress, coordinates: undefined };
     const licensePath = license.replace('CC ', '').toLowerCase().replace(' ', '/');
     const page = {
-      title: 'File:' + file,
+      title: `File:${file}`,
       imageinfo: [
         {
-          url:
-            'https://upload.wikimedia.org/wikipedia/commons/' +
-            directory +
-            '/' +
-            encodeURIComponent(file.replaceAll(' ', '_')),
+          url: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
           extmetadata: {
             Artist: { value: author },
             LicenseShortName: { value: license },
-            LicenseUrl: { value: 'https://creativecommons.org/licenses/' + licensePath + '/' },
+            LicenseUrl: { value: `https://creativecommons.org/licenses/${licensePath}/` },
           },
         },
       ],
@@ -12327,6 +12323,6 @@ it.each([
       license: licensePath,
       directory,
     });
-    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe('File:' + file);
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
   },
 );
