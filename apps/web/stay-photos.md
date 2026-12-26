@@ -1333,3 +1333,49 @@ Audited 48 provider rows. Augsburg: 5 exterior-photo cards (4 newly sourced plus
 - [Bohemian](https://chin-chin.de/en/), Gesandtenstraße 12. Website only; operator page or corroborated property address.
 
 Augsburg: held Nonstop Hostel (current property-specific operator page not corroborated), Henry's Sleeping (official site lists a different street), Arthotel ANA Living (property-specific operator page not corroborated), Augsburg Apartments, Altstadt Appartements, Hostel SLEPS (unsupported provider types), Pilgerunterkunft (pilgrim-specific lodging), rwa ug and Dede (operator unverified). Maxim Suites is not assigned the pre-hotel photograph of number 39. Regensburg: held Domresidenz Apartments, Aufhauser Hof and Hotel am Peterstor (unsupported provider types), Elements, Little 7 Boutique Hotel and Hotel zum Blauen Krebs (operator page not verified). The Goliathhaus at number 4 is not Hotel Goliath at number 10. The Orphée branches use the operator's shared hotel page; the operator's [arrival directions](https://hotel-orphee.de/assets/pdf/de/anfahrt-grosses-und-kleines-haus_01.pdf) corroborate each separate address. Am Pach is now der Patrizier; Bohemian is now CHIN-CHIN at the same address ([operator announcement](https://chin-chin.de/news-detail-page/where-hotel-and-bar-become-one)). Interior, window-only and ambiguous neighboring-property images were excluded.
+
+## Kiel and Lübeck, Germany
+
+Audited 48 provider rows. Kiel: 4 exterior photos and 18 website-only fallbacks among 24 listings. Lübeck: 4 exterior photos and 8 website-only fallbacks among 24 listings. The exact Commons source, displayed exterior, author, reuse licence and property identity were reviewed. Historical views do not guarantee current appearance. The runtime Commons credit validator remains mandatory; no media is copied from hotel websites.
+
+### Kiel
+
+- [B&B Hotel Kiel-Holstenbrücke](https://www.hotel-bb.com/en/hotel/kiel-holstenbruecke), Willestraße 8-10. Website only; property-specific operator page or corroborated address.
+- [Holiday Inn the niu Welly](https://www.ihg.com/holidayinn/hotels/de/de/kiel/kelwk/hoteldetail), Andreas-Gayk-Straße 10. Website only; property-specific operator page or corroborated address.
+- [Hotel Kiel-Schwedenkai](https://www.motel-one.com/en/hotels/kiel/hotel-kiel-schwedenkai/), Holstenbrücke 26. Website only; property-specific operator page or corroborated address.
+- [Astor](https://astor-kiel.campanile.com/en-us/), Holstenplatz 1. Website only; property-specific operator page or corroborated address.
+- [City Hostel Kiel](https://www.cityhostel-kiel.de/kontakt/), Kleiner Kuhberg 32-34. Website only; property-specific operator page or corroborated address.
+- [Flämischer Hof](https://www.flaemischer-hof.de/kontakt), Flämische Straße 4. Website only; property-specific operator page or corroborated address.
+- [Hostel am Hafen](https://hostel-am-hafen.de/), Wall 58. Website only; property-specific operator page or corroborated address.
+- [Hampton by Hilton Kiel](https://www.hilton.com/en/hotels/kelshhx-hampton-kiel-city-centre/hotel-location/), Exerzierplatz 5. [Hampton by Hilton in Kiel bei Nacht .jpg](https://commons.wikimedia.org/wiki/File:Hampton_by_Hilton_in_Kiel_bei_Nacht_.jpg), Michael Brandtner, CC BY-SA 4.0, 2021-03-20. Distant night view of the newly built hotel, with street lamps and mist.
+- [Centro Hotel Consul](https://consul-kiel.de/), Walkerdamm 11. Website only; property-specific operator page or corroborated address.
+- [Steigenberger Conti Hansa](https://hrewards.com/en/steigenberger-conti-hansa-kiel), Schloßgarten 7. Website only; property-specific operator page or corroborated address.
+- [Unique](https://www.unique-atlantic.de/en/hotel-kiel/stay/arrival-and-parking), Kaistraße 30. Website only; property-specific operator page or corroborated address.
+- [tom Kyle](https://hotel-tomkyle.de/en/kontakt/), Langer Segen 5a. Website only; property-specific operator page or corroborated address.
+- [Atlantic Hotel](https://www.atlantic-hotels.de/en/hotel-kiel/location-arrival/), Raiffeisenstraße 2. [Kiel IMG 3774 atlantic hotel.JPG](https://commons.wikimedia.org/wiki/File:Kiel_IMG_3774_atlantic_hotel.JPG), Bjoertvedt, CC BY-SA 3.0, 2013-05-01. Angled daylight street view of the hotel building opposite the station.
+- [Liegeplatz 13](https://liegeplatz-13-kiel.premiereclasse.com/en-us/), Königsweg 13. Website only; property-specific operator page or corroborated address.
+- [InterCityHotel Kiel](https://hrewards.com/en/intercityhotel-kiel), Kaistraße 54. Website only; property-specific operator page or corroborated address.
+- [Hotel Berliner Hof by Coffee Fellows Hotels](https://www.coffee-fellows-hotels.com/en/hotel/kiel), Ringstraße 6. [In der Ringstraße (09) (53149945636).jpg](<https://commons.wikimedia.org/wiki/File:In_der_Ringstra%C3%9Fe_(09)_(53149945636).jpg>), Rüdiger Stehn, CC BY-SA 2.0, 2023-08-22. Angled Ringstraße façade, with visible Berliner Hof signage.
+- [Rabe's Hotel](https://rabes-hotel.de/en/contact/), Ringstraße 30. Website only; property-specific operator page or corroborated address.
+- [Hotel Wiking](https://hotel-wiking.com/en/), Schützenwall 1-3. Website only; property-specific operator page or corroborated address.
+- [DJH Jugendherberge Kiel](https://www.jugendherberge.de/en/youth-hostels/kiel/), Johannesstraße 1. Website only; property-specific operator page or corroborated address.
+- [B&B Hotel Kiel-City](https://www.hotel-bb.com/en/hotel/kiel-city), Kaistraße 70. Website only; property-specific operator page or corroborated address.
+- [Me and All Hotel Kiel](https://www.hyatt.com/me-and-all-hotels/en-US/keljk-me-and-all-hotel-kiel/hotel-info), Kaistraße 80. [Me and all hotels in Kiel.jpg](https://commons.wikimedia.org/wiki/File:Me_and_all_hotels_in_Kiel.jpg), simmmox, CC BY-SA 4.0, 2021-12-13. Dusk view across the railway tracks, with illuminated hotel signage.
+- [Hotel Runge](https://www.hotel-runge.de/anreise), Elisabethstraße 16. Website only; property-specific operator page or corroborated address.
+
+### Lübeck
+
+- [Motel One Lübeck](https://www.motel-one.com/en/hotels/lubeck/hotel-lubeck/), Schüsselbuden 15. [Motel One HL 3688.jpg](https://commons.wikimedia.org/wiki/File:Motel_One_HL_3688.jpg), Kresspahl, CC BY-SA 4.0, 2018-04-22. Signed side entrance and gabled hotel frontage.
+- [ATLANTIC Hotel Lübeck](https://www.atlantic-hotels.de/en/hotel-luebeck/location-arrival/), Schmiedestraße 9-15. Website only; property-specific operator page or corroborated address.
+- [The Layhead B&B](https://thelayhead.de/en/), Fischstraße 22. Website only; property-specific operator page or corroborated address.
+- [Hotel Jensen am Holstentor](https://www.hotel-jensen.de/en/index.php), An der Obertrave 4. Website only; property-specific operator page or corroborated address.
+- Anno 1216, Alfstraße 38. [Hotel anno 1216, Alfstraße 38 in Lübeck (1).jpg](<https://commons.wikimedia.org/wiki/File:Hotel_anno_1216%2C_Alfstra%C3%9Fe_38_in_L%C3%BCbeck_(1).jpg>), Pauli-Pirat, CC BY-SA 4.0, 2026-10-28. Signed red-brick stepped-gable frontage while operating as Hotel anno 1216.
+- [DJH Jugendherberge Lübeck "Altstadt"](https://www.jugendherberge.de/jugendherbergen/luebeck-altstadt/?path=%2Fportraet%2F), Mengstraße 33. Website only; property-specific operator page or corroborated address.
+- [Radisson Blu Senator Hotel](https://www.senatorhotel.de/en/contact), Willy-Brandt-Allee 6. [Lübeck, das Radisson Blu Senator Hotel.JPG](https://commons.wikimedia.org/wiki/File:L%C3%BCbeck%2C_das_Radisson_Blu_Senator_Hotel.JPG), Dguendel, CC BY 4.0, 2018-06-28. Angled daylight exterior across the Trave.
+- [Klassik Altstadt Hotel](https://www.klassik-altstadt-hotel.de/en/), Fischergrube 52. Website only; property-specific operator page or corroborated address.
+- [schickSAAL](https://schicksaal.net/kontakt/), Clemensstraße 7. Website only; property-specific operator page or corroborated address.
+- [Park Inn](https://www.radissonhotels.com/en-us/hotels/park-inn-luebeck/contact), Willy-Brandt-Allee 1-5. Website only; property-specific operator page or corroborated address.
+- [Hotel Fisher's Loft](https://fishersloft-hotel.de/en/contact/), Fischergrube 83. Website only; property-specific operator page or corroborated address.
+- [KO15](https://ko15.de/), Koberg 12-15. [Koberg 12 Lübeck 2021-08-20 4.jpg](https://commons.wikimedia.org/wiki/File:Koberg_12_L%C3%BCbeck_2021-08-20_4.jpg), Z thomas, CC BY-SA 4.0, 2021-08-20. Signed hotel frontage at number 12 within the provider’s 12-15 address range.
+
+Kiel: held Am Kieler Schloss (supplier omits the civic number) and Basic Hotel Ostseehalle (current operator site/status could not be corroborated). The archive photos of Astor, Wiking and Conti Hansa use ported licences not currently accepted by the runtime. Lübeck: held CVJM (organisation rather than verified hotel), Hotel an der Marienkirche and Hotel Alter Speicher (ceased conventional hotel operation or closed), Hotel am Dom (missing civic number), Zur Alten Stadtmauer (operator and supplier addresses differ), and the unsupported short-term rentals and guest houses. The [regional tourism authority](https://www.sh-tourismus.de/poi-detail-ansicht/hotel-anno-1216-3804) corroborates Anno 1216’s address, but the official site could not be loaded, so no curated website was added for that photo-bearing listing. Fisher’s Loft has a verified operator URL; its candidate building image predates the hotel conversion, so it remains website-only. Inexact or interior-only views were excluded.
