@@ -8918,7 +8918,7 @@ const bielefeld = [
     requireHouseNumber: true,
   },
   {
-    names: ['Sunday Hotel Bielefeld Johannisberg'],
+    names: ['Sunday Hotel Bielefeld Johannisberg', 'Sunday Hotel Bielefeld  Johannisberg'],
     street: 'Am Johannisberg',
     houseNumbers: ['5'],
     file: null,
