@@ -7804,6 +7804,7 @@ const trier = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
 const wurzburg = [
   {
     names: ['Hotel Zum Winzermännle'],
@@ -7951,6 +7952,7 @@ const wurzburg = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
 const bamberg = [
   {
     names: ['Hotel Casa Italia'],
@@ -8106,6 +8108,7 @@ const bamberg = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
 const koblenz = [
   {
     names: ['Hotel Brenner'],
@@ -8221,6 +8224,7 @@ const koblenz = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
 const erfurt = [
   {
     names: ['Haus Maximilian'],
