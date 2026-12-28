@@ -17500,3 +17500,20 @@ it.each([
     expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
   },
 );
+
+it('accepts the exact live Sunday Hotel Bielefeld double-space provider name', () => {
+  const stay = {
+    ...hotel,
+    name: 'Sunday Hotel Bielefeld  Johannisberg',
+    formattedAddress:
+      'Sunday Hotel Bielefeld  Johannisberg, Am Johannisberg 5, 33615 Bielefeld, Germany',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBe('https://bielefeld.booksundays.com/about.html');
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(
+    curatedStayWebsite(
+      { ...stay, formattedAddress: 'Am Johannisberg 6, 33615 Bielefeld, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+});
