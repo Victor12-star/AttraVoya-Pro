@@ -10252,6 +10252,234 @@ const offenbachAmMain = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const reutlingen = [
+  {
+    names: ['Aspire Elements'],
+    street: 'Kaiserpassage',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://aspire-hotels.com/elements/en/homepage/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Dormero'],
+    street: 'Kaiserstraße',
+    houseNumbers: ['33'],
+    file: null,
+    website: 'https://www.dormero.de/en/hotel-reutlingen/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Württemberger Hof'],
+    street: 'Bahnhofstraße',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://www.hotel-wuerttemberger-hof.de/en/contact.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Germania'],
+    street: 'Unter den Linden',
+    houseNumbers: ['20'],
+    file: null,
+    website: 'https://www.germania-hotel.de/EN/Kontakt.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['RiKu Hotel Reutlingen'],
+    street: 'Burkhardt+Weber-Straße',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.riku-hotel.de/reutlingen/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['City Hotel Fortuna'],
+    street: 'Am Echazufer',
+    houseNumbers: ['22'],
+    file: null,
+    website: 'https://city-hotel-reutlingen.de/contact/?lang=en',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Die günstige Hotelalternative'],
+    street: 'Rappenhaldestraße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://xn--gnstige-hotelalternative-vsc.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Garni Kurtz'],
+    street: 'Rappenhaldestraße',
+    houseNumbers: ['11'],
+    file: null,
+    website: 'https://www.hotelreutlingen.com/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel in Laisen'],
+    street: 'In Laisen',
+    houseNumbers: ['36a'],
+    file: null,
+    website: 'https://hotel-hil.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Fortuna Hotel Reutlingen'],
+    street: 'Carl-Zeiss-Straße',
+    houseNumbers: ['75'],
+    file: null,
+    website: 'https://hotel-reutlingen.de/contact/?lang=en',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const eningenUnterAchalm = [
+  {
+    names: ['Hotel Restaurant Eninger Hof'],
+    street: 'Am Kappelbach',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.eninger-hof.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel am Arbach'],
+    street: 'Arbachtalstraße',
+    houseNumbers: ['20/1'],
+    file: null,
+    website: 'https://www.hotel-am-arbach.de/index.php',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const pfullingen = [
+  {
+    names: ['Klostergarten'],
+    street: 'Klosterstraße',
+    houseNumbers: ['30'],
+    file: null,
+    website: 'https://klostergarten-pfullingen.de/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const bremerhaven = [
+  {
+    names: ['Hotel Adena'],
+    street: 'Am Leher Tor',
+    houseNumbers: ['2'],
+    file: null,
+    website: 'https://www.hotel-adena.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Arthotel ANA Nautic'],
+    street: 'Stresemannstraße',
+    houseNumbers: ['110'],
+    file: null,
+    website: 'https://www.nautichotels.com/de/kontakt',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Haverkamp'],
+    street: 'Prager Straße',
+    houseNumbers: ['34'],
+    file: null,
+    website: 'https://hotel-haverkamp.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Haverkamp Suites'],
+    street: 'Schleswiger Straße',
+    houseNumbers: ['22'],
+    file: null,
+    website: 'https://hotel-haverkamp.de/en/uebernachten/haverkamp-suite/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['B&B Hotel Bremerhaven'],
+    street: 'Barkhausenstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/bremerhaven',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['The Liberty'],
+    street: 'Columbusstraße',
+    houseNumbers: ['67'],
+    file: null,
+    website: 'https://www.liberty-bremerhaven.com/en',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel am Theaterplatz'],
+    street: 'Schleswiger Straße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hotel-am-theaterplatz.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Nordsee Hotel'],
+    street: 'Theodor-Heuss-Platz',
+    houseNumbers: ['14-18'],
+    file: null,
+    website: 'https://www.nordseehotels.com/city/en/welcome',
+    requireHouseNumber: true,
+  },
+  // Exact hotel exterior, visually reviewed on Commons; creator and licence checked at runtime.
+  {
+    names: ['Hotel an der Karlstadt'],
+    street: 'An der Karlstadt',
+    houseNumbers: ['35'],
+    file: 'An der Karlstadt - Bremerhaven 01.jpg',
+    website: 'https://hotel-an-der-karlstadt-bremerhaven.de/impressum',
+    requireHouseNumber: true,
+  },
+  // Exact hotel exterior, visually reviewed on Commons; creator and licence checked at runtime.
+  {
+    names: ['im-jaich hotel bremerhaven'],
+    street: 'Am Neuen Hafen',
+    houseNumbers: ['19'],
+    file: 'Hotel im-jaich Bremerhaven.jpg',
+    website: 'https://www.im-jaich.de/urlaub/bremerhaven/hotel-bremerhaven/lage-und-anfahrt/',
+    requireHouseNumber: true,
+  },
+  // Exact hotel exterior, visually reviewed on Commons; creator and licence checked at runtime.
+  {
+    names: ['Atlantic Hotel Sail City'],
+    street: 'Am Strom',
+    houseNumbers: ['1'],
+    file: 'Atlantic Hotel Sail City - Bremerhaven 01.jpg',
+    website: 'https://www.atlantic-hotels.de/hotel-sail-city-bremerhaven/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Premier Inn Bremerhaven'],
+    street: 'Schleusenstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website:
+      'https://www.premierinn.com/de/de/hotels/deutschland/bremen/bremerhaven/bremerhaven.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['limehome'],
+    street: 'Kantstraße',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.limehome.com/suites?city=120&guests=1&property=315',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -10407,6 +10635,10 @@ const curatedCities = [
   { country: 'DE', localities: ['pforzheim'], entries: pforzheim },
   { country: 'DE', localities: ['ispringen'], entries: ispringen },
   { country: 'DE', localities: ['offenbach am main'], entries: offenbachAmMain },
+  { country: 'DE', localities: ['reutlingen'], entries: reutlingen },
+  { country: 'DE', localities: ['eningen unter achalm'], entries: eningenUnterAchalm },
+  { country: 'DE', localities: ['pfullingen'], entries: pfullingen },
+  { country: 'DE', localities: ['bremerhaven'], entries: bremerhaven },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
