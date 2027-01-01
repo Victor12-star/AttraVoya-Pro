@@ -65,7 +65,14 @@ function nearby(place, point, radius) {
   return Math.hypot(latitude, longitude) * 111195 <= radius;
 }
 
-function readCredit(page) {
+// These exact, reviewed Ulm Commons files request the same plain-text credit we
+// already display with the source and licence. Other custom credits stay rejected.
+const reviewedDuplicateAttributionFiles = new Set([
+  'File:Ulm Rabengasse 2 2021 09 25.jpg',
+  'File:Ulm Kronengasse 8 2011 09 15.jpg',
+]);
+
+function readCredit(page, curated = false) {
   const info = page.imageinfo?.[0];
   const meta = info?.extmetadata;
   const path = info?.url?.match(
@@ -76,6 +83,12 @@ function readCredit(page) {
     .replaceAll('&amp;', '&')
     .replace(/\s+/gu, ' ')
     .trim();
+  const attribution = meta?.Attribution?.value;
+  const reviewedDuplicateAttribution =
+    curated &&
+    reviewedDuplicateAttributionFiles.has(page.title) &&
+    author === 'Andreas F. Borchert' &&
+    attribution === author;
   const licence = meta?.LicenseShortName?.value;
   const cc = licence?.match(/^CC (BY(?:-SA)?) (1\.0|2\.0|2\.5|3\.0|4\.0)$/u);
   if (
@@ -83,7 +96,7 @@ function readCredit(page) {
     !author ||
     author.length > 120 ||
     meta.Restrictions?.value ||
-    meta.Attribution?.value ||
+    (attribution && !reviewedDuplicateAttribution) ||
     (!cc && licence !== 'CC0')
   ) {
     return null;
@@ -252,7 +265,7 @@ export async function findCommonsFileCredits(names, signal, request = fetch) {
   );
   const credits = new Map();
   for (const page of response.pages ?? []) {
-    const credit = readCredit(page);
+    const credit = readCredit(page, true);
     if (credit && titles.some((title) => normalize(title) === normalize(credit.file))) {
       credits.set(normalize(credit.file), credit);
     }
