@@ -22802,3 +22802,506 @@ it.each([
 ])('allows only the reviewed alternate civic address for %s', (name, formattedAddress, website) => {
   expect(curatedStayWebsite({ ...hotel, name, formattedAddress }, 'DE')).toBe(website);
 });
+
+const moenchengladbachKrefeldInventory = [
+  {
+    name: 'Hotel Select',
+    formattedAddress: 'Hotel Select, Ludwigstraße, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.woshotels.de/',
+    provider: 'geoapify',
+    externalId:
+      '51062cb98ac5b7194059f4eca820f5984940f00103f901025cf9130000000092030c486f74656c2053656c656374',
+    reviewedStreet: 'Ludwigstraße',
+    reviewedPostalCode: '41061',
+    officialNumber: '3',
+  },
+  {
+    name: 'Hotel Burgund',
+    formattedAddress: 'Hotel Burgund, Kaiserstraße 85, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Leonardo-Hotel',
+    formattedAddress: 'Leonardo-Hotel, Speicker Straße, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.leonardo-hotels.de/monchengladbach/leonardo-hotel-monchengladbach',
+    provider: 'geoapify',
+    externalId:
+      '51d146640e38b9194059b06c8bd761984940f00103f901394d61f40000000092030e4c656f6e6172646f2d486f74656c',
+    reviewedStreet: 'Speicker Straße',
+    reviewedPostalCode: '41061',
+    officialNumber: '49',
+  },
+  {
+    name: 'Mercure Parkhotel',
+    formattedAddress: 'Mercure Parkhotel, Beethovenstraße, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Fair Hotel',
+    formattedAddress: 'Fair Hotel, Hindenburgstraße, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'the niu Stream',
+    formattedAddress: 'the niu Stream, Aachener Straße 120, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.ihg.com/holiday-inn-the-niu/hotels/de/de/monchengladbach/mglsm/hoteldetail',
+  },
+  {
+    name: 'Hotel Garni Gladbacher Hof',
+    formattedAddress:
+      'Hotel Garni Gladbacher Hof, Hindenburgstraße, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Haus Caspers',
+    formattedAddress: 'Haus Caspers, Blumenberger Straße, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'B&B Hotel Mönchengladbach',
+    formattedAddress:
+      'B&B Hotel Mönchengladbach, Breitenbachstraße, 41065 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/moenchengladbach',
+    provider: 'geoapify',
+    externalId:
+      '51fb62eb83f8cc1940592d589eb165994940f00102f901ebfd5b0f0000000092031a42264220486f74656c204dc3b66e6368656e676c616462616368',
+    reviewedStreet: 'Breitenbachstraße',
+    reviewedPostalCode: '41065',
+    officialNumber: '41',
+  },
+  {
+    name: 'Palazzo Hotel',
+    formattedAddress: 'Palazzo Hotel, Hindenburgstraße 286, 41061 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.palazzo-moenchengladbach.de/hotels/PALAZZO-HOTEL---MONCHENGLADBACH/Anfahrt-und-Kontakt/',
+  },
+  {
+    name: '10 V',
+    formattedAddress: '10 V, Rudolfstraße 10v, 41068 Mönchengladbach, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel-Restaurant Rosenmeer',
+    formattedAddress: 'Hotel-Restaurant Rosenmeer, Schürenweg, 41063 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.rosenmeer.net/kontakt/',
+    provider: 'geoapify',
+    externalId:
+      '519c397f6ec3bb19405999b9c0e5b19a4940f00103f901e4467b090000000092031a486f74656c2d52657374617572616e7420526f73656e6d656572',
+    reviewedStreet: 'Schürenweg',
+    reviewedPostalCode: '41063',
+    officialNumber: '45-47',
+  },
+  {
+    name: 'Heidehaus',
+    formattedAddress: 'Heidehaus, Viersener Straße, 41063 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-heidehaus.de/index.html',
+    provider: 'geoapify',
+    externalId:
+      '519f4ec3013eb1194059f8cdb348c99a4940f00103f90124ffcd1400000000920309486569646568617573',
+    reviewedStreet: 'Viersener Straße',
+    reviewedPostalCode: '41063',
+    officialNumber: '285',
+  },
+  {
+    name: 'Buchenhof',
+    formattedAddress: 'Buchenhof, Peter-Krall-Straße, 41065 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-buchenhof-mg.de/',
+    provider: 'geoapify',
+    externalId:
+      '51b93077d267dc1940590eab2e96d8984940f00103f901cb15ce140000000092030942756368656e686f66',
+    reviewedStreet: 'Peter-Krall-Straße',
+    reviewedPostalCode: '41065',
+    officialNumber: '18',
+  },
+  {
+    name: 'Hotel-Restaurant Schürings',
+    formattedAddress: 'Hotel-Restaurant Schürings, Hehnerholt 94, 41069 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-schuerings.de/hotel/',
+  },
+  {
+    name: 'Schätzelein',
+    formattedAddress: 'Schätzelein, Watelerstraße 83, 41239 Mönchengladbach, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'T3 Hotel Cityloft',
+    formattedAddress: 'T3 Hotel Cityloft, Dahlener Straße 119-123, 41239 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-cityloft.de/',
+  },
+  {
+    name: 'Gasthof Loers',
+    formattedAddress: 'Gasthof Loers, Mürrigerstraße 17, 41068 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.gasthofloers.de/hotel-1/',
+  },
+  {
+    name: 'Hotel Rheydter Residenz',
+    formattedAddress:
+      'Hotel Rheydter Residenz, Lehwaldstraße 27-29, 41236 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.rheydter-residenz.de/index.php/ihreresidenz.html',
+  },
+  {
+    name: 'Hotel Schürkens',
+    formattedAddress: 'Hotel Schürkens, Dünner Straße 31, 41066 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.restaurant-schuerkens.de/hotel-schuerkens/',
+  },
+  {
+    name: 'Parkhotel',
+    formattedAddress: 'Parkhotel, Endepohlstraße, 41236 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel McDreams',
+    formattedAddress: 'Hotel McDreams, Odenkirchener Straße 129, 41236 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.mcdreamshotels.de/hotel-in-moenchengladbach.html',
+  },
+  {
+    name: 'Palace St. George',
+    formattedAddress: 'Palace St. George, Konrad-Zuse-Ring, 41179 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel-Restaurant Anchovis',
+    formattedAddress: 'Hotel-Restaurant Anchovis, Dammer Straße 89, 41066 Mönchengladbach, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel am Nordwall',
+    formattedAddress: 'Hotel am Nordwall, Nordwall, 47799 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Europa',
+    formattedAddress: 'Hotel Europa, Albrechtplatz 8, 47799 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'City Hotel',
+    formattedAddress: 'City Hotel, Philadelphiastraße 63, 47799 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://tripinn-hotels.com/krefeld/',
+  },
+  {
+    name: 'Hotel Bayrischer Hof',
+    formattedAddress: 'Hotel Bayrischer Hof, Hansastraße 105, 47799 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.bayrischer-hof-krefeld.de/de-DE/homepage',
+  },
+  {
+    name: 'Ibis Budget Duesseldorf Messe Krefeld',
+    formattedAddress:
+      'Ibis Budget Duesseldorf Messe Krefeld, Hansastraße 28,30, 47799 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://all.accor.com/hotel/3083/index.de.shtml',
+  },
+  {
+    name: 'B&B Hotel Krefeld-City',
+    formattedAddress: 'B&B Hotel Krefeld-City, Bahnstraße 73, 47799 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/krefeld-city',
+  },
+  {
+    name: 'LiRo Apartments',
+    formattedAddress: 'LiRo Apartments, Gladbacher Straße 169, 47805 Krefeld, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Krefelder Hof',
+    formattedAddress: 'Krefelder Hof, Uerdinger Straße 245, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Niederrheinischer Hof',
+    formattedAddress: 'Niederrheinischer Hof, Hülser Straße 398-402, 47803 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://celinahotel-krefeld.com/',
+  },
+  {
+    name: 'Villa Medici',
+    formattedAddress: 'Villa Medici, Schönwasserstraße 73, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.villa-medici-krefeld.de/',
+  },
+  {
+    name: 'Garden Hotel Krefeld',
+    formattedAddress: 'Garden Hotel Krefeld, Schönwasserstraße 12a, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://gardenhotel.de/kontakt/',
+  },
+  {
+    name: 'Villa Medici',
+    formattedAddress: 'Villa Medici, Schönwasserstraße, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Alte Post',
+    formattedAddress: 'Alte Post, Uerdinger Straße 550a, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.alte-post-krefeld.de/',
+  },
+  {
+    name: 'Benger',
+    formattedAddress: 'Benger, Uerdinger Straße 620, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Krefeld Denkmal 497 Uerdinger Straße 620.jpg',
+    website: 'https://www.hotel-benger.de/',
+  },
+  {
+    name: 'B&B Hotel Krefeld-Süd',
+    formattedAddress: 'B&B Hotel Krefeld-Süd, Europark Fichtenhain A 1, 47807 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/krefeld-sued',
+  },
+  {
+    name: 'Hotel Holiday Inn Express Krefeld',
+    formattedAddress:
+      'Hotel Holiday Inn Express Krefeld, Kommunikationsstraße 1, 47807 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/krefeld/qkfkf/hoteldetail',
+  },
+  {
+    name: 'Hotel Klings',
+    formattedAddress: 'Hotel Klings, Krefelder Straße 81, 47839 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-klings.de/',
+  },
+  {
+    name: 'Hotel garni Bayernstube',
+    formattedAddress: 'Hotel garni Bayernstube, Schelthofer Straße, 47918 St. Tönis, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Zur Brücke',
+    formattedAddress: 'Zur Brücke, Viktor-Jakubowicz-Straße 4, 47829 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Orange Inn',
+    formattedAddress: 'Orange Inn, Am Egelsberg 32, 47802 Krefeld, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Bingers Kleine Scheune',
+    formattedAddress: 'Bingers Kleine Scheune, Fellerhöfe, 47877 Willich, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Mercure Tagungs & Landhotel Krefeld',
+    formattedAddress:
+      'Mercure Tagungs & Landhotel Krefeld, Elfrather Weg 5, 47802 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.mercure-tagungs-und-landhotel-krefeld.de/',
+  },
+  {
+    name: 'Pension Rörtgen',
+    formattedAddress: 'Pension Rörtgen, Niederstraße 78, 47829 Krefeld, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Roatel Willich',
+    formattedAddress: 'Roatel Willich, Akira-Okada-Straße, 47877 Willich, Germany',
+    accommodationType: 'OTHER',
+    file: null,
+    website: null,
+  },
+];
+
+it.each(moenchengladbachKrefeldInventory)(
+  'matches the Mönchengladbach and Krefeld inventory for $name',
+  ({ file, website, ...record }) => {
+    const stay = { ...hotel, ...record };
+    expect(curatedExteriorFile(stay, 'DE')).toBe(file);
+    expect(curatedStayWebsite(stay, 'DE')).toBe(website);
+    expect(curatedExteriorFile(stay, 'AT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'AT')).toBeNull();
+  },
+);
+
+const moenchengladbachKrefeldWrongIdentities = moenchengladbachKrefeldInventory
+  .filter(({ website }) => website)
+  .flatMap(
+    ({
+      name,
+      formattedAddress,
+      accommodationType,
+      provider,
+      externalId,
+      reviewedStreet,
+      reviewedPostalCode,
+    }) => {
+      // The ibis supplier address contains a separate comma-delimited range endpoint.
+      const normalizedAddress = formattedAddress.replace(
+        'Hansastraße 28,30,',
+        'Hansastraße 28-30,',
+      );
+      const [property, civicAddress, locality, country] = normalizedAddress.split(', ');
+      const street = reviewedStreet ?? civicAddress.replace(/ \d+(?:-\d+)?[a-z]?$/u, '');
+      const addressWith = (civic, city = locality) => [property, civic, city, country].join(', ');
+      const changes = [
+        { name: 'Unverified property of the same brand' },
+        { formattedAddress: addressWith(`${street} 999`) },
+        { formattedAddress: addressWith(civicAddress, '99999 Berlin') },
+        { formattedAddress: addressWith('Unrelated Straße 17') },
+        { accommodationType: 'HOSTEL' },
+      ];
+      if (reviewedStreet) {
+        changes.push(
+          { provider: 'other-provider' },
+          { externalId: 'different-supplier-property' },
+          { externalId: null },
+          { formattedAddress: addressWith(street, locality.replace(reviewedPostalCode, '99999')) },
+          { formattedAddress: addressWith(`${street}, 999`) },
+        );
+      } else {
+        changes.push({ formattedAddress: addressWith(street) });
+      }
+      return changes.map((change) => ({
+        name,
+        formattedAddress,
+        accommodationType,
+        provider,
+        externalId,
+        change,
+      }));
+    },
+  );
+
+it.each(moenchengladbachKrefeldWrongIdentities)(
+  'rejects incorrect Mönchengladbach or Krefeld identity for $name: $change',
+  ({ change, ...record }) => {
+    const stay = { ...hotel, ...record, ...change };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  },
+);
+
+it.each(moenchengladbachKrefeldInventory.filter(({ reviewedStreet }) => reviewedStreet))(
+  'accepts the independently reviewed full civic address of $name without a supplier ID',
+  ({ name, formattedAddress, reviewedStreet, officialNumber, website, accommodationType }) => {
+    const stay = {
+      ...hotel,
+      name,
+      accommodationType,
+      formattedAddress: formattedAddress.replace(
+        `, ${reviewedStreet},`,
+        `, ${reviewedStreet} ${officialNumber},`,
+      ),
+    };
+    expect(curatedStayWebsite(stay, 'DE')).toBe(website);
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  },
+);
+
+it('checks the exact Krefeld Benger Commons exterior and its licence', async () => {
+  const stay = {
+    ...hotel,
+    name: 'Benger',
+    formattedAddress: 'Benger, Uerdinger Straße 620, 47800 Krefeld, Germany',
+    accommodationType: 'HOTEL',
+    coordinates: undefined,
+  };
+  const file = 'Krefeld Denkmal 497 Uerdinger Straße 620.jpg';
+  const page = {
+    title: `File:${file}`,
+    imageinfo: [
+      {
+        url: `https://upload.wikimedia.org/wikipedia/commons/1/1c/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
+        extmetadata: {
+          Artist: { value: '<a>Rudolfo42</a>' },
+          LicenseShortName: { value: 'CC BY-SA 4.0' },
+          LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' },
+          Restrictions: { value: '' },
+        },
+      },
+    ],
+  };
+  const request = vi.fn().mockResolvedValue(reply([page]));
+  const result = await findStayExteriorPhotos([stay], 'en', 'DE', undefined, request);
+  expect(result.get(stay.key)).toMatchObject({
+    file: file.replaceAll(' ', '_'),
+    author: 'Rudolfo42',
+    license: 'by-sa/4.0',
+    directory: '1/1c',
+  });
+  expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+});
