@@ -5,7 +5,7 @@ import {
 } from '../destinations/world-photos.js';
 import { findApprovedStayMedia } from './approved-stay-media.js';
 
-/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], requireHouseNumber?: boolean, accommodationType?: 'HOSTEL', file: string|null, website: string|null }} CuratedStayEntry */
+/** @typedef {{ names: string[], street: string, alternateStreet?: string, locality?: string, alternateLocality?: string, postalCode?: string, houseNumbers?: string[], requireHouseNumber?: boolean, reviewedMissingCivic?: {provider: string, externalId: string, postalCode: string}, accommodationType?: 'HOSTEL', file: string|null, website: string|null }} CuratedStayEntry */
 
 // Exact public property names and streets prevent a similar hotel or chain branch from matching.
 // File titles come from Commons; licence and creator metadata are checked before display.
@@ -11015,6 +11015,277 @@ const gelsenkirchen = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const moenchengladbach = [
+  // Former Hotel Select at Ludwigstraße 3; operator changed in June 2026.
+  {
+    names: ['Hotel Select', 'WOS Hotel'],
+    street: 'Ludwigstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.woshotels.de/',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '51062cb98ac5b7194059f4eca820f5984940f00103f901025cf9130000000092030c486f74656c2053656c656374',
+      postalCode: '41061',
+    },
+  },
+  {
+    names: ['Leonardo-Hotel', 'Leonardo Hotel Mönchengladbach'],
+    street: 'Speicker Straße',
+    houseNumbers: ['49'],
+    file: null,
+    website: 'https://www.leonardo-hotels.de/monchengladbach/leonardo-hotel-monchengladbach',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '51d146640e38b9194059b06c8bd761984940f00103f901394d61f40000000092030e4c656f6e6172646f2d486f74656c',
+      postalCode: '41061',
+    },
+  },
+  {
+    names: ['the niu Stream', 'Holiday Inn - the niu, Stream Mönchengladbach'],
+    street: 'Aachener Straße',
+    houseNumbers: ['120'],
+    file: null,
+    website:
+      'https://www.ihg.com/holiday-inn-the-niu/hotels/de/de/monchengladbach/mglsm/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['B&B Hotel Mönchengladbach'],
+    street: 'Breitenbachstraße',
+    houseNumbers: ['41'],
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/moenchengladbach',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '51fb62eb83f8cc1940592d589eb165994940f00102f901ebfd5b0f0000000092031a42264220486f74656c204dc3b66e6368656e676c616462616368',
+      postalCode: '41065',
+    },
+  },
+  {
+    names: ['Palazzo Hotel'],
+    street: 'Hindenburgstraße',
+    houseNumbers: ['286'],
+    file: null,
+    website:
+      'https://www.palazzo-moenchengladbach.de/hotels/PALAZZO-HOTEL---MONCHENGLADBACH/Anfahrt-und-Kontakt/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel-Restaurant Rosenmeer'],
+    street: 'Schürenweg',
+    houseNumbers: ['45-47', '45'],
+    file: null,
+    website: 'https://www.rosenmeer.net/kontakt/',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '519c397f6ec3bb19405999b9c0e5b19a4940f00103f901e4467b090000000092031a486f74656c2d52657374617572616e7420526f73656e6d656572',
+      postalCode: '41063',
+    },
+  },
+  {
+    names: ['Heidehaus'],
+    street: 'Viersener Straße',
+    houseNumbers: ['285'],
+    file: null,
+    website: 'https://www.hotel-heidehaus.de/index.html',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '519f4ec3013eb1194059f8cdb348c99a4940f00103f90124ffcd1400000000920309486569646568617573',
+      postalCode: '41063',
+    },
+  },
+  {
+    names: ['Buchenhof'],
+    street: 'Peter-Krall-Straße',
+    houseNumbers: ['18'],
+    file: null,
+    website: 'https://hotel-buchenhof-mg.de/',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '51b93077d267dc1940590eab2e96d8984940f00103f901cb15ce140000000092030942756368656e686f66',
+      postalCode: '41065',
+    },
+  },
+  {
+    names: ['Hotel-Restaurant Schürings'],
+    street: 'Hehnerholt',
+    houseNumbers: ['94'],
+    file: null,
+    website: 'https://hotel-schuerings.de/hotel/',
+    requireHouseNumber: true,
+  },
+  // Official civic range 119–125 includes the supplier range 119–123.
+  {
+    names: ['T3 Hotel Cityloft'],
+    street: 'Dahlener Straße',
+    houseNumbers: ['119-123', '119-125', '119'],
+    file: null,
+    website: 'https://www.hotel-cityloft.de/',
+    requireHouseNumber: true,
+  },
+  // Operator spells the street Müriger Straße and uses postcode 41066; provider spells it Mürrigerstraße and uses 41068. Exact name, civic number and city reviewed.
+  {
+    names: ['Gasthof Loers'],
+    street: 'Mürrigerstraße',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://www.gasthofloers.de/hotel-1/',
+    requireHouseNumber: true,
+    alternateStreet: 'Müriger Straße',
+  },
+  {
+    names: ['Hotel Rheydter Residenz'],
+    street: 'Lehwaldstraße',
+    houseNumbers: ['27-29', '27'],
+    file: null,
+    website: 'https://www.rheydter-residenz.de/index.php/ihreresidenz.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Schürkens'],
+    street: 'Dünner Straße',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://www.restaurant-schuerkens.de/hotel-schuerkens/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel McDreams', 'McDreams Hotel Mönchengladbach'],
+    street: 'Odenkirchener Straße',
+    houseNumbers: ['129'],
+    file: null,
+    website: 'https://www.mcdreamshotels.de/hotel-in-moenchengladbach.html',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const krefeld = [
+  // Former City Hotel, now TRIP INN; official site notes a temporary winter holiday through 3 January 2027.
+  {
+    names: ['City Hotel', 'TRIP INN Cityhotel Krefeld'],
+    street: 'Philadelphiastraße',
+    houseNumbers: ['63', '63-65'],
+    file: null,
+    website: 'https://tripinn-hotels.com/krefeld/',
+    requireHouseNumber: true,
+  },
+  // Exact street, civic address and name; official postcode 47798 differs from supplier 47799.
+  {
+    names: ['Hotel Bayrischer Hof'],
+    street: 'Hansastraße',
+    houseNumbers: ['105'],
+    file: null,
+    website: 'https://www.bayrischer-hof-krefeld.de/de-DE/homepage',
+    requireHouseNumber: true,
+  },
+  // Supplier formats the reviewed civic range 28–30 as 28,30.
+  {
+    names: ['Ibis Budget Duesseldorf Messe Krefeld', 'ibis budget Krefeld Messe Düsseldorf'],
+    street: 'Hansastraße',
+    houseNumbers: ['28', '28-30'],
+    file: null,
+    website: 'https://all.accor.com/hotel/3083/index.de.shtml',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['B&B Hotel Krefeld-City'],
+    street: 'Bahnstraße',
+    houseNumbers: ['73'],
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/krefeld-city',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Niederrheinischer Hof', 'Hotel Celina Niederrheinischer Hof'],
+    street: 'Hülser Straße',
+    houseNumbers: ['398-402', '398'],
+    file: null,
+    website: 'https://celinahotel-krefeld.com/',
+    requireHouseNumber: true,
+  },
+  // Only the numbered supplier listing is approved; the duplicate with no civic number is not.
+  {
+    names: ['Villa Medici'],
+    street: 'Schönwasserstraße',
+    houseNumbers: ['73'],
+    file: null,
+    website: 'https://www.villa-medici-krefeld.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Garden Hotel Krefeld'],
+    street: 'Schönwasserstraße',
+    houseNumbers: ['12a'],
+    file: null,
+    website: 'https://gardenhotel.de/kontakt/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Alte Post'],
+    street: 'Uerdinger Straße',
+    houseNumbers: ['550a'],
+    file: null,
+    website: 'https://www.alte-post-krefeld.de/',
+    requireHouseNumber: true,
+  },
+  // 2019 Commons exterior shows the hotel signage at the exact heritage address. Rudolfo42, CC BY-SA 4.0.
+  {
+    names: ['Benger', 'Hotel Benger'],
+    street: 'Uerdinger Straße',
+    houseNumbers: ['620'],
+    file: 'Krefeld Denkmal 497 Uerdinger Straße 620.jpg',
+    website: 'https://www.hotel-benger.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['B&B Hotel Krefeld-Süd'],
+    street: 'Europark Fichtenhain A',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/krefeld-sued',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Holiday Inn Express Krefeld', 'Holiday Inn Express Krefeld - Dusseldorf'],
+    street: 'Kommunikationsstraße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/krefeld/qkfkf/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Klings'],
+    street: 'Krefelder Straße',
+    houseNumbers: ['81'],
+    file: null,
+    website: 'https://hotel-klings.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Mercure Tagungs & Landhotel Krefeld'],
+    street: 'Elfrather Weg',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.mercure-tagungs-und-landhotel-krefeld.de/',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -11178,6 +11449,8 @@ const curatedCities = [
   { country: 'DE', localities: ['wuppertal'], entries: wuppertal },
   { country: 'DE', localities: ['bochum'], entries: bochum },
   { country: 'DE', localities: ['gelsenkirchen'], entries: gelsenkirchen },
+  { country: 'DE', localities: ['mönchengladbach', 'moenchengladbach'], entries: moenchengladbach },
+  { country: 'DE', localities: ['krefeld'], entries: krefeld },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
@@ -11193,8 +11466,8 @@ function normalize(value) {
 }
 
 // The supplier can name a different entrance street for the same property.
-/** @param {CuratedStayEntry} entry @param {string[]} parts @param {string} country */
-function matchesStreet(entry, parts, country) {
+/** @param {CuratedStayEntry} entry @param {string[]} parts @param {string} country @param {boolean} allowMissingCivic */
+function matchesStreet(entry, parts, country, allowMissingCivic = false) {
   // German suppliers sometimes transliterate ß to ss; keep this equivalence country-scoped.
   /** @param {string} value */
   const streetSpelling = (value) => (country === 'DE' ? value.replaceAll('ß', 'ss') : value);
@@ -11210,7 +11483,15 @@ function matchesStreet(entry, parts, country) {
         const next = matchingParts[index + 1]?.replace(/[–—]/gu, '-').replace(/\s+/gu, '');
         // Strictly reviewed properties require a civic number even when the provider separates it.
         if (entry.requireHouseNumber || country === 'IT' || country === 'BE') {
-          return Boolean(next && entry.houseNumbers?.includes(next));
+          return (
+            Boolean(next && entry.houseNumbers?.includes(next)) ||
+            // Only a reviewed website-only supplier record may omit its civic number.
+            // A conflicting number never qualifies, even with the reviewed supplier ID.
+            (allowMissingCivic &&
+              Boolean(
+                matchingParts[index + 1]?.startsWith(`${entry.reviewedMissingCivic?.postalCode} `),
+              ))
+          );
         }
         if (country === 'NL' && entry.houseNumbers && next && /^\d+(?:-\d+)?[a-z]?$/u.test(next)) {
           return entry.houseNumbers.includes(next);
@@ -11289,7 +11570,18 @@ function matchCuratedStay(stay, country) {
             !entry.postalCode ||
             (dutchPostalCodes.length > 0 &&
               dutchPostalCodes.every((code) => code === entry.postalCode))) &&
-          matchesStreet(entry, parts, country),
+          matchesStreet(
+            entry,
+            parts,
+            country,
+            country === 'DE' &&
+              entry.file === null &&
+              Boolean(
+                entry.reviewedMissingCivic &&
+                stay.provider === entry.reviewedMissingCivic.provider &&
+                stay.externalId === entry.reviewedMissingCivic.externalId,
+              ),
+          ),
       );
     });
   return matches.length === 1 ? matches[0] : null;
