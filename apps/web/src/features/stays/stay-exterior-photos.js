@@ -6751,6 +6751,15 @@ const essen = [
     website: 'https://www.center-hotel-essen.de/',
     requireHouseNumber: true,
   },
+  // 2019 exterior of the hotel on Martin-Kremmer-Straße at Zollverein. Commons title retains its original spelling.
+  {
+    names: ['hotel friends Zeche Zollverein Essen'],
+    street: 'Martin-Kremmer-Straße',
+    houseNumbers: ['1'],
+    file: 'Hotel auf Zolverein.jpg',
+    website: 'https://www.hotelfriends.de/location',
+    requireHouseNumber: true,
+  },
 ];
 
 /** @type {CuratedStayEntry[]} */
@@ -10772,6 +10781,240 @@ const wuppertal = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const bochum = [
+  // The 2012 Park Inn exterior is the current Mercure building at Massenbergstraße 19-21.
+  {
+    names: ['Mercure Hotel Bochum City'],
+    street: 'Massenbergstraße',
+    houseNumbers: ['19-21', '19'],
+    file: 'Bochum - Ostring - Park Inn 01 ies.jpg',
+    website: 'https://www.mercure-hotel-bochum.de/en/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['limehome Bochum Kortumstraße'],
+    street: 'Kortumstraße',
+    houseNumbers: ['46-48'],
+    file: null,
+    website: 'https://www.limehome.com/suites?city=142&guests=1&lang=en&property=369',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Holiday Inn Express'],
+    street: 'Viktoriastraße',
+    houseNumbers: ['14b'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/de/de/bochum/qbobh/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['B&B HOTEL Bochum-Hbf Nord'],
+    street: 'Kurt-Schumacher-Platz',
+    houseNumbers: ['13-15'],
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/bochum-hbf-nord',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Ostmeier'],
+    street: 'Westring',
+    houseNumbers: ['35'],
+    file: null,
+    website: 'https://www.hotel-ostmeier.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['B&B HOTEL Bochum Hbf-Süd'],
+    street: 'Universitätsstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/bochum-hbf-sued',
+    requireHouseNumber: true,
+  },
+  // The official Garner address is Nordring 44-50; the provider uses 44.
+  {
+    names: ['Garner Hotel Bochum'],
+    street: 'Nordring',
+    houseNumbers: ['44', '44-50'],
+    file: null,
+    website: 'https://www.ihg.com/garner-hotels/hotels/de/de/bochum/qboab/hoteldetail',
+    requireHouseNumber: true,
+  },
+  // The official city branch is Alleestraße 30-32; do not match the adjacent Nena listing.
+  {
+    names: ['B&B-Hotel'],
+    street: 'Alleestraße',
+    houseNumbers: ['30', '30-32'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/bochum-city',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Art Hotel Tucholsky'],
+    street: 'Viktoriastraße',
+    houseNumbers: ['73'],
+    file: null,
+    website: 'https://art-hotel-tucholsky.de/',
+    requireHouseNumber: true,
+  },
+  // Photographed in August 2009, after the current Bermuda3Eck hostel opened in January 2009.
+  {
+    names: ['DJH Jugendherberge Bochum'],
+    street: 'Humboldtstraße',
+    houseNumbers: ['59-63'],
+    file: 'Bochum Jugendherberge.jpg',
+    website: 'https://www.jugendherberge.de/jugendherbergen/bochum/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Hotel Aleo'],
+    street: 'Nordring',
+    houseNumbers: ['30'],
+    file: null,
+    website: 'https://hotel-aleo.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Claudius'],
+    street: 'Claudius-Höfe',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.hotel-claudius.de/en/contact-directions',
+    requireHouseNumber: true,
+  },
+  // The current operator confirms it reopened the former Courtyard building in July 2024.
+  {
+    names: ['Welcome Parkhotel Bochum'],
+    street: 'Klinikstraße',
+    houseNumbers: ['43-45', '43'],
+    file: 'Bochum - Klinikstraße - Courtyard by Marriott Bochum Stadtpark 02 ies.jpg',
+    website: 'https://www.welcome-hotels.com/hotels/parkhotel-bochum/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Antoni'],
+    street: 'Flurstraße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotel-antoni.de/hotelinfo',
+    requireHouseNumber: true,
+  },
+  // Former Renaissance hotel at Stadionring 18, reopened as Moxy in 2023.
+  {
+    names: ['Moxy Bochum'],
+    street: 'Stadionring',
+    houseNumbers: ['18'],
+    file: 'Bochum - Küpperstraße - Renaissance 01 ies.jpg',
+    website: 'https://www.marriott.com/de/hotels/dtmbo-moxy-bochum/overview/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Four Points Flex'],
+    street: 'Alleestraße',
+    houseNumbers: ['140'],
+    file: null,
+    website: 'https://www.marriott.com/de/hotels/dtmbf-four-points-flex-bochum/overview/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Bochum Wattenscheid Affiliated By Meliá'],
+    street: 'Josef-Haumann-Straße',
+    houseNumbers: ['1'],
+    file: null,
+    website:
+      'https://www.melia.com/de/hotels/deutschland/bochum/hotel-bochum-wattenscheid-by-melia',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Beckmannshof'],
+    street: 'Berliner Straße',
+    houseNumbers: ['39'],
+    file: null,
+    website: 'https://hotel-beckmannshof.de/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const gelsenkirchen = [
+  {
+    names: ['Good Morning Hotel'],
+    street: 'Bahnhofsvorplatz',
+    houseNumbers: ['12'],
+    file: null,
+    website: 'https://ligula.se/en/good-morning-hotels/good-morning-gelsenkirchen-city/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['PLAZA Hotel Gelsenkirchen'],
+    street: 'Am Stadtgarten',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/hotel-gelsenkirchen',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['ibis Styles'],
+    street: 'Ringstraße',
+    houseNumbers: ['1-3'],
+    file: null,
+    website: 'https://www.gchhotelgroup.com/en/hotel/ibis-styles-hotel-gelsenkirchen-en',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Naturfreundehaus Fritz Bohne'],
+    street: 'Holbeinstraße',
+    houseNumbers: ['25'],
+    file: null,
+    website: 'https://www.naturfreunde.de/haus/naturfreundehaus-fritz-bohne',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Lichthof'],
+    street: 'Leithestraße',
+    houseNumbers: ['37'],
+    file: null,
+    website: 'https://www.blb.nrw.de/service/lichthof',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Arena Hotel'],
+    street: 'Willy-Brandt-Allee',
+    houseNumbers: ['54'],
+    file: null,
+    website: 'https://www.arena-hotel.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ["Heiner's Parkhotel"],
+    street: 'Am Bugapark',
+    houseNumbers: ['1d'],
+    file: null,
+    website: 'https://www.heiners.info/kontakt',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Schacht III Tagungszentrum und Gästehaus'],
+    street: 'Koststraße',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.arbeiterbildungszentrum.de/unsere-einrichtungen/',
+    requireHouseNumber: true,
+  },
+  // Former Courtyard and Stays hotel at Parkallee 3, confirmed by the city and current Welcome operator.
+  {
+    names: ['stays by friends Gelsenkirchen', 'Welcome Hotel Gelsenkirchen'],
+    street: 'Parkallee',
+    houseNumbers: ['3'],
+    file: 'Gelsenkirchen - Schalker Feld - Parkallee 01 ies.jpg',
+    website: 'https://www.welcome-hotels.com/en/hotels/gelsenkirchen/',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -10933,6 +11176,8 @@ const curatedCities = [
   { country: 'DE', localities: ['bremerhaven'], entries: bremerhaven },
   { country: 'DE', localities: ['duisburg'], entries: duisburg },
   { country: 'DE', localities: ['wuppertal'], entries: wuppertal },
+  { country: 'DE', localities: ['bochum'], entries: bochum },
+  { country: 'DE', localities: ['gelsenkirchen'], entries: gelsenkirchen },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },

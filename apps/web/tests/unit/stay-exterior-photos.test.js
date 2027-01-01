@@ -22240,3 +22240,565 @@ it('accepts verified civic ranges for the Central Hotel, ferrotel and Premier In
     expect(curatedStayWebsite({ ...hotel, name, formattedAddress }, 'DE')).toBe(website);
   }
 });
+
+// Exact provider inventory for both destination searches, including nearby-city and unmatched records.
+const bochumGelsenkirchenInventory = [
+  {
+    name: 'Plaza',
+    formattedAddress: 'Plaza, Hellweg 20, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Mercure Hotel Bochum City',
+    formattedAddress: 'Mercure Hotel Bochum City, Massenbergstraße 19-21, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Bochum - Ostring - Park Inn 01 ies.jpg',
+    website: 'https://www.mercure-hotel-bochum.de/en/',
+  },
+  {
+    name: 'limehome Bochum Kortumstraße',
+    formattedAddress: 'limehome Bochum Kortumstraße, Kortumstraße 46-48, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.limehome.com/suites?city=142&guests=1&lang=en&property=369',
+  },
+  {
+    name: 'Holiday Inn Express',
+    formattedAddress: 'Holiday Inn Express, Viktoriastraße 14b, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/de/de/bochum/qbobh/hoteldetail',
+  },
+  {
+    name: 'B&B HOTEL Bochum-Hbf Nord',
+    formattedAddress:
+      'B&B HOTEL Bochum-Hbf Nord, Kurt-Schumacher-Platz 13-15, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/bochum-hbf-nord',
+  },
+  {
+    name: 'Ostmeier',
+    formattedAddress: 'Ostmeier, Westring 35, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-ostmeier.de/',
+  },
+  {
+    name: 'B&B HOTEL Bochum Hbf-Süd',
+    formattedAddress: 'B&B HOTEL Bochum Hbf-Süd, Universitätsstraße 3, 44789 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/de/hotel/bochum-hbf-sued',
+  },
+  {
+    name: 'Garner Hotel Bochum',
+    formattedAddress: 'Garner Hotel Bochum, Nordring 44, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/garner-hotels/hotels/de/de/bochum/qboab/hoteldetail',
+  },
+  {
+    name: 'B&B-Hotel',
+    formattedAddress: 'B&B-Hotel, Alleestraße 30, 44793 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/bochum-city',
+  },
+  {
+    name: 'Nena Apparments Bochum City',
+    formattedAddress: 'Nena Apparments Bochum City, Alleestraße 32, 44793 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Kolpinghaus',
+    formattedAddress: 'Hotel Kolpinghaus, Maximilian-Kolbe-Straße 14-18, 44793 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Art Hotel Tucholsky',
+    formattedAddress: 'Art Hotel Tucholsky, Viktoriastraße 73, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://art-hotel-tucholsky.de/',
+  },
+  {
+    name: 'DJH Jugendherberge Bochum',
+    formattedAddress: 'DJH Jugendherberge Bochum, Humboldtstraße 59-63, 44787 Bochum, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Bochum Jugendherberge.jpg',
+    website: 'https://www.jugendherberge.de/jugendherbergen/bochum/',
+  },
+  {
+    name: 'Hotel Aleo',
+    formattedAddress: 'Hotel Aleo, Nordring 30, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-aleo.de/',
+  },
+  {
+    name: 'Hotel Claudius',
+    formattedAddress: 'Hotel Claudius, Claudius-Höfe 10, 44789 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-claudius.de/en/contact-directions',
+  },
+  {
+    name: 'Graf-Engelbert-Straße 27',
+    formattedAddress: 'Graf-Engelbert-Straße 27, 44791 Bochum, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Welcome Parkhotel Bochum',
+    formattedAddress: 'Welcome Parkhotel Bochum, Klinikstraße 43-45, 44791 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Bochum - Klinikstraße - Courtyard by Marriott Bochum Stadtpark 02 ies.jpg',
+    website: 'https://www.welcome-hotels.com/hotels/parkhotel-bochum/',
+  },
+  {
+    name: 'Hotel Fey',
+    formattedAddress: 'Hotel Fey, Hofsteder Straße 17, 44791 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Antoni',
+    formattedAddress: 'Hotel Antoni, Flurstraße 1, 44791 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-antoni.de/hotelinfo',
+  },
+  {
+    name: 'Stayery Bochum',
+    formattedAddress: 'Stayery Bochum, Ehrenfeldstraße, 44789 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Moxy Bochum',
+    formattedAddress: 'Moxy Bochum, Stadionring 18, 44791 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Bochum - Küpperstraße - Renaissance 01 ies.jpg',
+    website: 'https://www.marriott.com/de/hotels/dtmbo-moxy-bochum/overview/',
+  },
+  {
+    name: 'White House Bochum',
+    formattedAddress: 'White House Bochum, Dibergstraße 50, 44789 Bochum, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Four Points Flex',
+    formattedAddress: 'Four Points Flex, Alleestraße 140, 44793 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.marriott.com/de/hotels/dtmbf-four-points-flex-bochum/overview/',
+  },
+  {
+    name: 'Gästehaus Am Waldring',
+    formattedAddress: 'Gästehaus Am Waldring, Querenburger Straße 24, 44789 Bochum, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel St. Petrus',
+    formattedAddress: 'Hotel St. Petrus, Munckelstraße 3, 45879 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Good Morning Hotel',
+    formattedAddress: 'Good Morning Hotel, Bahnhofsvorplatz 12, 45879 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://ligula.se/en/good-morning-hotels/good-morning-gelsenkirchen-city/',
+  },
+  {
+    name: 'PLAZA Hotel Gelsenkirchen',
+    formattedAddress: 'PLAZA Hotel Gelsenkirchen, Am Stadtgarten 1, 45879 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/hotel-gelsenkirchen',
+  },
+  {
+    name: 'ibis Styles',
+    formattedAddress: 'ibis Styles, Ringstraße 1-3, 45879 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.gchhotelgroup.com/en/hotel/ibis-styles-hotel-gelsenkirchen-en',
+  },
+  {
+    name: 'Hotel Am Stern',
+    formattedAddress: 'Hotel Am Stern, Bismarckstraße 70, 45888 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Naturfreundehaus Fritz Bohne',
+    formattedAddress:
+      'Naturfreundehaus Fritz Bohne, Holbeinstraße 25, 45879 Gelsenkirchen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: 'https://www.naturfreunde.de/haus/naturfreundehaus-fritz-bohne',
+  },
+  {
+    name: 'Lichthof',
+    formattedAddress: 'Lichthof, Leithestraße 37, 45886 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.blb.nrw.de/service/lichthof',
+  },
+  {
+    name: 'Jugendgästehaus Grimberg',
+    formattedAddress:
+      'Jugendgästehaus Grimberg, Grimberger Allee 10a, 45889 Gelsenkirchen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Bochum Wattenscheid Affiliated By Meliá',
+    formattedAddress:
+      'Hotel Bochum Wattenscheid Affiliated By Meliá, Josef-Haumann-Straße 1, 44866 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.melia.com/de/hotels/deutschland/bochum/hotel-bochum-wattenscheid-by-melia',
+  },
+  {
+    name: 'hotel friends Zeche Zollverein Essen',
+    formattedAddress:
+      'hotel friends Zeche Zollverein Essen, Martin-Kremmer-Straße 1, 45327 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hotel auf Zolverein.jpg',
+    website: 'https://www.hotelfriends.de/location',
+  },
+  {
+    name: 'Beckmannshof',
+    formattedAddress: 'Beckmannshof, Berliner Straße 39, 44866 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-beckmannshof.de/',
+  },
+  {
+    name: 'City Max',
+    formattedAddress: 'City Max, Saarlandstraße 4, 44866 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Arena Hotel',
+    formattedAddress: 'Arena Hotel, Willy-Brandt-Allee 54, 45891 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.arena-hotel.de/',
+  },
+  {
+    name: 'Mein kleines Hotel',
+    formattedAddress: 'Mein kleines Hotel, Paulstraße 61, 44653 Herne, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Pension am Zollverein',
+    formattedAddress: 'Pension am Zollverein, Gelsenkirchener Straße 122, 45309 Essen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Ferienwohnung Mia',
+    formattedAddress: 'Ferienwohnung Mia, Grimberger Feld 1, 44653 Herne, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: "Heiner's Parkhotel",
+    formattedAddress: "Heiner's Parkhotel, Am Bugapark 1d, 45899 Gelsenkirchen, Germany",
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.heiners.info/kontakt',
+  },
+  {
+    name: 'Hotel Blumenhof Im Floristikpark',
+    formattedAddress:
+      'Hotel Blumenhof Im Floristikpark, Theodor-Otte-Straße 17a, 45897 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Schacht III Tagungszentrum und Gästehaus',
+    formattedAddress:
+      'Schacht III Tagungszentrum und Gästehaus, Koststraße 8, 45899 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.arbeiterbildungszentrum.de/unsere-einrichtungen/',
+  },
+  {
+    name: 'stays by friends Gelsenkirchen',
+    formattedAddress: 'stays by friends Gelsenkirchen, Parkallee 3, 45891 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Gelsenkirchen - Schalker Feld - Parkallee 01 ies.jpg',
+    website: 'https://www.welcome-hotels.com/en/hotels/gelsenkirchen/',
+  },
+  {
+    name: 'Hotel-Gaststätte Wittekindshof',
+    formattedAddress: 'Hotel-Gaststätte Wittekindshof, Heistraße 50, 45891 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Haus Gerbracht',
+    formattedAddress: 'Haus Gerbracht, Laurentiusstraße 45, 45899 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Petul Hotel "An der Zeche"',
+    formattedAddress: 'Petul Hotel "An der Zeche", Distelkamp 1, 45141 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Goalfever',
+    formattedAddress: 'Goalfever, Heßlerstraße 37, 45329 Essen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+];
+
+it.each(bochumGelsenkirchenInventory)(
+  'matches the Bochum and Gelsenkirchen inventory for $name',
+  ({ name, formattedAddress, accommodationType, file, website }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBe(file);
+    expect(curatedStayWebsite(stay, 'DE')).toBe(website);
+    expect(curatedExteriorFile(stay, 'AT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'AT')).toBeNull();
+  },
+);
+
+const bochumGelsenkirchenWrongIdentities = bochumGelsenkirchenInventory
+  .filter(({ website }) => website)
+  .flatMap(({ name, formattedAddress, accommodationType }) => {
+    const [property, civicAddress, locality, country] = formattedAddress.split(', ');
+    const street = civicAddress.replace(/ \d+(?:-\d+)?[a-z]?$/u, '');
+    const addressWith = (civic, city = locality) => [property, civic, city, country].join(', ');
+    return [
+      { name: 'Unverified property of the same brand' },
+      { formattedAddress: addressWith(`${street} 999`) },
+      { formattedAddress: addressWith(street) },
+      { formattedAddress: addressWith(civicAddress, '99999 Berlin') },
+      { accommodationType: accommodationType === 'HOTEL' ? 'HOSTEL' : 'HOTEL' },
+    ].map((change) => ({ name, formattedAddress, accommodationType, change }));
+  });
+
+it.each(bochumGelsenkirchenWrongIdentities)(
+  'rejects incorrect Bochum or Gelsenkirchen identity for $name: $change',
+  ({ name, formattedAddress, accommodationType, change }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType, ...change };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  },
+);
+
+it.each([
+  {
+    name: 'Mercure Hotel Bochum City',
+    formattedAddress: 'Mercure Hotel Bochum City, Massenbergstraße 19-21, 44787 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Bochum - Ostring - Park Inn 01 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'b/b3',
+  },
+  {
+    name: 'DJH Jugendherberge Bochum',
+    formattedAddress: 'DJH Jugendherberge Bochum, Humboldtstraße 59-63, 44787 Bochum, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Bochum Jugendherberge.jpg',
+    author: 'Raenmaen',
+    license: 'CC BY 3.0',
+    licensePath: 'by/3.0',
+    directory: 'f/f9',
+  },
+  {
+    name: 'Welcome Parkhotel Bochum',
+    formattedAddress: 'Welcome Parkhotel Bochum, Klinikstraße 43-45, 44791 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Bochum - Klinikstraße - Courtyard by Marriott Bochum Stadtpark 02 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: '1/13',
+  },
+  {
+    name: 'Moxy Bochum',
+    formattedAddress: 'Moxy Bochum, Stadionring 18, 44791 Bochum, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Bochum - Küpperstraße - Renaissance 01 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'e/eb',
+  },
+  {
+    name: 'hotel friends Zeche Zollverein Essen',
+    formattedAddress:
+      'hotel friends Zeche Zollverein Essen, Martin-Kremmer-Straße 1, 45327 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hotel auf Zolverein.jpg',
+    author: 'Beatje',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: 'a/ad',
+  },
+  {
+    name: 'stays by friends Gelsenkirchen',
+    formattedAddress: 'stays by friends Gelsenkirchen, Parkallee 3, 45891 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Gelsenkirchen - Schalker Feld - Parkallee 01 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: '6/64',
+  },
+])(
+  'checks reviewed Bochum or Gelsenkirchen Commons metadata for $name',
+  async ({
+    name,
+    formattedAddress,
+    accommodationType,
+    file,
+    author,
+    license,
+    licensePath,
+    directory,
+  }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType, coordinates: undefined };
+    const page = {
+      title: `File:${file}`,
+      imageinfo: [
+        {
+          url: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
+          extmetadata: {
+            Artist: { value: `<a>${author}</a>` },
+            LicenseShortName: { value: license },
+            LicenseUrl: { value: `https://creativecommons.org/licenses/${licensePath}/` },
+          },
+        },
+      ],
+    };
+    const request = vi.fn().mockResolvedValue(reply([page]));
+    const result = await findStayExteriorPhotos([stay], 'en', 'DE', undefined, request);
+    expect(result.get(stay.key)).toMatchObject({
+      file: file.replaceAll(' ', '_'),
+      author,
+      license: licensePath,
+      directory,
+    });
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+  },
+);
+
+it('keeps three Bochum B&B hotels separate even if names or addresses are swapped', () => {
+  const north = {
+    ...hotel,
+    name: 'B&B HOTEL Bochum-Hbf Nord',
+    formattedAddress: 'Kurt-Schumacher-Platz 13-15, 44787 Bochum, Germany',
+  };
+  const south = {
+    ...hotel,
+    name: 'B&B HOTEL Bochum Hbf-Süd',
+    formattedAddress: 'Universitätsstraße 3, 44789 Bochum, Germany',
+  };
+  const city = {
+    ...hotel,
+    name: 'B&B-Hotel',
+    formattedAddress: 'Alleestraße 30, 44793 Bochum, Germany',
+  };
+  const branches = [north, south, city];
+  for (const [i, stay] of branches.entries()) {
+    for (const [j, other] of branches.entries()) {
+      if (i !== j) {
+        expect(
+          curatedStayWebsite({ ...stay, formattedAddress: other.formattedAddress }, 'DE'),
+        ).toBeNull();
+      }
+    }
+  }
+  expect(
+    curatedStayWebsite(
+      { ...city, formattedAddress: 'Alleestraße 32, 44793 Bochum, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it('matches the rebranded Gelsenkirchen property at Parkallee 3 only', () => {
+  const current = {
+    ...hotel,
+    name: 'Welcome Hotel Gelsenkirchen',
+    formattedAddress: 'Parkallee 3, 45891 Gelsenkirchen, Germany',
+  };
+  expect(curatedExteriorFile(current, 'DE')).toBe(
+    'Gelsenkirchen - Schalker Feld - Parkallee 01 ies.jpg',
+  );
+  expect(curatedStayWebsite(current, 'DE')).toBe(
+    'https://www.welcome-hotels.com/en/hotels/gelsenkirchen/',
+  );
+  expect(
+    curatedExteriorFile(
+      { ...current, formattedAddress: 'Parkallee 4, 45891 Gelsenkirchen, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it.each([
+  [
+    'Garner Hotel Bochum',
+    'Nordring 44-50, 44787 Bochum, Germany',
+    'https://www.ihg.com/garner-hotels/hotels/de/de/bochum/qboab/hoteldetail',
+  ],
+  [
+    'B&B-Hotel',
+    'Alleestraße 30-32, 44793 Bochum, Germany',
+    'https://www.hotel-bb.com/en/hotel/bochum-city',
+  ],
+  [
+    'Welcome Parkhotel Bochum',
+    'Klinikstraße 43, 44791 Bochum, Germany',
+    'https://www.welcome-hotels.com/hotels/parkhotel-bochum/',
+  ],
+  [
+    'Mercure Hotel Bochum City',
+    'Massenbergstraße 19, 44787 Bochum, Germany',
+    'https://www.mercure-hotel-bochum.de/en/',
+  ],
+])('allows only the reviewed alternate civic address for %s', (name, formattedAddress, website) => {
+  expect(curatedStayWebsite({ ...hotel, name, formattedAddress }, 'DE')).toBe(website);
+});
