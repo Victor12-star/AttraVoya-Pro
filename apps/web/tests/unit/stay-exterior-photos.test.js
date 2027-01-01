@@ -22236,6 +22236,7 @@ it('accepts verified civic ranges for the Central Hotel, ferrotel and Premier In
       'https://www.premierinn.com/de/de/hotels/deutschland/nordrhein-westfalen/wuppertal/wuppertal-city-centre.html',
     ],
   ];
-  for (const [name, formattedAddress, website] of cases)
+  for (const [name, formattedAddress, website] of cases) {
     expect(curatedStayWebsite({ ...hotel, name, formattedAddress }, 'DE')).toBe(website);
+  }
 });
