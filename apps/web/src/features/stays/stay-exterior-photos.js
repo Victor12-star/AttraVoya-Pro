@@ -11286,6 +11286,305 @@ const krefeld = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const oberhausen = [
+  {
+    names: ['elaya Hotel Oberhausen'],
+    street: 'Paul-Reusch-Straße',
+    houseNumbers: ['38'],
+    file: null,
+    website: 'https://www.elaya-hotels.com/oberhausen/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Residenz Oberhausen', 'Residenz Hotel Oberhausen'],
+    street: 'Hermann-Albertz-Straße',
+    houseNumbers: ['69'],
+    file: null,
+    website: 'https://residenz-oberhausen.de/kontakt/',
+    requireHouseNumber: true,
+  },
+  // Official hotel is at Düppelstraße 2; matching the unnumbered supplier entrance record is website-only and exact-ID-bound.
+  {
+    names: ['NH Oberhausen'],
+    street: 'Henri-Dunant-Weg',
+    houseNumbers: [],
+    file: null,
+    website: 'https://www.nh-hotels.com/en/hotel/nh-oberhausen',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '514dd5fe2fe7701b4059984be7d974bc4940f00102f901edd799120000000092030d4e48204f62657268617573656e',
+      postalCode: '46045',
+    },
+  },
+  {
+    names: ['Hotel zum Rathaus'],
+    street: 'Freiherr-vom-Stein-Straße',
+    houseNumbers: ['41'],
+    file: null,
+    website: 'https://www.hotel-zum-rathaus.com/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['zur Bauernstube', 'Hotel und Gasthof Zur Bauernstube'],
+    street: 'Lothringer Straße',
+    houseNumbers: ['162'],
+    file: null,
+    website: 'https://www.hotel-bauernstube.de/Unser-Hotel',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Akzent', 'AKZENT Hotel Oberhausen'],
+    street: 'Buschhausener Straße',
+    houseNumbers: ['84'],
+    file: null,
+    website: 'https://akzent-hotel-oberhausen.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Haus Union', 'Hotel Haus Union'],
+    street: 'Schenkendorfstraße',
+    houseNumbers: ['13'],
+    file: null,
+    website: 'https://www.hotel-hausunion.de/kontakt--anfahrt',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['zum Eisenhammer', 'Hotel zum Eisenhammer'],
+    street: 'Zum Eisenhammer',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.hotel-zum-eisenhammer.de/de/kontakt',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Kispet Hotel', 'Kispet Deluxe Hotel'],
+    street: 'Dieckerstraße',
+    houseNumbers: ['25'],
+    file: null,
+    website: 'https://kispethotel.de/contact/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Garner Hotel Oberhausen by IHG', 'Garner Hotel Oberhausen'],
+    street: 'Max-Planck-Ring',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.ihg.com/garner-hotels/hotels/de/de/oberhausen/zoymp/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['LiRo Hotel'],
+    street: 'Mellinghofer Straße',
+    houseNumbers: ['172'],
+    file: null,
+    website: 'https://www.liro-hotels.com/standorte/oberhausen/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Oberhausen Neue Mitte', 'Hotel Oberhausen Neue Mitte Affiliated by Meliá'],
+    street: 'Centroallee',
+    houseNumbers: ['280'],
+    file: null,
+    website:
+      'https://www.melia.com/de/hotels/deutschland/oberhausen/hotel-oberhausen-neue-mitte-by-melia',
+    requireHouseNumber: true,
+  },
+  // 2012 former colliery gatehouse exterior visibly shows in-hostel-veritas signage at the reviewed address.
+  {
+    names: ['In Hostel Veritas'],
+    street: 'Essener Straße',
+    houseNumbers: ['259'],
+    file: 'Oberhausen - Essener Straße - Zeche Oberhausen - Torhäuser 03 ies.jpg',
+    website: 'https://www.in-hostel-veritas.de/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Holiday Inn Express Oberhausen'],
+    street: 'Centroallee',
+    houseNumbers: ['266'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/oberhausen/zoyct/hoteldetail',
+    requireHouseNumber: true,
+  },
+  // 2011 exterior shows the exact B&B branch; Commons reviewed Panoramio upload, giggel, CC BY 3.0.
+  {
+    names: ['B&B Hotels', 'B&B Hotel Oberhausen am Centro'],
+    street: 'Brammenring',
+    houseNumbers: ['119'],
+    file: 'B^B Hotel am CentrO Oberhausen - panoramio.jpg',
+    website: 'https://www.hotel-bb.com/de/hotel/oberhausen-am-centro',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Super 8', 'Super 8 by Wyndham Oberhausen'],
+    street: 'Brammenring',
+    houseNumbers: ['111'],
+    file: null,
+    website:
+      'https://www.wyndhamhotels.com/de-de/super-8/oberhausen-deutschland/super-8-oberhausen',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const muelheimAnDerRuhr = [
+  {
+    names: ['Dümptener Hof'],
+    street: 'Mellinghofer Straße',
+    houseNumbers: ['319'],
+    file: null,
+    website: 'https://www.duemptener-hof.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Just Stay', 'JustStay Mülheim'],
+    street: 'Mellinghofer Straße',
+    houseNumbers: ['277'],
+    file: null,
+    website: 'https://www.juststay.de/hotel-muelheim',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Mölleckens Altes Zollhaus'],
+    street: 'Duisburger Straße',
+    houseNumbers: ['239'],
+    file: null,
+    website: 'https://www.moellecken.de/hoteldbacab3c',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const hagen = [
+  // 2021 photo is the hotel at Bahnhofstraße 7, not the SAXX boarding house on Mittelstraße.
+  {
+    names: ['Saxx Hotel "Am Theater Karree"', 'SAXX Hotel Am Theater Karree'],
+    street: 'Bahnhofstraße',
+    houseNumbers: ['7'],
+    file: 'SAXX Hotel Hagen.jpg',
+    website: 'https://www.saxx-hotelgroup.com/hotel-hagen/',
+    requireHouseNumber: true,
+  },
+  // Official imprint confirms Elberfelder Straße 71 with the Humboldtstraße entrance; 2021 Commons exterior shows the hotel signage.
+  {
+    names: ['Hotel Lex'],
+    street: 'Humboldtstraße',
+    houseNumbers: ['3'],
+    file: 'Hotel Lex Hagen.jpg',
+    website: 'https://www.hotellex.de/',
+    requireHouseNumber: true,
+  },
+  // 2021 exterior at the exact address; now City Hotel Celine, former Deutsches Haus.
+  {
+    names: [
+      'City Hotel Deutsches Haus',
+      'City Hotel by Celine',
+      'City Hotel Celine',
+      'City Hotel by Celina',
+    ],
+    street: 'Bahnhofstraße',
+    houseNumbers: ['35'],
+    file: 'City Hotel Deutsches Haus.jpg',
+    website: 'https://www.cityhotel-celina.com/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Amical Hotel', 'Amical Hotel Hagen'],
+    street: 'Am Hauptbahnhof',
+    houseNumbers: ['3b'],
+    file: 'Amical Hotel Hagen.jpg',
+    website: 'https://www.amicalhotel-hagen.de/de-DE/homepage',
+    requireHouseNumber: true,
+  },
+  // 2025 photograph of the hotel building.
+  {
+    names: ['Mercure Hotel', 'Mercure Hotel Hagen'],
+    street: 'Wasserloses Tal',
+    houseNumbers: ['4'],
+    file: 'Hagen, Mercure Hotel.jpg',
+    website: 'https://all.accor.com/hotel/2922/index.de.shtml',
+    requireHouseNumber: true,
+  },
+  // 2019 exterior shows the main historic building. Do not assign to the separately listed guesthouse at number 115.
+  {
+    names: ['Waldlust', 'Hotel & Restaurant Waldlust'],
+    street: 'Pelmkestraße',
+    houseNumbers: ['111'],
+    file: 'Hagen, Waldlust.jpg',
+    website: 'https://waldlust1889.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['DJH Jugendherberge Hagen'],
+    street: 'Eppenhauser Straße',
+    houseNumbers: ['65a', '65 a'],
+    file: 'Jugendherberge Hagen.jpg',
+    website: 'https://www.jugendherberge.de/jugendherbergen/hagen/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  // The operator confirms a guesthouse in the 111–115 property complex; the main hotel photo is not reused.
+  {
+    names: ['Waldlust Gästehaus'],
+    street: 'Pelmkestraße',
+    houseNumbers: ['115'],
+    file: null,
+    website: 'https://waldlust1889.de/',
+    requireHouseNumber: true,
+  },
+  // 2020 photo depicts the combined office/hotel building, specifically including the CampusHotel at civic number 131.
+  {
+    names: ['Campus Hotel', 'CampusHotel'],
+    street: 'Feithstraße',
+    houseNumbers: ['131'],
+    file: 'Hagen, Feithstraße 129-131.jpg',
+    website: 'https://www.campushotel.de/',
+    requireHouseNumber: true,
+  },
+  // 2019 photo of the exact Quartier 82 hotel; not the main ARCADEON building.
+  {
+    names: ['Quartier 82 by ARCADEON'],
+    street: 'Berchumer Straße',
+    houseNumbers: ['82'],
+    file: 'Hagen-Halden, Berchumer Straße 82.jpg',
+    website: 'https://www.arcadeon.de/zimmer-kategorien/quartier82/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Arcadeon', 'ARCADEON Hotel'],
+    street: 'Lennestraße',
+    houseNumbers: ['91'],
+    file: null,
+    website: 'https://www.arcadeon.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Jugendgästehaus Marienhof'],
+    street: 'Brunsbecke',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://www.marienhof-hagen.de/jugendgaestehaus/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const herdecke = [
+  {
+    names: ['Zweibrücker Hof', 'Ringhotel Zweibrücker Hof'],
+    street: 'Zweibrücker Hof',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://riepe.com/herdecke/',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -11451,6 +11750,14 @@ const curatedCities = [
   { country: 'DE', localities: ['gelsenkirchen'], entries: gelsenkirchen },
   { country: 'DE', localities: ['mönchengladbach', 'moenchengladbach'], entries: moenchengladbach },
   { country: 'DE', localities: ['krefeld'], entries: krefeld },
+  { country: 'DE', localities: ['oberhausen'], entries: oberhausen },
+  {
+    country: 'DE',
+    localities: ['mülheim an der ruhr', 'muelheim an der ruhr'],
+    entries: muelheimAnDerRuhr,
+  },
+  { country: 'DE', localities: ['hagen'], entries: hagen },
+  { country: 'DE', localities: ['herdecke'], entries: herdecke },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
