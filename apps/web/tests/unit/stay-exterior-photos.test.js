@@ -19690,3 +19690,748 @@ it.each([
   expect(curatedExteriorFile(stay, 'DE')).toBeNull();
   expect(curatedStayWebsite(stay, 'DE')).toBeNull();
 });
+
+it.each([
+  [
+    'Hotel am Theater',
+    'Hotel am Theater, Am Waisenhausplatz 12, 75172 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'City Hotel garni',
+    'City Hotel garni, Bahnhofstraße 8, 75172 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Parkhotel Pforzheim',
+    'Parkhotel Pforzheim, Deimlingstraße 32-36, 75175 Pforzheim, Germany',
+    'HOTEL',
+    'Pforzheim, Innenstadt Theater, Congress Center (CCP), Park-Hotel.jpg',
+    'https://www.parkhotel-pforzheim.de/',
+  ],
+  [
+    'Hotel Montana',
+    'Hotel Montana, Zerrennerstraße 6, 75172 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Novum Hotel Ruf',
+    'Novum Hotel Ruf, Bahnhofplatz 5, 75175 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Hotel Flößerstube',
+    'Hotel Flößerstube, Holzgartenstraße 22, 75175 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Gute Hoffnung',
+    'Gute Hoffnung, Dillsteiner Straße 9-11, 75173 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    'https://www.hotel-gutehoffnung.com/en/',
+  ],
+  [
+    'Hotel Europa',
+    'Hotel Europa, Kronprinzenstraße 1, 75177 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    'https://www.hotel-europa-pforzheim.de/welcome.html',
+  ],
+  [
+    'Ibis Styles',
+    'Ibis Styles, Bleichstraße 17, 75173 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    'https://all.accor.com/hotel/A9F7/index.en.shtml',
+  ],
+  [
+    'Pension Morlock',
+    'Pension Morlock, Rudolfstraße 11, 75177 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Pension Flößerstube',
+    'Pension Flößerstube, Baumgärtnerstraße 8, 75175 Pforzheim, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Hotel-12-Apostel',
+    'Hotel-12-Apostel, Karolingerstraße 40, 75177 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  ['Gasthof Linde', 'Gasthof Linde, Lindenstraße, 75175 Pforzheim, Germany', 'HOTEL', null, null],
+  [
+    'Hotel Hasenmayer',
+    'Hotel Hasenmayer, Heinrich-Wieland-Allee 105, 75177 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    'https://www.hotel-hasenmayer.de/en/',
+  ],
+  [
+    'Kurhotel 19hundert',
+    'Kurhotel 19hundert, Hirsauer Straße 11, 75180 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Jugendherberge Burg Rabeneck Pforzheim',
+    'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße 4, 75180 Pforzheim, Germany',
+    'HOSTEL',
+    'Pforzheim - Belremstraße - DJH Burg Rabeneck 01 ies.jpg',
+    'https://www.jugendherberge.de/jugendherbergen/pforzheim-dillweissenstein/',
+  ],
+  [
+    'Gaststätte Sonnenberg',
+    'Gaststätte Sonnenberg, Julius-Naeher-Straße 41, 75180 Pforzheim, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Friedrichshof',
+    'Friedrichshof, Schienenstraße, 75181 Pforzheim, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Gasthaus Krone',
+    'Gasthaus Krone, Hauptstraße, 75181 Pforzheim, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Gasthaus zum Erzkopf',
+    'Gasthaus zum Erzkopf, Huchenfelder Hauptstraße 196, 75181 Pforzheim, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Mercure Hotel Pforzheim',
+    'Mercure Hotel Pforzheim, Stuttgarter Straße 55, 75179 Pforzheim, Germany',
+    'HOTEL',
+    null,
+    'https://all.accor.com/hotel/C487/index.en.shtml',
+  ],
+  [
+    'Goldene Rose',
+    'Goldene Rose, Hauptstraße, 75181 Pforzheim, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Gasthof Lamm',
+    'Gasthof Lamm, Ersinger Straße 5, 75228 Ispringen, Germany',
+    'HOTEL',
+    null,
+    'https://lamm-ispringen.de/hotel/',
+  ],
+  ['Froschteichweg', 'Froschteichweg, 75180 Pforzheim, Germany', 'COTTAGE', null, null],
+  [
+    'Sheraton Offenbach Hotel',
+    'Sheraton Offenbach Hotel, Berliner Straße 111, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.marriott.com/en-us/hotels/fraio-sheraton-offenbach-hotel/overview/',
+  ],
+  [
+    'Luna',
+    'Luna, Marktplatz 9, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://lunahoteloffenbach.com/',
+  ],
+  [
+    'Hotel Graf',
+    'Hotel Graf, Ziegelstraße 6, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'LOGINN',
+    'LOGINN, Berliner Straße 52-50, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://achat-hotels.com/hotels/loginn-offenbach',
+  ],
+  [
+    'Hotel Europa',
+    'Hotel Europa, Speyerstraße 2, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Hotel Central',
+    'Hotel Central, Hospitalstraße 1, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Holiday Inn Express',
+    'Holiday Inn Express, Berliner Straße 174, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.ihg.com/holidayinnexpress/hotels/de/de/offenbach/zozob/hoteldetail',
+  ],
+  [
+    "Fly'In Hotel",
+    "Fly'In Hotel, Mittelseestraße 28, 63065 Offenbach am Main, Germany",
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Gästehaus Offenbach',
+    'Gästehaus Offenbach, Ludwigstraße 79, 63067 Offenbach am Main, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Hotel Löwen',
+    'Hotel Löwen, Ludwigstraße, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Hotel Ravel',
+    'Hotel Ravel, Ludwigstraße 91, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.loewenhoteloffenbach.de/en',
+  ],
+  [
+    'Pension Relax',
+    'Pension Relax, Karlstraße 60, 63065 Offenbach am Main, Germany',
+    'GUEST_HOUSE',
+    null,
+    null,
+  ],
+  [
+    'Kaiserhof',
+    'Kaiserhof, Kaiserstraße 8a, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    'Hotel-Kaiserhof.jpg',
+    null,
+  ],
+  [
+    'Hotel Atlas',
+    'Hotel Atlas, Ludwigstraße 45, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'B99 Hotel',
+    'B99 Hotel, Bismarckstraße 99, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    "Winter's Hotel Offenbacher Hof",
+    "Winter's Hotel Offenbacher Hof, Ludwigstraße 33-37, 63067 Offenbach am Main, Germany",
+    'HOTEL',
+    null,
+    'https://www.hoteloffenbacherhof.de/en/',
+  ],
+  [
+    'Hotel Garni Djaran',
+    'Hotel Garni Djaran, Bismarckstraße 147, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'Hotel Aariana',
+    'Hotel Aariana, Bernardstraße 79, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.aariana-hotel.de/kontakt.html',
+  ],
+  [
+    'Hotel Hansa',
+    'Hotel Hansa, Bernardstraße 101, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.hotelhansa.de/en-gb/contact',
+  ],
+  [
+    'eurotel Haus 3',
+    'eurotel Haus 3, Bieberer Straße, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'eurotel Haus 2',
+    'eurotel Haus 2, Querstraße, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    null,
+  ],
+  [
+    'eurotel & boarding house',
+    'eurotel & boarding house, Friedhofstraße 8, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://eurotel-offenbach.com/kontakt/',
+  ],
+  [
+    'Rioca Hafeninsel Posto 8',
+    'Rioca Hafeninsel Posto 8, Hafeninsel 29, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.rioca.eu/en/location/hafeninsel-posto-8/',
+  ],
+  [
+    'Best Western Macrander Hotel',
+    'Best Western Macrander Hotel, Strahlenbergerstraße 12, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+    null,
+    'https://www.bestwestern.com/en-us/book/hotel/offenbach/best-western-macrander-hotel-frankfurt-kaiserlei/95360',
+  ],
+])(
+  'matches the reviewed Pforzheim or Offenbach am Main listing %s at %s (%s)',
+  (name, formattedAddress, accommodationType, expectedFile, expectedWebsite) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBe(expectedFile);
+    expect(curatedStayWebsite(stay, 'DE')).toBe(expectedWebsite);
+    expect(curatedExteriorFile(stay, 'AT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'AT')).toBeNull();
+  },
+);
+
+it.each([
+  [
+    'Parkhotel Pforzheim',
+    'Parkhotel Pforzheim, Deimlingstraße 999, 75175 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  ['Parkhotel Pforzheim', 'Parkhotel Pforzheim, Deimlingstraße, 75175 Pforzheim, Germany', 'HOTEL'],
+  [
+    'Parkhotel Pforzheim',
+    'Parkhotel Pforzheim, Deimlingstraße 32-36, 75175 Pforzheim, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Parkhotel Pforzheim',
+    'Parkhotel Pforzheim, Deimlingstraße 32-36, 75175 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Parkhotel Pforzheim unrelated',
+    'Parkhotel Pforzheim, Deimlingstraße 32-36, 75175 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  ['Gute Hoffnung', 'Gute Hoffnung, Dillsteiner Straße 999, 75173 Pforzheim, Germany', 'HOTEL'],
+  ['Gute Hoffnung', 'Gute Hoffnung, Dillsteiner Straße, 75173 Pforzheim, Germany', 'HOTEL'],
+  ['Gute Hoffnung', 'Gute Hoffnung, Dillsteiner Straße 9-11, 75173 Pforzheim, Germany', 'HOSTEL'],
+  ['Gute Hoffnung', 'Gute Hoffnung, Dillsteiner Straße 9-11, 75173 Berlin, Germany', 'HOTEL'],
+  [
+    'Gute Hoffnung unrelated',
+    'Gute Hoffnung, Dillsteiner Straße 9-11, 75173 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  ['Hotel Europa', 'Hotel Europa, Kronprinzenstraße 999, 75177 Pforzheim, Germany', 'HOTEL'],
+  ['Hotel Europa', 'Hotel Europa, Kronprinzenstraße, 75177 Pforzheim, Germany', 'HOTEL'],
+  ['Hotel Europa', 'Hotel Europa, Kronprinzenstraße 1, 75177 Pforzheim, Germany', 'HOSTEL'],
+  ['Hotel Europa', 'Hotel Europa, Kronprinzenstraße 1, 75177 Berlin, Germany', 'HOTEL'],
+  [
+    'Hotel Europa unrelated',
+    'Hotel Europa, Kronprinzenstraße 1, 75177 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  ['Ibis Styles', 'Ibis Styles, Bleichstraße 999, 75173 Pforzheim, Germany', 'HOTEL'],
+  ['Ibis Styles', 'Ibis Styles, Bleichstraße, 75173 Pforzheim, Germany', 'HOTEL'],
+  ['Ibis Styles', 'Ibis Styles, Bleichstraße 17, 75173 Pforzheim, Germany', 'HOSTEL'],
+  ['Ibis Styles', 'Ibis Styles, Bleichstraße 17, 75173 Berlin, Germany', 'HOTEL'],
+  ['Ibis Styles unrelated', 'Ibis Styles, Bleichstraße 17, 75173 Pforzheim, Germany', 'HOTEL'],
+  [
+    'Hotel Hasenmayer',
+    'Hotel Hasenmayer, Heinrich-Wieland-Allee 999, 75177 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  [
+    'Hotel Hasenmayer',
+    'Hotel Hasenmayer, Heinrich-Wieland-Allee, 75177 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  [
+    'Hotel Hasenmayer',
+    'Hotel Hasenmayer, Heinrich-Wieland-Allee 105, 75177 Pforzheim, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Hotel Hasenmayer',
+    'Hotel Hasenmayer, Heinrich-Wieland-Allee 105, 75177 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Hotel Hasenmayer unrelated',
+    'Hotel Hasenmayer, Heinrich-Wieland-Allee 105, 75177 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  [
+    'Jugendherberge Burg Rabeneck Pforzheim',
+    'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße 999, 75180 Pforzheim, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Jugendherberge Burg Rabeneck Pforzheim',
+    'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße, 75180 Pforzheim, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Jugendherberge Burg Rabeneck Pforzheim',
+    'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße 4, 75180 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  [
+    'Jugendherberge Burg Rabeneck Pforzheim',
+    'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße 4, 75180 Berlin, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Jugendherberge Burg Rabeneck Pforzheim unrelated',
+    'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße 4, 75180 Pforzheim, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Mercure Hotel Pforzheim',
+    'Mercure Hotel Pforzheim, Stuttgarter Straße 999, 75179 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  [
+    'Mercure Hotel Pforzheim',
+    'Mercure Hotel Pforzheim, Stuttgarter Straße, 75179 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  [
+    'Mercure Hotel Pforzheim',
+    'Mercure Hotel Pforzheim, Stuttgarter Straße 55, 75179 Pforzheim, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Mercure Hotel Pforzheim',
+    'Mercure Hotel Pforzheim, Stuttgarter Straße 55, 75179 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Mercure Hotel Pforzheim unrelated',
+    'Mercure Hotel Pforzheim, Stuttgarter Straße 55, 75179 Pforzheim, Germany',
+    'HOTEL',
+  ],
+  ['Gasthof Lamm', 'Gasthof Lamm, Ersinger Straße 999, 75228 Ispringen, Germany', 'HOTEL'],
+  ['Gasthof Lamm', 'Gasthof Lamm, Ersinger Straße, 75228 Ispringen, Germany', 'HOTEL'],
+  ['Gasthof Lamm', 'Gasthof Lamm, Ersinger Straße 5, 75228 Ispringen, Germany', 'HOSTEL'],
+  ['Gasthof Lamm', 'Gasthof Lamm, Ersinger Straße 5, 75228 Berlin, Germany', 'HOTEL'],
+  ['Gasthof Lamm unrelated', 'Gasthof Lamm, Ersinger Straße 5, 75228 Ispringen, Germany', 'HOTEL'],
+  [
+    'Sheraton Offenbach Hotel',
+    'Sheraton Offenbach Hotel, Berliner Straße 999, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Sheraton Offenbach Hotel',
+    'Sheraton Offenbach Hotel, Berliner Straße, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Sheraton Offenbach Hotel',
+    'Sheraton Offenbach Hotel, Berliner Straße 111, 63065 Offenbach am Main, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Sheraton Offenbach Hotel',
+    'Sheraton Offenbach Hotel, Berliner Straße 111, 63065 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Sheraton Offenbach Hotel unrelated',
+    'Sheraton Offenbach Hotel, Berliner Straße 111, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  ['Luna', 'Luna, Marktplatz 999, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['Luna', 'Luna, Marktplatz, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['Luna', 'Luna, Marktplatz 9, 63065 Offenbach am Main, Germany', 'HOSTEL'],
+  ['Luna', 'Luna, Marktplatz 9, 63065 Berlin, Germany', 'HOTEL'],
+  ['Luna unrelated', 'Luna, Marktplatz 9, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['LOGINN', 'LOGINN, Berliner Straße 999, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['LOGINN', 'LOGINN, Berliner Straße, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['LOGINN', 'LOGINN, Berliner Straße 52-50, 63065 Offenbach am Main, Germany', 'HOSTEL'],
+  ['LOGINN', 'LOGINN, Berliner Straße 52-50, 63065 Berlin, Germany', 'HOTEL'],
+  ['LOGINN unrelated', 'LOGINN, Berliner Straße 52-50, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  [
+    'Holiday Inn Express',
+    'Holiday Inn Express, Berliner Straße 999, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Holiday Inn Express',
+    'Holiday Inn Express, Berliner Straße, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Holiday Inn Express',
+    'Holiday Inn Express, Berliner Straße 174, 63067 Offenbach am Main, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Holiday Inn Express',
+    'Holiday Inn Express, Berliner Straße 174, 63067 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Holiday Inn Express unrelated',
+    'Holiday Inn Express, Berliner Straße 174, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  ['Hotel Ravel', 'Hotel Ravel, Ludwigstraße 999, 63067 Offenbach am Main, Germany', 'HOTEL'],
+  ['Hotel Ravel', 'Hotel Ravel, Ludwigstraße, 63067 Offenbach am Main, Germany', 'HOTEL'],
+  ['Hotel Ravel', 'Hotel Ravel, Ludwigstraße 91, 63067 Offenbach am Main, Germany', 'HOSTEL'],
+  ['Hotel Ravel', 'Hotel Ravel, Ludwigstraße 91, 63067 Berlin, Germany', 'HOTEL'],
+  [
+    'Hotel Ravel unrelated',
+    'Hotel Ravel, Ludwigstraße 91, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  ['Kaiserhof', 'Kaiserhof, Kaiserstraße 999, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['Kaiserhof', 'Kaiserhof, Kaiserstraße, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  ['Kaiserhof', 'Kaiserhof, Kaiserstraße 8a, 63065 Offenbach am Main, Germany', 'HOSTEL'],
+  ['Kaiserhof', 'Kaiserhof, Kaiserstraße 8a, 63065 Berlin, Germany', 'HOTEL'],
+  ['Kaiserhof unrelated', 'Kaiserhof, Kaiserstraße 8a, 63065 Offenbach am Main, Germany', 'HOTEL'],
+  [
+    "Winter's Hotel Offenbacher Hof",
+    "Winter's Hotel Offenbacher Hof, Ludwigstraße 999, 63067 Offenbach am Main, Germany",
+    'HOTEL',
+  ],
+  [
+    "Winter's Hotel Offenbacher Hof",
+    "Winter's Hotel Offenbacher Hof, Ludwigstraße, 63067 Offenbach am Main, Germany",
+    'HOTEL',
+  ],
+  [
+    "Winter's Hotel Offenbacher Hof",
+    "Winter's Hotel Offenbacher Hof, Ludwigstraße 33-37, 63067 Offenbach am Main, Germany",
+    'HOSTEL',
+  ],
+  [
+    "Winter's Hotel Offenbacher Hof",
+    "Winter's Hotel Offenbacher Hof, Ludwigstraße 33-37, 63067 Berlin, Germany",
+    'HOTEL',
+  ],
+  [
+    "Winter's Hotel Offenbacher Hof unrelated",
+    "Winter's Hotel Offenbacher Hof, Ludwigstraße 33-37, 63067 Offenbach am Main, Germany",
+    'HOTEL',
+  ],
+  ['Hotel Aariana', 'Hotel Aariana, Bernardstraße 999, 63067 Offenbach am Main, Germany', 'HOTEL'],
+  ['Hotel Aariana', 'Hotel Aariana, Bernardstraße, 63067 Offenbach am Main, Germany', 'HOTEL'],
+  ['Hotel Aariana', 'Hotel Aariana, Bernardstraße 79, 63067 Offenbach am Main, Germany', 'HOSTEL'],
+  ['Hotel Aariana', 'Hotel Aariana, Bernardstraße 79, 63067 Berlin, Germany', 'HOTEL'],
+  [
+    'Hotel Aariana unrelated',
+    'Hotel Aariana, Bernardstraße 79, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  ['Hotel Hansa', 'Hotel Hansa, Bernardstraße 999, 63067 Offenbach am Main, Germany', 'HOTEL'],
+  ['Hotel Hansa', 'Hotel Hansa, Bernardstraße, 63067 Offenbach am Main, Germany', 'HOTEL'],
+  ['Hotel Hansa', 'Hotel Hansa, Bernardstraße 101, 63067 Offenbach am Main, Germany', 'HOSTEL'],
+  ['Hotel Hansa', 'Hotel Hansa, Bernardstraße 101, 63067 Berlin, Germany', 'HOTEL'],
+  [
+    'Hotel Hansa unrelated',
+    'Hotel Hansa, Bernardstraße 101, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'eurotel & boarding house',
+    'eurotel & boarding house, Friedhofstraße 999, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'eurotel & boarding house',
+    'eurotel & boarding house, Friedhofstraße, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'eurotel & boarding house',
+    'eurotel & boarding house, Friedhofstraße 8, 63065 Offenbach am Main, Germany',
+    'HOSTEL',
+  ],
+  [
+    'eurotel & boarding house',
+    'eurotel & boarding house, Friedhofstraße 8, 63065 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'eurotel & boarding house unrelated',
+    'eurotel & boarding house, Friedhofstraße 8, 63065 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Rioca Hafeninsel Posto 8',
+    'Rioca Hafeninsel Posto 8, Hafeninsel 999, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Rioca Hafeninsel Posto 8',
+    'Rioca Hafeninsel Posto 8, Hafeninsel, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Rioca Hafeninsel Posto 8',
+    'Rioca Hafeninsel Posto 8, Hafeninsel 29, 63067 Offenbach am Main, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Rioca Hafeninsel Posto 8',
+    'Rioca Hafeninsel Posto 8, Hafeninsel 29, 63067 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Rioca Hafeninsel Posto 8 unrelated',
+    'Rioca Hafeninsel Posto 8, Hafeninsel 29, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Best Western Macrander Hotel',
+    'Best Western Macrander Hotel, Strahlenbergerstraße 999, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Best Western Macrander Hotel',
+    'Best Western Macrander Hotel, Strahlenbergerstraße, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+  [
+    'Best Western Macrander Hotel',
+    'Best Western Macrander Hotel, Strahlenbergerstraße 12, 63067 Offenbach am Main, Germany',
+    'HOSTEL',
+  ],
+  [
+    'Best Western Macrander Hotel',
+    'Best Western Macrander Hotel, Strahlenbergerstraße 12, 63067 Berlin, Germany',
+    'HOTEL',
+  ],
+  [
+    'Best Western Macrander Hotel unrelated',
+    'Best Western Macrander Hotel, Strahlenbergerstraße 12, 63067 Offenbach am Main, Germany',
+    'HOTEL',
+  ],
+])(
+  'rejects unverified Pforzheim or Offenbach am Main identity %s at %s (%s)',
+  (name, formattedAddress, accommodationType) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  },
+);
+
+it.each([
+  {
+    name: 'Parkhotel Pforzheim',
+    formattedAddress: 'Parkhotel Pforzheim, Deimlingstraße 32-36, 75175 Pforzheim, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Pforzheim, Innenstadt Theater, Congress Center (CCP), Park-Hotel.jpg',
+    author: 'Rudolpho Duba',
+    license: 'CC BY-SA 4.0',
+    directory: 'a/a4',
+  },
+  {
+    name: 'Jugendherberge Burg Rabeneck Pforzheim',
+    formattedAddress:
+      'Jugendherberge Burg Rabeneck Pforzheim, Kräheneckstraße 4, 75180 Pforzheim, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Pforzheim - Belremstraße - DJH Burg Rabeneck 01 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    directory: '4/4c',
+  },
+  {
+    name: 'Kaiserhof',
+    formattedAddress: 'Kaiserhof, Kaiserstraße 8a, 63065 Offenbach am Main, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hotel-Kaiserhof.jpg',
+    author: 'ChristosV',
+    license: 'CC BY-SA 3.0',
+    directory: 'a/a3',
+  },
+])(
+  'checks Pforzheim or Offenbach am Main credited Commons metadata for $name',
+  async ({ name, formattedAddress, accommodationType, file, author, license, directory }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType, coordinates: undefined };
+    const licensePath = license.replace('CC ', '').toLowerCase().replace(' ', '/');
+    const page = {
+      title: `File:${file}`,
+      imageinfo: [
+        {
+          url: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
+          extmetadata: {
+            Artist: { value: author },
+            LicenseShortName: { value: license },
+            LicenseUrl: { value: `https://creativecommons.org/licenses/${licensePath}/` },
+          },
+        },
+      ],
+    };
+    const request = vi.fn().mockResolvedValue(reply([page]));
+    const result = await findStayExteriorPhotos([stay], 'en', 'DE', undefined, request);
+    expect(result.get(stay.key)).toMatchObject({
+      file: file.replaceAll(' ', '_'),
+      author,
+      license: licensePath,
+      directory,
+    });
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+  },
+);
+
+it('accepts the official LOGINN street range without broadening locality or brand matching', () => {
+  const stay = {
+    ...hotel,
+    name: 'LOGINN',
+    formattedAddress: 'Berliner Straße 50-52, 63065 Offenbach am Main, Germany',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBe('https://achat-hotels.com/hotels/loginn-offenbach');
+  expect(
+    curatedStayWebsite(
+      { ...stay, formattedAddress: 'Berliner Straße 50-52, 75175 Pforzheim, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it('keeps the Ispringen hotel independently scoped to its actual locality', () => {
+  const stay = {
+    ...hotel,
+    name: 'Gasthof Lamm',
+    formattedAddress: 'Ersinger Straße 5, 75175 Pforzheim, Germany',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+});

@@ -10078,6 +10078,180 @@ const heilbronn = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const pforzheim = [
+  {
+    names: ['Parkhotel Pforzheim'],
+    street: 'Deimlingstraße',
+    houseNumbers: ['32-36'],
+    file: 'Pforzheim, Innenstadt Theater, Congress Center (CCP), Park-Hotel.jpg',
+    website: 'https://www.parkhotel-pforzheim.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Gute Hoffnung', 'Hotel Gute Hoffnung Pforzheim', 'Hotel Gute Hoffnung'],
+    street: 'Dillsteiner Straße',
+    houseNumbers: ['9-11'],
+    file: null,
+    website: 'https://www.hotel-gutehoffnung.com/en/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Europa', 'Hotel Europa Pforzheim'],
+    street: 'Kronprinzenstraße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://www.hotel-europa-pforzheim.de/welcome.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Ibis Styles', 'ibis Styles Pforzheim'],
+    street: 'Bleichstraße',
+    houseNumbers: ['17'],
+    file: null,
+    website: 'https://all.accor.com/hotel/A9F7/index.en.shtml',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Hasenmayer'],
+    street: 'Heinrich-Wieland-Allee',
+    houseNumbers: ['105'],
+    file: null,
+    website: 'https://www.hotel-hasenmayer.de/en/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Jugendherberge Burg Rabeneck Pforzheim', 'Jugendherberge Burg Rabeneck'],
+    street: 'Kräheneckstraße',
+    houseNumbers: ['4'],
+    file: 'Pforzheim - Belremstraße - DJH Burg Rabeneck 01 ies.jpg',
+    website: 'https://www.jugendherberge.de/jugendherbergen/pforzheim-dillweissenstein/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: ['Mercure Hotel Pforzheim'],
+    street: 'Stuttgarter Straße',
+    houseNumbers: ['55'],
+    file: null,
+    website: 'https://all.accor.com/hotel/C487/index.en.shtml',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const ispringen = [
+  {
+    names: ['Gasthof Lamm'],
+    street: 'Ersinger Straße',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://lamm-ispringen.de/hotel/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const offenbachAmMain = [
+  {
+    names: ['Sheraton Offenbach Hotel'],
+    street: 'Berliner Straße',
+    houseNumbers: ['111'],
+    file: null,
+    website: 'https://www.marriott.com/en-us/hotels/fraio-sheraton-offenbach-hotel/overview/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Luna', 'Luna Hotel', 'Hotel Luna Offenbach'],
+    street: 'Marktplatz',
+    houseNumbers: ['9'],
+    file: null,
+    website: 'https://lunahoteloffenbach.com/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['LOGINN', 'LOGINN Hotel Offenbach'],
+    street: 'Berliner Straße',
+    houseNumbers: ['52-50', '50-52'],
+    file: null,
+    website: 'https://achat-hotels.com/hotels/loginn-offenbach',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Holiday Inn Express', 'Holiday Inn Express Offenbach'],
+    street: 'Berliner Straße',
+    houseNumbers: ['174'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/de/de/offenbach/zozob/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Ravel'],
+    street: 'Ludwigstraße',
+    houseNumbers: ['91'],
+    file: null,
+    website: 'https://www.loewenhoteloffenbach.de/en',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Kaiserhof', 'City Hotel Kaiserhof'],
+    street: 'Kaiserstraße',
+    houseNumbers: ['8a'],
+    file: 'Hotel-Kaiserhof.jpg',
+    website: null,
+    requireHouseNumber: true,
+  },
+  {
+    names: ["Winter's Hotel Offenbacher Hof", 'Hotel Offenbacher Hof'],
+    street: 'Ludwigstraße',
+    houseNumbers: ['33-37'],
+    file: null,
+    website: 'https://www.hoteloffenbacherhof.de/en/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Aariana'],
+    street: 'Bernardstraße',
+    houseNumbers: ['79'],
+    file: null,
+    website: 'https://www.aariana-hotel.de/kontakt.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Hansa'],
+    street: 'Bernardstraße',
+    houseNumbers: ['101'],
+    file: null,
+    website: 'https://www.hotelhansa.de/en-gb/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['eurotel & boarding house', 'Eurotel am Main'],
+    street: 'Friedhofstraße',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://eurotel-offenbach.com/kontakt/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Rioca Hafeninsel Posto 8'],
+    street: 'Hafeninsel',
+    houseNumbers: ['29'],
+    file: null,
+    website: 'https://www.rioca.eu/en/location/hafeninsel-posto-8/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Best Western Macrander Hotel', 'Best Western Macrander Hotel Frankfurt/Kaiserlei'],
+    street: 'Strahlenbergerstraße',
+    houseNumbers: ['12'],
+    file: null,
+    website:
+      'https://www.bestwestern.com/en-us/book/hotel/offenbach/best-western-macrander-hotel-frankfurt-kaiserlei/95360',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -10230,6 +10404,9 @@ const curatedCities = [
   { country: 'DE', localities: ['ulm'], entries: ulm },
   { country: 'DE', localities: ['neu-ulm'], entries: neuUlm },
   { country: 'DE', localities: ['heilbronn'], entries: heilbronn },
+  { country: 'DE', localities: ['pforzheim'], entries: pforzheim },
+  { country: 'DE', localities: ['ispringen'], entries: ispringen },
+  { country: 'DE', localities: ['offenbach am main'], entries: offenbachAmMain },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
