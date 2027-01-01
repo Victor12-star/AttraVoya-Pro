@@ -24457,3 +24457,608 @@ it('accepts a fully addressed Fischer hotel without a supplier-specific missing-
   expect(curatedStayWebsite(stay, 'DE')).toBe('https://www.fischer-hotel.de/');
   expect(curatedExteriorFile(stay, 'DE')).toBeNull();
 });
+
+const bottropRecklinghausenInventory = [
+  {
+    name: 'Ramada by Wyndham Bottrop',
+    formattedAddress: 'Ramada by Wyndham Bottrop, Paßstraße 6, 46236 Bottrop, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.wyndhamhotels.com/en-uk/ramada/bottrop-germany/ramada-by-wyndham-bottrop',
+  },
+  {
+    name: 'Hotel Nike',
+    formattedAddress: 'Hotel Nike, Prosperstraße 49, 46236 Bottrop, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-nike-haus-wessels.de/',
+  },
+  {
+    name: 'Hotel Brauhaus',
+    formattedAddress: 'Hotel Brauhaus, Gladbecker Straße 78, 46236 Bottrop, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'An der Hasenhegge 42',
+    formattedAddress: 'An der Hasenhegge 42, 46238 Bottrop, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Rhein-Ruhr',
+    formattedAddress: 'Hotel Rhein-Ruhr, Essener Straße, 46242 Bottrop, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Große Wilde',
+    formattedAddress: 'Große Wilde, Gladbecker Straße 207, 46240 Bottrop, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-grosse-wilde.de/',
+  },
+  {
+    name: 'chillten Bottrop',
+    formattedAddress: 'chillten Bottrop, Gungstraße 3, 46240 Bottrop, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.chillten.de/',
+  },
+  {
+    name: 'Parkhotel Oberhausen',
+    formattedAddress: 'Parkhotel Oberhausen, Teutoburger Straße 156, 46119 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Best Western Park Hotel Oberhausen - panoramio.jpg',
+    website: 'https://parkhotel-oberhausen.de/en/',
+  },
+  {
+    name: 'BonnaNotte',
+    formattedAddress: 'BonnaNotte, Donnerstraße 110, 45357 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.bonnanotte.de/kontakt.php',
+  },
+  {
+    name: 'Mitten im Pott',
+    formattedAddress: 'Mitten im Pott, Braukstraße, 46238 Bottrop, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Super 8',
+    formattedAddress: 'Super 8, Brammenring 111, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.wyndhamhotels.com/de-de/super-8/oberhausen-deutschland/super-8-oberhausen',
+  },
+  {
+    name: 'B&B Hotels',
+    formattedAddress: 'B&B Hotels, Brammenring 119, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'B^B Hotel am CentrO Oberhausen - panoramio.jpg',
+    website: 'https://www.hotel-bb.com/de/hotel/oberhausen-am-centro',
+  },
+  {
+    name: 'van der Valk',
+    formattedAddress: 'van der Valk, Bohmertstraße 333, 45964 Gladbeck, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://gladbeck.vandervalk.de/en/',
+  },
+  {
+    name: 'Leckebusch GmbH',
+    formattedAddress: 'Leckebusch GmbH, Sulterkamp 54, 45356 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.kfz-zulassung.de/hotelservice/',
+  },
+  {
+    name: 'Holiday Inn Express Oberhausen',
+    formattedAddress: 'Holiday Inn Express Oberhausen, Centroallee 266, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/oberhausen/zoyct/hoteldetail',
+  },
+  {
+    name: 'In Hostel Veritas',
+    formattedAddress: 'In Hostel Veritas, Essener Straße 259, 46047 Oberhausen, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Oberhausen - Essener Straße - Zeche Oberhausen - Torhäuser 03 ies.jpg',
+    website: 'https://www.in-hostel-veritas.de/',
+  },
+  {
+    name: 'Hotel Oberhausen Neue Mitte',
+    formattedAddress: 'Hotel Oberhausen Neue Mitte, Centroallee 280, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.melia.com/de/hotels/deutschland/oberhausen/hotel-oberhausen-neue-mitte-by-melia',
+  },
+  {
+    name: "Alexei's Hotel",
+    formattedAddress: "Alexei's Hotel, Hafenstraße 21, 45356 Essen, Germany",
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Gimken Landhaushotel',
+    formattedAddress: 'Gimken Landhaushotel, Schloßstraße 182, 45355 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotelgimken.de/',
+  },
+  {
+    name: 'Hotel am Schloss Borbeck',
+    formattedAddress: 'Hotel am Schloss Borbeck, Borbecker Straße 180, 45355 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-am-schloss-borbeck.de/103/kontakt',
+  },
+  {
+    name: 'Hotel am Schlosspark',
+    formattedAddress: 'Hotel am Schlosspark, Borbecker Straße 183, 45355 Essen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotelamschlosspark.com/',
+  },
+  {
+    name: 'Goalfever',
+    formattedAddress: 'Goalfever, Heßlerstraße 37, 45329 Essen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'LiRo Hotel',
+    formattedAddress: 'LiRo Hotel, Mellinghofer Straße 172, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.liro-hotels.com/standorte/oberhausen/',
+  },
+  {
+    name: 'Haus Kleimann-Reuer',
+    formattedAddress: 'Haus Kleimann-Reuer, Hegestraße 89, 45966 Gladbeck, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Albers',
+    formattedAddress: 'Hotel Albers, Markt 3, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Recklinghausen Markt 2019.jpg',
+    website: 'https://www.hotel-albers.net/',
+  },
+  {
+    name: 'Holiday Inn Express',
+    formattedAddress: 'Holiday Inn Express, Herrenstraße 8, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/de/de/recklinghausen/zplmt/hoteldetail',
+  },
+  {
+    name: 'Aspire Palais Recklinghausen',
+    formattedAddress:
+      'Aspire Palais Recklinghausen, Löhrhofstraße 8, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.gsh-hotels.com/en/recklinghausen-aspire-palais/',
+  },
+  {
+    name: 'Zum Grafenwall',
+    formattedAddress: 'Zum Grafenwall, Grafenwall 11, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Parkhotel Engelsburg',
+    formattedAddress: 'Parkhotel Engelsburg, Augustinessenstraße 10, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Engelsburg Recklinghausen NOR.JPG',
+    website: 'https://www.parkhotel-engelsburg.de/',
+  },
+  {
+    name: 'Hotel am Quellberg',
+    formattedAddress: 'Hotel am Quellberg, Holunderweg 5, 45665 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-am-quellberg.de/',
+  },
+  {
+    name: 'Gästehaus Alte Schule',
+    formattedAddress: 'Gästehaus Alte Schule, Bockholter Straße 385, 45659 Recklinghausen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Schneider in der Ried',
+    formattedAddress: 'Schneider in der Ried, Backumer Straße 459, 45701 Herten, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel am Schlosspark',
+    formattedAddress: 'Hotel am Schlosspark, Resser Weg 36, 45699 Herten, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.akzent.de/hotels/hotel-am-schlosspark-herten',
+  },
+  {
+    name: 'PLAZA Hotelgroup GmbH',
+    formattedAddress: 'PLAZA Hotelgroup GmbH, Hellbachstraße 105, 45661 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'PLAZA INN Recklinghausen',
+    formattedAddress:
+      'PLAZA INN Recklinghausen, Hochlarmarkstraße 66, 45661 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/hotel-recklinghausen',
+  },
+  {
+    name: 'Hotel Stimbergpark',
+    formattedAddress: 'Hotel Stimbergpark, Am Stimbergpark 78, 45739 Oer-Erkenschwick, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Pension Kühler',
+    formattedAddress: 'Pension Kühler, Schulstraße 33, 45770 Marl, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel & Gastropark Loemühle',
+    formattedAddress: 'Hotel & Gastropark Loemühle, Loemühlenweg 221, 45770 Marl, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.loemuehle.com/kontakt.html',
+  },
+  {
+    name: 'Haus Haard',
+    formattedAddress: 'Haus Haard, Haardgrenzweg 338, 45739 Oer-Erkenschwick, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.haus-haard.de/hotel_ggmbh.php',
+  },
+  {
+    name: 'Gasthaus Benke',
+    formattedAddress: 'Gasthaus Benke, Horneburger Straße 38, 45711 Datteln, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'mc motel.de',
+    formattedAddress: 'mc motel.de, Marie-Curie-Straße 9, 45772 Marl, Germany',
+    accommodationType: 'OTHER',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Europäischer Hof',
+    formattedAddress: 'Europäischer Hof, Ewaldstraße 79, 45892 Gelsenkirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Bahnhofstraße 160',
+    formattedAddress: 'Bahnhofstraße 160, 44629 Herne, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'RuhrstadtARENA Hotel',
+    formattedAddress: 'RuhrstadtARENA Hotel, Sodinger Straße 561a, 44628 Herne, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ruhrstadtarena-hotel.de/',
+  },
+  {
+    name: 'Hotel Haus Alt Westerholt',
+    formattedAddress: 'Hotel Haus Alt Westerholt, Schloßstraße 16, 45701 Herten, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Herten Westerholt - Schloßstraße16Hotel Alt Westerholt 01 ies.jpg',
+    website: 'https://www.layout.restaurant-alt-westerholt.de/kontakt_anfahrt.php',
+  },
+  {
+    name: 'Hotel Schloss Westerholt',
+    formattedAddress: 'Hotel Schloss Westerholt, Schloßstraße 1, 45701 Herten, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Herten Westerholt - Schloßstraße - Schloss 07 ies.jpg',
+    website: 'https://www.schlosshotelwesterholt.de/kontakt/',
+  },
+  {
+    name: 'Annette Ohlsen',
+    formattedAddress: 'Annette Ohlsen, Sedanstraße 3, 44629 Herne, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Jägerhof',
+    formattedAddress: 'Hotel Jägerhof, Vinckestraße 1, 44623 Herne, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://jaegerhof-hotel.de/',
+  },
+];
+
+it.each(bottropRecklinghausenInventory)(
+  'matches the Bottrop and Recklinghausen inventory for $name',
+  ({ file, website, ...record }) => {
+    const stay = { ...hotel, ...record };
+    expect(curatedExteriorFile(stay, 'DE')).toBe(file);
+    expect(curatedStayWebsite(stay, 'DE')).toBe(website);
+    expect(curatedExteriorFile(stay, 'AT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'AT')).toBeNull();
+  },
+);
+
+const bottropRecklinghausenWrongIdentities = bottropRecklinghausenInventory
+  .filter(({ website, file }) => website || file)
+  .flatMap(
+    ({
+      name,
+      formattedAddress,
+      accommodationType,
+      provider,
+      externalId,
+      reviewedStreet,
+      reviewedPostalCode,
+    }) => {
+      const parts = formattedAddress.split(', ');
+      const prefix = parts.length === 4 ? [parts.shift()] : [];
+      const [civicAddress, locality, country] = parts;
+      const street = reviewedStreet ?? civicAddress.replace(/ \d+(?:-\d+)?[a-z]?$/u, '');
+      const addressWith = (civic, city = locality) => [...prefix, civic, city, country].join(', ');
+      const changes = [
+        { name: 'Unverified property of the same brand' },
+        { formattedAddress: addressWith(`${street} 999`) },
+        { formattedAddress: addressWith(civicAddress, '99999 Berlin') },
+        { formattedAddress: addressWith('Unrelated Straße 17') },
+        { accommodationType: accommodationType === 'HOTEL' ? 'HOSTEL' : 'HOTEL' },
+      ];
+      if (reviewedStreet) {
+        changes.push(
+          { provider: 'different-provider' },
+          { externalId: 'different-supplier-property' },
+          { externalId: null },
+          { formattedAddress: addressWith(street, locality.replace(reviewedPostalCode, '99999')) },
+          { formattedAddress: addressWith(`${street}, 999`) },
+        );
+      } else {
+        changes.push({ formattedAddress: addressWith(street) });
+      }
+      return changes.map((change) => ({
+        name,
+        formattedAddress,
+        accommodationType,
+        provider,
+        externalId,
+        change,
+      }));
+    },
+  );
+
+it.each(bottropRecklinghausenWrongIdentities)(
+  'rejects incorrect Bottrop or Recklinghausen identity for $name: $change',
+  ({ change, ...record }) => {
+    const stay = { ...hotel, ...record, ...change };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  },
+);
+
+it.each([
+  {
+    name: 'Parkhotel Oberhausen',
+    formattedAddress: 'Parkhotel Oberhausen, Teutoburger Straße 156, 46119 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Best Western Park Hotel Oberhausen - panoramio.jpg',
+    author: 'giggel',
+    license: 'CC BY 3.0',
+    licensePath: 'by/3.0',
+    directory: '5/5c',
+    attribution: 'giggel',
+  },
+  {
+    name: 'Hotel Albers',
+    formattedAddress: 'Hotel Albers, Markt 3, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Recklinghausen Markt 2019.jpg',
+    author: 'Nordenfan',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: '0/04',
+  },
+  {
+    name: 'Parkhotel Engelsburg',
+    formattedAddress: 'Parkhotel Engelsburg, Augustinessenstraße 10, 45657 Recklinghausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Engelsburg Recklinghausen NOR.JPG',
+    author: 'Nordenfan',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: 'f/fc',
+  },
+  {
+    name: 'Hotel Haus Alt Westerholt',
+    formattedAddress: 'Hotel Haus Alt Westerholt, Schloßstraße 16, 45701 Herten, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Herten Westerholt - Schloßstraße16Hotel Alt Westerholt 01 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'e/e5',
+  },
+  {
+    name: 'Hotel Schloss Westerholt',
+    formattedAddress: 'Hotel Schloss Westerholt, Schloßstraße 1, 45701 Herten, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Herten Westerholt - Schloßstraße - Schloss 07 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'c/c8',
+  },
+])(
+  'checks the reviewed Bottrop or Recklinghausen Commons credit for $name',
+  async ({
+    name,
+    formattedAddress,
+    accommodationType,
+    file,
+    author,
+    license,
+    licensePath,
+    directory,
+    attribution,
+  }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType, coordinates: undefined };
+    const page = {
+      title: `File:${file}`,
+      imageinfo: [
+        {
+          url: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
+          extmetadata: {
+            Artist: { value: `<a>${author}</a>` },
+            LicenseShortName: { value: license },
+            LicenseUrl: { value: `https://creativecommons.org/licenses/${licensePath}/` },
+            ...(attribution ? { Attribution: { value: attribution } } : {}),
+            Restrictions: { value: '' },
+          },
+        },
+      ],
+    };
+    const request = vi.fn().mockResolvedValue(reply([page]));
+    const result = await findStayExteriorPhotos([stay], 'en', 'DE', undefined, request);
+    expect(result.get(stay.key)).toMatchObject({
+      file: file.replaceAll(' ', '_'),
+      author,
+      license: licensePath,
+      directory,
+    });
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+  },
+);
+
+it('keeps the identically named Essen and Herten Schlosspark hotels apart', () => {
+  const essenStay = {
+    ...hotel,
+    name: 'Hotel am Schlosspark',
+    formattedAddress: 'Borbecker Straße 183, 45355 Essen, Germany',
+  };
+  const hertenStay = {
+    ...hotel,
+    name: 'Hotel am Schlosspark',
+    formattedAddress: 'Resser Weg 36, 45699 Herten, Germany',
+  };
+  expect(curatedStayWebsite(essenStay, 'DE')).toBe('https://hotelamschlosspark.com/');
+  expect(curatedStayWebsite(hertenStay, 'DE')).toBe(
+    'https://www.akzent.de/hotels/hotel-am-schlosspark-herten',
+  );
+  expect(
+    curatedStayWebsite(
+      { ...essenStay, formattedAddress: 'Borbecker Straße 183, 45699 Herten, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite(
+      { ...hertenStay, formattedAddress: 'Resser Weg 36, 45355 Essen, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it('does not attach the Alt Westerholt hotel photo to the restaurant or castle', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Haus Alt Westerholt',
+    formattedAddress: 'Schloßstraße 16, 45701 Herten, Germany',
+  };
+  expect(curatedExteriorFile(stay, 'DE')).toBe(
+    'Herten Westerholt - Schloßstraße16Hotel Alt Westerholt 01 ies.jpg',
+  );
+  for (const number of ['1', '3']) {
+    const other = { ...stay, formattedAddress: `Schloßstraße ${number}, 45701 Herten, Germany` };
+    expect(curatedExteriorFile(other, 'DE')).toBeNull();
+    expect(curatedStayWebsite(other, 'DE')).toBeNull();
+  }
+});
+
+it('accepts the official Aspire address as well as the independently corroborated supplier street spelling', () => {
+  const stay = {
+    ...hotel,
+    name: 'Aspire Palais Recklinghausen',
+    formattedAddress: 'Löhrhof 8, 45657 Recklinghausen, Germany',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBe(
+    'https://www.gsh-hotels.com/en/recklinghausen-aspire-palais/',
+  );
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+  expect(
+    curatedStayWebsite(
+      { ...stay, formattedAddress: 'Löhrhof 99, 45657 Recklinghausen, Germany' },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it('does not apply the PLAZA hotel website to the adjacent generic corporate record', () => {
+  const stay = {
+    ...hotel,
+    name: 'PLAZA INN Recklinghausen',
+    formattedAddress: 'Hochlarmarkstraße 66, 45661 Recklinghausen, Germany',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBe(
+    'https://plazahotels.de/en/hotels/hotel-recklinghausen',
+  );
+  expect(
+    curatedStayWebsite(
+      {
+        ...stay,
+        name: 'PLAZA Hotelgroup GmbH',
+        formattedAddress: 'Hellbachstraße 105, 45661 Recklinghausen, Germany',
+      },
+      'DE',
+    ),
+  ).toBeNull();
+});
+
+it('accepts only the two verified PLAZA civic pairs, without cross-combining streets and numbers', () => {
+  const stay = {
+    ...hotel,
+    name: 'PLAZA INN Recklinghausen',
+    formattedAddress: 'Hellbachstraße 107, 45661 Recklinghausen, Germany',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBe(
+    'https://plazahotels.de/en/hotels/hotel-recklinghausen',
+  );
+  for (const address of ['Hellbachstraße 66', 'Hochlarmarkstraße 107', 'Hellbachstraße 105']) {
+    expect(
+      curatedStayWebsite(
+        { ...stay, formattedAddress: `${address}, 45661 Recklinghausen, Germany` },
+        'DE',
+      ),
+    ).toBeNull();
+  }
+});
