@@ -233,3 +233,59 @@ it('keeps the automatic photo lookup custom attribution rule unchanged', async (
     .mockResolvedValueOnce(reply([{ ...file(ulmMetadata), title: `File:${name}` }]));
   expect((await findPhotos([place], 'museum', 'en', 'AU', undefined, request)).size).toBe(0);
 });
+
+const reviewedOberhausenFile = 'B^B Hotel am CentrO Oberhausen - panoramio.jpg';
+const oberhausenMetadata = {
+  Artist: { value: '<a>giggel</a>' },
+  Attribution: { value: 'giggel' },
+  LicenseShortName: { value: 'CC BY 3.0' },
+  LicenseUrl: { value: 'https://creativecommons.org/licenses/by/3.0' },
+  Restrictions: { value: '' },
+};
+
+it('accepts the exact reviewed Oberhausen duplicate photographer credit', async () => {
+  const page = { ...file(oberhausenMetadata), title: `File:${reviewedOberhausenFile}` };
+  const photos = await findCommonsFileCredits(
+    [reviewedOberhausenFile],
+    undefined,
+    vi.fn().mockResolvedValue(reply([page])),
+  );
+  expect([...photos.values()]).toEqual([
+    {
+      file: reviewedOberhausenFile.replaceAll(' ', '_'),
+      directory: '1/12',
+      author: 'giggel',
+      license: 'by/3.0',
+    },
+  ]);
+});
+
+it.each([
+  { Attribution: { value: 'giggel, special requirements' } },
+  { Attribution: { value: '<a>giggel</a>' } },
+  { Artist: { value: 'Different author' } },
+  { Artist: { value: 'Other author' }, Attribution: { value: 'Other author' } },
+  { Restrictions: { value: 'restricted' } },
+  { LicenseShortName: { value: 'CC BY-NC 3.0' } },
+  { LicenseUrl: { value: 'https://example.org/license' } },
+])('fails closed when the reviewed Oberhausen attribution changes: %j', async (override) => {
+  const page = {
+    ...file({ ...oberhausenMetadata, ...override }),
+    title: `File:${reviewedOberhausenFile}`,
+  };
+  const photos = await findCommonsFileCredits(
+    [reviewedOberhausenFile],
+    undefined,
+    vi.fn().mockResolvedValue(reply([page])),
+  );
+  expect(photos.size).toBe(0);
+});
+
+it('does not accept duplicate custom giggel attribution on any other file', async () => {
+  const photos = await findCommonsFileCredits(
+    ['Museum.jpg'],
+    undefined,
+    vi.fn().mockResolvedValue(reply([file(oberhausenMetadata)])),
+  );
+  expect(photos.size).toBe(0);
+});

@@ -65,11 +65,12 @@ function nearby(place, point, radius) {
   return Math.hypot(latitude, longitude) * 111195 <= radius;
 }
 
-// These exact, reviewed Ulm Commons files request the same plain-text credit we
+// These exact, reviewed Commons files request the same plain-text credit we
 // already display with the source and licence. Other custom credits stay rejected.
-const reviewedDuplicateAttributionFiles = new Set([
-  'File:Ulm Rabengasse 2 2021 09 25.jpg',
-  'File:Ulm Kronengasse 8 2011 09 15.jpg',
+const reviewedDuplicateAttributionFiles = new Map([
+  ['File:Ulm Rabengasse 2 2021 09 25.jpg', 'Andreas F. Borchert'],
+  ['File:Ulm Kronengasse 8 2011 09 15.jpg', 'Andreas F. Borchert'],
+  ['File:B^B Hotel am CentrO Oberhausen - panoramio.jpg', 'giggel'],
 ]);
 
 function readCredit(page, curated = false) {
@@ -87,7 +88,7 @@ function readCredit(page, curated = false) {
   const reviewedDuplicateAttribution =
     curated &&
     reviewedDuplicateAttributionFiles.has(page.title) &&
-    author === 'Andreas F. Borchert' &&
+    author === reviewedDuplicateAttributionFiles.get(page.title) &&
     attribution === author;
   const licence = meta?.LicenseShortName?.value;
   const cc = licence?.match(/^CC (BY(?:-SA)?) (1\.0|2\.0|2\.5|3\.0|4\.0)$/u);

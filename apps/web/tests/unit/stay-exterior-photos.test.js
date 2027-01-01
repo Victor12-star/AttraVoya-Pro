@@ -23305,3 +23305,603 @@ it('checks the exact Krefeld Benger Commons exterior and its licence', async () 
   });
   expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
 });
+
+const oberhausenHagenInventory = [
+  {
+    name: 'elaya Hotel Oberhausen',
+    formattedAddress: 'elaya Hotel Oberhausen, Paul-Reusch-Straße 38, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.elaya-hotels.com/oberhausen/',
+  },
+  {
+    name: 'Hotel Residenz Oberhausen',
+    formattedAddress:
+      'Hotel Residenz Oberhausen, Hermann-Albertz-Straße 69, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://residenz-oberhausen.de/kontakt/',
+  },
+  {
+    name: 'Garni',
+    formattedAddress: 'Garni, Saarstraße 48, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'City Lounge Hotel',
+    formattedAddress: 'City Lounge Hotel, Nohlstraße 88, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'NH Oberhausen',
+    formattedAddress: 'NH Oberhausen, Henri-Dunant-Weg, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.nh-hotels.com/en/hotel/nh-oberhausen',
+    provider: 'geoapify',
+    externalId:
+      '514dd5fe2fe7701b4059984be7d974bc4940f00102f901edd799120000000092030d4e48204f62657268617573656e',
+    reviewedStreet: 'Henri-Dunant-Weg',
+    reviewedPostalCode: '46045',
+  },
+  {
+    name: 'Hotel zum Rathaus',
+    formattedAddress: 'Hotel zum Rathaus, Freiherr-vom-Stein-Straße 41, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-zum-rathaus.com/',
+  },
+  {
+    name: 'zur Bauernstube',
+    formattedAddress: 'zur Bauernstube, Lothringer Straße 162, 46045 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bauernstube.de/Unser-Hotel',
+  },
+  {
+    name: 'Akzent',
+    formattedAddress: 'Akzent, Buschhausener Straße 84, 46049 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://akzent-hotel-oberhausen.de/',
+  },
+  {
+    name: 'Haus Union',
+    formattedAddress: 'Haus Union, Schenkendorfstraße 13, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-hausunion.de/kontakt--anfahrt',
+  },
+  {
+    name: 'zum Eisenhammer',
+    formattedAddress: 'zum Eisenhammer, Zum Eisenhammer 8, 46049 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-zum-eisenhammer.de/de/kontakt',
+  },
+  {
+    name: 'Kispet Hotel',
+    formattedAddress: 'Kispet Hotel, Dieckerstraße 25, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://kispethotel.de/contact/',
+  },
+  {
+    name: 'Garner Hotel Oberhausen by IHG',
+    formattedAddress:
+      'Garner Hotel Oberhausen by IHG, Max-Planck-Ring 6, 46049 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/garner-hotels/hotels/de/de/oberhausen/zoymp/hoteldetail',
+  },
+  {
+    name: 'LiRo Hotel',
+    formattedAddress: 'LiRo Hotel, Mellinghofer Straße 172, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.liro-hotels.com/standorte/oberhausen/',
+  },
+  {
+    name: 'Hotel Oberhausen Neue Mitte',
+    formattedAddress: 'Hotel Oberhausen Neue Mitte, Centroallee 280, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.melia.com/de/hotels/deutschland/oberhausen/hotel-oberhausen-neue-mitte-by-melia',
+  },
+  {
+    name: 'Dümptener Hof',
+    formattedAddress: 'Dümptener Hof, Mellinghofer Straße 319, 45475 Mülheim an der Ruhr, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.duemptener-hof.de/',
+  },
+  {
+    name: 'In Hostel Veritas',
+    formattedAddress: 'In Hostel Veritas, Essener Straße 259, 46047 Oberhausen, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Oberhausen - Essener Straße - Zeche Oberhausen - Torhäuser 03 ies.jpg',
+    website: 'https://www.in-hostel-veritas.de/',
+  },
+  {
+    name: 'Just Stay',
+    formattedAddress: 'Just Stay, Mellinghofer Straße 277, 45475 Mülheim an der Ruhr, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.juststay.de/hotel-muelheim',
+  },
+  {
+    name: 'Holiday Inn Express Oberhausen',
+    formattedAddress: 'Holiday Inn Express Oberhausen, Centroallee 266, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/oberhausen/zoyct/hoteldetail',
+  },
+  {
+    name: 'Kämpgens Hof',
+    formattedAddress: 'Kämpgens Hof, Denkhauser Höfe 46, 45475 Mülheim an der Ruhr, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'B&B Hotels',
+    formattedAddress: 'B&B Hotels, Brammenring 119, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'B^B Hotel am CentrO Oberhausen - panoramio.jpg',
+    website: 'https://www.hotel-bb.com/de/hotel/oberhausen-am-centro',
+  },
+  {
+    name: 'Super 8',
+    formattedAddress: 'Super 8, Brammenring 111, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.wyndhamhotels.com/de-de/super-8/oberhausen-deutschland/super-8-oberhausen',
+  },
+  {
+    name: 'Raffelberger Hof',
+    formattedAddress: 'Raffelberger Hof, Akazienallee 19, 45478 Mülheim an der Ruhr, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Mölleckens Altes Zollhaus',
+    formattedAddress:
+      'Mölleckens Altes Zollhaus, Duisburger Straße 239, 45478 Mülheim an der Ruhr, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.moellecken.de/hoteldbacab3c',
+  },
+  {
+    name: 'Zum weißen Hirsch',
+    formattedAddress: 'Zum weißen Hirsch, Biefangstraße 1, 46149 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Saxx Hotel "Am Theater Karree"',
+    formattedAddress: 'Saxx Hotel "Am Theater Karree", Bahnhofstraße 7, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'SAXX Hotel Hagen.jpg',
+    website: 'https://www.saxx-hotelgroup.com/hotel-hagen/',
+  },
+  {
+    name: 'Hotel Lex',
+    formattedAddress: 'Hotel Lex, Humboldtstraße 3, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hotel Lex Hagen.jpg',
+    website: 'https://www.hotellex.de/',
+  },
+  {
+    name: 'City Hotel Deutsches Haus',
+    formattedAddress: 'City Hotel Deutsches Haus, Bahnhofstraße 35, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'City Hotel Deutsches Haus.jpg',
+    website: 'https://www.cityhotel-celina.com/',
+  },
+  {
+    name: 'Hotel Art Ambiente',
+    formattedAddress: 'Hotel Art Ambiente, Hugo-Preuß-Straße 7, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Amical Hotel',
+    formattedAddress: 'Amical Hotel, Am Hauptbahnhof 3b, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Amical Hotel Hagen.jpg',
+    website: 'https://www.amicalhotel-hagen.de/de-DE/homepage',
+  },
+  {
+    name: 'Mercure Hotel',
+    formattedAddress: 'Mercure Hotel, Wasserloses Tal 4, 58093 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen, Mercure Hotel.jpg',
+    website: 'https://all.accor.com/hotel/2922/index.de.shtml',
+  },
+  {
+    name: 'Bürgerkrug',
+    formattedAddress: 'Bürgerkrug, Werdestraße 2, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Samtpfötchen Hotel',
+    formattedAddress: 'Samtpfötchen Hotel, Eugen-Richter-Straße 36, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Waldlust',
+    formattedAddress: 'Waldlust, Pelmkestraße 111, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen, Waldlust.jpg',
+    website: 'https://waldlust1889.de/',
+  },
+  {
+    name: 'DJH Jugendherberge Hagen',
+    formattedAddress: 'DJH Jugendherberge Hagen, Eppenhauser Straße 65a, 58093 Hagen, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Jugendherberge Hagen.jpg',
+    website: 'https://www.jugendherberge.de/jugendherbergen/hagen/',
+  },
+  {
+    name: 'Waldlust Gästehaus',
+    formattedAddress: 'Waldlust Gästehaus, Pelmkestraße 115, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://waldlust1889.de/',
+  },
+  {
+    name: 'Pension Zur Heide',
+    formattedAddress: 'Pension Zur Heide, Zur Heide 31, 58097 Hagen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Beckmann auf der Heide',
+    formattedAddress: 'Beckmann auf der Heide, Berchumer Straße 6, 58093 Hagen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Campus Hotel',
+    formattedAddress: 'Campus Hotel, Feithstraße 131, 58097 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen, Feithstraße 129-131.jpg',
+    website: 'https://www.campushotel.de/',
+  },
+  {
+    name: "Panoramahotel Auf'm Kamp",
+    formattedAddress: "Panoramahotel Auf'm Kamp, Selbecker Stieg 26, 58091 Hagen, Germany",
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Haus Teimann',
+    formattedAddress: 'Haus Teimann, Eppenhauser Straße 195, 58093 Hagen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Birkenhof',
+    formattedAddress: 'Birkenhof, Birkenstraße, 58099 Hagen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Quartier 82 by ARCADEON',
+    formattedAddress: 'Quartier 82 by ARCADEON, Berchumer Straße 82, 58093 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen-Halden, Berchumer Straße 82.jpg',
+    website: 'https://www.arcadeon.de/zimmer-kategorien/quartier82/',
+  },
+  {
+    name: 'Haus Schürmann',
+    formattedAddress: 'Haus Schürmann, Hagener Straße 12, 58099 Hagen, Germany',
+    accommodationType: 'GUEST_HOUSE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Arcadeon',
+    formattedAddress: 'Arcadeon, Lennestraße 91, 58093 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.arcadeon.de/',
+  },
+  {
+    name: 'Jugendgästehaus Marienhof',
+    formattedAddress: 'Jugendgästehaus Marienhof, Brunsbecke 5, 58091 Hagen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: 'https://www.marienhof-hagen.de/jugendgaestehaus/',
+  },
+  {
+    name: 'Zweibrücker Hof',
+    formattedAddress: 'Zweibrücker Hof 4, 58313 Herdecke, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://riepe.com/herdecke/',
+  },
+  {
+    name: 'Jugendgästehaus Holthausen',
+    formattedAddress: 'Jugendgästehaus Holthausen, Holthauser Straße 67, 58093 Hagen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Ferienwohnungen am Harkortsee',
+    formattedAddress: 'Ferienwohnungen am Harkortsee, Werdringen 3, 58089 Hagen, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+];
+
+it.each(oberhausenHagenInventory)(
+  'matches the Oberhausen and Hagen inventory for $name',
+  ({ file, website, ...record }) => {
+    const stay = { ...hotel, ...record };
+    expect(curatedExteriorFile(stay, 'DE')).toBe(file);
+    expect(curatedStayWebsite(stay, 'DE')).toBe(website);
+    expect(curatedExteriorFile(stay, 'AT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'AT')).toBeNull();
+  },
+);
+
+const oberhausenHagenWrongIdentities = oberhausenHagenInventory
+  .filter(({ website }) => website)
+  .flatMap(
+    ({
+      name,
+      formattedAddress,
+      accommodationType,
+      provider,
+      externalId,
+      reviewedStreet,
+      reviewedPostalCode,
+    }) => {
+      const parts = formattedAddress.split(', ');
+      const prefix = parts.length === 4 ? [parts.shift()] : [];
+      const [civicAddress, locality, country] = parts;
+      const street = reviewedStreet ?? civicAddress.replace(/ \d+(?:-\d+)?[a-z]?$/u, '');
+      const addressWith = (civic, city = locality) => [...prefix, civic, city, country].join(', ');
+      const changes = [
+        { name: 'Unverified property of the same brand' },
+        { formattedAddress: addressWith(`${street} 999`) },
+        { formattedAddress: addressWith(civicAddress, '99999 Berlin') },
+        { formattedAddress: addressWith('Unrelated Straße 17') },
+        { accommodationType: accommodationType === 'HOTEL' ? 'HOSTEL' : 'HOTEL' },
+      ];
+      if (reviewedStreet) {
+        changes.push(
+          { provider: 'different-provider' },
+          { externalId: 'different-supplier-property' },
+          { externalId: null },
+          { formattedAddress: addressWith(street, locality.replace(reviewedPostalCode, '99999')) },
+          { formattedAddress: addressWith(`${street}, 999`) },
+        );
+      } else {
+        changes.push({ formattedAddress: addressWith(street) });
+      }
+      return changes.map((change) => ({
+        name,
+        formattedAddress,
+        accommodationType,
+        provider,
+        externalId,
+        change,
+      }));
+    },
+  );
+
+it.each(oberhausenHagenWrongIdentities)(
+  'rejects incorrect Oberhausen or Hagen identity for $name: $change',
+  ({ change, ...record }) => {
+    const stay = { ...hotel, ...record, ...change };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  },
+);
+
+it.each([
+  {
+    name: 'In Hostel Veritas',
+    formattedAddress: 'In Hostel Veritas, Essener Straße 259, 46047 Oberhausen, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Oberhausen - Essener Straße - Zeche Oberhausen - Torhäuser 03 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'b/b3',
+  },
+  {
+    name: 'B&B Hotels',
+    formattedAddress: 'B&B Hotels, Brammenring 119, 46047 Oberhausen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'B^B Hotel am CentrO Oberhausen - panoramio.jpg',
+    author: 'giggel',
+    license: 'CC BY 3.0',
+    licensePath: 'by/3.0',
+    directory: '4/40',
+    attribution: 'giggel',
+  },
+  {
+    name: 'Saxx Hotel "Am Theater Karree"',
+    formattedAddress: 'Saxx Hotel "Am Theater Karree", Bahnhofstraße 7, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'SAXX Hotel Hagen.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: 'f/fc',
+  },
+  {
+    name: 'Hotel Lex',
+    formattedAddress: 'Hotel Lex, Humboldtstraße 3, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hotel Lex Hagen.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: 'e/eb',
+  },
+  {
+    name: 'City Hotel Deutsches Haus',
+    formattedAddress: 'City Hotel Deutsches Haus, Bahnhofstraße 35, 58095 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'City Hotel Deutsches Haus.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: '2/29',
+  },
+  {
+    name: 'Amical Hotel',
+    formattedAddress: 'Amical Hotel, Am Hauptbahnhof 3b, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Amical Hotel Hagen.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: '7/7c',
+  },
+  {
+    name: 'Mercure Hotel',
+    formattedAddress: 'Mercure Hotel, Wasserloses Tal 4, 58093 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen, Mercure Hotel.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY 4.0',
+    licensePath: 'by/4.0',
+    directory: 'e/e7',
+  },
+  {
+    name: 'Waldlust',
+    formattedAddress: 'Waldlust, Pelmkestraße 111, 58089 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen, Waldlust.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: 'e/eb',
+  },
+  {
+    name: 'DJH Jugendherberge Hagen',
+    formattedAddress: 'DJH Jugendherberge Hagen, Eppenhauser Straße 65a, 58093 Hagen, Germany',
+    accommodationType: 'HOSTEL',
+    file: 'Jugendherberge Hagen.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: '2/27',
+  },
+  {
+    name: 'Campus Hotel',
+    formattedAddress: 'Campus Hotel, Feithstraße 131, 58097 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen, Feithstraße 129-131.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: '8/85',
+  },
+  {
+    name: 'Quartier 82 by ARCADEON',
+    formattedAddress: 'Quartier 82 by ARCADEON, Berchumer Straße 82, 58093 Hagen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Hagen-Halden, Berchumer Straße 82.jpg',
+    author: 'Bärwinkel,Klaus',
+    license: 'CC BY-SA 4.0',
+    licensePath: 'by-sa/4.0',
+    directory: '8/82',
+  },
+])(
+  'checks the reviewed Oberhausen or Hagen Commons credit for $name',
+  async ({
+    name,
+    formattedAddress,
+    accommodationType,
+    file,
+    author,
+    license,
+    licensePath,
+    directory,
+    attribution,
+  }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType, coordinates: undefined };
+    const page = {
+      title: `File:${file}`,
+      imageinfo: [
+        {
+          url: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
+          extmetadata: {
+            Artist: { value: `<a>${author}</a>` },
+            LicenseShortName: { value: license },
+            LicenseUrl: { value: `https://creativecommons.org/licenses/${licensePath}/` },
+            ...(attribution ? { Attribution: { value: attribution } } : {}),
+            Restrictions: { value: '' },
+          },
+        },
+      ],
+    };
+    const request = vi.fn().mockResolvedValue(reply([page]));
+    const result = await findStayExteriorPhotos([stay], 'en', 'DE', undefined, request);
+    expect(result.get(stay.key)).toMatchObject({
+      file: file.replaceAll(' ', '_'),
+      author,
+      license: licensePath,
+      directory,
+    });
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+  },
+);
+
+it('keeps the Waldlust main hotel separate from the guesthouse', () => {
+  const guesthouse = {
+    ...hotel,
+    name: 'Waldlust Gästehaus',
+    formattedAddress: 'Pelmkestraße 115, 58089 Hagen, Germany',
+  };
+  expect(curatedExteriorFile(guesthouse, 'DE')).toBeNull();
+  expect(curatedStayWebsite(guesthouse, 'DE')).toBe('https://waldlust1889.de/');
+  expect(curatedExteriorFile({ ...guesthouse, name: 'Waldlust' }, 'DE')).toBeNull();
+});
+
+it('keeps Quartier 82 apart from the main ARCADEON hotel', () => {
+  const main = {
+    ...hotel,
+    name: 'Arcadeon',
+    formattedAddress: 'Lennestraße 91, 58093 Hagen, Germany',
+  };
+  const branch = {
+    ...hotel,
+    name: 'Quartier 82 by ARCADEON',
+    formattedAddress: 'Berchumer Straße 82, 58093 Hagen, Germany',
+  };
+  expect(curatedExteriorFile(main, 'DE')).toBeNull();
+  expect(curatedExteriorFile(branch, 'DE')).toBe('Hagen-Halden, Berchumer Straße 82.jpg');
+  expect(
+    curatedExteriorFile({ ...main, formattedAddress: branch.formattedAddress }, 'DE'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...branch, formattedAddress: main.formattedAddress }, 'DE'),
+  ).toBeNull();
+});
