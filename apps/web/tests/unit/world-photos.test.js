@@ -1,6 +1,9 @@
 import { expect, it, vi } from 'vitest';
 
-import { findPhotos } from '../../src/features/destinations/world-photos.js';
+import {
+  findCommonsFileCredits,
+  findPhotos,
+} from '../../src/features/destinations/world-photos.js';
 
 const place = { name: 'Museum of Sydney', latitude: -33.86, longitude: 151.21 };
 const article = {
@@ -168,4 +171,65 @@ it('bounds title variants to 50 and includes every exact venue name', async () =
   const titles = request.mock.calls[0][0].searchParams.get('titles').split('|');
   expect(titles).toHaveLength(50);
   expect(titles).toEqual(expect.arrayContaining(venues.map((venue) => venue.name)));
+});
+
+const reviewedUlmFiles = ['Ulm Rabengasse 2 2021 09 25.jpg', 'Ulm Kronengasse 8 2011 09 15.jpg'];
+const ulmMetadata = {
+  ...metadata,
+  Artist: { value: '<a>Andreas F. Borchert</a>' },
+  Attribution: { value: 'Andreas F. Borchert' },
+  Restrictions: { value: '' },
+};
+
+it.each(reviewedUlmFiles)('accepts the exact reviewed duplicate credit for %s', async (name) => {
+  const page = { ...file(ulmMetadata), title: `File:${name}` };
+  const photos = await findCommonsFileCredits(
+    [name],
+    undefined,
+    vi.fn().mockResolvedValue(reply([page])),
+  );
+  expect([...photos.values()]).toEqual([
+    {
+      file: name.replaceAll(' ', '_'),
+      directory: '1/12',
+      author: 'Andreas F. Borchert',
+      license: 'by-sa/4.0',
+    },
+  ]);
+});
+
+it.each([
+  { Attribution: { value: 'Andreas F. Borchert – special requirements apply' } },
+  { Attribution: { value: '<a>Andreas F. Borchert</a>' } },
+  { Artist: { value: 'Different author' } },
+  { Restrictions: { value: 'restricted' } },
+  { LicenseShortName: { value: 'CC BY-NC 4.0' } },
+  { LicenseUrl: { value: 'https://example.org/license' } },
+])('fails closed when the reviewed attribution metadata changes: %j', async (override) => {
+  const name = reviewedUlmFiles[0];
+  const page = { ...file({ ...ulmMetadata, ...override }), title: `File:${name}` };
+  const photos = await findCommonsFileCredits(
+    [name],
+    undefined,
+    vi.fn().mockResolvedValue(reply([page])),
+  );
+  expect(photos.size).toBe(0);
+});
+
+it('does not accept duplicate custom attribution for an unreviewed file', async () => {
+  const photos = await findCommonsFileCredits(
+    ['Museum.jpg'],
+    undefined,
+    vi.fn().mockResolvedValue(reply([file(ulmMetadata)])),
+  );
+  expect(photos.size).toBe(0);
+});
+
+it('keeps the automatic photo lookup custom attribution rule unchanged', async () => {
+  const name = reviewedUlmFiles[0];
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(reply([{ ...article, pageimage: name }]))
+    .mockResolvedValueOnce(reply([{ ...file(ulmMetadata), title: `File:${name}` }]));
+  expect((await findPhotos([place], 'museum', 'en', 'AU', undefined, request)).size).toBe(0);
 });
