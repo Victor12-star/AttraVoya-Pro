@@ -23905,3 +23905,555 @@ it('keeps Quartier 82 apart from the main ARCADEON hotel', () => {
     curatedExteriorFile({ ...branch, formattedAddress: main.formattedAddress }, 'DE'),
   ).toBeNull();
 });
+
+const solingenRemscheidInventory = [
+  {
+    name: 'Goldener Löwe',
+    formattedAddress: 'Goldener Löwe, Heinestraße 2, 42651 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Blade Solingen',
+    formattedAddress: 'Blade Solingen, Teschestraße 34, 42655 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'SG H+Hotel KSG 5027 pK.jpg',
+    website: 'https://www.ihg.com/holiday-inn-the-niu/hotels/gb/en/solingen/ziozl/hoteldetail',
+  },
+  {
+    name: 'Natturfreundehaus Theegarten',
+    formattedAddress: 'Natturfreundehaus Theegarten, Zedernweg 26a, 42651 Solingen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: 'https://www.naturfreundehaus-theegarten.de/zimmer.html',
+  },
+  {
+    name: 'Hotel - Pension Schlafpunkt GmbH Solingen',
+    formattedAddress:
+      'Hotel - Pension Schlafpunkt GmbH Solingen, Peter-Rasspe-Straße 8, 42651 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website:
+      'https://www.schlafpunkt.de/standort-solingen-bei-duesseldorf-und-wuppertal/zimmer/faq-solingen/',
+  },
+  {
+    name: 'JustStay',
+    formattedAddress: 'JustStay, Focher Straße 82, 42719 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.juststay.de/en/hotel-solingen-2',
+  },
+  {
+    name: 'Hotel Hölscher',
+    formattedAddress: 'Hotel Hölscher, Friedrich-Ebert-Straße 71, 42719 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotelhoelschersolingen.de/',
+  },
+  {
+    name: 'Hotel Landhaus Schmalzgrube',
+    formattedAddress:
+      'Hotel Landhaus Schmalzgrube, Mangenberger Straße 356, 42655 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://landhausschmalzgrube.de/',
+  },
+  {
+    name: 'Appartementhaus Sudberg',
+    formattedAddress:
+      'Appartementhaus Sudberg, Teschensudberger Straße 3, 42349 Wuppertal, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Naturfreundehaus Am Hülsberg',
+    formattedAddress: 'Naturfreundehaus Am Hülsberg, Greuel 27, 42349 Wuppertal, Germany',
+    accommodationType: 'COTTAGE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Naturfreundehaus Holzerbachtal',
+    formattedAddress: 'Naturfreundehaus Holzerbachtal, Eipaßstraße 25b, 42719 Solingen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: 'https://naturfreundehaus-holzerbachtal.de/',
+  },
+  {
+    name: 'Casa Pedro',
+    formattedAddress: 'Casa Pedro, In der Freiheit 42, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Gräfrather Hof',
+    formattedAddress: 'Gräfrather Hof, In der Freiheit 48, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Solingen-Gräfrath Historischer Ortskern C 29.JPG',
+    website: 'https://www.hotel-graefratherhof.de/',
+  },
+  {
+    name: 'Zur Post',
+    formattedAddress: 'Zur Post, Gräfrather Markt 1, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Solingen-Gräfrath Historischer Ortskern C 42.JPG',
+    website: 'https://www.hotel-graefratherhof.de/',
+  },
+  {
+    name: 'hotel trafohaus',
+    formattedAddress: 'hotel trafohaus, Garnisonstraße 26, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Solingen-Gräfrath Historischer Ortskern A 16.JPG',
+    website: null,
+  },
+  {
+    name: 'Jugendherberge Solingen-Gräfrath',
+    formattedAddress:
+      'Jugendherberge Solingen-Gräfrath, Flockertsholzer Weg 10, 42653 Solingen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Waldhaus Pfaffenberg',
+    formattedAddress: 'Waldhaus Pfaffenberg, Pfaffenberg 65, 42659 Solingen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel zur Post',
+    formattedAddress: 'Hotel zur Post, Hauptstraße, 42349 Wuppertal, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel zur Post',
+    formattedAddress: 'Hotel zur Post, Hauptstraße 51a, 42349 Wuppertal, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Biologische Station Waldschule',
+    formattedAddress: 'Biologische Station Waldschule, Strohnerhöh 1, 42659 Solingen, Germany',
+    accommodationType: 'HOSTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Home Hotel Haan',
+    formattedAddress: 'Home Hotel Haan, Schallbruch 15, 42781 Haan, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.stargaze-hotels.de/alle-hotels/Haan---Home-Hotel/Anfahrt-und-Kontakt/',
+  },
+  {
+    name: 'Kempe Komfort plus',
+    formattedAddress: 'Kempe Komfort plus, Caspersbroicher Weg 3, 42697 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://kempehotels.de/en/osolingen-en',
+  },
+  {
+    name: 'B & B Hotel',
+    formattedAddress: 'B & B Hotel, Kamper Straße 18, 42699 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/solingen',
+  },
+  {
+    name: 'Haaner Hof',
+    formattedAddress: 'Haaner Hof, Elberfelder Straße 239, 42781 Haan, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://haaner-hof.de/',
+  },
+  {
+    name: 'Hotel im Park',
+    formattedAddress: 'Hotel im Park, Nordstraße 26-28, 42781 Haan, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://hotel-im-park-haan.de/',
+  },
+  {
+    name: 'mk hotel remscheid',
+    formattedAddress: 'mk hotel remscheid, Bismarckstraße 39, 42853 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.mkhospitality.de/location/remscheid/en',
+  },
+  {
+    name: 'Noll',
+    formattedAddress: 'Noll, Alleestraße 85, 42853 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Boutique Hotel Liman',
+    formattedAddress: 'Boutique Hotel Liman, Engelbertstraße 5, 42859 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://boutiquehotel-liman.de/',
+  },
+  {
+    name: 'Bergisches Haus - Ferienwohnungen in Remscheid',
+    formattedAddress:
+      'Bergisches Haus - Ferienwohnungen in Remscheid, Haddenbacher Straße 157, 42855 Remscheid, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Alt-Remscheid, Ferienwohnung',
+    formattedAddress:
+      'Alt-Remscheid, Ferienwohnung, Haddenbacher Straße 163, 42855 Remscheid, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel König',
+    formattedAddress: 'Hotel König, Stockder Straße 31, 42857 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://koenig-remscheid.de/',
+  },
+  {
+    name: 'Holiday Inn Express',
+    formattedAddress: 'Holiday Inn Express, Lenneper Straße 164, 42855 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/remscheid/zpnrc/hoteldetail',
+  },
+  {
+    name: 'Ascot Hotel',
+    formattedAddress: 'Ascot Hotel, Hastener Straße 100-102, 42855 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.ascothotel.de/en/start.html',
+  },
+  {
+    name: 'Wanderheim des SGV Wuppertal',
+    formattedAddress: 'Wanderheim des SGV Wuppertal, Diepmannsbach 4a, 42899 Remscheid, Germany',
+    accommodationType: 'OTHER',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Essential by Dorint',
+    formattedAddress: 'Hotel Essential by Dorint, Jägerwald 4, 42897 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Serways Hotel Remscheid',
+    formattedAddress: 'Serways Hotel Remscheid, Talsperre 1, 42859 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Motel Remscheid',
+    formattedAddress: 'Motel Remscheid, Talsperre, 42929 Remscheid, Germany',
+    accommodationType: 'OTHER',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Appartementhaus Sudberg',
+    formattedAddress:
+      'Appartementhaus Sudberg, Teschensudberger Straße 3, 42349 Wuppertal, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Alt-Lennep',
+    formattedAddress: 'Hotel Alt-Lennep, Kölner Straße 93a, 42897 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Wuppertaler Hof',
+    formattedAddress: 'Wuppertaler Hof, Lüttringhauser Straße 34, 42897 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-wuppertaler-hof.de/',
+  },
+  {
+    name: 'Ferienwohnung der Familie Platte',
+    formattedAddress:
+      'Ferienwohnung der Familie Platte, Vorm Eickerberg 2, 42929 Wermelskirchen, Germany',
+    accommodationType: 'SHORT_TERM_RENTAL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Poststraße 10',
+    formattedAddress: 'Poststraße 10, 42897 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel Restaurant Kromberg',
+    formattedAddress: 'Hotel Restaurant Kromberg, Kreuzbergstraße 24, 42899 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.hotel-kromberg.de/',
+  },
+  {
+    name: 'Hotel Restaurant Fischer',
+    formattedAddress: 'Hotel Restaurant Fischer, Lüttringhauser Straße, 42899 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://www.fischer-hotel.de/',
+    provider: 'geoapify',
+    externalId:
+      '5177e73f5a52fc1c4059eaf8799d1e9a4940f00103f901f64e429d00000000920318486f74656c2052657374617572616e742046697363686572',
+    reviewedStreet: 'Lüttringhauser Straße',
+    reviewedPostalCode: '42899',
+  },
+  {
+    name: 'Berliner Hof',
+    formattedAddress: 'Berliner Hof, Mollplatz 1, 42897 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Remscheid Lennep - Mollplatz01Berliner Hof 03 ies.jpg',
+    website: 'https://www.berlinerhof-remscheid.de/',
+  },
+  {
+    name: 'Zum Schwanen',
+    formattedAddress: 'Zum Schwanen, Schwanen 1, 42929 Wermelskirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: 'https://zumschwanen.com/en/contact/',
+  },
+  {
+    name: 'Naturfreundehaus Am Hülsberg',
+    formattedAddress: 'Naturfreundehaus Am Hülsberg, Greuel 27, 42349 Wuppertal, Germany',
+    accommodationType: 'COTTAGE',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Quellenweg',
+    formattedAddress: 'Quellenweg, 42929 Wermelskirchen, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+  {
+    name: 'Hotel zur Post',
+    formattedAddress: 'Hotel zur Post, Hauptstraße, 42349 Wuppertal, Germany',
+    accommodationType: 'HOTEL',
+    file: null,
+    website: null,
+  },
+];
+
+it.each(solingenRemscheidInventory)(
+  'matches the Solingen and Remscheid inventory for $name',
+  ({ file, website, ...record }) => {
+    const stay = { ...hotel, ...record };
+    expect(curatedExteriorFile(stay, 'DE')).toBe(file);
+    expect(curatedStayWebsite(stay, 'DE')).toBe(website);
+    expect(curatedExteriorFile(stay, 'AT')).toBeNull();
+    expect(curatedStayWebsite(stay, 'AT')).toBeNull();
+  },
+);
+
+const solingenRemscheidWrongIdentities = solingenRemscheidInventory
+  .filter(({ website, file }) => website || file)
+  .flatMap(
+    ({
+      name,
+      formattedAddress,
+      accommodationType,
+      provider,
+      externalId,
+      reviewedStreet,
+      reviewedPostalCode,
+    }) => {
+      const parts = formattedAddress.split(', ');
+      const prefix = parts.length === 4 ? [parts.shift()] : [];
+      const [civicAddress, locality, country] = parts;
+      const street = reviewedStreet ?? civicAddress.replace(/ \d+(?:-\d+)?[a-z]?$/u, '');
+      const addressWith = (civic, city = locality) => [...prefix, civic, city, country].join(', ');
+      const changes = [
+        { name: 'Unverified property of the same brand' },
+        { formattedAddress: addressWith(`${street} 999`) },
+        { formattedAddress: addressWith(civicAddress, '99999 Berlin') },
+        { formattedAddress: addressWith('Unrelated Straße 17') },
+        { accommodationType: accommodationType === 'HOTEL' ? 'HOSTEL' : 'HOTEL' },
+      ];
+      if (reviewedStreet) {
+        changes.push(
+          { provider: 'different-provider' },
+          { externalId: 'different-supplier-property' },
+          { externalId: null },
+          { formattedAddress: addressWith(street, locality.replace(reviewedPostalCode, '99999')) },
+          { formattedAddress: addressWith(`${street}, 999`) },
+        );
+      } else {
+        changes.push({ formattedAddress: addressWith(street) });
+      }
+      return changes.map((change) => ({
+        name,
+        formattedAddress,
+        accommodationType,
+        provider,
+        externalId,
+        change,
+      }));
+    },
+  );
+
+it.each(solingenRemscheidWrongIdentities)(
+  'rejects incorrect Solingen or Remscheid identity for $name: $change',
+  ({ change, ...record }) => {
+    const stay = { ...hotel, ...record, ...change };
+    expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+    expect(curatedStayWebsite(stay, 'DE')).toBeNull();
+  },
+);
+
+it.each([
+  {
+    name: 'Blade Solingen',
+    formattedAddress: 'Blade Solingen, Teschestraße 34, 42655 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'SG H+Hotel KSG 5027 pK.jpg',
+    author: 'Petra Klawikowski',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: '9/92',
+  },
+  {
+    name: 'Gräfrather Hof',
+    formattedAddress: 'Gräfrather Hof, In der Freiheit 48, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Solingen-Gräfrath Historischer Ortskern C 29.JPG',
+    author: 'Atamari',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'a/aa',
+  },
+  {
+    name: 'Zur Post',
+    formattedAddress: 'Zur Post, Gräfrather Markt 1, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Solingen-Gräfrath Historischer Ortskern C 42.JPG',
+    author: 'Atamari',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: '1/19',
+  },
+  {
+    name: 'hotel trafohaus',
+    formattedAddress: 'hotel trafohaus, Garnisonstraße 26, 42653 Solingen, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Solingen-Gräfrath Historischer Ortskern A 16.JPG',
+    author: 'Atamari',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: 'a/a8',
+  },
+  {
+    name: 'Berliner Hof',
+    formattedAddress: 'Berliner Hof, Mollplatz 1, 42897 Remscheid, Germany',
+    accommodationType: 'HOTEL',
+    file: 'Remscheid Lennep - Mollplatz01Berliner Hof 03 ies.jpg',
+    author: 'Frank Vincentz',
+    license: 'CC BY-SA 3.0',
+    licensePath: 'by-sa/3.0',
+    directory: '0/09',
+  },
+])(
+  'checks the reviewed Solingen or Remscheid Commons credit for $name',
+  async ({
+    name,
+    formattedAddress,
+    accommodationType,
+    file,
+    author,
+    license,
+    licensePath,
+    directory,
+    attribution,
+  }) => {
+    const stay = { ...hotel, name, formattedAddress, accommodationType, coordinates: undefined };
+    const page = {
+      title: `File:${file}`,
+      imageinfo: [
+        {
+          url: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encodeURIComponent(file.replaceAll(' ', '_'))}`,
+          extmetadata: {
+            Artist: { value: `<a>${author}</a>` },
+            LicenseShortName: { value: license },
+            LicenseUrl: { value: `https://creativecommons.org/licenses/${licensePath}/` },
+            ...(attribution ? { Attribution: { value: attribution } } : {}),
+            Restrictions: { value: '' },
+          },
+        },
+      ],
+    };
+    const request = vi.fn().mockResolvedValue(reply([page]));
+    const result = await findStayExteriorPhotos([stay], 'en', 'DE', undefined, request);
+    expect(result.get(stay.key)).toMatchObject({
+      file: file.replaceAll(' ', '_'),
+      author,
+      license: licensePath,
+      directory,
+    });
+    expect(request.mock.calls[0][0].searchParams.get('titles')).toBe(`File:${file}`);
+  },
+);
+
+it('keeps the historic Gräfrather Hof main house distinct from its Hotel Zur Post branch', () => {
+  const main = {
+    ...hotel,
+    name: 'Gräfrather Hof',
+    formattedAddress: 'In der Freiheit 48, 42653 Solingen, Germany',
+  };
+  const branch = {
+    ...hotel,
+    name: 'Zur Post',
+    formattedAddress: 'Gräfrather Markt 1, 42653 Solingen, Germany',
+  };
+  expect(curatedExteriorFile(main, 'DE')).toBe('Solingen-Gräfrath Historischer Ortskern C 29.JPG');
+  expect(curatedExteriorFile(branch, 'DE')).toBe(
+    'Solingen-Gräfrath Historischer Ortskern C 42.JPG',
+  );
+  expect(
+    curatedExteriorFile({ ...main, formattedAddress: branch.formattedAddress }, 'DE'),
+  ).toBeNull();
+  expect(
+    curatedExteriorFile({ ...branch, formattedAddress: main.formattedAddress }, 'DE'),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite({ ...main, formattedAddress: branch.formattedAddress }, 'DE'),
+  ).toBeNull();
+  expect(
+    curatedStayWebsite({ ...branch, formattedAddress: main.formattedAddress }, 'DE'),
+  ).toBeNull();
+});
+
+it('accepts a fully addressed Fischer hotel without a supplier-specific missing-civic exception', () => {
+  const stay = {
+    ...hotel,
+    name: 'Hotel Restaurant Fischer',
+    formattedAddress: 'Lüttringhauser Straße 131, 42899 Remscheid, Germany',
+    provider: 'different-provider',
+    externalId: 'independent-property',
+  };
+  expect(curatedStayWebsite(stay, 'DE')).toBe('https://www.fischer-hotel.de/');
+  expect(curatedExteriorFile(stay, 'DE')).toBeNull();
+});
