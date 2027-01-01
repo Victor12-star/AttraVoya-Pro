@@ -10480,6 +10480,298 @@ const bremerhaven = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const duisburg = [
+  {
+    names: ['Hotel Campanile Duisburg City'],
+    street: 'Unterstraße',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://duisburg-city.campanile.com/de-de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Mirage'],
+    street: 'Ulrichstraße',
+    houseNumbers: ['28'],
+    file: null,
+    website: 'https://www.mirage-duisburg.de/',
+    requireHouseNumber: true,
+  },
+  // Former Regent at Dellplatz 1-3 has been replaced by the verified Hotel Carlton at the same address.
+  {
+    names: ['Regent', 'Hotel Carlton Duisburg', 'Hotel Carlton'],
+    street: 'Dellplatz',
+    houseNumbers: ['1-3'],
+    file: null,
+    website: 'https://carltonhotel.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Plaza'],
+    street: 'Düsseldorfer Straße',
+    houseNumbers: ['54'],
+    file: null,
+    website: 'https://www.hotel-plaza.de/contact/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Niteroom'],
+    street: 'Grünstraße',
+    houseNumbers: ['55'],
+    file: null,
+    website: 'https://cms.niteroom-duisburg.de/hotels/niteroom-boutiquehotel/kontakt',
+    requireHouseNumber: true,
+  },
+  // 2011 exterior of the same Opernplatz hotel, before current Wyndham branding.
+  {
+    names: ['Wyndham Duisburger Hof Hotel'],
+    street: 'Opernplatz',
+    houseNumbers: ['2'],
+    file: 'Duisburger Hof 2011.jpg',
+    website: null,
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Zum Loewen'],
+    street: 'Kremerstraße',
+    houseNumbers: ['21'],
+    file: null,
+    website: 'https://www.hotel-zumloewen.de/kontakt',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel am Kantpark'],
+    street: 'Gallenkampstraße',
+    houseNumbers: ['6-8'],
+    file: null,
+    website: 'https://www.andefu-hotel.com/contact',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Goldener Hahn'],
+    street: 'Hohe Straße',
+    houseNumbers: ['26a'],
+    file: null,
+    website: 'https://hotelgoldenerhahn.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Mercure'],
+    street: 'Landfermannstraße',
+    houseNumbers: ['20'],
+    file: null,
+    website: 'https://www.mercure-duisburg-city.de/en/location/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Ferrotel Duisburg'],
+    street: 'Düsseldorfer Straße',
+    houseNumbers: ['124', '122-124'],
+    file: null,
+    website: 'https://www.sorat-hotels.com/en/hotel/ferrotel-duisburg/service.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Conti'],
+    street: 'Düsseldorfer Straße',
+    houseNumbers: ['131-137'],
+    file: null,
+    website: 'https://www.sorat-hotels.com/en/hotel/conti-duisburg/service.html',
+    requireHouseNumber: true,
+  },
+  // 2022 exterior of the specific Mercatorstraße hotel; some scaffolding is visible.
+  {
+    names: ['IntercityHotel Duisburg'],
+    street: 'Mercatorstraße',
+    houseNumbers: ['57'],
+    file: 'IntercityHotel Duisburg, Juni 2022.jpg',
+    website: 'https://hrewards.com/en/intercityhotel-duisburg',
+    requireHouseNumber: true,
+  },
+  // 2018 exterior at Zum Portsmouthplatz 20, now the Hbf-Süd branch.
+  {
+    names: ['B&B Hotel Duisburg', 'B&B Hotel Duisburg Hbf-Süd'],
+    street: 'Zum Portsmouthplatz',
+    houseNumbers: ['20'],
+    file: 'B&B-Hotel in Duisburg.jpg',
+    website: 'https://www.hotel-bb.com/en/hotel/duisburg-hbf-sued',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Ibis Budget'],
+    street: 'Kardinal-Galen-Straße',
+    houseNumbers: ['108'],
+    file: null,
+    website: 'https://all.accor.com/hotel/2702/index.en.shtml',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Central Hotel Duisburg'],
+    street: 'Klöcknerstraße',
+    houseNumbers: ['10 - 12', '10-12'],
+    file: null,
+    website: 'https://www.central-hotel-duisburg.de/impressum/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Akazienhof'],
+    street: 'Düsseldorfer Straße',
+    houseNumbers: ['270'],
+    file: null,
+    website: 'https://www.restaurant-akazienhof.de/hotel/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const wuppertal = [
+  {
+    names: ['also-Hotel an der Hardt'],
+    street: 'Gronaustraße',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://also-hotel.de/',
+    requireHouseNumber: true,
+  },
+  // 2018 exterior at Am Wunderbau 11 / Hofkamp 158; not the Hofaue branch.
+  {
+    names: ['B&B Hotel', 'B&B Hotel Wuppertal City-Süd'],
+    street: 'Am Wunderbau',
+    houseNumbers: ['11'],
+    file: 'GER Wuppertal Hofkamp 05.jpg',
+    website: 'https://www.hotel-bb.com/en/hotel/wuppertal-city-sued',
+    requireHouseNumber: true,
+  },
+  // 2008 exterior of the former City Hotel at Fischertal 21, now Haven Hotels.
+  {
+    names: ['Haven Hotels'],
+    street: 'Fischertal',
+    houseNumbers: ['21'],
+    file: 'Wuppertal - Fischertal 01 ies.jpg',
+    website: 'https://www.haven-hotels.de/portfolio-collections/unsere-standorte/wuppertal-barmen',
+    requireHouseNumber: true,
+  },
+  // 2008 courtyard exterior of the exact DJH youth hostel.
+  {
+    names: ['DJH Jugendherberge Wuppertal'],
+    street: 'Obere Lichtenplatzer Straße',
+    houseNumbers: ['70'],
+    file: 'Wuppertal - Jugendherberge 02 ies.jpg',
+    website: 'https://www.jugendherberge.de/jugendherbergen/wuppertal/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  // 2012 exterior of the former ibis at Hofaue 4, now B&B Wuppertal-City.
+  {
+    names: ['B&B Wuppertal City', 'B&B Hotel Wuppertal-City'],
+    street: 'Hofaue',
+    houseNumbers: ['4'],
+    file: '23042012 Ibis Hotel Wuppertal.JPG',
+    website: 'https://www.hotel-bb.com/en/hotel/wuppertal-city',
+    requireHouseNumber: true,
+  },
+  // 2014 historic Haus Hösterey-von Ragué exterior, now Fachwerk Hotel at no. 39.
+  {
+    names: ['Fachwerk Hotel'],
+    street: 'Mühlenweg',
+    houseNumbers: ['39'],
+    file: 'Wuppertal Mühlenweg 2014 010.JPG',
+    website: 'https://www.fachwerk-hotel-wuppertal.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Imperial'],
+    street: 'Heckinghauser Straße',
+    houseNumbers: ['10'],
+    file: null,
+    website: 'https://www.hotel-imperial-wuppertal.de/',
+    requireHouseNumber: true,
+  },
+  // 2018 exterior of the former IntercityHotel at Döppersberg 50, now Spark by Hilton.
+  {
+    names: ['Spark by Hilton Wuppertal City Centre'],
+    street: 'Döppersberg',
+    houseNumbers: ['50'],
+    file: 'Wuppertal Döppersberg 2018 044.jpg',
+    website: 'https://www.hilton.com/en/hotels/duswppe-spark-wuppertal-city-centre/hotel-location/',
+    requireHouseNumber: true,
+  },
+  // 2023 exterior of the historic post office with the Postboutique Hotel at no. 3.
+  {
+    names: ['Postboutique Hotel Wuppertal'],
+    street: 'Platz am Kolk',
+    houseNumbers: ['3'],
+    file: 'Wuppertal, Platz am Kolk 1 + 3, Bild 2.jpg',
+    website: 'https://postboutiquehotel-wuppertal.de/en/home/',
+    requireHouseNumber: true,
+  },
+  // 2021 Central Hotel exterior at Poststraße 4.
+  {
+    names: ['Central-Hotel'],
+    street: 'Poststraße',
+    houseNumbers: ['4'],
+    file: 'Wuppertal, Poststr. 4, schräg von rechts.jpg',
+    website: 'https://central-wuppertal.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Astor'],
+    street: 'Schloßbleiche',
+    houseNumbers: ['4'],
+    file: null,
+    website: 'https://www.hotelastor-wuppertal.de/kontakt',
+    requireHouseNumber: true,
+  },
+  // 2019 Holiday Inn Express exterior at Wall 39.
+  {
+    names: ['Holiday Inn Express'],
+    street: 'Wall',
+    houseNumbers: ['39'],
+    file: 'Wuppertal Wall 2019 002.jpg',
+    website:
+      'https://www.ihg.com/holidayinnexpress/hotels/gb/en/wuppertal/uwphb/hoteldetail/directions',
+    requireHouseNumber: true,
+  },
+  // 2018 exterior of the exact Arcade hotel building.
+  {
+    names: ['Arcade'],
+    street: 'Mäuerchen',
+    houseNumbers: ['4'],
+    file: 'GER Wuppertal Mäuerchen 01.jpg',
+    website: 'https://www.arcade-hotel.de/impressum',
+    requireHouseNumber: true,
+  },
+  // 2024 Premier Inn exterior at Neumarktstraße 48-52.
+  {
+    names: ['Premier Inn', 'Premier Inn Wuppertal City Centre'],
+    street: 'Neumarktstraße',
+    houseNumbers: ['48', '48-52'],
+    file: 'GER Wuppertal, Neumarktstraße 002.jpg',
+    website:
+      'https://www.premierinn.com/de/de/hotels/deutschland/nordrhein-westfalen/wuppertal/wuppertal-city-centre.html',
+    requireHouseNumber: true,
+  },
+  // 2018 rear/side exterior of Vienna House Easy at Auf dem Johannisberg 1.
+  {
+    names: ['Vienna House Easy Wuppertal'],
+    street: 'Auf dem Johannisberg',
+    houseNumbers: ['1'],
+    file: 'Wuppertal Auf dem Johannisberg 2018 004.jpg',
+    website:
+      'https://www.wyndhamhotels.com/vienna-house/wuppertal-germany/vienna-house-easy-wuppertal',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['home2be-apartments'],
+    street: 'Rauental',
+    houseNumbers: ['26'],
+    file: null,
+    website: 'https://home2be-apartments.de/',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -10639,6 +10931,8 @@ const curatedCities = [
   { country: 'DE', localities: ['eningen unter achalm'], entries: eningenUnterAchalm },
   { country: 'DE', localities: ['pfullingen'], entries: pfullingen },
   { country: 'DE', localities: ['bremerhaven'], entries: bremerhaven },
+  { country: 'DE', localities: ['duisburg'], entries: duisburg },
+  { country: 'DE', localities: ['wuppertal'], entries: wuppertal },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
