@@ -71,6 +71,7 @@ const reviewedDuplicateAttributionFiles = new Map([
   ['File:Ulm Rabengasse 2 2021 09 25.jpg', 'Andreas F. Borchert'],
   ['File:Ulm Kronengasse 8 2011 09 15.jpg', 'Andreas F. Borchert'],
   ['File:B^B Hotel am CentrO Oberhausen - panoramio.jpg', 'giggel'],
+  ['File:Best Western Park Hotel Oberhausen - panoramio.jpg', 'giggel'],
 ]);
 
 function readCredit(page, curated = false) {

@@ -6760,6 +6760,48 @@ const essen = [
     website: 'https://www.hotelfriends.de/location',
     requireHouseNumber: true,
   },
+  {
+    names: ['BonnaNotte', 'Bonna Notte'],
+    street: 'Donnerstraße',
+    houseNumbers: ['110'],
+    file: null,
+    website: 'https://www.bonnanotte.de/kontakt.php',
+    requireHouseNumber: true,
+  },
+  // Operator explicitly offers overnight hotel rooms at the Autokino site; use its hotel-service page, never the registration-office photograph.
+  {
+    names: ['Leckebusch GmbH', 'LowCost-Hotel am Autokino'],
+    street: 'Sulterkamp',
+    houseNumbers: ['54'],
+    file: null,
+    website: 'https://www.kfz-zulassung.de/hotelservice/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Gimken Landhaushotel', 'Hotel Haus Gimken'],
+    street: 'Schloßstraße',
+    houseNumbers: ['182'],
+    file: null,
+    website: 'https://hotelgimken.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel am Schloss Borbeck'],
+    street: 'Borbecker Straße',
+    houseNumbers: ['180'],
+    file: null,
+    website: 'https://hotel-am-schloss-borbeck.de/103/kontakt',
+    requireHouseNumber: true,
+  },
+  // Essen hotel at Borbecker Straße 183; distinct from the Herten property of the same name.
+  {
+    names: ['Hotel am Schlosspark', 'Hotel am Schlosspark Essen'],
+    street: 'Borbecker Straße',
+    houseNumbers: ['183'],
+    file: null,
+    website: 'https://hotelamschlosspark.com/',
+    requireHouseNumber: true,
+  },
 ];
 
 /** @type {CuratedStayEntry[]} */
@@ -11428,6 +11470,15 @@ const oberhausen = [
       'https://www.wyndhamhotels.com/de-de/super-8/oberhausen-deutschland/super-8-oberhausen',
     requireHouseNumber: true,
   },
+  // 2011 exterior shows the former Best Western branding at the same Parkhotel building, 156 Teutoburger Straße.
+  {
+    names: ['Parkhotel Oberhausen', 'Best Western Park Hotel Oberhausen'],
+    street: 'Teutoburger Straße',
+    houseNumbers: ['156'],
+    file: 'Best Western Park Hotel Oberhausen - panoramio.jpg',
+    website: 'https://parkhotel-oberhausen.de/en/',
+    requireHouseNumber: true,
+  },
 ];
 
 /** @type {CuratedStayEntry[]} */
@@ -11822,6 +11873,199 @@ const wermelskirchen = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const bottrop = [
+  {
+    names: ['Ramada by Wyndham Bottrop', 'Ramada by Wyndham Bottrop Hotel'],
+    street: 'Paßstraße',
+    houseNumbers: ['6'],
+    file: null,
+    website: 'https://www.wyndhamhotels.com/en-uk/ramada/bottrop-germany/ramada-by-wyndham-bottrop',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Nike', 'Hotel Nike Bottrop'],
+    street: 'Prosperstraße',
+    houseNumbers: ['49'],
+    file: null,
+    website: 'https://hotel-nike-haus-wessels.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Große Wilde', 'Hotel Große Wilde', 'Hotel-Restaurant Große-Wilde'],
+    street: 'Gladbecker Straße',
+    houseNumbers: ['207'],
+    file: null,
+    website: 'https://www.hotel-grosse-wilde.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['chillten Bottrop', 'Chillten Hotel Bottrop'],
+    street: 'Gungstraße',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://www.chillten.de/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const gladbeck = [
+  {
+    names: ['van der Valk', 'Van der Valk Hotel Gladbeck'],
+    street: 'Bohmertstraße',
+    houseNumbers: ['333'],
+    file: null,
+    website: 'https://gladbeck.vandervalk.de/en/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const recklinghausen = [
+  // 2019 streetscape shows the historic stepped-gable Haus Albers (1766) on the left, above Café Extrablatt. Operator exterior photograph and city monument list confirm Markt 3.
+  {
+    names: ['Hotel Albers'],
+    street: 'Markt',
+    houseNumbers: ['3'],
+    file: 'Recklinghausen Markt 2019.jpg',
+    website: 'https://www.hotel-albers.net/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Holiday Inn Express', 'Holiday Inn Express Recklinghausen'],
+    street: 'Herrenstraße',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/de/de/recklinghausen/zplmt/hoteldetail',
+    requireHouseNumber: true,
+  },
+  // Operator lists Löhrhof 8, provider lists Löhrhofstraße 8; official map marker is approximately 10 metres from the provider coordinates. Property-specific website only.
+  {
+    names: [
+      'Aspire Palais Recklinghausen',
+      'Aspire Palais Recklinghausen, Trademark Collection by Wyndham',
+    ],
+    street: 'Löhrhofstraße',
+    houseNumbers: ['8'],
+    file: null,
+    website: 'https://www.gsh-hotels.com/en/recklinghausen-aspire-palais/',
+    requireHouseNumber: true,
+    alternateStreet: 'Löhrhof',
+  },
+  // 2015 courtyard exterior of the main historic Engelsburg hotel building.
+  {
+    names: ['Parkhotel Engelsburg', 'Best Western Parkhotel Engelsburg'],
+    street: 'Augustinessenstraße',
+    houseNumbers: ['10'],
+    file: 'Engelsburg Recklinghausen NOR.JPG',
+    website: 'https://www.parkhotel-engelsburg.de/',
+    requireHouseNumber: true,
+  },
+  // Operator confirms Holunderweg 3-9; supplier number 5 is within that exact property range.
+  {
+    names: ['Hotel am Quellberg'],
+    street: 'Holunderweg',
+    houseNumbers: ['5', '3-9'],
+    file: null,
+    website: 'https://www.hotel-am-quellberg.de/',
+    requireHouseNumber: true,
+  },
+  // The city identifies the former Hotel-Restaurant Bergedick at Hochlarmarkstraße 66 with the same telephone number as the current PLAZA INN (Hellbachstraße 107); exact supplier entrance/name is website-only. Do not assign to the separately listed corporate record at 105.
+  {
+    names: ['PLAZA INN Recklinghausen'],
+    street: 'Hochlarmarkstraße',
+    houseNumbers: ['66'],
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/hotel-recklinghausen',
+    requireHouseNumber: true,
+  },
+  // The current official hotel entrance has a different street and house number; keep the two exact civic pairs separate.
+  {
+    names: ['PLAZA INN Recklinghausen'],
+    street: 'Hellbachstraße',
+    houseNumbers: ['107'],
+    file: null,
+    website: 'https://plazahotels.de/en/hotels/hotel-recklinghausen',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const herten = [
+  // Current AKZENT branch at Resser Weg 36, not the Essen property.
+  {
+    names: ['Hotel am Schlosspark', 'AKZENT Hotel am Schlosspark Herten'],
+    street: 'Resser Weg',
+    houseNumbers: ['36'],
+    file: null,
+    website: 'https://www.akzent.de/hotels/hotel-am-schlosspark-herten',
+    requireHouseNumber: true,
+  },
+  // 2013 exterior of the hotel at number 16, not the affiliated restaurant at number 3. The operator contact page explicitly distinguishes them.
+  {
+    names: ['Hotel Haus Alt Westerholt', 'Hotel Alt Westerholt'],
+    street: 'Schloßstraße',
+    houseNumbers: ['16'],
+    file: 'Herten Westerholt - Schloßstraße16Hotel Alt Westerholt 01 ies.jpg',
+    website: 'https://www.layout.restaurant-alt-westerholt.de/kontakt_anfahrt.php',
+    requireHouseNumber: true,
+  },
+  // 2013 photograph of the main castle hotel at Schlossstraße 1, distinct from Alt Westerholt at number 16.
+  {
+    names: ['Hotel Schloss Westerholt', 'Schlosshotel Westerholt'],
+    street: 'Schloßstraße',
+    houseNumbers: ['1'],
+    file: 'Herten Westerholt - Schloßstraße - Schloss 07 ies.jpg',
+    website: 'https://www.schlosshotelwesterholt.de/kontakt/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const marl = [
+  {
+    names: ['Hotel & Gastropark Loemühle', 'Hotel Loemühle Marl'],
+    street: 'Loemühlenweg',
+    houseNumbers: ['221'],
+    file: null,
+    website: 'https://www.loemuehle.com/kontakt.html',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const oererkenschwick = [
+  {
+    names: ['Haus Haard'],
+    street: 'Haardgrenzweg',
+    houseNumbers: ['338'],
+    file: null,
+    website: 'https://www.haus-haard.de/hotel_ggmbh.php',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const herne = [
+  {
+    names: ['RuhrstadtARENA Hotel', 'RuhrstadtARENA Hotel Herne'],
+    street: 'Sodinger Straße',
+    houseNumbers: ['561a'],
+    file: null,
+    website: 'https://www.ruhrstadtarena-hotel.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Jägerhof', 'Hotel Jägerhof Herne'],
+    street: 'Vinckestraße',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://jaegerhof-hotel.de/',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -11999,6 +12243,13 @@ const curatedCities = [
   { country: 'DE', localities: ['haan'], entries: haan },
   { country: 'DE', localities: ['remscheid'], entries: remscheid },
   { country: 'DE', localities: ['wermelskirchen'], entries: wermelskirchen },
+  { country: 'DE', localities: ['bottrop'], entries: bottrop },
+  { country: 'DE', localities: ['gladbeck'], entries: gladbeck },
+  { country: 'DE', localities: ['recklinghausen'], entries: recklinghausen },
+  { country: 'DE', localities: ['herten'], entries: herten },
+  { country: 'DE', localities: ['marl'], entries: marl },
+  { country: 'DE', localities: ['oer-erkenschwick'], entries: oererkenschwick },
+  { country: 'DE', localities: ['herne'], entries: herne },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },

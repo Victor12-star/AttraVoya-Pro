@@ -289,3 +289,53 @@ it('does not accept duplicate custom giggel attribution on any other file', asyn
   );
   expect(photos.size).toBe(0);
 });
+
+const reviewedParkhotelFile = 'Best Western Park Hotel Oberhausen - panoramio.jpg';
+
+it('accepts only the exact reviewed Parkhotel duplicate photographer credit', async () => {
+  const page = { ...file(oberhausenMetadata), title: `File:${reviewedParkhotelFile}` };
+  const photos = await findCommonsFileCredits(
+    [reviewedParkhotelFile],
+    undefined,
+    vi.fn().mockResolvedValue(reply([page])),
+  );
+  expect([...photos.values()]).toEqual([
+    {
+      file: reviewedParkhotelFile.replaceAll(' ', '_'),
+      directory: '1/12',
+      author: 'giggel',
+      license: 'by/3.0',
+    },
+  ]);
+});
+
+it.each([
+  { Attribution: { value: 'giggel, additional conditions' } },
+  { Attribution: { value: '<a>giggel</a>' } },
+  { Artist: { value: 'Different author' } },
+  { Artist: { value: 'Other author' }, Attribution: { value: 'Other author' } },
+  { Restrictions: { value: 'restricted' } },
+  { LicenseShortName: { value: 'CC BY-NC 3.0' } },
+  { LicenseUrl: { value: 'https://example.org/license' } },
+])('fails closed when the reviewed Parkhotel credit changes: %j', async (override) => {
+  const page = {
+    ...file({ ...oberhausenMetadata, ...override }),
+    title: `File:${reviewedParkhotelFile}`,
+  };
+  const photos = await findCommonsFileCredits(
+    [reviewedParkhotelFile],
+    undefined,
+    vi.fn().mockResolvedValue(reply([page])),
+  );
+  expect(photos.size).toBe(0);
+});
+
+it('does not automatically discover the Parkhotel using a custom attribution', async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(reply([{ ...article, pageimage: reviewedParkhotelFile }]))
+    .mockResolvedValueOnce(
+      reply([{ ...file(oberhausenMetadata), title: `File:${reviewedParkhotelFile}` }]),
+    );
+  expect((await findPhotos([place], 'museum', 'en', 'AU', undefined, request)).size).toBe(0);
+});
