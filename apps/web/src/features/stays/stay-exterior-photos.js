@@ -11585,6 +11585,243 @@ const herdecke = [
   },
 ];
 
+/** @type {CuratedStayEntry[]} */
+const solingen = [
+  // 2017 H+ Hotel exterior at Teschestraße 34, now Holiday Inn - the niu, Blade Solingen; former branding remains visible.
+  {
+    names: ['Blade Solingen', 'Holiday Inn - the niu, Blade Solingen'],
+    street: 'Teschestraße',
+    houseNumbers: ['34'],
+    file: 'SG H+Hotel KSG 5027 pK.jpg',
+    website: 'https://www.ihg.com/holiday-inn-the-niu/hotels/gb/en/solingen/ziozl/hoteldetail',
+    requireHouseNumber: true,
+  },
+  // Operator confirms hostel rooms and Zedernweg 26a; retain the supplier spelling as an exact alias.
+  {
+    names: ['Natturfreundehaus Theegarten', 'Naturfreundehaus Theegarten'],
+    street: 'Zedernweg',
+    houseNumbers: ['26a'],
+    file: null,
+    website: 'https://www.naturfreundehaus-theegarten.de/zimmer.html',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  {
+    names: [
+      'Hotel - Pension Schlafpunkt GmbH Solingen',
+      'Hotel-Pension Schlafpunkt',
+      'Schlafpunkt Solingen',
+    ],
+    street: 'Peter-Rasspe-Straße',
+    houseNumbers: ['8'],
+    file: null,
+    website:
+      'https://www.schlafpunkt.de/standort-solingen-bei-duesseldorf-und-wuppertal/zimmer/faq-solingen/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['JustStay', 'JustStay Solingen'],
+    street: 'Focher Straße',
+    houseNumbers: ['82'],
+    file: null,
+    website: 'https://www.juststay.de/en/hotel-solingen-2',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Hölscher'],
+    street: 'Friedrich-Ebert-Straße',
+    houseNumbers: ['71'],
+    file: null,
+    website: 'https://hotelhoelschersolingen.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Landhaus Schmalzgrube', 'Landhaus Schmalzgrube'],
+    street: 'Mangenberger Straße',
+    houseNumbers: ['356'],
+    file: null,
+    website: 'https://landhausschmalzgrube.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Naturfreundehaus Holzerbachtal'],
+    street: 'Eipaßstraße',
+    houseNumbers: ['25b'],
+    file: null,
+    website: 'https://naturfreundehaus-holzerbachtal.de/',
+    requireHouseNumber: true,
+    accommodationType: 'HOSTEL',
+  },
+  // 2012 photograph of the main hotel at In der Freiheit 48; do not share with the separately listed Zur Post.
+  {
+    names: ['Gräfrather Hof', 'Hotel Gräfrather Hof'],
+    street: 'In der Freiheit',
+    houseNumbers: ['48'],
+    file: 'Solingen-Gräfrath Historischer Ortskern C 29.JPG',
+    website: 'https://www.hotel-graefratherhof.de/',
+    requireHouseNumber: true,
+  },
+  // 2012 photograph of Gräfrather Markt 1, the distinct historical Hotel Zur Post opposite the main hotel. The current operator home page lists both houses.
+  {
+    names: ['Zur Post', 'Hotel Zur Post'],
+    street: 'Gräfrather Markt',
+    houseNumbers: ['1'],
+    file: 'Solingen-Gräfrath Historischer Ortskern C 42.JPG',
+    website: 'https://www.hotel-graefratherhof.de/',
+    requireHouseNumber: true,
+  },
+  // 2012 exterior of the former transformer tower, now the one-room hotel; the operator site is under maintenance, so no verified website fallback.
+  {
+    names: ['hotel trafohaus', 'Hotel Trafohaus'],
+    street: 'Garnisonstraße',
+    houseNumbers: ['26'],
+    file: 'Solingen-Gräfrath Historischer Ortskern A 16.JPG',
+    website: null,
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Kempe Komfort plus', 'KEMPE Komfortplus Hotel Solingen'],
+    street: 'Caspersbroicher Weg',
+    houseNumbers: ['3'],
+    file: null,
+    website: 'https://kempehotels.de/en/osolingen-en',
+    requireHouseNumber: true,
+  },
+  // Operator confirms Kamper Straße 16–18.
+  {
+    names: ['B & B Hotel', 'B&B HOTEL Solingen'],
+    street: 'Kamper Straße',
+    houseNumbers: ['18', '16-18'],
+    file: null,
+    website: 'https://www.hotel-bb.com/en/hotel/solingen',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const haan = [
+  {
+    names: ['Home Hotel Haan'],
+    street: 'Schallbruch',
+    houseNumbers: ['15'],
+    file: null,
+    website: 'https://www.stargaze-hotels.de/alle-hotels/Haan---Home-Hotel/Anfahrt-und-Kontakt/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Haaner Hof'],
+    street: 'Elberfelder Straße',
+    houseNumbers: ['239'],
+    file: null,
+    website: 'https://haaner-hof.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel im Park'],
+    street: 'Nordstraße',
+    houseNumbers: ['26-28'],
+    file: null,
+    website: 'https://hotel-im-park-haan.de/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const remscheid = [
+  {
+    names: ['mk hotel remscheid', 'mk | hotel remscheid'],
+    street: 'Bismarckstraße',
+    houseNumbers: ['39'],
+    file: null,
+    website: 'https://www.mkhospitality.de/location/remscheid/en',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Boutique Hotel Liman'],
+    street: 'Engelbertstraße',
+    houseNumbers: ['5'],
+    file: null,
+    website: 'https://boutiquehotel-liman.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel König', 'Hotel König Remscheid'],
+    street: 'Stockder Straße',
+    houseNumbers: ['31'],
+    file: null,
+    website: 'https://koenig-remscheid.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Holiday Inn Express', 'Holiday Inn Express Remscheid'],
+    street: 'Lenneper Straße',
+    houseNumbers: ['164'],
+    file: null,
+    website: 'https://www.ihg.com/holidayinnexpress/hotels/gb/en/remscheid/zpnrc/hoteldetail',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Ascot Hotel', 'Ascot Hotel Remscheid'],
+    street: 'Hastener Straße',
+    houseNumbers: ['100-102', '100'],
+    file: null,
+    website: 'https://www.ascothotel.de/en/start.html',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Wuppertaler Hof', 'Hotel Wuppertaler Hof'],
+    street: 'Lüttringhauser Straße',
+    houseNumbers: ['34'],
+    file: null,
+    website: 'https://www.hotel-wuppertaler-hof.de/',
+    requireHouseNumber: true,
+  },
+  {
+    names: ['Hotel Restaurant Kromberg'],
+    street: 'Kreuzbergstraße',
+    houseNumbers: ['24'],
+    file: null,
+    website: 'https://www.hotel-kromberg.de/',
+    requireHouseNumber: true,
+  },
+  // Official address Lüttringhauser Straße 131; accept only this reviewed supplier ID when the civic number is missing. Website-only.
+  {
+    names: ['Hotel Restaurant Fischer', 'Hotel und Restaurant Fischer'],
+    street: 'Lüttringhauser Straße',
+    houseNumbers: ['131'],
+    file: null,
+    website: 'https://www.fischer-hotel.de/',
+    requireHouseNumber: true,
+    reviewedMissingCivic: {
+      provider: 'geoapify',
+      externalId:
+        '5177e73f5a52fc1c4059eaf8799d1e9a4940f00103f901f64e429d00000000920318486f74656c2052657374617572616e742046697363686572',
+      postalCode: '42899',
+    },
+  },
+  // 2013 exterior at Mollplatz 1, with the hotel signage visible.
+  {
+    names: ['Berliner Hof', 'Hotel Berliner Hof'],
+    street: 'Mollplatz',
+    houseNumbers: ['1'],
+    file: 'Remscheid Lennep - Mollplatz01Berliner Hof 03 ies.jpg',
+    website: 'https://www.berlinerhof-remscheid.de/',
+    requireHouseNumber: true,
+  },
+];
+
+/** @type {CuratedStayEntry[]} */
+const wermelskirchen = [
+  {
+    names: ['Zum Schwanen', 'Hotel Restaurant Zum Schwanen'],
+    street: 'Schwanen',
+    houseNumbers: ['1'],
+    file: null,
+    website: 'https://zumschwanen.com/en/contact/',
+    requireHouseNumber: true,
+  },
+];
+
 // Keep location aliases scoped by country. Additional cities can add independent catalogues.
 const curatedCities = [
   { country: 'SE', localities: ['stockholm', 'stockholm municipality'], entries: stockholm },
@@ -11758,6 +11995,10 @@ const curatedCities = [
   },
   { country: 'DE', localities: ['hagen'], entries: hagen },
   { country: 'DE', localities: ['herdecke'], entries: herdecke },
+  { country: 'DE', localities: ['solingen'], entries: solingen },
+  { country: 'DE', localities: ['haan'], entries: haan },
+  { country: 'DE', localities: ['remscheid'], entries: remscheid },
+  { country: 'DE', localities: ['wermelskirchen'], entries: wermelskirchen },
   { country: 'BE', localities: ['brussels', 'bruxelles', 'brussel'], entries: brussels },
   { country: 'BE', localities: ['antwerp', 'antwerpen', 'anvers'], entries: antwerp },
   { country: 'BE', localities: ['bruges', 'brugge', 'brügge'], entries: bruges },
